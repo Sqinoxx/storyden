@@ -70,7 +70,7 @@ export function NotificationsMenu({ size = "md", ...props }: Props) {
             <Menu.ItemGroup id="heading">
               <Menu.ItemGroupLabel>
                 <WStack alignItems="center" gap="2">
-                  <styled.p color="fg.muted" fontSize="sm">
+                  <styled.p color="fg.muted" fontSize="sm" minW="0" truncate>
                     {t.nav.notifications} ({unreads})
                   </styled.p>
 

@@ -7,6 +7,7 @@ The Storyden API does not adhere to semantic versioning but instead applies a ro
 
  * OpenAPI spec version: v1.26.13-post
  */
+import type { DatagraphItemListing } from "./datagraphItemListing";
 import type { DatagraphItemNode } from "./datagraphItemNode";
 import type { DatagraphItemPost } from "./datagraphItemPost";
 import type { DatagraphItemProfile } from "./datagraphItemProfile";
@@ -18,4 +19,5 @@ export type DatagraphItem =
   | DatagraphItemThread
   | DatagraphItemReply
   | DatagraphItemNode
-  | DatagraphItemProfile;
+  | DatagraphItemProfile
+  | DatagraphItemListing;

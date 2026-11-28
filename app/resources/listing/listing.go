@@ -10,6 +10,7 @@ import (
 	"github.com/rs/xid"
 
 	"github.com/Southclaws/storyden/app/resources/asset"
+	"github.com/Southclaws/storyden/app/resources/datagraph"
 	"github.com/Southclaws/storyden/app/resources/mark"
 	"github.com/Southclaws/storyden/app/resources/profile"
 	"github.com/Southclaws/storyden/internal/ent"
@@ -89,6 +90,17 @@ func (l *Listing) IsExpired(now time.Time) bool {
 func (l *Listing) Mark() string {
 	return l.Slug
 }
+
+func (l *Listing) GetID() xid.ID                 { return xid.ID(l.ID) }
+func (l *Listing) GetKind() datagraph.Kind       { return datagraph.KindListing }
+func (l *Listing) GetSlug() string               { return l.Slug }
+func (l *Listing) GetName() string               { return l.Title }
+func (l *Listing) GetDesc() string               { return l.Description }
+func (l *Listing) GetContent() datagraph.Content { return datagraph.Content{} }
+func (l *Listing) GetAssets() []*asset.Asset     { return l.Assets }
+func (l *Listing) GetProps() map[string]any      { return nil }
+func (l *Listing) GetCreated() time.Time         { return l.CreatedAt }
+func (l *Listing) GetUpdated() time.Time         { return l.UpdatedAt }
 
 type Offer struct {
 	ID          xid.ID

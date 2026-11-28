@@ -30,9 +30,9 @@ func (h *Listings) ListingList(ctx context.Context, request openapi.ListingListR
 	p := request.Params
 
 	params := listing_manager.ListParams{
-		Page:     deserialisePageParams(p.Page, listingsPageSize),
-		Sort:     listing_repo.NewSort(string(opt.NewPtr(p.Sort).OrZero())),
-		Scope:    listing_manager.Scope(opt.NewPtr(p.Scope).Or(openapi.ListingListParamsScopeAll)),
+		Page:  deserialisePageParams(p.Page, listingsPageSize),
+		Sort:  listing_repo.NewSort(string(opt.NewPtr(p.Sort).OrZero())),
+		Scope: listing_manager.Scope(opt.NewPtr(p.Scope).Or(openapi.ListingListParamsScopeAll)),
 		Query: opt.NewPtr(p.Q),
 	}
 
@@ -284,6 +284,9 @@ func serialiseListing(v *listing_manager.View) openapi.Listing {
 		HasOffered:  v.HasOffered,
 		IsFavourite: v.IsFavourite,
 		OfferCount:  v.OfferCount.Ptr(),
+		MyOffer: opt.Map(v.MyOffer, func(o *listing.Offer) openapi.ListingOffer {
+			return serialiseListingOffer(o, opt.NewEmpty[string]())
+		}).Ptr(),
 	}
 }
 

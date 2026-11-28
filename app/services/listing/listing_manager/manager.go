@@ -72,6 +72,7 @@ type View struct {
 	HasOffered  bool
 	IsFavourite bool
 	OfferCount  opt.Optional[int]
+	MyOffer     opt.Optional[*listing.Offer]
 }
 
 type Partial struct {
@@ -473,15 +474,18 @@ func (m *Manager) Contact(ctx context.Context, key listing.QueryKey) (*Contact, 
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	if l.Owner.ID != acc.ID {
-		_, ok, err := m.repo.GetOffer(ctx, l.ID, acc.ID)
-		if err != nil {
-			return nil, fault.Wrap(err, fctx.With(ctx))
-		}
-		if !ok {
-			return nil, fault.Wrap(ErrNoOffer, fctx.With(ctx),
-				fmsg.WithDesc("no offer", "Mach zuerst ein Angebot, um die Telefonnummer zu sehen."))
-		}
+	if l.Owner.ID == acc.ID {
+		return nil, fault.Wrap(ErrOwnListing, fctx.With(ctx),
+			fmsg.WithDesc("own listing", "Du kannst dich nicht selbst kontaktieren."))
+	}
+
+	_, ok, err := m.repo.GetOffer(ctx, l.ID, acc.ID)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+	if !ok {
+		return nil, fault.Wrap(ErrNoOffer, fctx.With(ctx),
+			fmsg.WithDesc("no offer", "Mach zuerst ein Angebot, um die Telefonnummer zu sehen."))
 	}
 
 	phone, err := m.phones.Get(ctx, l.Owner.ID)
@@ -527,7 +531,7 @@ func (m *Manager) Offers(ctx context.Context, key listing.QueryKey) ([]*OfferWit
 
 	return dt.Map(offers, func(o *listing.Offer) *OfferWithPhone {
 		p, ok := phones[o.Buyer.ID]
-		return &OfferWithPhone{Offer: o, Phone: opt.NewSafe(p, ok)}
+		return &OfferWithPhone{Offer: o, Phone: opt.NewSafe(p, ok && o.Buyer.ID != acc.ID)}
 	}), nil
 }
 
@@ -553,7 +557,17 @@ func (m *Manager) annotate(ctx context.Context, acc *account.AccountWithEdges, l
 	if err != nil {
 		return nil, err
 	}
-	return views[0], nil
+	v := views[0]
+
+	if v.HasOffered {
+		offer, ok, err := m.repo.GetOffer(ctx, l.ID, acc.ID)
+		if err != nil {
+			return nil, fault.Wrap(err, fctx.With(ctx))
+		}
+		v.MyOffer = opt.NewSafe(offer, ok)
+	}
+
+	return v, nil
 }
 
 func (m *Manager) annotateMany(ctx context.Context, acc *account.AccountWithEdges, ls []*listing.Listing) ([]*View, error) {

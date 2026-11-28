@@ -14,6 +14,7 @@ import type { ListingCategory } from "./listingCategory";
 import type { ListingCondition } from "./listingCondition";
 import type { ListingDescription } from "./listingDescription";
 import type { ListingLocation } from "./listingLocation";
+import type { ListingOffer } from "./listingOffer";
 import type { ListingPrice } from "./listingPrice";
 import type { ListingPriceType } from "./listingPriceType";
 import type { ListingStatus } from "./listingStatus";
@@ -42,6 +43,8 @@ and view offers of this listing, either as owner or via MANAGE_LISTINGS.
   /** Whether the authenticated account owns this listing. */
   is_own: boolean;
   location?: ListingLocation;
+  /** The authenticated account's own offer, if any. */
+  my_offer?: ListingOffer;
   /** Number of offers, only present for the owner. */
   offer_count?: number;
   owner: ProfileReference;

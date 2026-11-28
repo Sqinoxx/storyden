@@ -15086,6 +15086,9 @@ components:
         offer_count:
           type: integer
           description: Number of offers, only present for the owner.
+        my_offer:
+          $ref: "#/components/schemas/ListingOffer"
+          description: The authenticated account's own offer, if any.
 
     ListingList:
       type: array

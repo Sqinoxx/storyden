@@ -46,9 +46,17 @@ export function ListingOfferPanel({ listing, onOffered }: Props) {
     swr: { enabled: listing.has_offered },
   });
 
+  const savedOffer = listing.my_offer;
+  const savedValues: Form = {
+    amount: centsToEuros(savedOffer?.amount ?? listing.price),
+    message: savedOffer?.message ?? "",
+  };
+
   const form = useForm<Form>({
     resolver: zodResolver(FormSchema),
-    defaultValues: { amount: centsToEuros(listing.price), message: "" },
+    defaultValues: savedValues,
+    values: savedValues,
+    resetOptions: { keepDirtyValues: true },
   });
 
   const unavailable =
@@ -69,19 +77,19 @@ export function ListingOfferPanel({ listing, onOffered }: Props) {
       },
     );
     if (offer) {
+      form.reset(data);
       await onOffered();
       await contact.mutate();
     }
   });
 
-  const lastAmount = form.watch("amount");
   const whatsappMessage = t.marketplace.contact.whatsappMessage
     .replace("{title}", listing.title)
-    .replace("{amount}", formatCents(eurosToCents(Number(lastAmount) || 0)));
+    .replace("{amount}", formatCents(savedOffer?.amount ?? 0));
 
   return (
     <LStack gap="4" w="full">
-      {listing.has_offered && contact.data && (
+      {listing.has_offered && savedOffer && contact.data && (
         <CardBox
           w="full"
           bg="bg.success"

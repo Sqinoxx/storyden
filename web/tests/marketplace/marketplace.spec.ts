@@ -144,6 +144,17 @@ test.describe("Flea market", () => {
     );
     await expect(page.getByTestId("contact-phone")).toHaveText("+496641112233");
 
+    await page.reload();
+    await expect(page.locator('input[name="amount"]')).toHaveValue("40");
+    await expect(page.locator('input[name="message"]')).toHaveValue(
+      "Abholung am Freitag?",
+    );
+    await expect(whatsapp).toBeVisible({ timeout: 10000 });
+    const href = decodeURIComponent(
+      (await whatsapp.getAttribute("href")) ?? "",
+    );
+    expect(href).toMatch(/€\s40\b/);
+
     page = sellerPage;
     await page.goto(listingURL);
     await clearOverlays(page);

@@ -1,6 +1,5 @@
 "use client";
 
-import { NotificationsMenu } from "@/components/notifications/NotificationsMenu";
 import { CommandDock } from "@/components/site/CommandDock/CommandDock";
 import { ButtonProps } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -56,13 +55,13 @@ export function MobileCommandBar({ canRegister }: Props) {
                 open={isAccountMenuOpen}
                 onOpenChange={handleAccountMenuOpenChange}
                 closeOnThemeChange
+                showNotifications
               />
             ) : (
               <SiteIcon borderRadius="md" w="8" h="8" />
             )}
             <HomeAnchor hideLabel size="sm" />
             {account ? <ComposeAnchor hideLabel size="sm" /> : <LoginAnchor />}
-            {account && <NotificationsMenu status="unread" size="sm" />}
             <SearchAnchor hideLabel size="sm" />
             <CloseAction onClick={onClose} size="sm" />
           </>
@@ -75,13 +74,13 @@ export function MobileCommandBar({ canRegister }: Props) {
                 open={isAccountMenuOpen}
                 onOpenChange={handleAccountMenuOpenChange}
                 closeOnThemeChange
+                showNotifications
               />
             ) : (
               <SiteIcon borderRadius="md" w="8" h="8" />
             )}
             <HomeAnchor hideLabel size="sm" />
             {account ? <ComposeAnchor hideLabel size="sm" /> : <LoginAnchor />}
-            {account && <NotificationsMenu status="unread" size="sm" />}
             <SearchAnchor hideLabel size="sm" />
             {account && <ExpandTrigger onClick={onExpand} />}
           </>

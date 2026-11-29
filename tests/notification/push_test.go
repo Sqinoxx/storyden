@@ -112,8 +112,8 @@ func TestPushNotifications(t *testing.T) {
 				managerCtx, manager := e2e.WithAccount(root, aw, seed.Account_005_Þórr)
 				managerSession := sh.WithSession(managerCtx)
 
-				sellerDevice := "https://push.example/seller-" + uuid.NewString()
-				managerDevice := "https://push.example/manager-" + uuid.NewString()
+				sellerDevice := "https://fcm.googleapis.com/fcm/send/seller-" + uuid.NewString()
+				managerDevice := "https://fcm.googleapis.com/fcm/send/manager-" + uuid.NewString()
 
 				tests.AssertRequest(cl.AdminSettingsUpdateWithResponse(root, openapi.AdminSettingsUpdateJSONRequestBody{
 					Services: &openapi.AdminSettingsServiceProps{
@@ -231,6 +231,9 @@ func TestPushNotifications(t *testing.T) {
 					r.Equal("p256dh-"+sellerDevice, d.Target.P256dh)
 					r.NotEmpty(d.Keys.PublicKey)
 					r.NotEmpty(d.Keys.PrivateKey)
+					r.Contains(body, `"tag":"listing_offer_received:`+listing.Id+`"`)
+					r.Len(d.Topic, 32)
+					r.Regexp(`^[A-Za-z0-9_-]+$`, d.Topic)
 				})
 
 				t.Run("disabled_event_skips_push_but_keeps_in_app", func(t *testing.T) {
@@ -311,8 +314,44 @@ func TestPushNotifications(t *testing.T) {
 
 				t.Run("subscribe_rejects_incomplete_keys", func(t *testing.T) {
 					tests.AssertRequest(cl.NotificationPushSubscribeWithResponse(root, openapi.PushSubscriptionInitialProps{
-						Endpoint: "https://push.example/broken",
+						Endpoint: "https://fcm.googleapis.com/fcm/send/broken",
 					}, sellerSession))(t, http.StatusBadRequest)
+				})
+
+				t.Run("subscribe_rejects_non_push_service_endpoints", func(t *testing.T) {
+					for _, endpoint := range []string{
+						"http://fcm.googleapis.com/fcm/send/plain",
+						"https://127.0.0.1/internal",
+						"https://localhost:8000/api/admin",
+						"https://fcm.googleapis.com.attacker.example/x",
+					} {
+						tests.AssertRequest(cl.NotificationPushSubscribeWithResponse(root, subscribeBody(endpoint), buyerSession))(t, http.StatusBadRequest)
+					}
+				})
+
+				t.Run("device_count_is_capped", func(t *testing.T) {
+					r := require.New(t)
+
+					capCtx, capAcc := e2e.WithAccount(root, aw, seed.Account_006_Freyja)
+					capSession := sh.WithSession(capCtx)
+
+					var newest string
+					for i := 0; i < push.MaxDevicesPerAccount+3; i++ {
+						newest = "https://fcm.googleapis.com/fcm/send/cap-" + uuid.NewString()
+						tests.AssertRequest(cl.NotificationPushSubscribeWithResponse(root, subscribeBody(newest), capSession))(t, http.StatusOK)
+					}
+
+					list, err := subs.ListByAccount(root, capAcc.ID)
+					r.NoError(err)
+					r.Len(list, push.MaxDevicesPerAccount)
+
+					found := false
+					for _, s := range list {
+						if s.Endpoint == newest {
+							found = true
+						}
+					}
+					r.True(found)
 				})
 
 				t.Run("gone_subscription_is_removed", func(t *testing.T) {

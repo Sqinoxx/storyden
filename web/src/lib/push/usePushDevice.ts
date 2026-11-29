@@ -39,13 +39,16 @@ export function usePushDevice() {
     void refresh();
   }, [refresh]);
 
+  const accountID = session?.id;
+
   const enable = useCallback(async () => {
+    if (!accountID) return "unsupported" as const;
     try {
-      return await enablePush();
+      return await enablePush(accountID);
     } finally {
       await refresh();
     }
-  }, [refresh]);
+  }, [accountID, refresh]);
 
   const disable = useCallback(async () => {
     try {

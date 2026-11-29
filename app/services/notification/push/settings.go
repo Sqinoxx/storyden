@@ -15,6 +15,8 @@ import (
 	"github.com/Southclaws/storyden/app/resources/account/push_subscription"
 )
 
+const MaxDevicesPerAccount = 10
+
 var ErrNotPermitted = fault.New("not permitted to receive this notification")
 
 type Preference struct {
@@ -126,13 +128,25 @@ func (s *Settings) Update(ctx context.Context, accountID account.AccountID, chan
 }
 
 func (s *Settings) Subscribe(ctx context.Context, accountID account.AccountID, endpoint, p256dh, auth, userAgent string) error {
-	if endpoint == "" || p256dh == "" || auth == "" {
+	if endpoint == "" || p256dh == "" || auth == "" || len(p256dh) > maxKeyLength || len(auth) > maxKeyLength {
 		return fault.New("incomplete push subscription", fctx.With(ctx), ftag.With(ftag.InvalidArgument))
+	}
+
+	if !ValidEndpoint(endpoint) {
+		return fault.New("unsupported push service",
+			fctx.With(ctx),
+			ftag.With(ftag.InvalidArgument),
+			fmsg.WithDesc("unsupported push service", "Dieser Push-Dienst wird nicht unterstützt."))
 	}
 
 	if _, err := s.subs.Upsert(ctx, accountID, endpoint, p256dh, auth, userAgent); err != nil {
 		return fault.Wrap(err, fctx.With(ctx))
 	}
+
+	if err := s.subs.Prune(ctx, accountID, MaxDevicesPerAccount); err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
 	return nil
 }
 

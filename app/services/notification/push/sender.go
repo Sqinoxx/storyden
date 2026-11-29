@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/Southclaws/fault"
 	"github.com/Southclaws/fault/fctx"
@@ -16,6 +17,8 @@ import (
 	"github.com/Southclaws/storyden/app/resources/account/notification/push_pref"
 	"github.com/Southclaws/storyden/app/resources/account/push_subscription"
 )
+
+const deliveryTimeout = 10 * time.Second
 
 type Sender struct {
 	logger         *slog.Logger
@@ -62,7 +65,7 @@ func (s *Sender) Dispatch(ctx context.Context, targetID account.AccountID, ref *
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 
-	if !entry.Permitted(acc.Roles.Permissions()) {
+	if acc.IsSuspended() || !entry.Permitted(acc.Roles.Permissions()) {
 		return nil
 	}
 
@@ -92,7 +95,10 @@ func (s *Sender) Dispatch(ctx context.Context, targetID account.AccountID, ref *
 		return nil
 	}
 
-	payload, err := json.Marshal(BuildMessage(n))
+	msg := BuildMessage(n)
+	topic := TopicFor(msg.Tag)
+
+	payload, err := json.Marshal(msg)
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx))
 	}
@@ -103,13 +109,15 @@ func (s *Sender) Dispatch(ctx context.Context, targetID account.AccountID, ref *
 	}
 
 	for _, sub := range subs {
-		status, err := s.transport.Send(ctx, Delivery{
+		sendCtx, cancel := context.WithTimeout(ctx, deliveryTimeout)
+		status, err := s.transport.Send(sendCtx, Delivery{
 			Target:  Target{Endpoint: sub.Endpoint, P256dh: sub.P256dh, Auth: sub.Auth},
 			Payload: payload,
-			Topic:   ref.Event.String(),
+			Topic:   topic,
 			Keys:    keys,
 			Subject: s.keys.Subject(),
 		})
+		cancel()
 		if err != nil {
 			s.logger.Warn("failed to deliver push notification",
 				slog.String("subscription_id", sub.ID.String()),

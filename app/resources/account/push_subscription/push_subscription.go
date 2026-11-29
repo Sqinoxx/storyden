@@ -108,6 +108,31 @@ func (r *Repository) ListByAccount(ctx context.Context, accountID account.Accoun
 	return out, nil
 }
 
+func (r *Repository) Prune(ctx context.Context, accountID account.AccountID, keep int) error {
+	stale, err := r.db.PushSubscription.Query().
+		Where(ent_push.AccountID(xid.ID(accountID))).
+		Order(ent.Desc(ent_push.FieldUpdatedAt), ent.Desc(ent_push.FieldID)).
+		Offset(keep).
+		Limit(1000).
+		IDs(ctx)
+	if err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if len(stale) == 0 {
+		return nil
+	}
+
+	_, err = r.db.PushSubscription.Delete().
+		Where(ent_push.IDIn(stale...)).
+		Exec(ctx)
+	if err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return nil
+}
+
 func (r *Repository) Touch(ctx context.Context, id xid.ID) error {
 	err := r.db.PushSubscription.UpdateOneID(id).SetLastUsedAt(time.Now()).Exec(ctx)
 	if err != nil && !ent.IsNotFound(err) {

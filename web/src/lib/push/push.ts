@@ -8,6 +8,25 @@ export type PushSupport = "supported" | "needs_install" | "unsupported";
 
 export const SERVICE_WORKER_URL = "/sw.js";
 
+const OWNER_KEY = "storyden:push-owner";
+
+function readOwner() {
+  try {
+    return window.localStorage.getItem(OWNER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeOwner(accountID: string | null) {
+  try {
+    if (accountID) window.localStorage.setItem(OWNER_KEY, accountID);
+    else window.localStorage.removeItem(OWNER_KEY);
+  } catch {
+    return;
+  }
+}
+
 function isIOS() {
   if (typeof navigator === "undefined") return false;
   const ua = navigator.userAgent;
@@ -94,7 +113,7 @@ async function sendToServer(sub: PushSubscription) {
 
 export type EnableResult = "enabled" | "denied" | "unsupported" | "disabled";
 
-export async function enablePush(): Promise<EnableResult> {
+export async function enablePush(accountID: string): Promise<EnableResult> {
   if (getPushSupport() !== "supported") return "unsupported";
 
   const config = await notificationPushConfigGet();
@@ -124,22 +143,43 @@ export async function enablePush(): Promise<EnableResult> {
   }
 
   await sendToServer(sub);
+  writeOwner(accountID);
 
   return "enabled";
 }
 
 export async function disablePush() {
   const sub = await getCurrentSubscription();
+  writeOwner(null);
   if (!sub) return;
 
   const endpoint = sub.endpoint;
-  await sub.unsubscribe();
-  await notificationPushUnsubscribe({ endpoint });
+  try {
+    await notificationPushUnsubscribe({ endpoint });
+  } finally {
+    await sub.unsubscribe();
+  }
 }
 
-export async function resyncPush() {
+export async function disablePushBeforeLogout(timeoutMs = 2000) {
+  await Promise.race([
+    disablePush().catch(() => undefined),
+    new Promise((resolve) => setTimeout(resolve, timeoutMs)),
+  ]);
+}
+
+export async function resyncPush(accountID: string) {
   if (getPermission() !== "granted") return;
   const sub = await getCurrentSubscription();
   if (!sub) return;
+
+  const owner = readOwner();
+  if (owner && owner !== accountID) {
+    writeOwner(null);
+    await sub.unsubscribe();
+    return;
+  }
+
   await sendToServer(sub);
+  writeOwner(accountID);
 }

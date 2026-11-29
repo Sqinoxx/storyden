@@ -21,6 +21,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(title, {
       body: data.body || "",
       tag: data.tag,
+      renotify: Boolean(data.tag),
       icon: "/icon-192x192.png",
       badge: "/icon-192x192.png",
       data: { url },
@@ -41,12 +42,13 @@ self.addEventListener("notificationclick", (event) => {
       .matchAll({ type: "window", includeUncontrolled: true })
       .then((windows) => {
         for (const client of windows) {
-          if (new URL(client.url).origin === self.location.origin) {
-            return client
-              .focus()
-              .then((c) => c.navigate(target))
-              .catch(() => self.clients.openWindow(target));
-          }
+          if (new URL(client.url).origin !== self.location.origin) continue;
+          if (client.url === target) return client.focus();
+          if (!("navigate" in client)) continue;
+          return client
+            .focus()
+            .then((c) => c.navigate(target))
+            .catch(() => self.clients.openWindow(target));
         }
         return self.clients.openWindow(target);
       }),

@@ -3,6 +3,8 @@ package push
 import (
 	"context"
 	"io"
+	"net/http"
+	"time"
 
 	webpush "github.com/SherClockHolmes/webpush-go"
 	"github.com/Southclaws/fault"
@@ -27,13 +29,22 @@ type Transport interface {
 	Send(ctx context.Context, d Delivery) (status int, err error)
 }
 
-type WebPushTransport struct{}
-
-func NewTransport() Transport {
-	return &WebPushTransport{}
+type WebPushTransport struct {
+	client *http.Client
 }
 
-func (WebPushTransport) Send(ctx context.Context, d Delivery) (int, error) {
+func NewTransport() Transport {
+	return &WebPushTransport{
+		client: &http.Client{
+			Timeout: 15 * time.Second,
+			CheckRedirect: func(*http.Request, []*http.Request) error {
+				return http.ErrUseLastResponse
+			},
+		},
+	}
+}
+
+func (t *WebPushTransport) Send(ctx context.Context, d Delivery) (int, error) {
 	resp, err := webpush.SendNotificationWithContext(ctx, d.Payload, &webpush.Subscription{
 		Endpoint: d.Target.Endpoint,
 		Keys: webpush.Keys{
@@ -41,6 +52,7 @@ func (WebPushTransport) Send(ctx context.Context, d Delivery) (int, error) {
 			Auth:   d.Target.Auth,
 		},
 	}, &webpush.Options{
+		HTTPClient:      t.client,
 		Subscriber:      d.Subject,
 		Topic:           d.Topic,
 		TTL:             60 * 60 * 24,

@@ -1,6 +1,8 @@
 package push
 
 import (
+	"crypto/sha256"
+	"encoding/base64"
 	"unicode"
 	"unicode/utf8"
 
@@ -64,8 +66,20 @@ func BuildMessage(n *notification.Notification) Message {
 		Title: c.title,
 		Body:  body,
 		URL:   urlFor(n),
-		Tag:   n.Event.String(),
+		Tag:   tagFor(n),
 	}
+}
+
+func tagFor(n *notification.Notification) string {
+	if id := itemID(n); id != "" {
+		return n.Event.String() + ":" + id
+	}
+	return n.Event.String()
+}
+
+func TopicFor(tag string) string {
+	sum := sha256.Sum256([]byte(tag))
+	return base64.RawURLEncoding.EncodeToString(sum[:24])
 }
 
 func capitalise(s string) string {

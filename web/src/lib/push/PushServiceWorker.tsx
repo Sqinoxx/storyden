@@ -14,7 +14,7 @@ export function PushServiceWorker() {
     if (getPushSupport() !== "supported") return;
 
     registerServiceWorker()
-      .then(() => (accountID ? resyncPush() : undefined))
+      .then(() => (accountID ? resyncPush(accountID) : undefined))
       .catch(() => undefined);
   }, [accountID]);
 

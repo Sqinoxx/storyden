@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { useSession } from "@/auth";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/lib/i18n";
 import { enablePush, getPushSupport } from "@/lib/push/push";
@@ -17,13 +18,18 @@ type Props = {
 
 export function PushPromptContent({ reason, onDone }: Props) {
   const t = useTranslation();
+  const session = useSession();
   const [busy, setBusy] = useState(false);
   const needsInstall = getPushSupport() === "needs_install";
 
   async function handleEnable() {
+    if (!session) {
+      onDone();
+      return;
+    }
     setBusy(true);
     try {
-      const result = await enablePush();
+      const result = await enablePush(session.id);
       if (result === "enabled") {
         toast.success(t.push.enabledToast);
       } else if (result === "denied") {

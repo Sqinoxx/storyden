@@ -172,6 +172,11 @@ type OperationPermissions interface {
 	NotificationList() (bool, *rbac.Permission)
 	NotificationUpdateMany() (bool, *rbac.Permission)
 	NotificationUpdate() (bool, *rbac.Permission)
+	NotificationPushConfigGet() (bool, *rbac.Permission)
+	NotificationPushSubscribe() (bool, *rbac.Permission)
+	NotificationPushUnsubscribe() (bool, *rbac.Permission)
+	NotificationPreferencesGet() (bool, *rbac.Permission)
+	NotificationPreferencesUpdate() (bool, *rbac.Permission)
 	ReportCreate() (bool, *rbac.Permission)
 	ReportList() (bool, *rbac.Permission)
 	ReportUpdate() (bool, *rbac.Permission)
@@ -654,6 +659,16 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.NotificationUpdateMany()
 	case "NotificationUpdate":
 		return optable.NotificationUpdate()
+	case "NotificationPushConfigGet":
+		return optable.NotificationPushConfigGet()
+	case "NotificationPushSubscribe":
+		return optable.NotificationPushSubscribe()
+	case "NotificationPushUnsubscribe":
+		return optable.NotificationPushUnsubscribe()
+	case "NotificationPreferencesGet":
+		return optable.NotificationPreferencesGet()
+	case "NotificationPreferencesUpdate":
+		return optable.NotificationPreferencesUpdate()
 	case "ReportCreate":
 		return optable.ReportCreate()
 	case "ReportList":

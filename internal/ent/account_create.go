@@ -44,6 +44,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/plugin"
 	"github.com/Southclaws/storyden/internal/ent/post"
 	"github.com/Southclaws/storyden/internal/ent/postread"
+	"github.com/Southclaws/storyden/internal/ent/pushsubscription"
 	"github.com/Southclaws/storyden/internal/ent/react"
 	"github.com/Southclaws/storyden/internal/ent/report"
 	"github.com/Southclaws/storyden/internal/ent/robot"
@@ -218,6 +219,12 @@ func (_c *AccountCreate) SetMetadata(v map[string]interface{}) *AccountCreate {
 	return _c
 }
 
+// SetPushPreferences sets the "push_preferences" field.
+func (_c *AccountCreate) SetPushPreferences(v map[string]bool) *AccountCreate {
+	_c.mutation.SetPushPreferences(v)
+	return _c
+}
+
 // SetPhone sets the "phone" field.
 func (_c *AccountCreate) SetPhone(v string) *AccountCreate {
 	_c.mutation.SetPhone(v)
@@ -273,6 +280,21 @@ func (_c *AccountCreate) AddSessions(v ...*Session) *AccountCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddSessionIDs(ids...)
+}
+
+// AddPushSubscriptionIDs adds the "push_subscriptions" edge to the PushSubscription entity by IDs.
+func (_c *AccountCreate) AddPushSubscriptionIDs(ids ...xid.ID) *AccountCreate {
+	_c.mutation.AddPushSubscriptionIDs(ids...)
+	return _c
+}
+
+// AddPushSubscriptions adds the "push_subscriptions" edges to the PushSubscription entity.
+func (_c *AccountCreate) AddPushSubscriptions(v ...*PushSubscription) *AccountCreate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddPushSubscriptionIDs(ids...)
 }
 
 // AddPluginIDs adds the "plugins" edge to the Plugin entity by IDs.
@@ -1197,6 +1219,10 @@ func (_c *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 		_spec.SetField(account.FieldMetadata, field.TypeJSON, value)
 		_node.Metadata = value
 	}
+	if value, ok := _c.mutation.PushPreferences(); ok {
+		_spec.SetField(account.FieldPushPreferences, field.TypeJSON, value)
+		_node.PushPreferences = value
+	}
 	if value, ok := _c.mutation.Phone(); ok {
 		_spec.SetField(account.FieldPhone, field.TypeString, value)
 		_node.Phone = &value
@@ -1210,6 +1236,22 @@ func (_c *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(session.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.PushSubscriptionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.PushSubscriptionsTable,
+			Columns: []string{account.PushSubscriptionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pushsubscription.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -2241,6 +2283,24 @@ func (u *AccountUpsert) ClearMetadata() *AccountUpsert {
 	return u
 }
 
+// SetPushPreferences sets the "push_preferences" field.
+func (u *AccountUpsert) SetPushPreferences(v map[string]bool) *AccountUpsert {
+	u.Set(account.FieldPushPreferences, v)
+	return u
+}
+
+// UpdatePushPreferences sets the "push_preferences" field to the value that was provided on create.
+func (u *AccountUpsert) UpdatePushPreferences() *AccountUpsert {
+	u.SetExcluded(account.FieldPushPreferences)
+	return u
+}
+
+// ClearPushPreferences clears the value of the "push_preferences" field.
+func (u *AccountUpsert) ClearPushPreferences() *AccountUpsert {
+	u.SetNull(account.FieldPushPreferences)
+	return u
+}
+
 // SetPhone sets the "phone" field.
 func (u *AccountUpsert) SetPhone(v string) *AccountUpsert {
 	u.Set(account.FieldPhone, v)
@@ -2535,6 +2595,27 @@ func (u *AccountUpsertOne) UpdateMetadata() *AccountUpsertOne {
 func (u *AccountUpsertOne) ClearMetadata() *AccountUpsertOne {
 	return u.Update(func(s *AccountUpsert) {
 		s.ClearMetadata()
+	})
+}
+
+// SetPushPreferences sets the "push_preferences" field.
+func (u *AccountUpsertOne) SetPushPreferences(v map[string]bool) *AccountUpsertOne {
+	return u.Update(func(s *AccountUpsert) {
+		s.SetPushPreferences(v)
+	})
+}
+
+// UpdatePushPreferences sets the "push_preferences" field to the value that was provided on create.
+func (u *AccountUpsertOne) UpdatePushPreferences() *AccountUpsertOne {
+	return u.Update(func(s *AccountUpsert) {
+		s.UpdatePushPreferences()
+	})
+}
+
+// ClearPushPreferences clears the value of the "push_preferences" field.
+func (u *AccountUpsertOne) ClearPushPreferences() *AccountUpsertOne {
+	return u.Update(func(s *AccountUpsert) {
+		s.ClearPushPreferences()
 	})
 }
 
@@ -3005,6 +3086,27 @@ func (u *AccountUpsertBulk) UpdateMetadata() *AccountUpsertBulk {
 func (u *AccountUpsertBulk) ClearMetadata() *AccountUpsertBulk {
 	return u.Update(func(s *AccountUpsert) {
 		s.ClearMetadata()
+	})
+}
+
+// SetPushPreferences sets the "push_preferences" field.
+func (u *AccountUpsertBulk) SetPushPreferences(v map[string]bool) *AccountUpsertBulk {
+	return u.Update(func(s *AccountUpsert) {
+		s.SetPushPreferences(v)
+	})
+}
+
+// UpdatePushPreferences sets the "push_preferences" field to the value that was provided on create.
+func (u *AccountUpsertBulk) UpdatePushPreferences() *AccountUpsertBulk {
+	return u.Update(func(s *AccountUpsert) {
+		s.UpdatePushPreferences()
+	})
+}
+
+// ClearPushPreferences clears the value of the "push_preferences" field.
+func (u *AccountUpsertBulk) ClearPushPreferences() *AccountUpsertBulk {
+	return u.Update(func(s *AccountUpsert) {
+		s.ClearPushPreferences()
 	})
 }
 

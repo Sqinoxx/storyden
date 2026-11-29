@@ -8,8 +8,14 @@ The Storyden API does not adhere to semantic versioning but instead applies a ro
  * OpenAPI spec version: v1.26.13-post
  */
 import type {
+  NoContentResponse,
   NotificationListOKResponse,
   NotificationListParams,
+  NotificationPreferencesOKResponse,
+  NotificationPreferencesUpdateBody,
+  NotificationPushConfigGetOKResponse,
+  NotificationPushSubscribeBody,
+  NotificationPushUnsubscribeBody,
   NotificationUpdateBody,
   NotificationUpdateManyBody,
   NotificationUpdateManyOKResponse,
@@ -107,6 +113,143 @@ export const notificationUpdate = async (
       method: "PATCH",
       headers: { "Content-Type": "application/json", ...options?.headers },
       body: JSON.stringify(notificationUpdateBody),
+    },
+  );
+};
+
+/**
+ * Retrieve the Web Push configuration, including the VAPID public key
+that browsers need to create a push subscription.
+
+ */
+export type notificationPushConfigGetResponse = {
+  data: NotificationPushConfigGetOKResponse;
+  status: number;
+};
+
+export const getNotificationPushConfigGetUrl = () => {
+  return `/notifications/push/config`;
+};
+
+export const notificationPushConfigGet = async (
+  options?: RequestInit,
+): Promise<notificationPushConfigGetResponse> => {
+  return fetcher<Promise<notificationPushConfigGetResponse>>(
+    getNotificationPushConfigGetUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Register this browser or device for push notifications. Calling this
+again with the same endpoint updates the existing registration.
+
+ */
+export type notificationPushSubscribeResponse = {
+  data: NoContentResponse;
+  status: number;
+};
+
+export const getNotificationPushSubscribeUrl = () => {
+  return `/notifications/push/subscriptions`;
+};
+
+export const notificationPushSubscribe = async (
+  notificationPushSubscribeBody: NotificationPushSubscribeBody,
+  options?: RequestInit,
+): Promise<notificationPushSubscribeResponse> => {
+  return fetcher<Promise<notificationPushSubscribeResponse>>(
+    getNotificationPushSubscribeUrl(),
+    {
+      ...options,
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(notificationPushSubscribeBody),
+    },
+  );
+};
+
+/**
+ * Remove a push registration of this account.
+ */
+export type notificationPushUnsubscribeResponse = {
+  data: NoContentResponse;
+  status: number;
+};
+
+export const getNotificationPushUnsubscribeUrl = () => {
+  return `/notifications/push/subscriptions`;
+};
+
+export const notificationPushUnsubscribe = async (
+  notificationPushUnsubscribeBody: NotificationPushUnsubscribeBody,
+  options?: RequestInit,
+): Promise<notificationPushUnsubscribeResponse> => {
+  return fetcher<Promise<notificationPushUnsubscribeResponse>>(
+    getNotificationPushUnsubscribeUrl(),
+    {
+      ...options,
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(notificationPushUnsubscribeBody),
+    },
+  );
+};
+
+/**
+ * List the push notification preferences of the current account. Only
+events the account is permitted to receive are included.
+
+ */
+export type notificationPreferencesGetResponse = {
+  data: NotificationPreferencesOKResponse;
+  status: number;
+};
+
+export const getNotificationPreferencesGetUrl = () => {
+  return `/notifications/preferences`;
+};
+
+export const notificationPreferencesGet = async (
+  options?: RequestInit,
+): Promise<notificationPreferencesGetResponse> => {
+  return fetcher<Promise<notificationPreferencesGetResponse>>(
+    getNotificationPreferencesGetUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Change which events are delivered as push notifications. Events the
+account is not permitted to receive are rejected.
+
+ */
+export type notificationPreferencesUpdateResponse = {
+  data: NotificationPreferencesOKResponse;
+  status: number;
+};
+
+export const getNotificationPreferencesUpdateUrl = () => {
+  return `/notifications/preferences`;
+};
+
+export const notificationPreferencesUpdate = async (
+  notificationPreferencesUpdateBody: NotificationPreferencesUpdateBody,
+  options?: RequestInit,
+): Promise<notificationPreferencesUpdateResponse> => {
+  return fetcher<Promise<notificationPreferencesUpdateResponse>>(
+    getNotificationPreferencesUpdateUrl(),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(notificationPreferencesUpdateBody),
     },
   );
 };

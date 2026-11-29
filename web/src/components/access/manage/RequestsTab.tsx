@@ -18,6 +18,7 @@ import { useAccessRevalidate } from "@/lib/access/useAccessRevalidate";
 import { useTranslation } from "@/lib/i18n";
 import { LStack, styled } from "@/styled-system/jsx";
 
+import { AccessRequestPushHint } from "./AccessRequestPushHint";
 import { BulkBar, announceBulk, useGrantSelection } from "./BulkBar";
 import { ConfirmButton } from "./ConfirmButton";
 import { GrantDialog, GrantTarget } from "./GrantDialog";
@@ -83,6 +84,7 @@ export function RequestsTab({ passes }: { passes: AccessPass[] }) {
 
   return (
     <LStack gap="3" w="full">
+      <AccessRequestPushHint />
       {data.grants.length === 0 ? (
         <styled.p color="fg.muted">{m.noRequests}</styled.p>
       ) : (

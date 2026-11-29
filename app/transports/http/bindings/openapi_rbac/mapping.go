@@ -638,6 +638,26 @@ func (m *Mapping) NotificationUpdateMany() (bool, *rbac.Permission) {
 	return true, nil
 }
 
+func (m *Mapping) NotificationPushConfigGet() (bool, *rbac.Permission) {
+	return true, nil
+}
+
+func (m *Mapping) NotificationPushSubscribe() (bool, *rbac.Permission) {
+	return true, nil
+}
+
+func (m *Mapping) NotificationPushUnsubscribe() (bool, *rbac.Permission) {
+	return true, nil
+}
+
+func (m *Mapping) NotificationPreferencesGet() (bool, *rbac.Permission) {
+	return true, nil
+}
+
+func (m *Mapping) NotificationPreferencesUpdate() (bool, *rbac.Permission) {
+	return true, nil
+}
+
 func (m *Mapping) BugReportListOwn() (bool, *rbac.Permission) {
 	return true, nil
 }

@@ -15,10 +15,17 @@ import type { SWRMutationConfiguration } from "swr/mutation";
 import { fetcher } from "../client";
 import type {
   BadRequestResponse,
+  ForbiddenResponse,
   InternalServerErrorResponse,
+  NoContentResponse,
   NotFoundResponse,
   NotificationListOKResponse,
   NotificationListParams,
+  NotificationPreferencesOKResponse,
+  NotificationPreferencesUpdateBody,
+  NotificationPushConfigGetOKResponse,
+  NotificationPushSubscribeBody,
+  NotificationPushUnsubscribeBody,
   NotificationUpdateBody,
   NotificationUpdateManyBody,
   NotificationUpdateManyOKResponse,
@@ -202,6 +209,290 @@ export const useNotificationUpdate = <
   const swrKey =
     swrOptions?.swrKey ?? getNotificationUpdateMutationKey(notificationId);
   const swrFn = getNotificationUpdateMutationFetcher(notificationId);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Retrieve the Web Push configuration, including the VAPID public key
+that browsers need to create a push subscription.
+
+ */
+export const notificationPushConfigGet = () => {
+  return fetcher<NotificationPushConfigGetOKResponse>({
+    url: `/notifications/push/config`,
+    method: "GET",
+  });
+};
+
+export const getNotificationPushConfigGetKey = () =>
+  [`/notifications/push/config`] as const;
+
+export type NotificationPushConfigGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof notificationPushConfigGet>>
+>;
+export type NotificationPushConfigGetQueryError =
+  | UnauthorisedResponse
+  | InternalServerErrorResponse;
+
+export const useNotificationPushConfigGet = <
+  TError = UnauthorisedResponse | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof notificationPushConfigGet>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getNotificationPushConfigGetKey() : null));
+  const swrFn = () => notificationPushConfigGet();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Register this browser or device for push notifications. Calling this
+again with the same endpoint updates the existing registration.
+
+ */
+export const notificationPushSubscribe = (
+  notificationPushSubscribeBody: NotificationPushSubscribeBody,
+) => {
+  return fetcher<NoContentResponse>({
+    url: `/notifications/push/subscriptions`,
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    data: notificationPushSubscribeBody,
+  });
+};
+
+export const getNotificationPushSubscribeMutationFetcher = () => {
+  return (
+    _: Key,
+    { arg }: { arg: NotificationPushSubscribeBody },
+  ): Promise<NoContentResponse> => {
+    return notificationPushSubscribe(arg);
+  };
+};
+export const getNotificationPushSubscribeMutationKey = () =>
+  [`/notifications/push/subscriptions`] as const;
+
+export type NotificationPushSubscribeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof notificationPushSubscribe>>
+>;
+export type NotificationPushSubscribeMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | InternalServerErrorResponse;
+
+export const useNotificationPushSubscribe = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof notificationPushSubscribe>>,
+    TError,
+    Key,
+    NotificationPushSubscribeBody,
+    Awaited<ReturnType<typeof notificationPushSubscribe>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getNotificationPushSubscribeMutationKey();
+  const swrFn = getNotificationPushSubscribeMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Remove a push registration of this account.
+ */
+export const notificationPushUnsubscribe = (
+  notificationPushUnsubscribeBody: NotificationPushUnsubscribeBody,
+) => {
+  return fetcher<NoContentResponse>({
+    url: `/notifications/push/subscriptions`,
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    data: notificationPushUnsubscribeBody,
+  });
+};
+
+export const getNotificationPushUnsubscribeMutationFetcher = () => {
+  return (
+    _: Key,
+    { arg }: { arg: NotificationPushUnsubscribeBody },
+  ): Promise<NoContentResponse> => {
+    return notificationPushUnsubscribe(arg);
+  };
+};
+export const getNotificationPushUnsubscribeMutationKey = () =>
+  [`/notifications/push/subscriptions`] as const;
+
+export type NotificationPushUnsubscribeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof notificationPushUnsubscribe>>
+>;
+export type NotificationPushUnsubscribeMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | InternalServerErrorResponse;
+
+export const useNotificationPushUnsubscribe = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof notificationPushUnsubscribe>>,
+    TError,
+    Key,
+    NotificationPushUnsubscribeBody,
+    Awaited<ReturnType<typeof notificationPushUnsubscribe>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getNotificationPushUnsubscribeMutationKey();
+  const swrFn = getNotificationPushUnsubscribeMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * List the push notification preferences of the current account. Only
+events the account is permitted to receive are included.
+
+ */
+export const notificationPreferencesGet = () => {
+  return fetcher<NotificationPreferencesOKResponse>({
+    url: `/notifications/preferences`,
+    method: "GET",
+  });
+};
+
+export const getNotificationPreferencesGetKey = () =>
+  [`/notifications/preferences`] as const;
+
+export type NotificationPreferencesGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof notificationPreferencesGet>>
+>;
+export type NotificationPreferencesGetQueryError =
+  | UnauthorisedResponse
+  | InternalServerErrorResponse;
+
+export const useNotificationPreferencesGet = <
+  TError = UnauthorisedResponse | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof notificationPreferencesGet>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getNotificationPreferencesGetKey() : null));
+  const swrFn = () => notificationPreferencesGet();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Change which events are delivered as push notifications. Events the
+account is not permitted to receive are rejected.
+
+ */
+export const notificationPreferencesUpdate = (
+  notificationPreferencesUpdateBody: NotificationPreferencesUpdateBody,
+) => {
+  return fetcher<NotificationPreferencesOKResponse>({
+    url: `/notifications/preferences`,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    data: notificationPreferencesUpdateBody,
+  });
+};
+
+export const getNotificationPreferencesUpdateMutationFetcher = () => {
+  return (
+    _: Key,
+    { arg }: { arg: NotificationPreferencesUpdateBody },
+  ): Promise<NotificationPreferencesOKResponse> => {
+    return notificationPreferencesUpdate(arg);
+  };
+};
+export const getNotificationPreferencesUpdateMutationKey = () =>
+  [`/notifications/preferences`] as const;
+
+export type NotificationPreferencesUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof notificationPreferencesUpdate>>
+>;
+export type NotificationPreferencesUpdateMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useNotificationPreferencesUpdate = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof notificationPreferencesUpdate>>,
+    TError,
+    Key,
+    NotificationPreferencesUpdateBody,
+    Awaited<ReturnType<typeof notificationPreferencesUpdate>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getNotificationPreferencesUpdateMutationKey();
+  const swrFn = getNotificationPreferencesUpdateMutationFetcher();
 
   const query = useSWRMutation(swrKey, swrFn, swrOptions);
 

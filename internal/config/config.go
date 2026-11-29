@@ -205,6 +205,19 @@ type Config struct {
 	SentryDSN string `default:"" envconfig:"SENTRY_DSN"`
 
 	// -
+	// Push notifications
+	// -
+
+	// Set to `false` to disable Web Push notifications entirely.
+	PushNotificationsEnabled bool `default:"true" envconfig:"PUSH_NOTIFICATIONS_ENABLED"`
+	// Optional VAPID public key (URL-safe base64). Must be set together with `PUSH_VAPID_PRIVATE_KEY`. When unset, a key pair is generated and stored automatically.
+	PushVAPIDPublicKey string `envconfig:"PUSH_VAPID_PUBLIC_KEY"`
+	// Optional VAPID private key (URL-safe base64). Must be set together with `PUSH_VAPID_PUBLIC_KEY`.
+	PushVAPIDPrivateKey string `envconfig:"PUSH_VAPID_PRIVATE_KEY"`
+	// Contact for push services, either a `mailto:` address or an `https:` URL. Defaults to `PUBLIC_WEB_ADDRESS`.
+	PushVAPIDSubject string `envconfig:"PUSH_VAPID_SUBJECT"`
+
+	// -
 	// Email
 	// -
 

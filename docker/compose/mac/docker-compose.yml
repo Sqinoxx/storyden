@@ -1,0 +1,57 @@
+# Storyden lokal auf dem Mac (arm64), erreichbar unter http://localhost:8000.
+# Gleicher Aufbau wie auf dem Ubuntu-Server, nur ohne Caddy/HTTPS.
+# Datenbank und Uploads liegen in Docker-Volumes in der VM, also auf der
+# externen Platte. Anleitung: README.md in diesem Ordner.
+
+name: storyden-mac
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-storyden}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-storyden}
+      - POSTGRES_DB=${POSTGRES_DB:-storyden}
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-storyden} -d ${POSTGRES_DB:-storyden}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  storyden:
+    image: ${STORYDEN_IMAGE:-storyden-mac:latest}
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: ${STORYDEN_MEM_LIMIT:-1500m}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - storyden-data:/storyden/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - PUBLIC_WEB_ADDRESS=http://localhost:8000
+      - PUBLIC_API_ADDRESS=http://localhost:8000
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-storyden}:${POSTGRES_PASSWORD:-storyden}@postgres:5432/${POSTGRES_DB:-storyden}?sslmode=disable
+      - JWT_SECRET=${JWT_SECRET:-lokal-nur-zum-testen-nicht-produktiv-verwenden}
+      - EMAIL_PROVIDER=${EMAIL_PROVIDER:-}
+      - MAX_UPLOAD_SIZE_MB=${MAX_UPLOAD_SIZE_MB:-50}
+      - OCR_ENABLED=${OCR_ENABLED:-true}
+      - OCR_PROVIDER=${OCR_PROVIDER:-tesseract}
+      - OCR_LANGUAGES=${OCR_LANGUAGES:-deu,eng}
+      - OCR_BACKFILL_ENABLED=${OCR_BACKFILL_ENABLED:-false}
+      - RATE_LIMIT=${RATE_LIMIT:-100000}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - LOG_FORMAT=${LOG_FORMAT:-dev}
+
+volumes:
+  postgres-data:
+  storyden-data:

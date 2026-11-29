@@ -140,9 +140,20 @@ test.describe("Flea market", () => {
     await expect(whatsapp).toBeVisible({ timeout: 10000 });
     await expect(whatsapp).toHaveAttribute(
       "href",
-      /^https:\/\/wa\.me\/436641112233\?text=/,
+      /^https:\/\/wa\.me\/496641112233\?text=/,
     );
-    await expect(page.getByTestId("contact-phone")).toHaveText("+436641112233");
+    await expect(page.getByTestId("contact-phone")).toHaveText("+496641112233");
+
+    await page.reload();
+    await expect(page.locator('input[name="amount"]')).toHaveValue("40");
+    await expect(page.locator('input[name="message"]')).toHaveValue(
+      "Abholung am Freitag?",
+    );
+    await expect(whatsapp).toBeVisible({ timeout: 10000 });
+    const href = decodeURIComponent(
+      (await whatsapp.getAttribute("href")) ?? "",
+    );
+    expect(href).toMatch(/€\s40\b/);
 
     page = sellerPage;
     await page.goto(listingURL);
@@ -157,5 +168,36 @@ test.describe("Flea market", () => {
 
     await sellerContext.close();
     await buyerContext.close();
+  });
+
+  test("mobile layout", async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+    });
+    const page = await context.newPage();
+
+    await registerUser(page, unique("mobile"));
+    await page.goto("/flohmarkt");
+    await clearOverlays(page);
+
+    const conditionFilter = page.getByRole("combobox", { name: "Condition" });
+    await expect(conditionFilter).toBeHidden();
+    await page.getByRole("button", { name: "Filters" }).click();
+    await expect(conditionFilter).toBeVisible();
+
+    await page
+      .getByRole("button", { name: "Instrumente & Ausrüstung" })
+      .click();
+    await expect(page).toHaveURL(/category=instruments/);
+
+    const card = page.getByTestId("listing-card").first();
+    await expect(card).toBeVisible({ timeout: 10000 });
+    await card.getByRole("link").click();
+    await expect(page).toHaveURL(/\/flohmarkt\/[a-z0-9]+-/);
+
+    await page.getByRole("link", { name: "Make an offer" }).click();
+    await expect(page.locator("#offer")).toBeInViewport();
+
+    await context.close();
   });
 });

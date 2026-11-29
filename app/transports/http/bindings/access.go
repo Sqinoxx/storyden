@@ -12,18 +12,18 @@ import (
 
 	"github.com/Southclaws/storyden/app/resources/access"
 	"github.com/Southclaws/storyden/app/resources/access/access_repo"
+	"github.com/Southclaws/storyden/app/resources/audit"
 	"github.com/Southclaws/storyden/app/resources/post/category"
 	"github.com/Southclaws/storyden/app/services/access/access_manage"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
 )
 
 type Access struct {
-	repo    *access_repo.Repository
 	manager *access_manage.Manager
 }
 
-func NewAccess(repo *access_repo.Repository, manager *access_manage.Manager) Access {
-	return Access{repo: repo, manager: manager}
+func NewAccess(manager *access_manage.Manager) Access {
+	return Access{manager: manager}
 }
 
 func (h *Access) AccessPassList(ctx context.Context, request openapi.AccessPassListRequestObject) (openapi.AccessPassListResponseObject, error) {
@@ -83,6 +83,7 @@ func (h *Access) AccessGrantRemove(ctx context.Context, request openapi.AccessGr
 		string(request.AccountHandle),
 		access.PassID(openapi.ParseID(request.AccessPassId)),
 		access_manage.RemoveAction(request.Params.Action),
+		opt.NewPtr(request.Params.Reason).OrZero(),
 	)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
@@ -114,12 +115,29 @@ func (h *Access) AccessGrantList(ctx context.Context, request openapi.AccessGran
 	}, nil
 }
 
+func (h *Access) AccessGrantHistory(ctx context.Context, request openapi.AccessGrantHistoryRequestObject) (openapi.AccessGrantHistoryResponseObject, error) {
+	passID := opt.Map(opt.NewPtr(request.Params.PassId), func(id openapi.Identifier) access.PassID {
+		return access.PassID(openapi.ParseID(id))
+	})
+
+	logs, err := h.manager.History(ctx, string(request.Params.AccountHandle), passID)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return openapi.AccessGrantHistory200JSONResponse{
+		AccessGrantHistoryOKJSONResponse: openapi.AccessGrantHistoryOKJSONResponse{
+			Entries: dt.Map(logs, serialiseAccessGrantHistoryEntry),
+		},
+	}, nil
+}
+
 func (h *Access) AccessPassCreate(ctx context.Context, request openapi.AccessPassCreateRequestObject) (openapi.AccessPassCreateResponseObject, error) {
 	b := request.Body
 
 	opts := accessPassOptions(b.Description, b.PriceLabel, b.PaymentInfo, b.Colour, b.Sort, b.Requestable, b.CategoryIds, b.DriveFolderIds)
 
-	p, err := h.repo.CreatePass(ctx, b.Name, opts...)
+	p, err := h.manager.CreatePass(ctx, b.Name, opts...)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -137,7 +155,7 @@ func (h *Access) AccessPassUpdate(ctx context.Context, request openapi.AccessPas
 		opts = append(opts, access_repo.WithName(*b.Name))
 	}
 
-	p, err := h.repo.UpdatePass(ctx, access.PassID(openapi.ParseID(request.AccessPassId)), opts...)
+	p, err := h.manager.UpdatePass(ctx, access.PassID(openapi.ParseID(request.AccessPassId)), opts...)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -148,7 +166,7 @@ func (h *Access) AccessPassUpdate(ctx context.Context, request openapi.AccessPas
 }
 
 func (h *Access) AccessPassDelete(ctx context.Context, request openapi.AccessPassDeleteRequestObject) (openapi.AccessPassDeleteResponseObject, error) {
-	if err := h.repo.DeletePass(ctx, access.PassID(openapi.ParseID(request.AccessPassId))); err != nil {
+	if err := h.manager.DeletePass(ctx, access.PassID(openapi.ParseID(request.AccessPassId))); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
@@ -235,6 +253,7 @@ func serialiseAccessPassWithMembership(in *access_manage.PassWithMembership) ope
 			ExpiresAt:     g.ExpiresAt.Ptr(),
 			RequestedAt:   g.RequestedAt.Ptr(),
 			DecidedAt:     g.DecidedAt.Ptr(),
+			Reason:        opt.NewSafe(g.Reason, g.Reason != "").Ptr(),
 		}
 	}).Ptr()
 	return out
@@ -252,6 +271,7 @@ func serialiseAccessGrant(in *access.Grant) openapi.AccessGrant {
 		DecidedAt:     in.DecidedAt.Ptr(),
 		DecidedBy:     opt.Map(in.DecidedByMember, serialiseProfileReference).Ptr(),
 		Note:          in.Note,
+		Reason:        opt.NewSafe(in.Reason, in.Reason != "").Ptr(),
 		CreatedAt:     in.CreatedAt,
 		UpdatedAt:     in.UpdatedAt,
 	}
@@ -265,5 +285,33 @@ func serialiseContentAccess(in *access.Lock) *openapi.ContentAccess {
 	return &openapi.ContentAccess{
 		Locked: true,
 		Passes: dt.Map(in.Passes, serialiseAccessPassReference),
+	}
+}
+
+func serialiseAccessGrantHistoryEntry(in *audit.AuditLog) openapi.AccessGrantHistoryEntry {
+	str := func(key string) string {
+		v, _ := in.Metadata[key].(string)
+		return v
+	}
+	optStr := func(key string) *string {
+		v := str(key)
+		return opt.NewSafe(v, v != "").Ptr()
+	}
+
+	var expiresAt *time.Time
+	if t, err := time.Parse(time.RFC3339, str("expires_at")); err == nil {
+		expiresAt = &t
+	}
+
+	return openapi.AccessGrantHistoryEntry{
+		Id:        openapi.Identifier(in.ID.String()),
+		CreatedAt: in.CreatedAt,
+		PassId:    openapi.Identifier(str("pass_id")),
+		PassName:  str("pass_name"),
+		Status:    openapi.AccessGrantStatus(str("status")),
+		ExpiresAt: expiresAt,
+		Note:      optStr("note"),
+		Reason:    optStr("reason"),
+		DecidedBy: opt.Map(in.EnactedBy, serialiseProfileReferenceFromAccount).Ptr(),
 	}
 }

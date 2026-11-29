@@ -13,15 +13,21 @@ import type {
   AdminDriveCredentialsUploadBody,
   AdminDriveFolderCreateBody,
   AdminDriveFolderUpdateBody,
+  AdminGenerateTagMeaningsOKResponse,
   AdminOCRAssetList200,
   AdminOCRAssetListParams,
   AdminOCRAssetSkip200,
   AdminOCRReindex200,
   AdminOCRStats200,
+  AdminSemesterBackfillApplyBody,
+  AdminSemesterBackfillOKResponse,
+  AdminServerMetricsParams,
   AdminSettingsGetOKResponse,
   AdminSettingsUpdateBody,
   AdminSettingsUpdateOKResponse,
   AdminStatistics200,
+  AdminTagBackfillApplyBody,
+  AdminTagBackfillOKResponse,
   AuditEventCreatedOKResponse,
   AuditEventGetOKResponse,
   AuditEventListOKResponse,
@@ -46,6 +52,7 @@ import type {
   OAuthRemoteConnectionOKResponse,
   OAuthRemoteDiscoverBody,
   OAuthRemoteDiscoverOKResponse,
+  ServerMetrics,
 } from "../openapi-schema";
 import { fetcher } from "../server";
 
@@ -208,6 +215,246 @@ export const adminOCRReindex = async (
 };
 
 /**
+ * Draft meanings for tags that are used by several threads but have no
+meaning configured yet. The language model reads sample thread titles
+of each tag and describes the tag in a few English words. Ambiguous
+tags are skipped. Nothing is saved: the result contains the existing
+meanings with the drafted lines appended, for an admin to review.
+
+ */
+export type adminGenerateTagMeaningsResponse = {
+  data: AdminGenerateTagMeaningsOKResponse;
+  status: number;
+};
+
+export const getAdminGenerateTagMeaningsUrl = () => {
+  return `/admin/ai/tag-meanings`;
+};
+
+export const adminGenerateTagMeanings = async (
+  options?: RequestInit,
+): Promise<adminGenerateTagMeaningsResponse> => {
+  return fetcher<Promise<adminGenerateTagMeaningsResponse>>(
+    getAdminGenerateTagMeaningsUrl(),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+};
+
+/**
+ * Progress of the background run that suggests additional tags for
+existing threads, with the suggestions collected so far.
+
+ */
+export type adminTagBackfillStatusResponse = {
+  data: AdminTagBackfillOKResponse;
+  status: number;
+};
+
+export const getAdminTagBackfillStatusUrl = () => {
+  return `/admin/ai/tag-backfill`;
+};
+
+export const adminTagBackfillStatus = async (
+  options?: RequestInit,
+): Promise<adminTagBackfillStatusResponse> => {
+  return fetcher<Promise<adminTagBackfillStatusResponse>>(
+    getAdminTagBackfillStatusUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Start suggesting additional tags for every published thread in the
+background. Nothing is changed until suggestions are applied.
+
+ */
+export type adminTagBackfillStartResponse = {
+  data: AdminTagBackfillOKResponse;
+  status: number;
+};
+
+export const getAdminTagBackfillStartUrl = () => {
+  return `/admin/ai/tag-backfill`;
+};
+
+export const adminTagBackfillStart = async (
+  options?: RequestInit,
+): Promise<adminTagBackfillStartResponse> => {
+  return fetcher<Promise<adminTagBackfillStartResponse>>(
+    getAdminTagBackfillStartUrl(),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+};
+
+/**
+ * Stop the background run, keeping the suggestions so far.
+ */
+export type adminTagBackfillCancelResponse = {
+  data: AdminTagBackfillOKResponse;
+  status: number;
+};
+
+export const getAdminTagBackfillCancelUrl = () => {
+  return `/admin/ai/tag-backfill`;
+};
+
+export const adminTagBackfillCancel = async (
+  options?: RequestInit,
+): Promise<adminTagBackfillCancelResponse> => {
+  return fetcher<Promise<adminTagBackfillCancelResponse>>(
+    getAdminTagBackfillCancelUrl(),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+/**
+ * Add the reviewed tags to the threads. Only existing tags are added,
+no tags are removed and the threads' updated time is unchanged.
+
+ */
+export type adminTagBackfillApplyResponse = {
+  data: AdminTagBackfillOKResponse;
+  status: number;
+};
+
+export const getAdminTagBackfillApplyUrl = () => {
+  return `/admin/ai/tag-backfill/apply`;
+};
+
+export const adminTagBackfillApply = async (
+  adminTagBackfillApplyBody: AdminTagBackfillApplyBody,
+  options?: RequestInit,
+): Promise<adminTagBackfillApplyResponse> => {
+  return fetcher<Promise<adminTagBackfillApplyResponse>>(
+    getAdminTagBackfillApplyUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(adminTagBackfillApplyBody),
+    },
+  );
+};
+
+/**
+ * Progress of the background run that re-detects the semester of
+existing threads, with the corrections collected so far.
+
+ */
+export type adminSemesterBackfillStatusResponse = {
+  data: AdminSemesterBackfillOKResponse;
+  status: number;
+};
+
+export const getAdminSemesterBackfillStatusUrl = () => {
+  return `/admin/ai/semester-backfill`;
+};
+
+export const adminSemesterBackfillStatus = async (
+  options?: RequestInit,
+): Promise<adminSemesterBackfillStatusResponse> => {
+  return fetcher<Promise<adminSemesterBackfillStatusResponse>>(
+    getAdminSemesterBackfillStatusUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Start re-detecting the semester of every published thread in the
+background, relative to when each thread was posted. Nothing is
+changed until corrections are applied.
+
+ */
+export type adminSemesterBackfillStartResponse = {
+  data: AdminSemesterBackfillOKResponse;
+  status: number;
+};
+
+export const getAdminSemesterBackfillStartUrl = () => {
+  return `/admin/ai/semester-backfill`;
+};
+
+export const adminSemesterBackfillStart = async (
+  options?: RequestInit,
+): Promise<adminSemesterBackfillStartResponse> => {
+  return fetcher<Promise<adminSemesterBackfillStartResponse>>(
+    getAdminSemesterBackfillStartUrl(),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+};
+
+/**
+ * Stop the background run, keeping the corrections so far.
+ */
+export type adminSemesterBackfillCancelResponse = {
+  data: AdminSemesterBackfillOKResponse;
+  status: number;
+};
+
+export const getAdminSemesterBackfillCancelUrl = () => {
+  return `/admin/ai/semester-backfill`;
+};
+
+export const adminSemesterBackfillCancel = async (
+  options?: RequestInit,
+): Promise<adminSemesterBackfillCancelResponse> => {
+  return fetcher<Promise<adminSemesterBackfillCancelResponse>>(
+    getAdminSemesterBackfillCancelUrl(),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+/**
+ * Set the reviewed semesters on the threads. The threads' updated time
+is unchanged.
+
+ */
+export type adminSemesterBackfillApplyResponse = {
+  data: AdminSemesterBackfillOKResponse;
+  status: number;
+};
+
+export const getAdminSemesterBackfillApplyUrl = () => {
+  return `/admin/ai/semester-backfill/apply`;
+};
+
+export const adminSemesterBackfillApply = async (
+  adminSemesterBackfillApplyBody: AdminSemesterBackfillApplyBody,
+  options?: RequestInit,
+): Promise<adminSemesterBackfillApplyResponse> => {
+  return fetcher<Promise<adminSemesterBackfillApplyResponse>>(
+    getAdminSemesterBackfillApplyUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(adminSemesterBackfillApplyBody),
+    },
+  );
+};
+
+/**
  * Retrieve aggregate usage statistics for the instance, including
 account and thread growth over time, recent activity, a breakdown of
 new threads by German academic term (semester), a breakdown of
@@ -233,6 +480,45 @@ export const adminStatistics = async (
     ...options,
     method: "GET",
   });
+};
+
+/**
+ * Live resource usage of the machine running the instance (CPU, memory,
+disk, network), request throughput and latency, database and
+background work, plus an in-memory history of up to 24 hours. History
+restarts empty whenever the process restarts.
+
+ */
+export type adminServerMetricsResponse = {
+  data: ServerMetrics;
+  status: number;
+};
+
+export const getAdminServerMetricsUrl = (params?: AdminServerMetricsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  return normalizedParams.size
+    ? `/admin/server/metrics?${normalizedParams.toString()}`
+    : `/admin/server/metrics`;
+};
+
+export const adminServerMetrics = async (
+  params?: AdminServerMetricsParams,
+  options?: RequestInit,
+): Promise<adminServerMetricsResponse> => {
+  return fetcher<Promise<adminServerMetricsResponse>>(
+    getAdminServerMetricsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
 };
 
 /**

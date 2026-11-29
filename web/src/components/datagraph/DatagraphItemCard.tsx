@@ -48,6 +48,9 @@ export function DatagraphItemCard({ item, query }: Props) {
 
     // case DatagraphItemKind.event:
     //   return null;
+
+    case DatagraphItemKind.listing:
+      return null;
   }
 }
 

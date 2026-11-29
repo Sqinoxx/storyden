@@ -19,15 +19,21 @@ import type {
   AdminDriveCredentialsUploadBody,
   AdminDriveFolderCreateBody,
   AdminDriveFolderUpdateBody,
+  AdminGenerateTagMeaningsOKResponse,
   AdminOCRAssetList200,
   AdminOCRAssetListParams,
   AdminOCRAssetSkip200,
   AdminOCRReindex200,
   AdminOCRStats200,
+  AdminSemesterBackfillApplyBody,
+  AdminSemesterBackfillOKResponse,
+  AdminServerMetricsParams,
   AdminSettingsGetOKResponse,
   AdminSettingsUpdateBody,
   AdminSettingsUpdateOKResponse,
   AdminStatistics200,
+  AdminTagBackfillApplyBody,
+  AdminTagBackfillOKResponse,
   AuditEventCreatedOKResponse,
   AuditEventGetOKResponse,
   AuditEventListOKResponse,
@@ -56,6 +62,7 @@ import type {
   OAuthRemoteConnectionOKResponse,
   OAuthRemoteDiscoverBody,
   OAuthRemoteDiscoverOKResponse,
+  ServerMetrics,
   UnauthorisedResponse,
 } from "../openapi-schema";
 
@@ -364,6 +371,530 @@ export const useAdminOCRReindex = <
   };
 };
 /**
+ * Draft meanings for tags that are used by several threads but have no
+meaning configured yet. The language model reads sample thread titles
+of each tag and describes the tag in a few English words. Ambiguous
+tags are skipped. Nothing is saved: the result contains the existing
+meanings with the drafted lines appended, for an admin to review.
+
+ */
+export const adminGenerateTagMeanings = () => {
+  return fetcher<AdminGenerateTagMeaningsOKResponse>({
+    url: `/admin/ai/tag-meanings`,
+    method: "POST",
+  });
+};
+
+export const getAdminGenerateTagMeaningsMutationFetcher = () => {
+  return (
+    _: Key,
+    __: { arg: Arguments },
+  ): Promise<AdminGenerateTagMeaningsOKResponse> => {
+    return adminGenerateTagMeanings();
+  };
+};
+export const getAdminGenerateTagMeaningsMutationKey = () =>
+  [`/admin/ai/tag-meanings`] as const;
+
+export type AdminGenerateTagMeaningsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminGenerateTagMeanings>>
+>;
+export type AdminGenerateTagMeaningsMutationError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminGenerateTagMeanings = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof adminGenerateTagMeanings>>,
+    TError,
+    Key,
+    Arguments,
+    Awaited<ReturnType<typeof adminGenerateTagMeanings>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey = swrOptions?.swrKey ?? getAdminGenerateTagMeaningsMutationKey();
+  const swrFn = getAdminGenerateTagMeaningsMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Progress of the background run that suggests additional tags for
+existing threads, with the suggestions collected so far.
+
+ */
+export const adminTagBackfillStatus = () => {
+  return fetcher<AdminTagBackfillOKResponse>({
+    url: `/admin/ai/tag-backfill`,
+    method: "GET",
+  });
+};
+
+export const getAdminTagBackfillStatusKey = () =>
+  [`/admin/ai/tag-backfill`] as const;
+
+export type AdminTagBackfillStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminTagBackfillStatus>>
+>;
+export type AdminTagBackfillStatusQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminTagBackfillStatus = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof adminTagBackfillStatus>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminTagBackfillStatusKey() : null));
+  const swrFn = () => adminTagBackfillStatus();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Start suggesting additional tags for every published thread in the
+background. Nothing is changed until suggestions are applied.
+
+ */
+export const adminTagBackfillStart = () => {
+  return fetcher<AdminTagBackfillOKResponse>({
+    url: `/admin/ai/tag-backfill`,
+    method: "POST",
+  });
+};
+
+export const getAdminTagBackfillStartMutationFetcher = () => {
+  return (
+    _: Key,
+    __: { arg: Arguments },
+  ): Promise<AdminTagBackfillOKResponse> => {
+    return adminTagBackfillStart();
+  };
+};
+export const getAdminTagBackfillStartMutationKey = () =>
+  [`/admin/ai/tag-backfill`] as const;
+
+export type AdminTagBackfillStartMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminTagBackfillStart>>
+>;
+export type AdminTagBackfillStartMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminTagBackfillStart = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof adminTagBackfillStart>>,
+    TError,
+    Key,
+    Arguments,
+    Awaited<ReturnType<typeof adminTagBackfillStart>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey = swrOptions?.swrKey ?? getAdminTagBackfillStartMutationKey();
+  const swrFn = getAdminTagBackfillStartMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Stop the background run, keeping the suggestions so far.
+ */
+export const adminTagBackfillCancel = () => {
+  return fetcher<AdminTagBackfillOKResponse>({
+    url: `/admin/ai/tag-backfill`,
+    method: "DELETE",
+  });
+};
+
+export const getAdminTagBackfillCancelMutationFetcher = () => {
+  return (
+    _: Key,
+    __: { arg: Arguments },
+  ): Promise<AdminTagBackfillOKResponse> => {
+    return adminTagBackfillCancel();
+  };
+};
+export const getAdminTagBackfillCancelMutationKey = () =>
+  [`/admin/ai/tag-backfill`] as const;
+
+export type AdminTagBackfillCancelMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminTagBackfillCancel>>
+>;
+export type AdminTagBackfillCancelMutationError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminTagBackfillCancel = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof adminTagBackfillCancel>>,
+    TError,
+    Key,
+    Arguments,
+    Awaited<ReturnType<typeof adminTagBackfillCancel>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey = swrOptions?.swrKey ?? getAdminTagBackfillCancelMutationKey();
+  const swrFn = getAdminTagBackfillCancelMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Add the reviewed tags to the threads. Only existing tags are added,
+no tags are removed and the threads' updated time is unchanged.
+
+ */
+export const adminTagBackfillApply = (
+  adminTagBackfillApplyBody: AdminTagBackfillApplyBody,
+) => {
+  return fetcher<AdminTagBackfillOKResponse>({
+    url: `/admin/ai/tag-backfill/apply`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: adminTagBackfillApplyBody,
+  });
+};
+
+export const getAdminTagBackfillApplyMutationFetcher = () => {
+  return (
+    _: Key,
+    { arg }: { arg: AdminTagBackfillApplyBody },
+  ): Promise<AdminTagBackfillOKResponse> => {
+    return adminTagBackfillApply(arg);
+  };
+};
+export const getAdminTagBackfillApplyMutationKey = () =>
+  [`/admin/ai/tag-backfill/apply`] as const;
+
+export type AdminTagBackfillApplyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminTagBackfillApply>>
+>;
+export type AdminTagBackfillApplyMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminTagBackfillApply = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof adminTagBackfillApply>>,
+    TError,
+    Key,
+    AdminTagBackfillApplyBody,
+    Awaited<ReturnType<typeof adminTagBackfillApply>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey = swrOptions?.swrKey ?? getAdminTagBackfillApplyMutationKey();
+  const swrFn = getAdminTagBackfillApplyMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Progress of the background run that re-detects the semester of
+existing threads, with the corrections collected so far.
+
+ */
+export const adminSemesterBackfillStatus = () => {
+  return fetcher<AdminSemesterBackfillOKResponse>({
+    url: `/admin/ai/semester-backfill`,
+    method: "GET",
+  });
+};
+
+export const getAdminSemesterBackfillStatusKey = () =>
+  [`/admin/ai/semester-backfill`] as const;
+
+export type AdminSemesterBackfillStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminSemesterBackfillStatus>>
+>;
+export type AdminSemesterBackfillStatusQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminSemesterBackfillStatus = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof adminSemesterBackfillStatus>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminSemesterBackfillStatusKey() : null));
+  const swrFn = () => adminSemesterBackfillStatus();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Start re-detecting the semester of every published thread in the
+background, relative to when each thread was posted. Nothing is
+changed until corrections are applied.
+
+ */
+export const adminSemesterBackfillStart = () => {
+  return fetcher<AdminSemesterBackfillOKResponse>({
+    url: `/admin/ai/semester-backfill`,
+    method: "POST",
+  });
+};
+
+export const getAdminSemesterBackfillStartMutationFetcher = () => {
+  return (
+    _: Key,
+    __: { arg: Arguments },
+  ): Promise<AdminSemesterBackfillOKResponse> => {
+    return adminSemesterBackfillStart();
+  };
+};
+export const getAdminSemesterBackfillStartMutationKey = () =>
+  [`/admin/ai/semester-backfill`] as const;
+
+export type AdminSemesterBackfillStartMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminSemesterBackfillStart>>
+>;
+export type AdminSemesterBackfillStartMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminSemesterBackfillStart = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof adminSemesterBackfillStart>>,
+    TError,
+    Key,
+    Arguments,
+    Awaited<ReturnType<typeof adminSemesterBackfillStart>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminSemesterBackfillStartMutationKey();
+  const swrFn = getAdminSemesterBackfillStartMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Stop the background run, keeping the corrections so far.
+ */
+export const adminSemesterBackfillCancel = () => {
+  return fetcher<AdminSemesterBackfillOKResponse>({
+    url: `/admin/ai/semester-backfill`,
+    method: "DELETE",
+  });
+};
+
+export const getAdminSemesterBackfillCancelMutationFetcher = () => {
+  return (
+    _: Key,
+    __: { arg: Arguments },
+  ): Promise<AdminSemesterBackfillOKResponse> => {
+    return adminSemesterBackfillCancel();
+  };
+};
+export const getAdminSemesterBackfillCancelMutationKey = () =>
+  [`/admin/ai/semester-backfill`] as const;
+
+export type AdminSemesterBackfillCancelMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminSemesterBackfillCancel>>
+>;
+export type AdminSemesterBackfillCancelMutationError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminSemesterBackfillCancel = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof adminSemesterBackfillCancel>>,
+    TError,
+    Key,
+    Arguments,
+    Awaited<ReturnType<typeof adminSemesterBackfillCancel>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminSemesterBackfillCancelMutationKey();
+  const swrFn = getAdminSemesterBackfillCancelMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Set the reviewed semesters on the threads. The threads' updated time
+is unchanged.
+
+ */
+export const adminSemesterBackfillApply = (
+  adminSemesterBackfillApplyBody: AdminSemesterBackfillApplyBody,
+) => {
+  return fetcher<AdminSemesterBackfillOKResponse>({
+    url: `/admin/ai/semester-backfill/apply`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: adminSemesterBackfillApplyBody,
+  });
+};
+
+export const getAdminSemesterBackfillApplyMutationFetcher = () => {
+  return (
+    _: Key,
+    { arg }: { arg: AdminSemesterBackfillApplyBody },
+  ): Promise<AdminSemesterBackfillOKResponse> => {
+    return adminSemesterBackfillApply(arg);
+  };
+};
+export const getAdminSemesterBackfillApplyMutationKey = () =>
+  [`/admin/ai/semester-backfill/apply`] as const;
+
+export type AdminSemesterBackfillApplyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminSemesterBackfillApply>>
+>;
+export type AdminSemesterBackfillApplyMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminSemesterBackfillApply = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof adminSemesterBackfillApply>>,
+    TError,
+    Key,
+    AdminSemesterBackfillApplyBody,
+    Awaited<ReturnType<typeof adminSemesterBackfillApply>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminSemesterBackfillApplyMutationKey();
+  const swrFn = getAdminSemesterBackfillApplyMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
  * Retrieve aggregate usage statistics for the instance, including
 account and thread growth over time, recent activity, a breakdown of
 new threads by German academic term (semester), a breakdown of
@@ -403,6 +934,61 @@ export const useAdminStatistics = <
   const swrKey =
     swrOptions?.swrKey ?? (() => (isEnabled ? getAdminStatisticsKey() : null));
   const swrFn = () => adminStatistics();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Live resource usage of the machine running the instance (CPU, memory,
+disk, network), request throughput and latency, database and
+background work, plus an in-memory history of up to 24 hours. History
+restarts empty whenever the process restarts.
+
+ */
+export const adminServerMetrics = (params?: AdminServerMetricsParams) => {
+  return fetcher<ServerMetrics>({
+    url: `/admin/server/metrics`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminServerMetricsKey = (params?: AdminServerMetricsParams) =>
+  [`/admin/server/metrics`, ...(params ? [params] : [])] as const;
+
+export type AdminServerMetricsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminServerMetrics>>
+>;
+export type AdminServerMetricsQueryError =
+  | UnauthorisedResponse
+  | InternalServerErrorResponse;
+
+export const useAdminServerMetrics = <
+  TError = UnauthorisedResponse | InternalServerErrorResponse,
+>(
+  params?: AdminServerMetricsParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminServerMetrics>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminServerMetricsKey(params) : null));
+  const swrFn = () => adminServerMetrics(params);
 
   const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
     swrKey,

@@ -1,5 +1,7 @@
 import { Locator, Page, expect } from "@playwright/test";
 
+import { withAdminAccessKey } from "./access_key_admin_assignment";
+
 export const PASSWORD = "TestPassword123!";
 
 /**
@@ -14,6 +16,20 @@ export async function dismissOnboarding(page: Page) {
   const skipButton = page.getByRole("button", { name: "Skip" });
   if (await skipButton.isVisible({ timeout: 1000 }).catch(() => false)) {
     await skipButton.click();
+  }
+}
+
+/**
+ * The onboarding checklist and the navigation sidebar can sit over page
+ * content and intercept clicks, so close whichever of them is open.
+ */
+export async function clearOverlays(page: Page) {
+  await page.waitForLoadState("networkidle");
+  for (const name of ["Skip", "Hide this message", "Close navigation sidebar"]) {
+    const button = page.getByRole("button", { name });
+    if (await button.first().isVisible({ timeout: 1500 }).catch(() => false)) {
+      await button.first().click();
+    }
   }
 }
 
@@ -52,7 +68,41 @@ export async function login(page: Page, username: string) {
 export async function logout(page: Page) {
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("menuitem", { name: "Logout" }).click();
-  await expect(page.getByRole("link", { name: "Login" })).toBeVisible();
+  await page.waitForURL("/login", { timeout: 10000 });
+}
+
+let threadCategory: Promise<string> | undefined;
+
+// Members may only publish into a category, so threads go into one shared
+// category created once per worker.
+export function ensureThreadCategory(): Promise<string> {
+  threadCategory ??= withAdminAccessKey(async ({ categoryCreate }) => {
+    const slug = unique("threads");
+    const name = `Threads ${slug}`;
+    await categoryCreate({
+      colour: "#3b82f6",
+      description: name,
+      name,
+      slug,
+    });
+    return name;
+  });
+  return threadCategory;
+}
+
+export async function selectCategory(page: Page, name: string) {
+  await page.getByRole("button", { name: "Select category" }).click();
+  await page
+    .getByTestId("category-tree-panel")
+    .locator('[data-part="branch-text"]')
+    .filter({ hasText: name })
+    .click();
+}
+
+// The composer loads categories when it mounts, so call ensureThreadCategory
+// before opening it.
+export async function selectThreadCategory(page: Page) {
+  await selectCategory(page, await ensureThreadCategory());
 }
 
 export async function createThread(
@@ -60,10 +110,12 @@ export async function createThread(
   title: string,
   body: string,
 ): Promise<string> {
-  // Several landing pages render more than one "Post" entry point (sidebar and
-  // empty-state call to action), and which page sign-in lands on varies.
-  await page.getByRole("link", { name: "Post", exact: true }).first().click();
-  await expect(page).toHaveURL("/new", { timeout: 5000 });
+  await ensureThreadCategory();
+
+  // A full load rather than the header link: client navigation reuses the
+  // category list cached before the thread category existed.
+  await page.goto("/new");
+  await dismissOnboarding(page);
 
   await page.locator("#title-input").fill(title);
 
@@ -73,7 +125,9 @@ export async function createThread(
   const editor = page.locator(".ProseMirror").first();
   await editor.fill(body);
 
-  const post = page.getByRole("button", { name: "Post" });
+  await selectThreadCategory(page);
+
+  const post = page.getByRole("button", { name: "Post", exact: true });
   await expect(post).toBeEnabled({ timeout: 10000 });
   await post.click();
 
@@ -81,6 +135,16 @@ export async function createThread(
   await dismissOnboarding(page);
 
   return page.url();
+}
+
+export async function openSidebar(page: Page) {
+  const open = page.getByRole("button", { name: "Open navigation sidebar" });
+  const close = page.getByRole("button", { name: "Close navigation sidebar" });
+  await expect(open.or(close).first()).toBeVisible({ timeout: 10000 });
+  if (await open.isVisible()) {
+    await open.click();
+  }
+  await expect(close.first()).toBeVisible();
 }
 
 export async function navigateToThread(page: Page, threadUrl: string) {
@@ -172,6 +236,39 @@ export async function dropFiles(
   await target.dispatchEvent("drop", { dataTransfer });
 }
 
+export async function dropURL(page: Page, target: Locator, url: string) {
+  const dataTransfer = await page.evaluateHandle((href) => {
+    const dt = new DataTransfer();
+    dt.setData("text/uri-list", href);
+    dt.setData("text/plain", href);
+    return dt;
+  }, url);
+
+  const box = await target.boundingBox();
+  const coords = box
+    ? { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }
+    : {};
+
+  await target.dispatchEvent("dragenter", { dataTransfer, ...coords });
+  await target.dispatchEvent("dragover", { dataTransfer, ...coords });
+  await target.dispatchEvent("drop", { dataTransfer, ...coords });
+}
+
+export async function pasteText(target: Locator, text: string) {
+  await target.focus();
+  await target.evaluate((el, value) => {
+    const dt = new DataTransfer();
+    dt.setData("text/plain", value);
+    el.dispatchEvent(
+      new ClipboardEvent("paste", {
+        clipboardData: dt,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  }, text);
+}
+
 export async function postReply(page: Page, body: string) {
   const form = page.locator("form").filter({ hasText: "Reply to" });
   const editor = form.locator(".ProseMirror[contenteditable='true']");
@@ -191,3 +288,36 @@ export const ONE_PIXEL_PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
   "base64",
 );
+
+/**
+ * A single page PDF with a real text layer, so the backend extracts its text
+ * without OCR binaries. Offsets in the xref table must match the bytes.
+ */
+export function textPDF(lines: string[]): Buffer {
+  const escape = (s: string) => s.replace(/[\\()]/g, (c) => `\\${c}`);
+  const content =
+    "BT /F1 11 Tf 50 780 Td 14 TL " +
+    lines.map((l) => `(${escape(l)}) '`).join(" ") +
+    " ET";
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+
+  let out = "%PDF-1.4\n";
+  const offsets: number[] = [];
+  objects.forEach((body, i) => {
+    offsets.push(out.length);
+    out += `${i + 1} 0 obj\n${body}\nendobj\n`;
+  });
+  const xref = out.length;
+  out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const o of offsets) {
+    out += `${String(o).padStart(10, "0")} 00000 n \n`;
+  }
+  out += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(out, "latin1");
+}

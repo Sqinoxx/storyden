@@ -4,6 +4,9 @@ import { Control, FieldValues, Path, useWatch } from "react-hook-form";
 import { useCategoryList } from "@/api/openapi-client/categories";
 import { useTagList } from "@/api/openapi-client/tags";
 import { Asset, Category } from "@/api/openapi-schema";
+import { useAIFeature } from "@/lib/settings/ai-features";
+
+import { useAiTagSuggestions } from "./useAiTagSuggestions";
 
 export const DEFAULT_NEW_THREAD_TAGS = ["Altklausur"];
 
@@ -21,6 +24,7 @@ interface UseAutoTagDetectionProps<T extends FieldValues> {
   defaultTags?: string[];
   categoryHint?: string;
   resetKey?: string;
+  aiSuggest?: boolean;
 }
 
 export function useAutoTagDetection<T extends FieldValues>({
@@ -32,6 +36,7 @@ export function useAutoTagDetection<T extends FieldValues>({
   defaultTags,
   categoryHint,
   resetKey,
+  aiSuggest = false,
 }: UseAutoTagDetectionProps<T>) {
   const { data: tagListData } = useTagList();
   const { data: categoryListData } = useCategoryList();
@@ -54,6 +59,13 @@ export function useAutoTagDetection<T extends FieldValues>({
     control,
     name: "files" as Path<T>,
   }) as AttachmentItem[] | undefined;
+
+  const aiTagsEnabled = useAIFeature("tag_suggestion");
+  const aiTagsLower = useAiTagSuggestions(
+    title,
+    body,
+    enabled && aiSuggest && aiTagsEnabled,
+  );
 
   const manuallyRemovedTagsRef = useRef<Set<string>>(new Set());
   const categoryAddedTagsRef = useRef<Set<string>>(new Set());
@@ -126,7 +138,8 @@ export function useAutoTagDetection<T extends FieldValues>({
     const cleanBody = (body || "").replace(/<[^>]*>/g, " ");
 
     // Include title, raw body (with html attributes like alt/data-filename), cleanBody, and attachment filenames
-    const combinedText = `${title || ""} ${body || ""} ${cleanBody} ${attachmentFilenames}`.toLowerCase();
+    const combinedText =
+      `${title || ""} ${body || ""} ${cleanBody} ${attachmentFilenames}`.toLowerCase();
     const normalizedText = combinedText.replace(/[-_./\\,]/g, " ");
 
     const existingTags = currentTags || [];
@@ -152,13 +165,19 @@ export function useAutoTagDetection<T extends FieldValues>({
       const isTextMatched =
         combinedText.includes(tagNameLower) ||
         normalizedText.includes(tagNameLower);
+      const isAiMatched = aiTagsLower.has(tagNameLower);
       const isCategoryMatched = categoryKeys.has(tagNameLower);
       const isDefault = defaultTagsLower.has(tagNameLower);
 
-      if (isTextMatched || isCategoryMatched || isDefault) {
+      if (isTextMatched || isAiMatched || isCategoryMatched || isDefault) {
         if (shouldAdd(tagNameLower)) {
           tagsToAdd.push(tagName);
-          if (isCategoryMatched && !isTextMatched && !isDefault) {
+          if (
+            isCategoryMatched &&
+            !isTextMatched &&
+            !isAiMatched &&
+            !isDefault
+          ) {
             categoryAddedTagsRef.current.add(tagNameLower);
           }
         }
@@ -194,6 +213,7 @@ export function useAutoTagDetection<T extends FieldValues>({
     watchedFiles,
     tagListData,
     categoryKeys,
+    aiTagsLower,
     defaultTags,
     defaultTagsLower,
     currentTags,

@@ -30,6 +30,8 @@ type Post struct {
 	DeletedAt *time.Time `json:"deleted_at,omitempty"`
 	// IndexedAt holds the value of the "indexed_at" field.
 	IndexedAt *time.Time `json:"indexed_at,omitempty"`
+	// SemdexIndexedAt holds the value of the "semdex_indexed_at" field.
+	SemdexIndexedAt *time.Time `json:"semdex_indexed_at,omitempty"`
 	// Title holds the value of the "title" field.
 	Title string `json:"title,omitempty"`
 	// Slug holds the value of the "slug" field.
@@ -50,6 +52,10 @@ type Post struct {
 	Metadata map[string]interface{} `json:"metadata,omitempty"`
 	// Visibility holds the value of the "visibility" field.
 	Visibility post.Visibility `json:"visibility,omitempty"`
+	// AiSummary holds the value of the "ai_summary" field.
+	AiSummary *string `json:"ai_summary,omitempty"`
+	// AiSummaryHash holds the value of the "ai_summary_hash" field.
+	AiSummaryHash *string `json:"ai_summary_hash,omitempty"`
 	// AccountPosts holds the value of the "account_posts" field.
 	AccountPosts xid.ID `json:"account_posts,omitempty"`
 	// CategoryID holds the value of the "category_id" field.
@@ -266,9 +272,9 @@ func (*Post) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case post.FieldPinnedRank:
 			values[i] = new(sql.NullInt64)
-		case post.FieldTitle, post.FieldSlug, post.FieldBody, post.FieldShort, post.FieldVisibility:
+		case post.FieldTitle, post.FieldSlug, post.FieldBody, post.FieldShort, post.FieldVisibility, post.FieldAiSummary, post.FieldAiSummaryHash:
 			values[i] = new(sql.NullString)
-		case post.FieldCreatedAt, post.FieldUpdatedAt, post.FieldDeletedAt, post.FieldIndexedAt, post.FieldLastReplyAt:
+		case post.FieldCreatedAt, post.FieldUpdatedAt, post.FieldDeletedAt, post.FieldIndexedAt, post.FieldSemdexIndexedAt, post.FieldLastReplyAt:
 			values[i] = new(sql.NullTime)
 		case post.FieldID, post.FieldAccountPosts, post.FieldCategoryID, post.FieldLinkID:
 			values[i] = new(xid.ID)
@@ -318,6 +324,13 @@ func (_m *Post) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.IndexedAt = new(time.Time)
 				*_m.IndexedAt = value.Time
+			}
+		case post.FieldSemdexIndexedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field semdex_indexed_at", values[i])
+			} else if value.Valid {
+				_m.SemdexIndexedAt = new(time.Time)
+				*_m.SemdexIndexedAt = value.Time
 			}
 		case post.FieldTitle:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -382,6 +395,20 @@ func (_m *Post) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field visibility", values[i])
 			} else if value.Valid {
 				_m.Visibility = post.Visibility(value.String)
+			}
+		case post.FieldAiSummary:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field ai_summary", values[i])
+			} else if value.Valid {
+				_m.AiSummary = new(string)
+				*_m.AiSummary = value.String
+			}
+		case post.FieldAiSummaryHash:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field ai_summary_hash", values[i])
+			} else if value.Valid {
+				_m.AiSummaryHash = new(string)
+				*_m.AiSummaryHash = value.String
 			}
 		case post.FieldAccountPosts:
 			if value, ok := values[i].(*xid.ID); !ok {
@@ -533,6 +560,11 @@ func (_m *Post) String() string {
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
+	if v := _m.SemdexIndexedAt; v != nil {
+		builder.WriteString("semdex_indexed_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
 	builder.WriteString("title=")
 	builder.WriteString(_m.Title)
 	builder.WriteString(", ")
@@ -566,6 +598,16 @@ func (_m *Post) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("visibility=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Visibility))
+	builder.WriteString(", ")
+	if v := _m.AiSummary; v != nil {
+		builder.WriteString("ai_summary=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.AiSummaryHash; v != nil {
+		builder.WriteString("ai_summary_hash=")
+		builder.WriteString(*v)
+	}
 	builder.WriteString(", ")
 	builder.WriteString("account_posts=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AccountPosts))

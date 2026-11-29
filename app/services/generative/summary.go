@@ -9,6 +9,8 @@ import (
 	"github.com/Southclaws/fault/fctx"
 
 	"github.com/Southclaws/storyden/app/resources/datagraph"
+	"github.com/Southclaws/storyden/app/services/summary_text"
+	"github.com/Southclaws/storyden/internal/infrastructure/ai"
 )
 
 var SummarisePrompt = template.Must(template.New("").Parse(`
@@ -21,6 +23,7 @@ Be aware that the input to this may include broken HTML and other artifacts from
 - If the input content is too fragmented or lacks sufficient context to produce a coherent response, produce a neutral placeholder.
 - Do not describe the appearance of the input (e.g., broken HTML or artifacts). Instead, infer the main idea or purpose and expand on it creatively.
 - If key parts of the content are missing or ambiguous, use creativity to fill gaps while maintaining relevance to the topic.
+- Write in the same language as the content.
 
 Output Format: Provide the output as a correctly formatted HTML document, but do not include any markdown tags around the output, you are free to use basic HTML formatting tags for emphasis, lists and headings. However, do not include the content title as a <h1> tag at the top. Start with a paragraph block immediately.
 
@@ -32,13 +35,13 @@ Content:
 func (g *generator) Summarise(ctx context.Context, content datagraph.Content) (string, error) {
 	template := strings.Builder{}
 	err := SummarisePrompt.Execute(&template, map[string]any{
-		"Content": content.Plaintext(),
+		"Content": summary_text.Clip(content.Plaintext(), maxInputChars),
 	})
 	if err != nil {
 		return "", fault.Wrap(err, fctx.With(ctx))
 	}
 
-	result, err := g.prompter.Prompt(ctx, template.String())
+	result, err := g.prompter.Prompt(ctx, template.String(), ai.WithFastModel(), ai.WithMaxTokens(summaryMaxTokens), ai.WithTemperature(0.3))
 	if err != nil {
 		return "", fault.Wrap(err, fctx.With(ctx))
 	}

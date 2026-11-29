@@ -74,6 +74,10 @@ func (m *Mapping) AdminStatistics() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionAdministrator
 }
 
+func (m *Mapping) AdminServerMetrics() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
 func (m *Mapping) AdminOCRReindex() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionAdministrator
 }
@@ -303,6 +307,10 @@ func (m *Mapping) AccessGrantRemove() (bool, *rbac.Permission) {
 }
 
 func (m *Mapping) AccessGrantList() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionManageAccess
+}
+
+func (m *Mapping) AccessGrantHistory() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionManageAccess
 }
 
@@ -666,6 +674,10 @@ func (m *Mapping) ProfileList() (bool, *rbac.Permission) {
 	return false, &rbac.PermissionListProfiles
 }
 
+func (m *Mapping) ProfileStats() (bool, *rbac.Permission) {
+	return false, &rbac.PermissionListProfiles
+}
+
 func (m *Mapping) ProfileGet() (bool, *rbac.Permission) {
 	return false, &rbac.PermissionReadProfile
 }
@@ -722,6 +734,22 @@ func (m *Mapping) ThreadCreate() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionCreatePost
 }
 
+func (m *Mapping) ThreadSuggestSemester() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionCreatePost
+}
+
+func (m *Mapping) ThreadSimilar() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionCreatePost
+}
+
+func (m *Mapping) ThreadRelated() (bool, *rbac.Permission) {
+	return false, &rbac.PermissionReadPublishedThreads
+}
+
+func (m *Mapping) ThreadSuggestTags() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionCreatePost
+}
+
 func (m *Mapping) ThreadList() (bool, *rbac.Permission) {
 	return false, &rbac.PermissionReadPublishedThreads
 }
@@ -767,6 +795,10 @@ func (m *Mapping) PostReactRemove() (bool, *rbac.Permission) {
 }
 
 func (m *Mapping) AssetUpload() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionUploadAsset
+}
+
+func (m *Mapping) AssetImport() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionUploadAsset
 }
 
@@ -1107,15 +1139,15 @@ func (m *Mapping) RobotSessionGet() (bool, *rbac.Permission) {
 }
 
 func (m *Mapping) TagCreate() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManagePosts
+	return true, nil
 }
 
 func (m *Mapping) TagDelete() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManagePosts
+	return true, &rbac.PermissionManageTags
 }
 
 func (m *Mapping) TagUpdate() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManagePosts
+	return true, &rbac.PermissionManageTags
 }
 
 func (m *Mapping) AccountPhoneGet() (bool, *rbac.Permission) {
@@ -1172,4 +1204,56 @@ func (m *Mapping) ListingFavouriteAdd() (bool, *rbac.Permission) {
 
 func (m *Mapping) ListingFavouriteRemove() (bool, *rbac.Permission) {
 	return true, nil
+}
+
+func (m *Mapping) AdminGenerateTagMeanings() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminTagBackfillStatus() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminTagBackfillStart() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminTagBackfillCancel() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminTagBackfillApply() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminSemesterBackfillStatus() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminSemesterBackfillStart() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminSemesterBackfillCancel() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminSemesterBackfillApply() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) ThreadSummarise() (bool, *rbac.Permission) {
+	return false, &rbac.PermissionReadPublishedThreads
+}
+
+func (m *Mapping) ThreadSummaryStream() (bool, *rbac.Permission) {
+	return false, &rbac.PermissionReadPublishedThreads
+}
+
+func (m *Mapping) ThreadAttachmentSummaryGet() (bool, *rbac.Permission) {
+	return false, &rbac.PermissionReadPublishedThreads
+}
+
+func (m *Mapping) ThreadAttachmentSummaryStream() (bool, *rbac.Permission) {
+	return false, &rbac.PermissionReadPublishedThreads
 }

@@ -25,6 +25,8 @@ import { SemesterSelect } from "@/components/thread/SemesterSelect/SemesterSelec
 import { Signature } from "@/components/thread/Signature";
 import { ThreadDeletedAlert } from "@/components/thread/ThreadDeletedAlert";
 import { ThreadMenu } from "@/components/thread/ThreadMenu/ThreadMenu";
+// import { RelatedThreads } from "@/components/thread/SimilarThreads/RelatedThreads";
+import { ThreadSummary } from "@/components/thread/ThreadSummary/ThreadSummary";
 import { TagListField } from "@/components/thread/ThreadTagList";
 import { FormErrorText } from "@/components/ui/FormErrorText";
 import { Button } from "@/components/ui/button";
@@ -191,7 +193,11 @@ export function ThreadScreen(props: Props) {
               )}
             </LStack>
 
-            {thread.link && !locked && <LinkPreviewCard link={thread.link} />}
+            {thread.link &&
+              !locked &&
+              !thread.body.includes('data-display="card"') && (
+                <LinkPreviewCard link={thread.link} />
+              )}
 
             {locked && thread.access && (
               <LockedContentNotice
@@ -245,6 +251,13 @@ export function ThreadScreen(props: Props) {
               onToggleLike={handlers.handleToggleLike}
             />
           )}
+
+          {!locked && (
+            <ThreadSummary
+              slug={thread.slug}
+              replyCount={thread.reply_status.replies}
+            />
+          )}
         </styled.article>
 
         {!locked && (
@@ -274,6 +287,8 @@ export function ThreadScreen(props: Props) {
               currentPage={data.thread.replies.current_page}
               initialSignatureConfig={signatureConfig}
             />
+
+            {/* <RelatedThreads slug={thread.slug} /> */}
 
             {data.thread.replies.total_pages > 1 && (
               <PaginationControls

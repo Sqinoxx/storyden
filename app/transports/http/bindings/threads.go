@@ -26,8 +26,13 @@ import (
 	"github.com/Southclaws/storyden/app/services/access/access_check"
 	"github.com/Southclaws/storyden/app/services/authentication/session"
 	"github.com/Southclaws/storyden/app/services/reqinfo"
+	"github.com/Southclaws/storyden/app/services/semester_suggest"
+	"github.com/Southclaws/storyden/app/services/tag/tag_suggest"
+	"github.com/Southclaws/storyden/app/services/pdf_summary"
 	thread_service "github.com/Southclaws/storyden/app/services/thread"
 	"github.com/Southclaws/storyden/app/services/thread_mark"
+	"github.com/Southclaws/storyden/app/services/thread_similar"
+	"github.com/Southclaws/storyden/app/services/thread_summary"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
 	ent_post "github.com/Southclaws/storyden/internal/ent/post"
 )
@@ -40,6 +45,11 @@ type Threads struct {
 	profileQuery    *profile_querier.Querier
 	settings        *settings.SettingsRepository
 	access          *access_check.Checker
+	semesters       *semester_suggest.Suggester
+	tagSuggester    *tag_suggest.Suggester
+	summariser      *thread_summary.Summariser
+	pdfSummary      *pdf_summary.Service
+	similar         *thread_similar.Finder
 }
 
 func NewThreads(
@@ -50,8 +60,50 @@ func NewThreads(
 	profileQuery *profile_querier.Querier,
 	settings *settings.SettingsRepository,
 	access *access_check.Checker,
+	semesters *semester_suggest.Suggester,
+	tagSuggester *tag_suggest.Suggester,
+	summariser *thread_summary.Summariser,
+	pdfSummary *pdf_summary.Service,
+	similar *thread_similar.Finder,
 ) Threads {
-	return Threads{thread_cache, thread_svc, thread_mark_svc, accountQuery, profileQuery, settings, access}
+	return Threads{thread_cache, thread_svc, thread_mark_svc, accountQuery, profileQuery, settings, access, semesters, tagSuggester, summariser, pdfSummary, similar}
+}
+
+var errAIFeatureDisabled = fault.New("this AI feature is disabled", ftag.With(ftag.PermissionDenied))
+
+func (i *Threads) aiEnabled(ctx context.Context, enabled func(*settings.Settings) bool) (bool, error) {
+	set, err := i.settings.Get(ctx)
+	if err != nil {
+		return false, fault.Wrap(err, fctx.With(ctx))
+	}
+	return enabled(set), nil
+}
+
+func (i *Threads) ThreadSummarise(ctx context.Context, request openapi.ThreadSummariseRequestObject) (openapi.ThreadSummariseResponseObject, error) {
+	enabled, err := i.aiEnabled(ctx, (*settings.Settings).AIThreadSummaryEnabled)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+	if !enabled {
+		return nil, fault.Wrap(errAIFeatureDisabled, fctx.With(ctx))
+	}
+
+	postID, err := i.thread_mark_svc.Lookup(ctx, string(request.ThreadMark))
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	sum, err := i.summariser.Summarise(ctx, postID)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return openapi.ThreadSummarise200JSONResponse{
+		ThreadSummariseOKJSONResponse: openapi.ThreadSummariseOKJSONResponse{
+			Summary:             sum.HTML,
+			IncludesAttachments: sum.IncludesAttachments,
+		},
+	}, nil
 }
 
 func (i *Threads) pageSizes(ctx context.Context) (replies int, threads int) {
@@ -357,4 +409,76 @@ func deserialiseCategorySlugQueryParam(in *openapi.CategorySlugListQuery) opt.Op
 		Slugs:         *in,
 		Uncategorised: false,
 	})
+}
+
+func (i *Threads) ThreadSuggestSemester(ctx context.Context, request openapi.ThreadSuggestSemesterRequestObject) (openapi.ThreadSuggestSemesterResponseObject, error) {
+	enabled, err := i.aiEnabled(ctx, (*settings.Settings).AISemesterSuggestionEnabled)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+	if !enabled {
+		return openapi.ThreadSuggestSemester200JSONResponse{}, nil
+	}
+
+	in := semester_suggest.Input{
+		Title:     opt.NewPtr(request.Body.Title).OrZero(),
+		Filenames: opt.NewPtr(request.Body.Filenames).OrZero(),
+	}
+
+	if body := opt.NewPtr(request.Body.Body).OrZero(); body != "" {
+		content, err := datagraph.NewRichText(body)
+		if err != nil {
+			return nil, fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.InvalidArgument))
+		}
+		in.Body = content.Plaintext()
+	}
+
+	sug, err := i.semesters.Suggest(ctx, in)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	res := openapi.ThreadSemesterSuggestion{}
+	if sug != nil {
+		res.Term = opt.New(sug.Term.String()).Ptr()
+		res.Source = opt.New(openapi.ThreadSemesterSuggestionSource(sug.Source)).Ptr()
+		res.Evidence = opt.New(sug.Evidence).Ptr()
+	}
+
+	return openapi.ThreadSuggestSemester200JSONResponse{
+		ThreadSuggestSemesterOKJSONResponse: openapi.ThreadSuggestSemesterOKJSONResponse(res),
+	}, nil
+}
+
+func (i *Threads) ThreadSuggestTags(ctx context.Context, request openapi.ThreadSuggestTagsRequestObject) (openapi.ThreadSuggestTagsResponseObject, error) {
+	enabled, err := i.aiEnabled(ctx, (*settings.Settings).AITagSuggestionEnabled)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+	if !enabled {
+		return openapi.ThreadSuggestTags200JSONResponse{
+			ThreadSuggestTagsOKJSONResponse: openapi.ThreadSuggestTagsOKJSONResponse{Tags: []string{}},
+		}, nil
+	}
+
+	body := ""
+	if raw := opt.NewPtr(request.Body.Body).OrZero(); raw != "" {
+		content, err := datagraph.NewRichText(raw)
+		if err != nil {
+			return nil, fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.InvalidArgument))
+		}
+		body = content.Plaintext()
+	}
+
+	tags, err := i.tagSuggester.Suggest(ctx, opt.NewPtr(request.Body.Title).OrZero(), body)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+	if tags == nil {
+		tags = []string{}
+	}
+
+	return openapi.ThreadSuggestTags200JSONResponse{
+		ThreadSuggestTagsOKJSONResponse: openapi.ThreadSuggestTagsOKJSONResponse{Tags: tags},
+	}, nil
 }

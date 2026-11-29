@@ -28,6 +28,7 @@ func (w *Writer) Add(ctx context.Context,
 	filename asset.Filename,
 	size int,
 	mt mime.Type,
+	contentHash string,
 ) (*asset.Asset, error) {
 	r, err := w.db.Asset.
 		Create().
@@ -35,6 +36,7 @@ func (w *Writer) Add(ctx context.Context,
 		SetFilename(filename.String()).
 		SetSize(size).
 		SetMimeType(mt.String()).
+		SetContentHash(contentHash).
 		SetAccountID(xid.ID(accountID)).
 		Save(ctx)
 	if err != nil {
@@ -49,6 +51,7 @@ func (w *Writer) AddVersion(ctx context.Context,
 	filename asset.Filename,
 	size int,
 	mt mime.Type,
+	contentHash string,
 	parent asset.AssetID,
 ) (*asset.Asset, error) {
 	r, err := w.db.Asset.
@@ -58,6 +61,7 @@ func (w *Writer) AddVersion(ctx context.Context,
 		SetFilename(filename.String()).
 		SetSize(size).
 		SetMimeType(mt.String()).
+		SetContentHash(contentHash).
 		SetAccountID(xid.ID(accountID)).
 		Save(ctx)
 	if err != nil {
@@ -75,6 +79,13 @@ func (w *Writer) AddVersion(ctx context.Context,
 	r.Edges.Parent = p
 
 	return asset.Map(r), nil
+}
+
+func (w *Writer) SetContentHash(ctx context.Context, id xid.ID, hash string) error {
+	if err := w.db.Asset.UpdateOneID(id).SetContentHash(hash).Exec(ctx); err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+	return nil
 }
 
 func (w *Writer) Remove(ctx context.Context, accountID xid.ID, id asset.Filename) error {
@@ -137,6 +148,27 @@ func (w *Writer) UpdateOCRProcessing(ctx context.Context, id xid.ID) (*asset.Ass
 		UpdateOneID(id).
 		SetOcrStatus(ent_asset.OcrStatusProcessing).
 		SetOcrProcessedAt(time.Now()).
+		ClearOcrError().
+		Save(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+	return asset.Map(r), nil
+}
+
+// InterruptedOCRReason marks an asset whose previous extraction never
+// finished, so a second interruption can be told apart from the first.
+const InterruptedOCRReason = "previous text extraction was interrupted"
+
+// UpdateOCRResumed marks an asset as processing again after an attempt that
+// died mid-extraction, typically because the extraction took the process
+// down with it.
+func (w *Writer) UpdateOCRResumed(ctx context.Context, id xid.ID) (*asset.Asset, error) {
+	r, err := w.db.Asset.
+		UpdateOneID(id).
+		SetOcrStatus(ent_asset.OcrStatusProcessing).
+		SetOcrProcessedAt(time.Now()).
+		SetOcrError(InterruptedOCRReason).
 		Save(ctx)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
@@ -159,6 +191,49 @@ func (w *Writer) UpdateOCRSkipped(ctx context.Context, id xid.ID, reason string)
 	}
 	return asset.Map(r), nil
 }
+
+// ResetOCRSkippedUnsupported returns assets that were skipped only because
+// their type was not supported at the time to pending, for the types that
+// isSupported now accepts. Returns the IDs that were reset.
+func (w *Writer) ResetOCRSkippedUnsupported(ctx context.Context, isSupported func(mime string) bool) ([]xid.ID, error) {
+	candidates, err := w.db.Asset.Query().
+		Where(
+			ent_asset.OcrStatusEQ(ent_asset.OcrStatusSkipped),
+			ent_asset.OcrErrorHasPrefix(UnsupportedMIMEReasonPrefix),
+		).
+		Select(ent_asset.FieldID, ent_asset.FieldMimeType).
+		All(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	var ids []xid.ID
+	for _, a := range candidates {
+		if isSupported(a.MimeType) {
+			ids = append(ids, a.ID)
+		}
+	}
+
+	if len(ids) == 0 {
+		return nil, nil
+	}
+
+	_, err = w.db.Asset.Update().
+		Where(ent_asset.IDIn(ids...)).
+		SetOcrStatus(ent_asset.OcrStatusPending).
+		ClearOcrError().
+		ClearOcrProcessedAt().
+		Save(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return ids, nil
+}
+
+// UnsupportedMIMEReasonPrefix starts the skip reason recorded for a type the
+// extractor could not handle.
+const UnsupportedMIMEReasonPrefix = "unsupported mime type"
 
 // ResetOCRForReindex resets a bounded batch of previously-processed
 // (completed/failed/skipped) assets back to pending, clearing prior results,

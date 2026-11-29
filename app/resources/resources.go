@@ -80,6 +80,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/profile/profile_cache"
 	"github.com/Southclaws/storyden/app/resources/profile/profile_querier"
 	"github.com/Southclaws/storyden/app/resources/profile/profile_search"
+	"github.com/Southclaws/storyden/app/resources/profile/profile_stats"
 	"github.com/Southclaws/storyden/app/resources/report/report_querier"
 	"github.com/Southclaws/storyden/app/resources/report/report_writer"
 	"github.com/Southclaws/storyden/app/resources/robot/llm_provider"
@@ -167,6 +168,7 @@ func Build() fx.Option {
 			oauth_querier.New,
 			oauth_writer.New,
 			profile_search.New,
+			profile_stats.New,
 			profile_querier.New,
 			profile_cache.New,
 			follow_writer.New,

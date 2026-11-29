@@ -29,10 +29,17 @@ func (Asset) Fields() []ent.Field {
 
 		field.JSON("metadata", map[string]any{}).Optional(),
 
+		field.String("content_hash").Optional().Nillable(),
+
 		field.Text("ocr_text").Optional().Nillable(),
 		field.Enum("ocr_status").Values("pending", "processing", "completed", "failed", "skipped").Default("pending"),
 		field.String("ocr_error").Optional().Nillable(),
 		field.Time("ocr_processed_at").Optional().Nillable(),
+
+		field.Text("ai_summary").Optional().Nillable(),
+		field.String("ai_summary_hash").Optional().Nillable(),
+		field.Enum("ai_summary_quality").Values("quick", "full").Optional().Nillable(),
+		field.Enum("ai_summary_status").Values("none", "queued", "done", "failed", "skipped").Default("none"),
 
 		// Edges
 		field.String("account_id").GoType(xid.ID{}),
@@ -44,6 +51,8 @@ func (Asset) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("filename"),
 		index.Fields("ocr_status"),
+		index.Fields("ai_summary_status"),
+		index.Fields("content_hash"),
 	}
 }
 

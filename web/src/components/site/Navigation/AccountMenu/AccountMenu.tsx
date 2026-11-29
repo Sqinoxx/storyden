@@ -1,35 +1,47 @@
 "use client";
 
 import { MenuSelectionDetails, Portal } from "@ark-ui/react";
+import { useState } from "react";
 
 import { Account, Permission } from "@/api/openapi-schema";
 import { BugReportModal } from "@/components/bug-report/BugReportModal";
 import { MemberAvatar } from "@/components/member/MemberBadge/MemberAvatar";
 import { MemberBadge } from "@/components/member/MemberBadge/MemberBadge";
 import * as Menu from "@/components/ui/menu";
-import { hasPermission, isModeratorOrAdmin } from "@/utils/permissions";
+import { useTranslation } from "@/lib/i18n";
+import { Box } from "@/styled-system/jsx";
+import {
+  canManageTags,
+  hasPermission,
+  isModeratorOrAdmin,
+} from "@/utils/permissions";
 import { useDisclosure } from "@/utils/useDisclosure";
 
 import { AdminMenuItem } from "../Anchors/Admin";
 import { BugReportID, BugReportMenuItem } from "../Anchors/BugReport";
-import { SuggestionID, SuggestionMenuItem } from "../Anchors/Suggestion";
 import { DraftsMenuItem } from "../Anchors/Drafts";
 import { LanguageMenuItem } from "../Anchors/Language";
 import { LogoutMenuItem } from "../Anchors/Logout";
+import {
+  NotificationsMenuItem,
+  useUnreadNotificationCount,
+} from "../Anchors/Notifications";
 import { ProfileMenuItem } from "../Anchors/Profile";
 import { QueueMenuItem } from "../Anchors/Queue";
 import { ReportsMenuItem } from "../Anchors/Reports";
 import { SettingsMenuItem } from "../Anchors/Settings";
+import { SuggestionID, SuggestionMenuItem } from "../Anchors/Suggestion";
 import { TagManagementMenuItem, TagsMenuItem } from "../Anchors/Tags";
 import { ThemeMenuItem } from "../Anchors/Theme";
 
+import { BuildInfo } from "./BuildInfo";
 import {
   InvitationID,
   InvitationMenuItem,
   InvitationModal,
   useInvitation,
 } from "./InvitationMenuItem";
-import { useTranslation } from "@/lib/i18n";
+import { ServerLoadBadge } from "./ServerLoadBadge";
 
 type Props = {
   account: Account;
@@ -37,6 +49,7 @@ type Props = {
   open?: boolean;
   onOpenChange?: (details: { open: boolean }) => void;
   closeOnThemeChange?: boolean;
+  showNotifications?: boolean;
 };
 
 export function AccountMenu({
@@ -45,15 +58,29 @@ export function AccountMenu({
   open,
   onOpenChange,
   closeOnThemeChange = false,
+  showNotifications = false,
 }: Props) {
   const t = useTranslation();
   const isAdmin = hasPermission(account, Permission.ADMINISTRATOR);
-  const canCreateInvitations = hasPermission(account, Permission.CREATE_INVITATION);
+  const canCreateInvitations = hasPermission(
+    account,
+    Permission.CREATE_INVITATION,
+  );
   const isStaff = isModeratorOrAdmin(account);
+  const isTagManager = canManageTags(account);
   const invitationDisclosure = useDisclosure();
   const invitation = useInvitation();
   const bugReportDisclosure = useDisclosure();
   const suggestionDisclosure = useDisclosure();
+  const [internalOpen, setInternalOpen] = useState(false);
+  const menuOpen = open ?? internalOpen;
+  const unreadNotifications = useUnreadNotificationCount();
+  const showUnreadDot = showNotifications && unreadNotifications > 0;
+
+  function handleOpenChange(details: { open: boolean }) {
+    setInternalOpen(details.open);
+    onOpenChange?.(details);
+  }
 
   async function handleInvitationSelect() {
     invitationDisclosure.onOpen();
@@ -77,7 +104,7 @@ export function AccountMenu({
       <Menu.Root
         size="md"
         open={open}
-        onOpenChange={onOpenChange}
+        onOpenChange={handleOpenChange}
         onSelect={handleSelect}
         positioning={{
           fitViewport: true,
@@ -86,8 +113,25 @@ export function AccountMenu({
           shift: size === "md" ? 24 : 0,
         }}
       >
-        <Menu.Trigger cursor="pointer" aria-label={t.nav.accountMenu}>
+        <Menu.Trigger
+          cursor="pointer"
+          aria-label={t.nav.accountMenu}
+          position="relative"
+        >
           <MemberAvatar profile={account} size={size} />
+          {showUnreadDot && (
+            <Box
+              position="absolute"
+              top="0"
+              right="0"
+              w="2.5"
+              h="2.5"
+              borderRadius="full"
+              bgColor="fg.destructive"
+              borderWidth="thin"
+              borderColor="bg.default"
+            />
+          )}
         </Menu.Trigger>
 
         <Portal>
@@ -106,6 +150,7 @@ export function AccountMenu({
                 <Menu.Separator />
 
                 <ProfileMenuItem handle={account.handle} />
+                {showNotifications && <NotificationsMenuItem />}
                 <SettingsMenuItem />
                 {isAdmin && <AdminMenuItem />}
                 {canCreateInvitations && <InvitationMenuItem />}
@@ -116,7 +161,7 @@ export function AccountMenu({
                 {isStaff && <QueueMenuItem />}
                 <ReportsMenuItem />
                 <TagsMenuItem />
-                {isStaff && <TagManagementMenuItem />}
+                {isTagManager && <TagManagementMenuItem />}
                 <SuggestionMenuItem />
                 <BugReportMenuItem />
               </Menu.ItemGroup>
@@ -133,6 +178,9 @@ export function AccountMenu({
               <Menu.ItemGroup id="logout">
                 <LogoutMenuItem />
               </Menu.ItemGroup>
+
+              {isAdmin && <ServerLoadBadge active={menuOpen} />}
+              {isAdmin && <BuildInfo />}
             </Menu.Content>
           </Menu.Positioner>
         </Portal>

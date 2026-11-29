@@ -17,6 +17,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/asset"
 	"github.com/Southclaws/storyden/app/resources/cachecontrol"
 	"github.com/Southclaws/storyden/app/services/asset/asset_download"
+	"github.com/Southclaws/storyden/app/services/asset/asset_import"
 	"github.com/Southclaws/storyden/app/services/asset/asset_upload"
 	"github.com/Southclaws/storyden/app/services/reqinfo"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
@@ -25,10 +26,11 @@ import (
 type Assets struct {
 	uploader   *asset_upload.Uploader
 	downloader *asset_download.Downloader
+	importer   *asset_import.Importer
 }
 
-func NewAssets(uploader *asset_upload.Uploader, downloader *asset_download.Downloader) Assets {
-	return Assets{uploader, downloader}
+func NewAssets(uploader *asset_upload.Uploader, downloader *asset_download.Downloader, importer *asset_import.Importer) Assets {
+	return Assets{uploader, downloader, importer}
 }
 
 // assetCacheControl is "private" because this endpoint now requires a
@@ -285,6 +287,20 @@ func (i *Assets) AssetUpload(ctx context.Context, request openapi.AssetUploadReq
 	}, nil
 }
 
+func (i *Assets) AssetImport(ctx context.Context, request openapi.AssetImportRequestObject) (openapi.AssetImportResponseObject, error) {
+	imported, err := i.importer.Import(ctx, request.Body.Url)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	a := serialiseAsset(*imported.Asset)
+	a.Filename = imported.Name
+
+	return openapi.AssetImport200JSONResponse{
+		AssetUploadOKJSONResponse: openapi.AssetUploadOKJSONResponse(a),
+	}, nil
+}
+
 func serialiseAsset(a asset.Asset) openapi.Asset {
 	path := fmt.Sprintf(`/api/assets/%s`, a.Name.String())
 
@@ -296,6 +312,18 @@ func serialiseAsset(a asset.Asset) openapi.Asset {
 		MimeType: a.MIME.String(),
 		Width:    float32(a.Metadata.GetWidth()),
 		Height:   float32(a.Metadata.GetHeight()),
+		DuplicateOf: opt.Map(a.DuplicateOf, func(d asset.DuplicateInfo) openapi.AssetDuplicateInfo {
+			return openapi.AssetDuplicateInfo{
+				Count: d.Count,
+				Locations: dt.Map(d.Locations, func(l asset.DuplicateLocation) openapi.AssetDuplicateLocation {
+					return openapi.AssetDuplicateLocation{
+						Kind:  openapi.AssetDuplicateLocationKind(l.Kind),
+						Slug:  l.Slug,
+						Title: l.Title,
+					}
+				}),
+			}
+		}).Ptr(),
 	}
 }
 

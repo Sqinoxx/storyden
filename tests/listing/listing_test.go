@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/Southclaws/opt"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/fx"
@@ -43,7 +44,7 @@ func TestListings(t *testing.T) {
 		lc.Append(fx.StartHook(func() {
 			sellerCtx, seller := e2e.WithAccount(root, aw, seed.Account_003_Baldur)
 			sellerSession := sh.WithSession(sellerCtx)
-			buyerCtx, _ := e2e.WithAccount(root, aw, seed.Account_004_Loki)
+			buyerCtx, buyer := e2e.WithAccount(root, aw, seed.Account_004_Loki)
 			buyerSession := sh.WithSession(buyerCtx)
 			strangerCtx, _ := e2e.WithAccount(root, aw, seed.Account_005_Þórr)
 			strangerSession := sh.WithSession(strangerCtx)
@@ -197,7 +198,50 @@ func TestListings(t *testing.T) {
 				a.True(get.JSON200.HasOffered)
 				a.Nil(get.JSON200.OfferCount)
 
+				r.NotNil(get.JSON200.MyOffer)
+				a.Equal(10000, get.JSON200.MyOffer.Amount)
+				a.Equal("Würde sie am Wochenende abholen.", get.JSON200.MyOffer.Message)
+				a.Nil(get.JSON200.MyOffer.BuyerPhone)
+
+				offerNotifications := func() []openapi.Notification {
+					list := tests.AssertRequest(cl.NotificationListWithResponse(root, &openapi.NotificationListParams{}, sellerSession))(t, http.StatusOK)
+					return lo.Filter(list.JSON200.Notifications, func(n openapi.Notification, _ int) bool {
+						return n.Event == openapi.ListingOfferReceived
+					})
+				}
+
+				r.Eventually(func() bool { return len(offerNotifications()) == 1 }, 5*time.Second, 50*time.Millisecond)
+				received := offerNotifications()[0]
+				r.NotNil(received.Source)
+				a.Equal(buyer.ID.String(), received.Source.Id)
+				r.NotNil(received.Item)
+				item, err := received.Item.AsDatagraphItemListing()
+				r.NoError(err)
+				a.Equal(openapi.DatagraphItemKindListing, item.Kind)
+				a.Equal(created.Slug, item.Ref.Slug)
+				a.Equal(created.Title, item.Ref.Title)
+
+				buyerList := tests.AssertRequest(cl.NotificationListWithResponse(root, &openapi.NotificationListParams{}, buyerSession))(t, http.StatusOK)
+				for _, n := range buyerList.JSON200.Notifications {
+					a.NotEqual(openapi.ListingOfferReceived, n.Event)
+				}
+
 				tests.AssertRequest(cl.ListingOfferSubmitWithResponse(root, created.Slug, openapi.ListingOfferProps{Amount: 11000}, buyerSession))(t, http.StatusOK)
+				r.Eventually(func() bool { return len(offerNotifications()) == 2 }, 5*time.Second, 50*time.Millisecond)
+
+				tests.AssertRequest(cl.ListingOfferSubmitWithResponse(root, created.Slug, openapi.ListingOfferProps{
+					Amount:  11000,
+					Message: opt.New("Abholung auch unter der Woche möglich.").Ptr(),
+				}, buyerSession))(t, http.StatusOK)
+				r.Never(func() bool { return len(offerNotifications()) != 2 }, 500*time.Millisecond, 50*time.Millisecond)
+
+				updated := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, buyerSession))(t, http.StatusOK)
+				r.NotNil(updated.JSON200.MyOffer)
+				a.Equal(11000, updated.JSON200.MyOffer.Amount)
+				a.Equal("Abholung auch unter der Woche möglich.", updated.JSON200.MyOffer.Message)
+
+				selfContact, err := cl.ListingContactGetWithResponse(root, created.Slug, sellerSession)
+				tests.Status(t, err, selfContact, http.StatusBadRequest)
 
 				offers := tests.AssertRequest(cl.ListingOfferListWithResponse(root, created.Slug, sellerSession))(t, http.StatusOK)
 				r.Len(offers.JSON200.Offers, 1)
@@ -208,6 +252,7 @@ func TestListings(t *testing.T) {
 				own := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, sellerSession))(t, http.StatusOK)
 				r.NotNil(own.JSON200.OfferCount)
 				a.Equal(1, *own.JSON200.OfferCount)
+				a.Nil(own.JSON200.MyOffer)
 			})
 
 			t.Run("favourites", func(t *testing.T) {
@@ -577,6 +622,35 @@ func TestListingsModerator(t *testing.T) {
 				r.Len(offers.JSON200.Offers, 1)
 				a.Equal(2500, offers.JSON200.Offers[0].Amount)
 				r.NotNil(offers.JSON200.Offers[0].BuyerPhone)
+			})
+
+			t.Run("own_offer_hides_own_phone", func(t *testing.T) {
+				tests.AssertRequest(cl.AccountPhoneSetWithResponse(root, openapi.AccountPhoneSetProps{Phone: "+436641234571"}, modSession))(t, http.StatusOK)
+				tests.AssertRequest(cl.ListingOfferSubmitWithResponse(root, created.Slug, openapi.ListingOfferProps{Amount: 2800}, modSession))(t, http.StatusOK)
+
+				get := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, modSession))(t, http.StatusOK)
+				r.NotNil(get.JSON200.MyOffer)
+				a.Equal(2800, get.JSON200.MyOffer.Amount)
+
+				contact := tests.AssertRequest(cl.ListingContactGetWithResponse(root, created.Slug, modSession))(t, http.StatusOK)
+				a.Equal("+436641234569", contact.JSON200.Phone)
+
+				offers := tests.AssertRequest(cl.ListingOfferListWithResponse(root, created.Slug, modSession))(t, http.StatusOK)
+				r.Len(offers.JSON200.Offers, 2)
+				for _, o := range offers.JSON200.Offers {
+					if o.Buyer.Id == mod.ID.String() {
+						a.Nil(o.BuyerPhone)
+					} else {
+						r.NotNil(o.BuyerPhone)
+						a.Equal("+436641234570", *o.BuyerPhone)
+					}
+				}
+
+				asSeller := tests.AssertRequest(cl.ListingOfferListWithResponse(root, created.Slug, sellerSession))(t, http.StatusOK)
+				r.Len(asSeller.JSON200.Offers, 2)
+				for _, o := range asSeller.JSON200.Offers {
+					a.NotNil(o.BuyerPhone)
+				}
 			})
 
 			_, err := repo.Update(root, listing.ID(openapi.ParseID(created.Id)), listing_repo.WithExpiresAt(time.Now().Add(-time.Hour)))

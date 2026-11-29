@@ -52,6 +52,11 @@ services:
     pull_policy: never
     restart: unless-stopped
     logging: *default-logging
+    # Obergrenze, damit ein Ausreisser (z.B. eine kaputte PDF) nur diesen
+    # Container neu startet, statt den Server in den globalen OOM zu treiben,
+    # bei dem der Kernel auch Postgres oder Ollama erwischen kann.
+    # Normalbetrieb: ~350 MB (API + Next.js), der Rest ist Datei-Cache.
+    mem_limit: ${STORYDEN_MEM_LIMIT:-2g}
     expose:
       - "8000"
     volumes:
@@ -112,8 +117,49 @@ services:
       - RATE_LIMIT=${RATE_LIMIT:-5000}
       - RATE_LIMIT_PERIOD=${RATE_LIMIT_PERIOD:-1h}
 
+      # --- KI (optional, lokal ueber Ollama, siehe Anleitung.md "KI") ---
+      # Standardmaessig aus. Aktivieren per .env:
+      #   LANGUAGE_MODEL_PROVIDER=openai
+      #   OPENAI_BASE_URL=http://ollama:11434/v1
+      #   SEMDEX_PROVIDER=chromem
+      # und "docker compose --profile ai up -d".
+      - LANGUAGE_MODEL_PROVIDER=${LANGUAGE_MODEL_PROVIDER:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
+      - LANGUAGE_MODEL_CHAT_MODEL=${LANGUAGE_MODEL_CHAT_MODEL:-qwen2.5:3b}
+      # Kleineres Modell fuer Live-Antworten (PDF zusammenfassen), ca. doppelt
+      # so schnell. Leer lassen = LANGUAGE_MODEL_CHAT_MODEL.
+      - LANGUAGE_MODEL_FAST_MODEL=${LANGUAGE_MODEL_FAST_MODEL:-qwen2.5:1.5b}
+      - LANGUAGE_MODEL_EMBEDDING_MODEL=${LANGUAGE_MODEL_EMBEDDING_MODEL:-bge-m3}
+      - SEMDEX_PROVIDER=${SEMDEX_PROVIDER:-}
+
       - LOG_LEVEL=${LOG_LEVEL:-info}
       - LOG_FORMAT=${LOG_FORMAT:-json}
+
+  # Lokale KI (kostenlos, keine Daten verlassen den Server). Startet nur mit
+  # "docker compose --profile ai up -d". 8 GB RAM ohne GPU: kleine Modelle,
+  # Speicher begrenzt, damit Postgres und Storyden Luft behalten.
+  # qwen2.5:3b (~2,3 GB), qwen2.5:1.5b (~1,1 GB) und bge-m3 (~1,2 GB) bleiben
+  # gemeinsam geladen (MAX_LOADED_MODELS=3). Mit nur 2 verdraengt jede
+  # Einbettung ein Chat-Modell und die naechste Antwort startet kalt (~8 s).
+  # Wird der RAM knapp: in .env OLLAMA_MAX_LOADED_MODELS=2 und
+  # OLLAMA_MEM_LIMIT=5g setzen.
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    logging: *default-logging
+    profiles: ["ai"]
+    expose:
+      - "11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    mem_limit: ${OLLAMA_MEM_LIMIT:-5500m}
+    environment:
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_MAX_LOADED_MODELS=${OLLAMA_MAX_LOADED_MODELS:-3}
+      - OLLAMA_KEEP_ALIVE=30m
+      # Fest, damit lange Prompts nicht stillschweigend abgeschnitten werden.
+      - OLLAMA_CONTEXT_LENGTH=${OLLAMA_CONTEXT_LENGTH:-4096}
 
   caddy:
     image: caddy:2-alpine
@@ -158,3 +204,4 @@ volumes:
   postgres-data:
   caddy_data:
   caddy_config:
+  ollama-data:

@@ -159,6 +159,7 @@ type AccessGrantMutation struct {
 	decided_by         *xid.ID
 	decided_at         *time.Time
 	note               *string
+	reason             *string
 	expiry_notified_at *time.Time
 	clearedFields      map[string]struct{}
 	account            *xid.ID
@@ -722,6 +723,42 @@ func (m *AccessGrantMutation) ResetNote() {
 	m.note = nil
 }
 
+// SetReason sets the "reason" field.
+func (m *AccessGrantMutation) SetReason(s string) {
+	m.reason = &s
+}
+
+// Reason returns the value of the "reason" field in the mutation.
+func (m *AccessGrantMutation) Reason() (r string, exists bool) {
+	v := m.reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReason returns the old "reason" field's value of the AccessGrant entity.
+// If the AccessGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantMutation) OldReason(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReason: %w", err)
+	}
+	return oldValue.Reason, nil
+}
+
+// ResetReason resets all changes to the "reason" field.
+func (m *AccessGrantMutation) ResetReason() {
+	m.reason = nil
+}
+
 // SetExpiryNotifiedAt sets the "expiry_notified_at" field.
 func (m *AccessGrantMutation) SetExpiryNotifiedAt(t time.Time) {
 	m.expiry_notified_at = &t
@@ -859,7 +896,7 @@ func (m *AccessGrantMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AccessGrantMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, accessgrant.FieldCreatedAt)
 	}
@@ -892,6 +929,9 @@ func (m *AccessGrantMutation) Fields() []string {
 	}
 	if m.note != nil {
 		fields = append(fields, accessgrant.FieldNote)
+	}
+	if m.reason != nil {
+		fields = append(fields, accessgrant.FieldReason)
 	}
 	if m.expiry_notified_at != nil {
 		fields = append(fields, accessgrant.FieldExpiryNotifiedAt)
@@ -926,6 +966,8 @@ func (m *AccessGrantMutation) Field(name string) (ent.Value, bool) {
 		return m.DecidedAt()
 	case accessgrant.FieldNote:
 		return m.Note()
+	case accessgrant.FieldReason:
+		return m.Reason()
 	case accessgrant.FieldExpiryNotifiedAt:
 		return m.ExpiryNotifiedAt()
 	}
@@ -959,6 +1001,8 @@ func (m *AccessGrantMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldDecidedAt(ctx)
 	case accessgrant.FieldNote:
 		return m.OldNote(ctx)
+	case accessgrant.FieldReason:
+		return m.OldReason(ctx)
 	case accessgrant.FieldExpiryNotifiedAt:
 		return m.OldExpiryNotifiedAt(ctx)
 	}
@@ -1046,6 +1090,13 @@ func (m *AccessGrantMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetNote(v)
+		return nil
+	case accessgrant.FieldReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReason(v)
 		return nil
 	case accessgrant.FieldExpiryNotifiedAt:
 		v, ok := value.(time.Time)
@@ -1168,6 +1219,9 @@ func (m *AccessGrantMutation) ResetField(name string) error {
 		return nil
 	case accessgrant.FieldNote:
 		m.ResetNote()
+		return nil
+	case accessgrant.FieldReason:
+		m.ResetReason()
 		return nil
 	case accessgrant.FieldExpiryNotifiedAt:
 		m.ResetExpiryNotifiedAt()
@@ -8905,10 +8959,15 @@ type AssetMutation struct {
 	addsize            *int
 	mime_type          *string
 	metadata           *map[string]interface{}
+	content_hash       *string
 	ocr_text           *string
 	ocr_status         *asset.OcrStatus
 	ocr_error          *string
 	ocr_processed_at   *time.Time
+	ai_summary         *string
+	ai_summary_hash    *string
+	ai_summary_quality *asset.AiSummaryQuality
+	ai_summary_status  *asset.AiSummaryStatus
 	clearedFields      map[string]struct{}
 	posts              map[xid.ID]struct{}
 	removedposts       map[xid.ID]struct{}
@@ -9293,6 +9352,55 @@ func (m *AssetMutation) ResetMetadata() {
 	delete(m.clearedFields, asset.FieldMetadata)
 }
 
+// SetContentHash sets the "content_hash" field.
+func (m *AssetMutation) SetContentHash(s string) {
+	m.content_hash = &s
+}
+
+// ContentHash returns the value of the "content_hash" field in the mutation.
+func (m *AssetMutation) ContentHash() (r string, exists bool) {
+	v := m.content_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContentHash returns the old "content_hash" field's value of the Asset entity.
+// If the Asset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetMutation) OldContentHash(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContentHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContentHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContentHash: %w", err)
+	}
+	return oldValue.ContentHash, nil
+}
+
+// ClearContentHash clears the value of the "content_hash" field.
+func (m *AssetMutation) ClearContentHash() {
+	m.content_hash = nil
+	m.clearedFields[asset.FieldContentHash] = struct{}{}
+}
+
+// ContentHashCleared returns if the "content_hash" field was cleared in this mutation.
+func (m *AssetMutation) ContentHashCleared() bool {
+	_, ok := m.clearedFields[asset.FieldContentHash]
+	return ok
+}
+
+// ResetContentHash resets all changes to the "content_hash" field.
+func (m *AssetMutation) ResetContentHash() {
+	m.content_hash = nil
+	delete(m.clearedFields, asset.FieldContentHash)
+}
+
 // SetOcrText sets the "ocr_text" field.
 func (m *AssetMutation) SetOcrText(s string) {
 	m.ocr_text = &s
@@ -9474,6 +9582,189 @@ func (m *AssetMutation) OcrProcessedAtCleared() bool {
 func (m *AssetMutation) ResetOcrProcessedAt() {
 	m.ocr_processed_at = nil
 	delete(m.clearedFields, asset.FieldOcrProcessedAt)
+}
+
+// SetAiSummary sets the "ai_summary" field.
+func (m *AssetMutation) SetAiSummary(s string) {
+	m.ai_summary = &s
+}
+
+// AiSummary returns the value of the "ai_summary" field in the mutation.
+func (m *AssetMutation) AiSummary() (r string, exists bool) {
+	v := m.ai_summary
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAiSummary returns the old "ai_summary" field's value of the Asset entity.
+// If the Asset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetMutation) OldAiSummary(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAiSummary is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAiSummary requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAiSummary: %w", err)
+	}
+	return oldValue.AiSummary, nil
+}
+
+// ClearAiSummary clears the value of the "ai_summary" field.
+func (m *AssetMutation) ClearAiSummary() {
+	m.ai_summary = nil
+	m.clearedFields[asset.FieldAiSummary] = struct{}{}
+}
+
+// AiSummaryCleared returns if the "ai_summary" field was cleared in this mutation.
+func (m *AssetMutation) AiSummaryCleared() bool {
+	_, ok := m.clearedFields[asset.FieldAiSummary]
+	return ok
+}
+
+// ResetAiSummary resets all changes to the "ai_summary" field.
+func (m *AssetMutation) ResetAiSummary() {
+	m.ai_summary = nil
+	delete(m.clearedFields, asset.FieldAiSummary)
+}
+
+// SetAiSummaryHash sets the "ai_summary_hash" field.
+func (m *AssetMutation) SetAiSummaryHash(s string) {
+	m.ai_summary_hash = &s
+}
+
+// AiSummaryHash returns the value of the "ai_summary_hash" field in the mutation.
+func (m *AssetMutation) AiSummaryHash() (r string, exists bool) {
+	v := m.ai_summary_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAiSummaryHash returns the old "ai_summary_hash" field's value of the Asset entity.
+// If the Asset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetMutation) OldAiSummaryHash(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAiSummaryHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAiSummaryHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAiSummaryHash: %w", err)
+	}
+	return oldValue.AiSummaryHash, nil
+}
+
+// ClearAiSummaryHash clears the value of the "ai_summary_hash" field.
+func (m *AssetMutation) ClearAiSummaryHash() {
+	m.ai_summary_hash = nil
+	m.clearedFields[asset.FieldAiSummaryHash] = struct{}{}
+}
+
+// AiSummaryHashCleared returns if the "ai_summary_hash" field was cleared in this mutation.
+func (m *AssetMutation) AiSummaryHashCleared() bool {
+	_, ok := m.clearedFields[asset.FieldAiSummaryHash]
+	return ok
+}
+
+// ResetAiSummaryHash resets all changes to the "ai_summary_hash" field.
+func (m *AssetMutation) ResetAiSummaryHash() {
+	m.ai_summary_hash = nil
+	delete(m.clearedFields, asset.FieldAiSummaryHash)
+}
+
+// SetAiSummaryQuality sets the "ai_summary_quality" field.
+func (m *AssetMutation) SetAiSummaryQuality(asq asset.AiSummaryQuality) {
+	m.ai_summary_quality = &asq
+}
+
+// AiSummaryQuality returns the value of the "ai_summary_quality" field in the mutation.
+func (m *AssetMutation) AiSummaryQuality() (r asset.AiSummaryQuality, exists bool) {
+	v := m.ai_summary_quality
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAiSummaryQuality returns the old "ai_summary_quality" field's value of the Asset entity.
+// If the Asset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetMutation) OldAiSummaryQuality(ctx context.Context) (v *asset.AiSummaryQuality, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAiSummaryQuality is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAiSummaryQuality requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAiSummaryQuality: %w", err)
+	}
+	return oldValue.AiSummaryQuality, nil
+}
+
+// ClearAiSummaryQuality clears the value of the "ai_summary_quality" field.
+func (m *AssetMutation) ClearAiSummaryQuality() {
+	m.ai_summary_quality = nil
+	m.clearedFields[asset.FieldAiSummaryQuality] = struct{}{}
+}
+
+// AiSummaryQualityCleared returns if the "ai_summary_quality" field was cleared in this mutation.
+func (m *AssetMutation) AiSummaryQualityCleared() bool {
+	_, ok := m.clearedFields[asset.FieldAiSummaryQuality]
+	return ok
+}
+
+// ResetAiSummaryQuality resets all changes to the "ai_summary_quality" field.
+func (m *AssetMutation) ResetAiSummaryQuality() {
+	m.ai_summary_quality = nil
+	delete(m.clearedFields, asset.FieldAiSummaryQuality)
+}
+
+// SetAiSummaryStatus sets the "ai_summary_status" field.
+func (m *AssetMutation) SetAiSummaryStatus(ass asset.AiSummaryStatus) {
+	m.ai_summary_status = &ass
+}
+
+// AiSummaryStatus returns the value of the "ai_summary_status" field in the mutation.
+func (m *AssetMutation) AiSummaryStatus() (r asset.AiSummaryStatus, exists bool) {
+	v := m.ai_summary_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAiSummaryStatus returns the old "ai_summary_status" field's value of the Asset entity.
+// If the Asset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetMutation) OldAiSummaryStatus(ctx context.Context) (v asset.AiSummaryStatus, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAiSummaryStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAiSummaryStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAiSummaryStatus: %w", err)
+	}
+	return oldValue.AiSummaryStatus, nil
+}
+
+// ResetAiSummaryStatus resets all changes to the "ai_summary_status" field.
+func (m *AssetMutation) ResetAiSummaryStatus() {
+	m.ai_summary_status = nil
 }
 
 // SetAccountID sets the "account_id" field.
@@ -10053,7 +10344,7 @@ func (m *AssetMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AssetMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 17)
 	if m.created_at != nil {
 		fields = append(fields, asset.FieldCreatedAt)
 	}
@@ -10072,6 +10363,9 @@ func (m *AssetMutation) Fields() []string {
 	if m.metadata != nil {
 		fields = append(fields, asset.FieldMetadata)
 	}
+	if m.content_hash != nil {
+		fields = append(fields, asset.FieldContentHash)
+	}
 	if m.ocr_text != nil {
 		fields = append(fields, asset.FieldOcrText)
 	}
@@ -10083,6 +10377,18 @@ func (m *AssetMutation) Fields() []string {
 	}
 	if m.ocr_processed_at != nil {
 		fields = append(fields, asset.FieldOcrProcessedAt)
+	}
+	if m.ai_summary != nil {
+		fields = append(fields, asset.FieldAiSummary)
+	}
+	if m.ai_summary_hash != nil {
+		fields = append(fields, asset.FieldAiSummaryHash)
+	}
+	if m.ai_summary_quality != nil {
+		fields = append(fields, asset.FieldAiSummaryQuality)
+	}
+	if m.ai_summary_status != nil {
+		fields = append(fields, asset.FieldAiSummaryStatus)
 	}
 	if m.owner != nil {
 		fields = append(fields, asset.FieldAccountID)
@@ -10110,6 +10416,8 @@ func (m *AssetMutation) Field(name string) (ent.Value, bool) {
 		return m.MimeType()
 	case asset.FieldMetadata:
 		return m.Metadata()
+	case asset.FieldContentHash:
+		return m.ContentHash()
 	case asset.FieldOcrText:
 		return m.OcrText()
 	case asset.FieldOcrStatus:
@@ -10118,6 +10426,14 @@ func (m *AssetMutation) Field(name string) (ent.Value, bool) {
 		return m.OcrError()
 	case asset.FieldOcrProcessedAt:
 		return m.OcrProcessedAt()
+	case asset.FieldAiSummary:
+		return m.AiSummary()
+	case asset.FieldAiSummaryHash:
+		return m.AiSummaryHash()
+	case asset.FieldAiSummaryQuality:
+		return m.AiSummaryQuality()
+	case asset.FieldAiSummaryStatus:
+		return m.AiSummaryStatus()
 	case asset.FieldAccountID:
 		return m.AccountID()
 	case asset.FieldParentAssetID:
@@ -10143,6 +10459,8 @@ func (m *AssetMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldMimeType(ctx)
 	case asset.FieldMetadata:
 		return m.OldMetadata(ctx)
+	case asset.FieldContentHash:
+		return m.OldContentHash(ctx)
 	case asset.FieldOcrText:
 		return m.OldOcrText(ctx)
 	case asset.FieldOcrStatus:
@@ -10151,6 +10469,14 @@ func (m *AssetMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldOcrError(ctx)
 	case asset.FieldOcrProcessedAt:
 		return m.OldOcrProcessedAt(ctx)
+	case asset.FieldAiSummary:
+		return m.OldAiSummary(ctx)
+	case asset.FieldAiSummaryHash:
+		return m.OldAiSummaryHash(ctx)
+	case asset.FieldAiSummaryQuality:
+		return m.OldAiSummaryQuality(ctx)
+	case asset.FieldAiSummaryStatus:
+		return m.OldAiSummaryStatus(ctx)
 	case asset.FieldAccountID:
 		return m.OldAccountID(ctx)
 	case asset.FieldParentAssetID:
@@ -10206,6 +10532,13 @@ func (m *AssetMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetMetadata(v)
 		return nil
+	case asset.FieldContentHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContentHash(v)
+		return nil
 	case asset.FieldOcrText:
 		v, ok := value.(string)
 		if !ok {
@@ -10233,6 +10566,34 @@ func (m *AssetMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOcrProcessedAt(v)
+		return nil
+	case asset.FieldAiSummary:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAiSummary(v)
+		return nil
+	case asset.FieldAiSummaryHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAiSummaryHash(v)
+		return nil
+	case asset.FieldAiSummaryQuality:
+		v, ok := value.(asset.AiSummaryQuality)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAiSummaryQuality(v)
+		return nil
+	case asset.FieldAiSummaryStatus:
+		v, ok := value.(asset.AiSummaryStatus)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAiSummaryStatus(v)
 		return nil
 	case asset.FieldAccountID:
 		v, ok := value.(xid.ID)
@@ -10296,6 +10657,9 @@ func (m *AssetMutation) ClearedFields() []string {
 	if m.FieldCleared(asset.FieldMetadata) {
 		fields = append(fields, asset.FieldMetadata)
 	}
+	if m.FieldCleared(asset.FieldContentHash) {
+		fields = append(fields, asset.FieldContentHash)
+	}
 	if m.FieldCleared(asset.FieldOcrText) {
 		fields = append(fields, asset.FieldOcrText)
 	}
@@ -10304,6 +10668,15 @@ func (m *AssetMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(asset.FieldOcrProcessedAt) {
 		fields = append(fields, asset.FieldOcrProcessedAt)
+	}
+	if m.FieldCleared(asset.FieldAiSummary) {
+		fields = append(fields, asset.FieldAiSummary)
+	}
+	if m.FieldCleared(asset.FieldAiSummaryHash) {
+		fields = append(fields, asset.FieldAiSummaryHash)
+	}
+	if m.FieldCleared(asset.FieldAiSummaryQuality) {
+		fields = append(fields, asset.FieldAiSummaryQuality)
 	}
 	if m.FieldCleared(asset.FieldParentAssetID) {
 		fields = append(fields, asset.FieldParentAssetID)
@@ -10325,6 +10698,9 @@ func (m *AssetMutation) ClearField(name string) error {
 	case asset.FieldMetadata:
 		m.ClearMetadata()
 		return nil
+	case asset.FieldContentHash:
+		m.ClearContentHash()
+		return nil
 	case asset.FieldOcrText:
 		m.ClearOcrText()
 		return nil
@@ -10333,6 +10709,15 @@ func (m *AssetMutation) ClearField(name string) error {
 		return nil
 	case asset.FieldOcrProcessedAt:
 		m.ClearOcrProcessedAt()
+		return nil
+	case asset.FieldAiSummary:
+		m.ClearAiSummary()
+		return nil
+	case asset.FieldAiSummaryHash:
+		m.ClearAiSummaryHash()
+		return nil
+	case asset.FieldAiSummaryQuality:
+		m.ClearAiSummaryQuality()
 		return nil
 	case asset.FieldParentAssetID:
 		m.ClearParentAssetID()
@@ -10363,6 +10748,9 @@ func (m *AssetMutation) ResetField(name string) error {
 	case asset.FieldMetadata:
 		m.ResetMetadata()
 		return nil
+	case asset.FieldContentHash:
+		m.ResetContentHash()
+		return nil
 	case asset.FieldOcrText:
 		m.ResetOcrText()
 		return nil
@@ -10374,6 +10762,18 @@ func (m *AssetMutation) ResetField(name string) error {
 		return nil
 	case asset.FieldOcrProcessedAt:
 		m.ResetOcrProcessedAt()
+		return nil
+	case asset.FieldAiSummary:
+		m.ResetAiSummary()
+		return nil
+	case asset.FieldAiSummaryHash:
+		m.ResetAiSummaryHash()
+		return nil
+	case asset.FieldAiSummaryQuality:
+		m.ResetAiSummaryQuality()
+		return nil
+	case asset.FieldAiSummaryStatus:
+		m.ResetAiSummaryStatus()
 		return nil
 	case asset.FieldAccountID:
 		m.ResetAccountID()
@@ -28855,6 +29255,7 @@ type NodeMutation struct {
 	updated_at             *time.Time
 	deleted_at             *time.Time
 	indexed_at             *time.Time
+	semdex_indexed_at      *time.Time
 	name                   *string
 	slug                   *string
 	description            *string
@@ -29174,6 +29575,55 @@ func (m *NodeMutation) IndexedAtCleared() bool {
 func (m *NodeMutation) ResetIndexedAt() {
 	m.indexed_at = nil
 	delete(m.clearedFields, node.FieldIndexedAt)
+}
+
+// SetSemdexIndexedAt sets the "semdex_indexed_at" field.
+func (m *NodeMutation) SetSemdexIndexedAt(t time.Time) {
+	m.semdex_indexed_at = &t
+}
+
+// SemdexIndexedAt returns the value of the "semdex_indexed_at" field in the mutation.
+func (m *NodeMutation) SemdexIndexedAt() (r time.Time, exists bool) {
+	v := m.semdex_indexed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSemdexIndexedAt returns the old "semdex_indexed_at" field's value of the Node entity.
+// If the Node object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NodeMutation) OldSemdexIndexedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSemdexIndexedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSemdexIndexedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSemdexIndexedAt: %w", err)
+	}
+	return oldValue.SemdexIndexedAt, nil
+}
+
+// ClearSemdexIndexedAt clears the value of the "semdex_indexed_at" field.
+func (m *NodeMutation) ClearSemdexIndexedAt() {
+	m.semdex_indexed_at = nil
+	m.clearedFields[node.FieldSemdexIndexedAt] = struct{}{}
+}
+
+// SemdexIndexedAtCleared returns if the "semdex_indexed_at" field was cleared in this mutation.
+func (m *NodeMutation) SemdexIndexedAtCleared() bool {
+	_, ok := m.clearedFields[node.FieldSemdexIndexedAt]
+	return ok
+}
+
+// ResetSemdexIndexedAt resets all changes to the "semdex_indexed_at" field.
+func (m *NodeMutation) ResetSemdexIndexedAt() {
+	m.semdex_indexed_at = nil
+	delete(m.clearedFields, node.FieldSemdexIndexedAt)
 }
 
 // SetName sets the "name" field.
@@ -30397,7 +30847,7 @@ func (m *NodeMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *NodeMutation) Fields() []string {
-	fields := make([]string, 0, 18)
+	fields := make([]string, 0, 19)
 	if m.created_at != nil {
 		fields = append(fields, node.FieldCreatedAt)
 	}
@@ -30409,6 +30859,9 @@ func (m *NodeMutation) Fields() []string {
 	}
 	if m.indexed_at != nil {
 		fields = append(fields, node.FieldIndexedAt)
+	}
+	if m.semdex_indexed_at != nil {
+		fields = append(fields, node.FieldSemdexIndexedAt)
 	}
 	if m.name != nil {
 		fields = append(fields, node.FieldName)
@@ -30468,6 +30921,8 @@ func (m *NodeMutation) Field(name string) (ent.Value, bool) {
 		return m.DeletedAt()
 	case node.FieldIndexedAt:
 		return m.IndexedAt()
+	case node.FieldSemdexIndexedAt:
+		return m.SemdexIndexedAt()
 	case node.FieldName:
 		return m.Name()
 	case node.FieldSlug:
@@ -30513,6 +30968,8 @@ func (m *NodeMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldDeletedAt(ctx)
 	case node.FieldIndexedAt:
 		return m.OldIndexedAt(ctx)
+	case node.FieldSemdexIndexedAt:
+		return m.OldSemdexIndexedAt(ctx)
 	case node.FieldName:
 		return m.OldName(ctx)
 	case node.FieldSlug:
@@ -30577,6 +31034,13 @@ func (m *NodeMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIndexedAt(v)
+		return nil
+	case node.FieldSemdexIndexedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSemdexIndexedAt(v)
 		return nil
 	case node.FieldName:
 		v, ok := value.(string)
@@ -30712,6 +31176,9 @@ func (m *NodeMutation) ClearedFields() []string {
 	if m.FieldCleared(node.FieldIndexedAt) {
 		fields = append(fields, node.FieldIndexedAt)
 	}
+	if m.FieldCleared(node.FieldSemdexIndexedAt) {
+		fields = append(fields, node.FieldSemdexIndexedAt)
+	}
 	if m.FieldCleared(node.FieldDescription) {
 		fields = append(fields, node.FieldDescription)
 	}
@@ -30756,6 +31223,9 @@ func (m *NodeMutation) ClearField(name string) error {
 	case node.FieldIndexedAt:
 		m.ClearIndexedAt()
 		return nil
+	case node.FieldSemdexIndexedAt:
+		m.ClearSemdexIndexedAt()
+		return nil
 	case node.FieldDescription:
 		m.ClearDescription()
 		return nil
@@ -30799,6 +31269,9 @@ func (m *NodeMutation) ResetField(name string) error {
 		return nil
 	case node.FieldIndexedAt:
 		m.ResetIndexedAt()
+		return nil
+	case node.FieldSemdexIndexedAt:
+		m.ResetSemdexIndexedAt()
 		return nil
 	case node.FieldName:
 		m.ResetName()
@@ -43957,6 +44430,7 @@ type PostMutation struct {
 	updated_at           *time.Time
 	deleted_at           *time.Time
 	indexed_at           *time.Time
+	semdex_indexed_at    *time.Time
 	title                *string
 	slug                 *string
 	pinned_rank          *int
@@ -43966,6 +44440,8 @@ type PostMutation struct {
 	short                *string
 	metadata             *map[string]interface{}
 	visibility           *post.Visibility
+	ai_summary           *string
+	ai_summary_hash      *string
 	clearedFields        map[string]struct{}
 	author               *xid.ID
 	clearedauthor        bool
@@ -44287,6 +44763,55 @@ func (m *PostMutation) IndexedAtCleared() bool {
 func (m *PostMutation) ResetIndexedAt() {
 	m.indexed_at = nil
 	delete(m.clearedFields, post.FieldIndexedAt)
+}
+
+// SetSemdexIndexedAt sets the "semdex_indexed_at" field.
+func (m *PostMutation) SetSemdexIndexedAt(t time.Time) {
+	m.semdex_indexed_at = &t
+}
+
+// SemdexIndexedAt returns the value of the "semdex_indexed_at" field in the mutation.
+func (m *PostMutation) SemdexIndexedAt() (r time.Time, exists bool) {
+	v := m.semdex_indexed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSemdexIndexedAt returns the old "semdex_indexed_at" field's value of the Post entity.
+// If the Post object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PostMutation) OldSemdexIndexedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSemdexIndexedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSemdexIndexedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSemdexIndexedAt: %w", err)
+	}
+	return oldValue.SemdexIndexedAt, nil
+}
+
+// ClearSemdexIndexedAt clears the value of the "semdex_indexed_at" field.
+func (m *PostMutation) ClearSemdexIndexedAt() {
+	m.semdex_indexed_at = nil
+	m.clearedFields[post.FieldSemdexIndexedAt] = struct{}{}
+}
+
+// SemdexIndexedAtCleared returns if the "semdex_indexed_at" field was cleared in this mutation.
+func (m *PostMutation) SemdexIndexedAtCleared() bool {
+	_, ok := m.clearedFields[post.FieldSemdexIndexedAt]
+	return ok
+}
+
+// ResetSemdexIndexedAt resets all changes to the "semdex_indexed_at" field.
+func (m *PostMutation) ResetSemdexIndexedAt() {
+	m.semdex_indexed_at = nil
+	delete(m.clearedFields, post.FieldSemdexIndexedAt)
 }
 
 // SetTitle sets the "title" field.
@@ -44732,6 +45257,104 @@ func (m *PostMutation) OldVisibility(ctx context.Context) (v post.Visibility, er
 // ResetVisibility resets all changes to the "visibility" field.
 func (m *PostMutation) ResetVisibility() {
 	m.visibility = nil
+}
+
+// SetAiSummary sets the "ai_summary" field.
+func (m *PostMutation) SetAiSummary(s string) {
+	m.ai_summary = &s
+}
+
+// AiSummary returns the value of the "ai_summary" field in the mutation.
+func (m *PostMutation) AiSummary() (r string, exists bool) {
+	v := m.ai_summary
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAiSummary returns the old "ai_summary" field's value of the Post entity.
+// If the Post object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PostMutation) OldAiSummary(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAiSummary is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAiSummary requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAiSummary: %w", err)
+	}
+	return oldValue.AiSummary, nil
+}
+
+// ClearAiSummary clears the value of the "ai_summary" field.
+func (m *PostMutation) ClearAiSummary() {
+	m.ai_summary = nil
+	m.clearedFields[post.FieldAiSummary] = struct{}{}
+}
+
+// AiSummaryCleared returns if the "ai_summary" field was cleared in this mutation.
+func (m *PostMutation) AiSummaryCleared() bool {
+	_, ok := m.clearedFields[post.FieldAiSummary]
+	return ok
+}
+
+// ResetAiSummary resets all changes to the "ai_summary" field.
+func (m *PostMutation) ResetAiSummary() {
+	m.ai_summary = nil
+	delete(m.clearedFields, post.FieldAiSummary)
+}
+
+// SetAiSummaryHash sets the "ai_summary_hash" field.
+func (m *PostMutation) SetAiSummaryHash(s string) {
+	m.ai_summary_hash = &s
+}
+
+// AiSummaryHash returns the value of the "ai_summary_hash" field in the mutation.
+func (m *PostMutation) AiSummaryHash() (r string, exists bool) {
+	v := m.ai_summary_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAiSummaryHash returns the old "ai_summary_hash" field's value of the Post entity.
+// If the Post object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PostMutation) OldAiSummaryHash(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAiSummaryHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAiSummaryHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAiSummaryHash: %w", err)
+	}
+	return oldValue.AiSummaryHash, nil
+}
+
+// ClearAiSummaryHash clears the value of the "ai_summary_hash" field.
+func (m *PostMutation) ClearAiSummaryHash() {
+	m.ai_summary_hash = nil
+	m.clearedFields[post.FieldAiSummaryHash] = struct{}{}
+}
+
+// AiSummaryHashCleared returns if the "ai_summary_hash" field was cleared in this mutation.
+func (m *PostMutation) AiSummaryHashCleared() bool {
+	_, ok := m.clearedFields[post.FieldAiSummaryHash]
+	return ok
+}
+
+// ResetAiSummaryHash resets all changes to the "ai_summary_hash" field.
+func (m *PostMutation) ResetAiSummaryHash() {
+	m.ai_summary_hash = nil
+	delete(m.clearedFields, post.FieldAiSummaryHash)
 }
 
 // SetAccountPosts sets the "account_posts" field.
@@ -45670,7 +46293,7 @@ func (m *PostMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PostMutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 20)
 	if m.created_at != nil {
 		fields = append(fields, post.FieldCreatedAt)
 	}
@@ -45682,6 +46305,9 @@ func (m *PostMutation) Fields() []string {
 	}
 	if m.indexed_at != nil {
 		fields = append(fields, post.FieldIndexedAt)
+	}
+	if m.semdex_indexed_at != nil {
+		fields = append(fields, post.FieldSemdexIndexedAt)
 	}
 	if m.title != nil {
 		fields = append(fields, post.FieldTitle)
@@ -45713,6 +46339,12 @@ func (m *PostMutation) Fields() []string {
 	if m.visibility != nil {
 		fields = append(fields, post.FieldVisibility)
 	}
+	if m.ai_summary != nil {
+		fields = append(fields, post.FieldAiSummary)
+	}
+	if m.ai_summary_hash != nil {
+		fields = append(fields, post.FieldAiSummaryHash)
+	}
 	if m.author != nil {
 		fields = append(fields, post.FieldAccountPosts)
 	}
@@ -45738,6 +46370,8 @@ func (m *PostMutation) Field(name string) (ent.Value, bool) {
 		return m.DeletedAt()
 	case post.FieldIndexedAt:
 		return m.IndexedAt()
+	case post.FieldSemdexIndexedAt:
+		return m.SemdexIndexedAt()
 	case post.FieldTitle:
 		return m.Title()
 	case post.FieldSlug:
@@ -45758,6 +46392,10 @@ func (m *PostMutation) Field(name string) (ent.Value, bool) {
 		return m.Metadata()
 	case post.FieldVisibility:
 		return m.Visibility()
+	case post.FieldAiSummary:
+		return m.AiSummary()
+	case post.FieldAiSummaryHash:
+		return m.AiSummaryHash()
 	case post.FieldAccountPosts:
 		return m.AccountPosts()
 	case post.FieldCategoryID:
@@ -45781,6 +46419,8 @@ func (m *PostMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldDeletedAt(ctx)
 	case post.FieldIndexedAt:
 		return m.OldIndexedAt(ctx)
+	case post.FieldSemdexIndexedAt:
+		return m.OldSemdexIndexedAt(ctx)
 	case post.FieldTitle:
 		return m.OldTitle(ctx)
 	case post.FieldSlug:
@@ -45801,6 +46441,10 @@ func (m *PostMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldMetadata(ctx)
 	case post.FieldVisibility:
 		return m.OldVisibility(ctx)
+	case post.FieldAiSummary:
+		return m.OldAiSummary(ctx)
+	case post.FieldAiSummaryHash:
+		return m.OldAiSummaryHash(ctx)
 	case post.FieldAccountPosts:
 		return m.OldAccountPosts(ctx)
 	case post.FieldCategoryID:
@@ -45843,6 +46487,13 @@ func (m *PostMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIndexedAt(v)
+		return nil
+	case post.FieldSemdexIndexedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSemdexIndexedAt(v)
 		return nil
 	case post.FieldTitle:
 		v, ok := value.(string)
@@ -45913,6 +46564,20 @@ func (m *PostMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetVisibility(v)
+		return nil
+	case post.FieldAiSummary:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAiSummary(v)
+		return nil
+	case post.FieldAiSummaryHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAiSummaryHash(v)
 		return nil
 	case post.FieldAccountPosts:
 		v, ok := value.(xid.ID)
@@ -45986,6 +46651,9 @@ func (m *PostMutation) ClearedFields() []string {
 	if m.FieldCleared(post.FieldIndexedAt) {
 		fields = append(fields, post.FieldIndexedAt)
 	}
+	if m.FieldCleared(post.FieldSemdexIndexedAt) {
+		fields = append(fields, post.FieldSemdexIndexedAt)
+	}
 	if m.FieldCleared(post.FieldTitle) {
 		fields = append(fields, post.FieldTitle)
 	}
@@ -46000,6 +46668,12 @@ func (m *PostMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(post.FieldMetadata) {
 		fields = append(fields, post.FieldMetadata)
+	}
+	if m.FieldCleared(post.FieldAiSummary) {
+		fields = append(fields, post.FieldAiSummary)
+	}
+	if m.FieldCleared(post.FieldAiSummaryHash) {
+		fields = append(fields, post.FieldAiSummaryHash)
 	}
 	if m.FieldCleared(post.FieldCategoryID) {
 		fields = append(fields, post.FieldCategoryID)
@@ -46027,6 +46701,9 @@ func (m *PostMutation) ClearField(name string) error {
 	case post.FieldIndexedAt:
 		m.ClearIndexedAt()
 		return nil
+	case post.FieldSemdexIndexedAt:
+		m.ClearSemdexIndexedAt()
+		return nil
 	case post.FieldTitle:
 		m.ClearTitle()
 		return nil
@@ -46041,6 +46718,12 @@ func (m *PostMutation) ClearField(name string) error {
 		return nil
 	case post.FieldMetadata:
 		m.ClearMetadata()
+		return nil
+	case post.FieldAiSummary:
+		m.ClearAiSummary()
+		return nil
+	case post.FieldAiSummaryHash:
+		m.ClearAiSummaryHash()
 		return nil
 	case post.FieldCategoryID:
 		m.ClearCategoryID()
@@ -46067,6 +46750,9 @@ func (m *PostMutation) ResetField(name string) error {
 		return nil
 	case post.FieldIndexedAt:
 		m.ResetIndexedAt()
+		return nil
+	case post.FieldSemdexIndexedAt:
+		m.ResetSemdexIndexedAt()
 		return nil
 	case post.FieldTitle:
 		m.ResetTitle()
@@ -46097,6 +46783,12 @@ func (m *PostMutation) ResetField(name string) error {
 		return nil
 	case post.FieldVisibility:
 		m.ResetVisibility()
+		return nil
+	case post.FieldAiSummary:
+		m.ResetAiSummary()
+		return nil
+	case post.FieldAiSummaryHash:
+		m.ResetAiSummaryHash()
 		return nil
 	case post.FieldAccountPosts:
 		m.ResetAccountPosts()

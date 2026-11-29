@@ -20,7 +20,17 @@ type OperationPermissions interface {
 	AdminOCRAssetList() (bool, *rbac.Permission)
 	AdminOCRAssetSkip() (bool, *rbac.Permission)
 	AdminOCRReindex() (bool, *rbac.Permission)
+	AdminGenerateTagMeanings() (bool, *rbac.Permission)
+	AdminTagBackfillStatus() (bool, *rbac.Permission)
+	AdminTagBackfillStart() (bool, *rbac.Permission)
+	AdminTagBackfillCancel() (bool, *rbac.Permission)
+	AdminTagBackfillApply() (bool, *rbac.Permission)
+	AdminSemesterBackfillStatus() (bool, *rbac.Permission)
+	AdminSemesterBackfillStart() (bool, *rbac.Permission)
+	AdminSemesterBackfillCancel() (bool, *rbac.Permission)
+	AdminSemesterBackfillApply() (bool, *rbac.Permission)
 	AdminStatistics() (bool, *rbac.Permission)
+	AdminServerMetrics() (bool, *rbac.Permission)
 	AdminDriveFolderList() (bool, *rbac.Permission)
 	AdminDriveFolderCreate() (bool, *rbac.Permission)
 	AdminDriveFolderUpdate() (bool, *rbac.Permission)
@@ -82,6 +92,7 @@ type OperationPermissions interface {
 	AccessGrantSet() (bool, *rbac.Permission)
 	AccessGrantRemove() (bool, *rbac.Permission)
 	AccessGrantList() (bool, *rbac.Permission)
+	AccessGrantHistory() (bool, *rbac.Permission)
 	AuthProviderList() (bool, *rbac.Permission)
 	AuthPasswordSignup() (bool, *rbac.Permission)
 	AuthPasswordSignin() (bool, *rbac.Permission)
@@ -170,6 +181,7 @@ type OperationPermissions interface {
 	AdminBugReportUpdate() (bool, *rbac.Permission)
 	AdminBugReportDelete() (bool, *rbac.Permission)
 	ProfileList() (bool, *rbac.Permission)
+	ProfileStats() (bool, *rbac.Permission)
 	ProfileGet() (bool, *rbac.Permission)
 	ProfileFollowersGet() (bool, *rbac.Permission)
 	ProfileFollowersAdd() (bool, *rbac.Permission)
@@ -188,6 +200,14 @@ type OperationPermissions interface {
 	TagUpdate() (bool, *rbac.Permission)
 	ThreadCreate() (bool, *rbac.Permission)
 	ThreadList() (bool, *rbac.Permission)
+	ThreadSuggestSemester() (bool, *rbac.Permission)
+	ThreadSuggestTags() (bool, *rbac.Permission)
+	ThreadSimilar() (bool, *rbac.Permission)
+	ThreadRelated() (bool, *rbac.Permission)
+	ThreadSummarise() (bool, *rbac.Permission)
+	ThreadSummaryStream() (bool, *rbac.Permission)
+	ThreadAttachmentSummaryGet() (bool, *rbac.Permission)
+	ThreadAttachmentSummaryStream() (bool, *rbac.Permission)
 	ThreadGet() (bool, *rbac.Permission)
 	ThreadUpdate() (bool, *rbac.Permission)
 	ThreadDelete() (bool, *rbac.Permission)
@@ -198,6 +218,7 @@ type OperationPermissions interface {
 	PostReactRemove() (bool, *rbac.Permission)
 	PostLocationGet() (bool, *rbac.Permission)
 	AssetUpload() (bool, *rbac.Permission)
+	AssetImport() (bool, *rbac.Permission)
 	AssetGet() (bool, *rbac.Permission)
 	LikePostGet() (bool, *rbac.Permission)
 	LikePostAdd() (bool, *rbac.Permission)
@@ -329,8 +350,28 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.AdminOCRAssetSkip()
 	case "AdminOCRReindex":
 		return optable.AdminOCRReindex()
+	case "AdminGenerateTagMeanings":
+		return optable.AdminGenerateTagMeanings()
+	case "AdminTagBackfillStatus":
+		return optable.AdminTagBackfillStatus()
+	case "AdminTagBackfillStart":
+		return optable.AdminTagBackfillStart()
+	case "AdminTagBackfillCancel":
+		return optable.AdminTagBackfillCancel()
+	case "AdminTagBackfillApply":
+		return optable.AdminTagBackfillApply()
+	case "AdminSemesterBackfillStatus":
+		return optable.AdminSemesterBackfillStatus()
+	case "AdminSemesterBackfillStart":
+		return optable.AdminSemesterBackfillStart()
+	case "AdminSemesterBackfillCancel":
+		return optable.AdminSemesterBackfillCancel()
+	case "AdminSemesterBackfillApply":
+		return optable.AdminSemesterBackfillApply()
 	case "AdminStatistics":
 		return optable.AdminStatistics()
+	case "AdminServerMetrics":
+		return optable.AdminServerMetrics()
 	case "AdminDriveFolderList":
 		return optable.AdminDriveFolderList()
 	case "AdminDriveFolderCreate":
@@ -453,6 +494,8 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.AccessGrantRemove()
 	case "AccessGrantList":
 		return optable.AccessGrantList()
+	case "AccessGrantHistory":
+		return optable.AccessGrantHistory()
 	case "AuthProviderList":
 		return optable.AuthProviderList()
 	case "AuthPasswordSignup":
@@ -629,6 +672,8 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.AdminBugReportDelete()
 	case "ProfileList":
 		return optable.ProfileList()
+	case "ProfileStats":
+		return optable.ProfileStats()
 	case "ProfileGet":
 		return optable.ProfileGet()
 	case "ProfileFollowersGet":
@@ -665,6 +710,22 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.ThreadCreate()
 	case "ThreadList":
 		return optable.ThreadList()
+	case "ThreadSuggestSemester":
+		return optable.ThreadSuggestSemester()
+	case "ThreadSuggestTags":
+		return optable.ThreadSuggestTags()
+	case "ThreadSimilar":
+		return optable.ThreadSimilar()
+	case "ThreadRelated":
+		return optable.ThreadRelated()
+	case "ThreadSummarise":
+		return optable.ThreadSummarise()
+	case "ThreadSummaryStream":
+		return optable.ThreadSummaryStream()
+	case "ThreadAttachmentSummaryGet":
+		return optable.ThreadAttachmentSummaryGet()
+	case "ThreadAttachmentSummaryStream":
+		return optable.ThreadAttachmentSummaryStream()
 	case "ThreadGet":
 		return optable.ThreadGet()
 	case "ThreadUpdate":
@@ -685,6 +746,8 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.PostLocationGet()
 	case "AssetUpload":
 		return optable.AssetUpload()
+	case "AssetImport":
+		return optable.AssetImport()
 	case "AssetGet":
 		return optable.AssetGet()
 	case "LikePostGet":

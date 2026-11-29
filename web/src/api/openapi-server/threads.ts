@@ -8,12 +8,21 @@ The Storyden API does not adhere to semantic versioning but instead applies a ro
  * OpenAPI spec version: v1.26.13-post
  */
 import type {
+  ThreadAttachmentSummaryGetOKResponse,
+  ThreadAttachmentSummaryStreamOKResponse,
   ThreadCreateBody,
   ThreadCreateOKResponse,
   ThreadGetParams,
   ThreadGetResponse,
   ThreadListOKResponse,
   ThreadListParams,
+  ThreadSimilarOKResponse,
+  ThreadSuggestSemesterBody,
+  ThreadSuggestSemesterOKResponse,
+  ThreadSuggestTagsBody,
+  ThreadSuggestTagsOKResponse,
+  ThreadSummariseOKResponse,
+  ThreadSummaryStreamOKResponse,
   ThreadUpdateBody,
   ThreadUpdateOKResponse,
 } from "../openapi-schema";
@@ -82,6 +91,251 @@ export const threadList = async (
     ...options,
     method: "GET",
   });
+};
+
+/**
+ * Suggest the academic term (semester) a thread being composed belongs
+to. Explicitly written terms such as "WS 22/23" are detected directly.
+Indirect references such as dates are only suggested when a language
+model confirms they describe the thread's exam or course. Returns an
+empty result when no term can be determined with high confidence.
+
+ */
+export type threadSuggestSemesterResponse = {
+  data: ThreadSuggestSemesterOKResponse;
+  status: number;
+};
+
+export const getThreadSuggestSemesterUrl = () => {
+  return `/threads/semester-suggestion`;
+};
+
+export const threadSuggestSemester = async (
+  threadSuggestSemesterBody: ThreadSuggestSemesterBody,
+  options?: RequestInit,
+): Promise<threadSuggestSemesterResponse> => {
+  return fetcher<Promise<threadSuggestSemesterResponse>>(
+    getThreadSuggestSemesterUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(threadSuggestSemesterBody),
+    },
+  );
+};
+
+/**
+ * Suggest existing tags for a thread being composed. Tags shared by the
+most similar published threads are suggested when the semantic index
+is enabled. Tags with a meaning configured by an administrator are
+also suggested when both the language model and embedding similarity
+agree. Returns an empty list when language model features are off.
+
+ */
+export type threadSuggestTagsResponse = {
+  data: ThreadSuggestTagsOKResponse;
+  status: number;
+};
+
+export const getThreadSuggestTagsUrl = () => {
+  return `/threads/tag-suggestion`;
+};
+
+export const threadSuggestTags = async (
+  threadSuggestTagsBody: ThreadSuggestTagsBody,
+  options?: RequestInit,
+): Promise<threadSuggestTagsResponse> => {
+  return fetcher<Promise<threadSuggestTagsResponse>>(
+    getThreadSuggestTagsUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(threadSuggestTagsBody),
+    },
+  );
+};
+
+/**
+ * List published threads close in meaning to a thread being composed,
+so members can join an existing discussion instead of starting a
+duplicate. Empty when no semantic index is configured.
+
+ */
+export type threadSimilarResponse = {
+  data: ThreadSimilarOKResponse;
+  status: number;
+};
+
+export const getThreadSimilarUrl = () => {
+  return `/threads/similar`;
+};
+
+export const threadSimilar = async (
+  threadSuggestTagsBody: ThreadSuggestTagsBody,
+  options?: RequestInit,
+): Promise<threadSimilarResponse> => {
+  return fetcher<Promise<threadSimilarResponse>>(getThreadSimilarUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(threadSuggestTagsBody),
+  });
+};
+
+/**
+ * List published threads close in meaning to this thread. Empty when no
+semantic index is configured or the thread is not indexed yet.
+
+ */
+export type threadRelatedResponse = {
+  data: ThreadSimilarOKResponse;
+  status: number;
+};
+
+export const getThreadRelatedUrl = (threadMark: string) => {
+  return `/threads/${threadMark}/related`;
+};
+
+export const threadRelated = async (
+  threadMark: string,
+  options?: RequestInit,
+): Promise<threadRelatedResponse> => {
+  return fetcher<Promise<threadRelatedResponse>>(
+    getThreadRelatedUrl(threadMark),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Summarise a long thread with the language model, including text
+extracted from attached PDF documents. Summaries are cached until the
+thread changes. Returns an empty summary for short threads.
+
+ */
+export type threadSummariseResponse = {
+  data: ThreadSummariseOKResponse;
+  status: number;
+};
+
+export const getThreadSummariseUrl = (threadMark: string) => {
+  return `/threads/${threadMark}/summary`;
+};
+
+export const threadSummarise = async (
+  threadMark: string,
+  options?: RequestInit,
+): Promise<threadSummariseResponse> => {
+  return fetcher<Promise<threadSummariseResponse>>(
+    getThreadSummariseUrl(threadMark),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+};
+
+/**
+ * Summarise a long thread with the language model and stream the answer
+as server-sent events, in the same format as the attachment summary
+stream. The final `done` event additionally carries
+`includes_attachments`. The result is stored until the thread changes,
+later calls answer with the `done` event at once. Short threads end
+with an empty summary.
+
+ */
+export type threadSummaryStreamResponse = {
+  data: ThreadSummaryStreamOKResponse;
+  status: number;
+};
+
+export const getThreadSummaryStreamUrl = (threadMark: string) => {
+  return `/threads/${threadMark}/summary/stream`;
+};
+
+export const threadSummaryStream = async (
+  threadMark: string,
+  options?: RequestInit,
+): Promise<threadSummaryStreamResponse> => {
+  return fetcher<Promise<threadSummaryStreamResponse>>(
+    getThreadSummaryStreamUrl(threadMark),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Get the stored language model summary of a PDF attached to the thread
+or one of its replies. When no summary exists yet, a quick overview
+built without the language model is returned so the client can show
+something immediately and open the summary stream.
+
+ */
+export type threadAttachmentSummaryGetResponse = {
+  data: ThreadAttachmentSummaryGetOKResponse;
+  status: number;
+};
+
+export const getThreadAttachmentSummaryGetUrl = (
+  threadMark: string,
+  assetId: string,
+) => {
+  return `/threads/${threadMark}/attachments/${assetId}/summary`;
+};
+
+export const threadAttachmentSummaryGet = async (
+  threadMark: string,
+  assetId: string,
+  options?: RequestInit,
+): Promise<threadAttachmentSummaryGetResponse> => {
+  return fetcher<Promise<threadAttachmentSummaryGetResponse>>(
+    getThreadAttachmentSummaryGetUrl(threadMark, assetId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Summarise a PDF attached to the thread with the language model and
+stream the answer as server-sent events. Each `message` event carries
+a JSON object `{"t": "<text>"}` with the next piece of the answer. A
+final `done` event carries `{"summary": "<html>"}`, an `error` event
+carries `{"message": "<reason>"}`. The result is stored, later calls
+to the summary endpoint return it directly.
+
+ */
+export type threadAttachmentSummaryStreamResponse = {
+  data: ThreadAttachmentSummaryStreamOKResponse;
+  status: number;
+};
+
+export const getThreadAttachmentSummaryStreamUrl = (
+  threadMark: string,
+  assetId: string,
+) => {
+  return `/threads/${threadMark}/attachments/${assetId}/summary/stream`;
+};
+
+export const threadAttachmentSummaryStream = async (
+  threadMark: string,
+  assetId: string,
+  options?: RequestInit,
+): Promise<threadAttachmentSummaryStreamResponse> => {
+  return fetcher<Promise<threadAttachmentSummaryStreamResponse>>(
+    getThreadAttachmentSummaryStreamUrl(threadMark, assetId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
 };
 
 /**

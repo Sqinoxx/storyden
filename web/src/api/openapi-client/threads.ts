@@ -14,15 +14,26 @@ import type { SWRMutationConfiguration } from "swr/mutation";
 
 import { fetcher } from "../client";
 import type {
+  BadRequestResponse,
+  ForbiddenResponse,
   InternalServerErrorResponse,
   NotFoundResponse,
   NotModifiedResponse,
+  ThreadAttachmentSummaryGetOKResponse,
+  ThreadAttachmentSummaryStreamOKResponse,
   ThreadCreateBody,
   ThreadCreateOKResponse,
   ThreadGetParams,
   ThreadGetResponse,
   ThreadListOKResponse,
   ThreadListParams,
+  ThreadSimilarOKResponse,
+  ThreadSuggestSemesterBody,
+  ThreadSuggestSemesterOKResponse,
+  ThreadSuggestTagsBody,
+  ThreadSuggestTagsOKResponse,
+  ThreadSummariseOKResponse,
+  ThreadSummaryStreamOKResponse,
   ThreadUpdateBody,
   ThreadUpdateOKResponse,
   UnauthorisedResponse,
@@ -126,6 +137,513 @@ export const useThreadList = <
   const swrKey =
     swrOptions?.swrKey ?? (() => (isEnabled ? getThreadListKey(params) : null));
   const swrFn = () => threadList(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Suggest the academic term (semester) a thread being composed belongs
+to. Explicitly written terms such as "WS 22/23" are detected directly.
+Indirect references such as dates are only suggested when a language
+model confirms they describe the thread's exam or course. Returns an
+empty result when no term can be determined with high confidence.
+
+ */
+export const threadSuggestSemester = (
+  threadSuggestSemesterBody: ThreadSuggestSemesterBody,
+) => {
+  return fetcher<ThreadSuggestSemesterOKResponse>({
+    url: `/threads/semester-suggestion`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: threadSuggestSemesterBody,
+  });
+};
+
+export const getThreadSuggestSemesterMutationFetcher = () => {
+  return (
+    _: Key,
+    { arg }: { arg: ThreadSuggestSemesterBody },
+  ): Promise<ThreadSuggestSemesterOKResponse> => {
+    return threadSuggestSemester(arg);
+  };
+};
+export const getThreadSuggestSemesterMutationKey = () =>
+  [`/threads/semester-suggestion`] as const;
+
+export type ThreadSuggestSemesterMutationResult = NonNullable<
+  Awaited<ReturnType<typeof threadSuggestSemester>>
+>;
+export type ThreadSuggestSemesterMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | InternalServerErrorResponse;
+
+export const useThreadSuggestSemester = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof threadSuggestSemester>>,
+    TError,
+    Key,
+    ThreadSuggestSemesterBody,
+    Awaited<ReturnType<typeof threadSuggestSemester>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey = swrOptions?.swrKey ?? getThreadSuggestSemesterMutationKey();
+  const swrFn = getThreadSuggestSemesterMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Suggest existing tags for a thread being composed. Tags shared by the
+most similar published threads are suggested when the semantic index
+is enabled. Tags with a meaning configured by an administrator are
+also suggested when both the language model and embedding similarity
+agree. Returns an empty list when language model features are off.
+
+ */
+export const threadSuggestTags = (
+  threadSuggestTagsBody: ThreadSuggestTagsBody,
+) => {
+  return fetcher<ThreadSuggestTagsOKResponse>({
+    url: `/threads/tag-suggestion`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: threadSuggestTagsBody,
+  });
+};
+
+export const getThreadSuggestTagsMutationFetcher = () => {
+  return (
+    _: Key,
+    { arg }: { arg: ThreadSuggestTagsBody },
+  ): Promise<ThreadSuggestTagsOKResponse> => {
+    return threadSuggestTags(arg);
+  };
+};
+export const getThreadSuggestTagsMutationKey = () =>
+  [`/threads/tag-suggestion`] as const;
+
+export type ThreadSuggestTagsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof threadSuggestTags>>
+>;
+export type ThreadSuggestTagsMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | InternalServerErrorResponse;
+
+export const useThreadSuggestTags = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof threadSuggestTags>>,
+    TError,
+    Key,
+    ThreadSuggestTagsBody,
+    Awaited<ReturnType<typeof threadSuggestTags>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey = swrOptions?.swrKey ?? getThreadSuggestTagsMutationKey();
+  const swrFn = getThreadSuggestTagsMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * List published threads close in meaning to a thread being composed,
+so members can join an existing discussion instead of starting a
+duplicate. Empty when no semantic index is configured.
+
+ */
+export const threadSimilar = (threadSuggestTagsBody: ThreadSuggestTagsBody) => {
+  return fetcher<ThreadSimilarOKResponse>({
+    url: `/threads/similar`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: threadSuggestTagsBody,
+  });
+};
+
+export const getThreadSimilarMutationFetcher = () => {
+  return (
+    _: Key,
+    { arg }: { arg: ThreadSuggestTagsBody },
+  ): Promise<ThreadSimilarOKResponse> => {
+    return threadSimilar(arg);
+  };
+};
+export const getThreadSimilarMutationKey = () => [`/threads/similar`] as const;
+
+export type ThreadSimilarMutationResult = NonNullable<
+  Awaited<ReturnType<typeof threadSimilar>>
+>;
+export type ThreadSimilarMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | InternalServerErrorResponse;
+
+export const useThreadSimilar = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof threadSimilar>>,
+    TError,
+    Key,
+    ThreadSuggestTagsBody,
+    Awaited<ReturnType<typeof threadSimilar>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey = swrOptions?.swrKey ?? getThreadSimilarMutationKey();
+  const swrFn = getThreadSimilarMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * List published threads close in meaning to this thread. Empty when no
+semantic index is configured or the thread is not indexed yet.
+
+ */
+export const threadRelated = (threadMark: string) => {
+  return fetcher<ThreadSimilarOKResponse>({
+    url: `/threads/${threadMark}/related`,
+    method: "GET",
+  });
+};
+
+export const getThreadRelatedKey = (threadMark: string) =>
+  [`/threads/${threadMark}/related`] as const;
+
+export type ThreadRelatedQueryResult = NonNullable<
+  Awaited<ReturnType<typeof threadRelated>>
+>;
+export type ThreadRelatedQueryError =
+  | UnauthorisedResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useThreadRelated = <
+  TError =
+    | UnauthorisedResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  threadMark: string,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof threadRelated>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false && !!threadMark;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getThreadRelatedKey(threadMark) : null));
+  const swrFn = () => threadRelated(threadMark);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Summarise a long thread with the language model, including text
+extracted from attached PDF documents. Summaries are cached until the
+thread changes. Returns an empty summary for short threads.
+
+ */
+export const threadSummarise = (threadMark: string) => {
+  return fetcher<ThreadSummariseOKResponse>({
+    url: `/threads/${threadMark}/summary`,
+    method: "POST",
+  });
+};
+
+export const getThreadSummariseMutationFetcher = (threadMark: string) => {
+  return (
+    _: Key,
+    __: { arg: Arguments },
+  ): Promise<ThreadSummariseOKResponse> => {
+    return threadSummarise(threadMark);
+  };
+};
+export const getThreadSummariseMutationKey = (threadMark: string) =>
+  [`/threads/${threadMark}/summary`] as const;
+
+export type ThreadSummariseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof threadSummarise>>
+>;
+export type ThreadSummariseMutationError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useThreadSummarise = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  threadMark: string,
+  options?: {
+    swr?: SWRMutationConfiguration<
+      Awaited<ReturnType<typeof threadSummarise>>,
+      TError,
+      Key,
+      Arguments,
+      Awaited<ReturnType<typeof threadSummarise>>
+    > & { swrKey?: string };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getThreadSummariseMutationKey(threadMark);
+  const swrFn = getThreadSummariseMutationFetcher(threadMark);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Summarise a long thread with the language model and stream the answer
+as server-sent events, in the same format as the attachment summary
+stream. The final `done` event additionally carries
+`includes_attachments`. The result is stored until the thread changes,
+later calls answer with the `done` event at once. Short threads end
+with an empty summary.
+
+ */
+export const threadSummaryStream = (threadMark: string) => {
+  return fetcher<ThreadSummaryStreamOKResponse>({
+    url: `/threads/${threadMark}/summary/stream`,
+    method: "GET",
+  });
+};
+
+export const getThreadSummaryStreamKey = (threadMark: string) =>
+  [`/threads/${threadMark}/summary/stream`] as const;
+
+export type ThreadSummaryStreamQueryResult = NonNullable<
+  Awaited<ReturnType<typeof threadSummaryStream>>
+>;
+export type ThreadSummaryStreamQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useThreadSummaryStream = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  threadMark: string,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof threadSummaryStream>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false && !!threadMark;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getThreadSummaryStreamKey(threadMark) : null));
+  const swrFn = () => threadSummaryStream(threadMark);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Get the stored language model summary of a PDF attached to the thread
+or one of its replies. When no summary exists yet, a quick overview
+built without the language model is returned so the client can show
+something immediately and open the summary stream.
+
+ */
+export const threadAttachmentSummaryGet = (
+  threadMark: string,
+  assetId: string,
+) => {
+  return fetcher<ThreadAttachmentSummaryGetOKResponse>({
+    url: `/threads/${threadMark}/attachments/${assetId}/summary`,
+    method: "GET",
+  });
+};
+
+export const getThreadAttachmentSummaryGetKey = (
+  threadMark: string,
+  assetId: string,
+) => [`/threads/${threadMark}/attachments/${assetId}/summary`] as const;
+
+export type ThreadAttachmentSummaryGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof threadAttachmentSummaryGet>>
+>;
+export type ThreadAttachmentSummaryGetQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useThreadAttachmentSummaryGet = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  threadMark: string,
+  assetId: string,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof threadAttachmentSummaryGet>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false && !!(threadMark && assetId);
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() =>
+      isEnabled ? getThreadAttachmentSummaryGetKey(threadMark, assetId) : null);
+  const swrFn = () => threadAttachmentSummaryGet(threadMark, assetId);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Summarise a PDF attached to the thread with the language model and
+stream the answer as server-sent events. Each `message` event carries
+a JSON object `{"t": "<text>"}` with the next piece of the answer. A
+final `done` event carries `{"summary": "<html>"}`, an `error` event
+carries `{"message": "<reason>"}`. The result is stored, later calls
+to the summary endpoint return it directly.
+
+ */
+export const threadAttachmentSummaryStream = (
+  threadMark: string,
+  assetId: string,
+) => {
+  return fetcher<ThreadAttachmentSummaryStreamOKResponse>({
+    url: `/threads/${threadMark}/attachments/${assetId}/summary/stream`,
+    method: "GET",
+  });
+};
+
+export const getThreadAttachmentSummaryStreamKey = (
+  threadMark: string,
+  assetId: string,
+) => [`/threads/${threadMark}/attachments/${assetId}/summary/stream`] as const;
+
+export type ThreadAttachmentSummaryStreamQueryResult = NonNullable<
+  Awaited<ReturnType<typeof threadAttachmentSummaryStream>>
+>;
+export type ThreadAttachmentSummaryStreamQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useThreadAttachmentSummaryStream = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  threadMark: string,
+  assetId: string,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof threadAttachmentSummaryStream>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false && !!(threadMark && assetId);
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() =>
+      isEnabled
+        ? getThreadAttachmentSummaryStreamKey(threadMark, assetId)
+        : null);
+  const swrFn = () => threadAttachmentSummaryStream(threadMark, assetId);
 
   const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
     swrKey,

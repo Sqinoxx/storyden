@@ -6,7 +6,7 @@
 # target instead of running the Go toolchain under QEMU. Matters for arm64
 # builds on an amd64 host (Raspberry Pi deployments) where emulating the
 # compiler costs 10-20 minutes.
-FROM --platform=$BUILDPLATFORM docker.io/golang:1.26.6-alpine AS api-builder
+FROM --platform=$BUILDPLATFORM docker.io/golang:1.26.11-alpine AS api-builder
 
 ARG TARGETARCH
 
@@ -62,6 +62,13 @@ COPY ./web .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_BUILD_STANDALONE=true
+
+ARG BUILD_NUMBER=""
+ARG BUILD_COMMIT=""
+ARG BUILD_DATE=""
+ENV NEXT_PUBLIC_BUILD_NUMBER=$BUILD_NUMBER
+ENV NEXT_PUBLIC_BUILD_COMMIT=$BUILD_COMMIT
+ENV NEXT_PUBLIC_BUILD_DATE=$BUILD_DATE
 
 # NOTE: A regular Next.js build will attempt to do static generation for every
 # page. But we don't want to constantly be adding force-dynamic to every page so

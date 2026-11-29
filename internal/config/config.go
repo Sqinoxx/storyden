@@ -461,7 +461,7 @@ type Config struct {
 	OCREnabled bool `default:"true" envconfig:"OCR_ENABLED"`
 	/*
 	   The OCR engine provider used for images and for rasterised (scanned) PDF pages.
-	   - `tesseract` for local Tesseract OCR CLI binary, layered with pure-Go PDF text-layer extraction (no external binary required for digital PDFs).
+	   - `tesseract` for local Tesseract OCR CLI binary, layered with PDF text-layer extraction (poppler's `pdftotext` in a separate, memory-capped process when installed, otherwise a pure-Go reader, so no external binary is required for digital PDFs).
 	   - `textlayer` disables the Tesseract/rasterisation fallback entirely and only extracts embedded PDF text layers. Useful when no OCR binaries are installed.
 	   - `openai_vision` for OpenAI Vision API image text extraction, layered the same way as `tesseract`.
 	   - `mock` for testing or development without external dependencies.
@@ -592,13 +592,27 @@ type Config struct {
 	*/
 	MCPEnabled bool `default:"false" envconfig:"MCP_ENABLED"`
 	/*
+	   Allow robots to connect to external MCP servers on loopback or private network addresses.
+
+	   Off by default to protect against server-side request forgery. Only enable when the MCP servers you configure live on a trusted internal network, or for local development and testing.
+	*/
+	RobotMCPAllowPrivateHosts bool `default:"false" envconfig:"ROBOT_MCP_ALLOW_PRIVATE_HOSTS"`
+	/*
 	   The provider for language model features.
 
-	   `openai` is currently the only supported provider.
+	   `openai` is currently the only supported provider. It works with any OpenAI-compatible API, such as a self-hosted Ollama instance, by setting `OPENAI_BASE_URL`.
 	*/
 	LanguageModelProvider string `envconfig:"LANGUAGE_MODEL_PROVIDER"`
-	// When `LANGUAGE_MODEL_PROVIDER` is set to `openai`, this is the API key for the OpenAI API.
+	// When `LANGUAGE_MODEL_PROVIDER` is set to `openai`, this is the API key for the OpenAI API. Optional when `OPENAI_BASE_URL` points to a server that does not require a key, such as Ollama.
 	OpenAIKey string `envconfig:"OPENAI_API_KEY"`
+	// Base URL of an OpenAI-compatible API. Leave empty for the official OpenAI API. For Ollama use e.g. `http://ollama:11434/v1`.
+	OpenAIBaseURL string `envconfig:"OPENAI_BASE_URL"`
+	// The chat model used for generative features such as tag, title and summary suggestions.
+	LanguageModelChatModel string `default:"gpt-4.1" envconfig:"LANGUAGE_MODEL_CHAT_MODEL"`
+	// An optional smaller chat model for features where a member is waiting for the answer, such as live PDF summaries. Leave empty to use `LANGUAGE_MODEL_CHAT_MODEL`. With Ollama on a CPU-only server `qwen2.5:1.5b` answers about twice as fast as `qwen2.5:3b`.
+	LanguageModelFastModel string `envconfig:"LANGUAGE_MODEL_FAST_MODEL"`
+	// The embedding model used by the Semdex.
+	LanguageModelEmbeddingModel string `default:"text-embedding-3-large" envconfig:"LANGUAGE_MODEL_EMBEDDING_MODEL"`
 
 	// -
 	// Semdex

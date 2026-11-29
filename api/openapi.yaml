@@ -362,6 +362,12 @@ paths:
                   completed: { type: integer }
                   failed: { type: integer }
                   skipped: { type: integer }
+                  pdf_summaries_total:
+                    type: integer
+                    description: PDFs with extracted text that can be summarised.
+                  pdf_summaries_done:
+                    type: integer
+                    description: PDFs that already have a stored summary.
 
   /admin/ocr/assets:
     get:
@@ -448,6 +454,124 @@ paths:
                 required: [reindexed]
                 properties:
                   reindexed: { type: integer }
+
+  /admin/ai/tag-meanings:
+    post:
+      operationId: AdminGenerateTagMeanings
+      x-storyden: { rate-limit-cost: 10 }
+      description: |
+        Draft meanings for tags that are used by several threads but have no
+        meaning configured yet. The language model reads sample thread titles
+        of each tag and describes the tag in a few English words. Ambiguous
+        tags are skipped. Nothing is saved: the result contains the existing
+        meanings with the drafted lines appended, for an admin to review.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200": { $ref: "#/components/responses/AdminGenerateTagMeaningsOK" }
+
+  /admin/ai/tag-backfill:
+    get:
+      operationId: AdminTagBackfillStatus
+      description: |
+        Progress of the background run that suggests additional tags for
+        existing threads, with the suggestions collected so far.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200": { $ref: "#/components/responses/AdminTagBackfillOK" }
+    post:
+      operationId: AdminTagBackfillStart
+      x-storyden: { rate-limit-cost: 10 }
+      description: |
+        Start suggesting additional tags for every published thread in the
+        background. Nothing is changed until suggestions are applied.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200": { $ref: "#/components/responses/AdminTagBackfillOK" }
+    delete:
+      operationId: AdminTagBackfillCancel
+      description: Stop the background run, keeping the suggestions so far.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200": { $ref: "#/components/responses/AdminTagBackfillOK" }
+
+  /admin/ai/tag-backfill/apply:
+    post:
+      operationId: AdminTagBackfillApply
+      description: |
+        Add the reviewed tags to the threads. Only existing tags are added,
+        no tags are removed and the threads' updated time is unchanged.
+      tags: [admin]
+      requestBody: { $ref: "#/components/requestBodies/AdminTagBackfillApply" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200": { $ref: "#/components/responses/AdminTagBackfillOK" }
+
+  /admin/ai/semester-backfill:
+    get:
+      operationId: AdminSemesterBackfillStatus
+      description: |
+        Progress of the background run that re-detects the semester of
+        existing threads, with the corrections collected so far.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200": { $ref: "#/components/responses/AdminSemesterBackfillOK" }
+    post:
+      operationId: AdminSemesterBackfillStart
+      x-storyden: { rate-limit-cost: 10 }
+      description: |
+        Start re-detecting the semester of every published thread in the
+        background, relative to when each thread was posted. Nothing is
+        changed until corrections are applied.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200": { $ref: "#/components/responses/AdminSemesterBackfillOK" }
+    delete:
+      operationId: AdminSemesterBackfillCancel
+      description: Stop the background run, keeping the corrections so far.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200": { $ref: "#/components/responses/AdminSemesterBackfillOK" }
+
+  /admin/ai/semester-backfill/apply:
+    post:
+      operationId: AdminSemesterBackfillApply
+      description: |
+        Set the reviewed semesters on the threads. The threads' updated time
+        is unchanged.
+      tags: [admin]
+      requestBody: { $ref: "#/components/requestBodies/AdminSemesterBackfillApply" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200": { $ref: "#/components/responses/AdminSemesterBackfillOK" }
 
   #
   #      888          d8b
@@ -680,6 +804,35 @@ paths:
                     type: array
                     items: { $ref: "#/components/schemas/StatisticsTagPoint" }
                   trends: { $ref: "#/components/schemas/StatisticsTrends" }
+
+  /admin/server/metrics:
+    get:
+      operationId: AdminServerMetrics
+      description: |
+        Live resource usage of the machine running the instance (CPU, memory,
+        disk, network), request throughput and latency, database and
+        background work, plus an in-memory history of up to 24 hours. History
+        restarts empty whenever the process restarts.
+      tags: [admin]
+      parameters:
+        - name: range
+          in: query
+          required: false
+          description: |
+            `live` returns the last 5 minutes at 5 second resolution, `1h` the
+            last hour at 5 second resolution, `24h` the last day per minute.
+          schema:
+            type: string
+            enum: [live, 1h, 24h]
+            default: live
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ServerMetrics" }
 
   /admin/drive/folders:
     get:
@@ -1598,6 +1751,11 @@ paths:
           in: query
           required: true
           schema: { $ref: "#/components/schemas/AccessGrantRemoveAction" }
+        - name: reason
+          in: query
+          required: false
+          description: Shown to the member on their access card.
+          schema: { type: string, maxLength: 500 }
       responses:
         default: { $ref: "#/components/responses/InternalServerError" }
         "400": { $ref: "#/components/responses/BadRequest" }
@@ -1631,6 +1789,29 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorised" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "200": { $ref: "#/components/responses/AccessGrantListOK" }
+
+  /access/grants/history:
+    get:
+      operationId: AccessGrantHistory
+      description: |
+        List past access decisions for a member, newest first. Optionally
+        narrowed to a single pass.
+      tags: [access]
+      parameters:
+        - name: account_handle
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/AccountHandle" }
+        - name: pass_id
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/Identifier" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/AccessGrantHistoryOK" }
 
   #
   #                   888    888
@@ -3193,6 +3374,20 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorised" }
         "200": { $ref: "#/components/responses/ProfileListOK" }
 
+  /profiles/stats:
+    get:
+      operationId: ProfileStats
+      description: |
+        Aggregate member counts for the member directory: total members,
+        members who joined in the last 30 days, members who posted in the
+        last 30 days and members per study semester (Fachsemester).
+        Deleted accounts and bots are excluded.
+      tags: [profiles]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/ProfileStatsOK" }
+
   /profiles/{account_handle}:
     get:
       operationId: ProfileGet
@@ -3462,6 +3657,152 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorised" }
         "200": { $ref: "#/components/responses/ThreadListOK" }
 
+  /threads/semester-suggestion:
+    post:
+      operationId: ThreadSuggestSemester
+      x-storyden: { rate-limit-cost: 5 }
+      description: |
+        Suggest the academic term (semester) a thread being composed belongs
+        to. Explicitly written terms such as "WS 22/23" are detected directly.
+        Indirect references such as dates are only suggested when a language
+        model confirms they describe the thread's exam or course. Returns an
+        empty result when no term can be determined with high confidence.
+      tags: [threads]
+      requestBody: { $ref: "#/components/requestBodies/ThreadSuggestSemester" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200": { $ref: "#/components/responses/ThreadSuggestSemesterOK" }
+
+  /threads/tag-suggestion:
+    post:
+      operationId: ThreadSuggestTags
+      x-storyden: { rate-limit-cost: 5 }
+      description: |
+        Suggest existing tags for a thread being composed. Tags shared by the
+        most similar published threads are suggested when the semantic index
+        is enabled. Tags with a meaning configured by an administrator are
+        also suggested when both the language model and embedding similarity
+        agree. Returns an empty list when language model features are off.
+      tags: [threads]
+      requestBody: { $ref: "#/components/requestBodies/ThreadSuggestTags" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200": { $ref: "#/components/responses/ThreadSuggestTagsOK" }
+
+  /threads/similar:
+    post:
+      operationId: ThreadSimilar
+      x-storyden: { rate-limit-cost: 2 }
+      description: |
+        List published threads close in meaning to a thread being composed,
+        so members can join an existing discussion instead of starting a
+        duplicate. Empty when no semantic index is configured.
+      tags: [threads]
+      requestBody: { $ref: "#/components/requestBodies/ThreadSuggestTags" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200": { $ref: "#/components/responses/ThreadSimilarOK" }
+
+  /threads/{thread_mark}/related:
+    get:
+      operationId: ThreadRelated
+      x-storyden: { rate-limit-cost: 1 }
+      description: |
+        List published threads close in meaning to this thread. Empty when no
+        semantic index is configured or the thread is not indexed yet.
+      tags: [threads]
+      parameters: [$ref: "#/components/parameters/ThreadMarkParam"]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/ThreadSimilarOK" }
+
+  /threads/{thread_mark}/summary:
+    post:
+      operationId: ThreadSummarise
+      x-storyden: { rate-limit-cost: 10 }
+      description: |
+        Summarise a long thread with the language model, including text
+        extracted from attached PDF documents. Summaries are cached until the
+        thread changes. Returns an empty summary for short threads.
+      tags: [threads]
+      parameters: [$ref: "#/components/parameters/ThreadMarkParam"]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/ThreadSummariseOK" }
+
+  /threads/{thread_mark}/summary/stream:
+    get:
+      operationId: ThreadSummaryStream
+      x-storyden: { rate-limit-cost: 10 }
+      description: |
+        Summarise a long thread with the language model and stream the answer
+        as server-sent events, in the same format as the attachment summary
+        stream. The final `done` event additionally carries
+        `includes_attachments`. The result is stored until the thread changes,
+        later calls answer with the `done` event at once. Short threads end
+        with an empty summary.
+      tags: [threads]
+      parameters: [$ref: "#/components/parameters/ThreadMarkParam"]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/ThreadSummaryStreamOK" }
+
+  /threads/{thread_mark}/attachments/{asset_id}/summary:
+    get:
+      operationId: ThreadAttachmentSummaryGet
+      x-storyden: { rate-limit-cost: 1 }
+      description: |
+        Get the stored language model summary of a PDF attached to the thread
+        or one of its replies. When no summary exists yet, a quick overview
+        built without the language model is returned so the client can show
+        something immediately and open the summary stream.
+      tags: [threads]
+      parameters:
+        - $ref: "#/components/parameters/ThreadMarkParam"
+        - $ref: "#/components/parameters/AssetIDParam"
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/ThreadAttachmentSummaryGetOK" }
+
+  /threads/{thread_mark}/attachments/{asset_id}/summary/stream:
+    get:
+      operationId: ThreadAttachmentSummaryStream
+      x-storyden: { rate-limit-cost: 10 }
+      description: |
+        Summarise a PDF attached to the thread with the language model and
+        stream the answer as server-sent events. Each `message` event carries
+        a JSON object `{"t": "<text>"}` with the next piece of the answer. A
+        final `done` event carries `{"summary": "<html>"}`, an `error` event
+        carries `{"message": "<reason>"}`. The result is stored, later calls
+        to the summary endpoint return it directly.
+      tags: [threads]
+      parameters:
+        - $ref: "#/components/parameters/ThreadMarkParam"
+        - $ref: "#/components/parameters/AssetIDParam"
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/ThreadAttachmentSummaryStreamOK" }
+
   /threads/{thread_mark}:
     get:
       operationId: ThreadGet
@@ -3637,6 +3978,21 @@ paths:
         - $ref: "#/components/parameters/ParentAssetIDQuery"
       responses:
         default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/AssetUploadOK" }
+  /assets/import:
+    post:
+      operationId: AssetImport
+      description: |
+        Download a document from a public URL and store it as an asset, as if
+        it had been uploaded. Public Google Drive and Google Docs links are
+        resolved to their download. Only PDF, Word, PowerPoint and Excel files
+        are accepted and the usual upload size limit applies.
+      tags: [assets]
+      requestBody: { $ref: "#/components/requestBodies/AssetImport" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorised" }
         "200": { $ref: "#/components/responses/AssetUploadOK" }
   /assets/{asset_filename}:
@@ -6271,6 +6627,30 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/AdminSettingsMutableProps" }
 
+    AdminTagBackfillApply:
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                maxItems: 1000
+                items: { $ref: "#/components/schemas/TagBackfillApplyItem" }
+
+    AdminSemesterBackfillApply:
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                maxItems: 1000
+                items: { $ref: "#/components/schemas/SemesterBackfillApplyItem" }
+
     AdminDriveFolderCreate:
       content:
         application/json:
@@ -6613,6 +6993,16 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/CategoryDeleteProps" }
 
+    ThreadSuggestSemester:
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ThreadSemesterSuggestionRequest" }
+
+    ThreadSuggestTags:
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ThreadTagSuggestionRequest" }
+
     ThreadCreate:
       content:
         application/json:
@@ -6721,6 +7111,11 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/LinkInitialProps" }
+
+    AssetImport:
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/AssetImportProps" }
 
     VisibilityUpdate:
       content:
@@ -7010,6 +7405,13 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/AccessGrantListResult"
+
+    AccessGrantHistoryOK:
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/AccessGrantHistoryResult"
 
     RoleCreateOK:
       description: OK
@@ -7480,6 +7882,13 @@ components:
           schema:
             $ref: "#/components/schemas/PublicProfileListResult"
 
+    ProfileStatsOK:
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ProfileStatsResult"
+
     ProfileGetOK:
       description: OK
       headers: { <<: *cache_response_headers }
@@ -7565,6 +7974,68 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/Tag"
+
+    ThreadSuggestSemesterOK:
+      description: Semester suggestion, empty when nothing was detected.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ThreadSemesterSuggestion" }
+
+    ThreadSimilarOK:
+      description: Threads close in meaning, most similar first.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ThreadSimilarList" }
+
+    ThreadSuggestTagsOK:
+      description: Suggested existing tags, possibly empty.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ThreadTagSuggestion" }
+
+    ThreadSummariseOK:
+      description: Thread summary, empty when the thread is too short.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ThreadSummary" }
+
+    ThreadSummaryStreamOK:
+      description: Server-sent events stream of the thread summary.
+      content:
+        text/event-stream:
+          schema:
+            type: string
+
+    ThreadAttachmentSummaryGetOK:
+      description: Stored summary or a quick overview of the attachment.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/AttachmentSummary" }
+
+    ThreadAttachmentSummaryStreamOK:
+      description: Server-sent events stream of the attachment summary.
+      content:
+        text/event-stream:
+          schema:
+            type: string
+
+    AdminSemesterBackfillOK:
+      description: State of the semester backfill run.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/SemesterBackfillStatus" }
+
+    AdminTagBackfillOK:
+      description: State of the tag backfill run.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/TagBackfillStatus" }
+
+    AdminGenerateTagMeaningsOK:
+      description: Drafted tag meanings for review.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/TagMeaningsDraft" }
 
     ThreadCreateOK:
       description: Thread created.
@@ -8285,6 +8756,8 @@ components:
             admins and listing moderators can access it.
         marketplace_categories:
           $ref: "#/components/schemas/MarketCategoryList"
+        ai_features:
+          $ref: "#/components/schemas/AIFeatureFlags"
         marketplace_listing_duration_days:
           type: integer
           description: |
@@ -8361,6 +8834,34 @@ components:
         - oauth
         - robots
         - drive
+
+    AIFeatureFlags:
+      type: object
+      description: |
+        Language model features that are both configured on the server and
+        enabled by an administrator. Semester suggestions only depend on the
+        administrator setting because explicit terms are detected without a
+        language model.
+      required:
+        [
+          thread_summary,
+          tag_suggestion,
+          semester_suggestion,
+          library_assist,
+          pdf_summary,
+          similar_threads,
+        ]
+      properties:
+        similar_threads:
+          type: boolean
+          description: |
+            A semantic index is configured, so search also finds threads by
+            meaning and similar threads are listed.
+        thread_summary: { type: boolean }
+        pdf_summary: { type: boolean }
+        tag_suggestion: { type: boolean }
+        semester_suggestion: { type: boolean }
+        library_assist: { type: boolean }
 
     InstanceCapabilityList:
       type: array
@@ -8897,6 +9398,8 @@ components:
           $ref: "#/components/schemas/AssetServiceSettings"
         market:
           $ref: "#/components/schemas/MarketServiceSettings"
+        ai:
+          $ref: "#/components/schemas/AIServiceSettings"
 
     StatisticsSeriesPoint:
       type: object
@@ -9031,6 +9534,125 @@ components:
         threadCount:
           type: integer
 
+    ServerMetrics:
+      type: object
+      required: [static, current, history]
+      properties:
+        static: { $ref: "#/components/schemas/ServerMetricsStatic" }
+        current: { $ref: "#/components/schemas/ServerMetricsCurrent" }
+        history:
+          type: array
+          items: { $ref: "#/components/schemas/ServerMetricsPoint" }
+
+    ServerMetricsStatic:
+      type: object
+      required: [cpu_model, cores, os, kernel_version, app_started_at]
+      properties:
+        cpu_model: { type: string }
+        cores: { type: integer }
+        os: { type: string }
+        kernel_version: { type: string }
+        app_started_at: { type: string, format: date-time }
+
+    ServerMetricsCurrent:
+      type: object
+      required:
+        - time
+        - cpu_percent
+        - cpu_per_core
+        - load1
+        - load5
+        - load15
+        - mem_total
+        - mem_used
+        - mem_available
+        - swap_total
+        - swap_used
+        - disk_total
+        - disk_used
+        - disk_read_bps
+        - disk_write_bps
+        - net_in_bps
+        - net_out_bps
+        - requests_per_sec
+        - avg_latency_ms
+        - p95_latency_ms
+        - errors
+        - goroutines
+        - heap_bytes
+        - process_cpu_percent
+        - process_rss
+        - host_uptime_seconds
+        - db_open
+        - db_in_use
+        - ai_models
+      properties:
+        time: { type: string, format: date-time }
+        cpu_percent: { type: number }
+        cpu_per_core:
+          type: array
+          items: { type: number }
+        load1: { type: number }
+        load5: { type: number }
+        load15: { type: number }
+        mem_total: { type: integer, format: int64 }
+        mem_used: { type: integer, format: int64 }
+        mem_available: { type: integer, format: int64 }
+        swap_total: { type: integer, format: int64 }
+        swap_used: { type: integer, format: int64 }
+        disk_total: { type: integer, format: int64 }
+        disk_used: { type: integer, format: int64 }
+        disk_read_bps: { type: number }
+        disk_write_bps: { type: number }
+        net_in_bps: { type: number }
+        net_out_bps: { type: number }
+        requests_per_sec: { type: number }
+        avg_latency_ms: { type: number }
+        p95_latency_ms: { type: number }
+        errors:
+          type: integer
+          description: Server errors (5xx) in the latest 5 second window.
+        goroutines: { type: integer }
+        heap_bytes: { type: integer, format: int64 }
+        process_cpu_percent: { type: number }
+        process_rss: { type: integer, format: int64 }
+        host_uptime_seconds: { type: integer, format: int64 }
+        temperature_c: { type: number }
+        db_open: { type: integer }
+        db_in_use: { type: integer }
+        db_active: { type: integer }
+        db_total: { type: integer }
+        db_size_bytes: { type: integer, format: int64 }
+        ocr_queue: { type: integer }
+        ai_enabled:
+          type: boolean
+          description: Whether a local Ollama server answered the last check.
+        ai_models:
+          type: array
+          items: { $ref: "#/components/schemas/ServerMetricsAIModel" }
+
+    ServerMetricsAIModel:
+      type: object
+      required: [name, size_bytes]
+      properties:
+        name: { type: string }
+        size_bytes: { type: integer, format: int64 }
+
+    ServerMetricsPoint:
+      type: object
+      required: [t, cpu, mem, net_in, net_out, disk_read, disk_write, rps, p95_ms, errors]
+      properties:
+        t: { type: string, format: date-time }
+        cpu: { type: number }
+        mem: { type: number }
+        net_in: { type: number }
+        net_out: { type: number }
+        disk_read: { type: number }
+        disk_write: { type: number }
+        rps: { type: number }
+        p95_ms: { type: number }
+        errors: { type: number }
+
     StatisticsTrend:
       type: object
       description: |
@@ -9131,6 +9753,31 @@ components:
         reportsLast30d:
           type: integer
           description: Reports submitted in the last 30 days.
+
+    AIServiceSettings:
+      type: object
+      properties:
+        thread_summary:
+          type: boolean
+          description: Members can summarise long threads. Off by default.
+        tag_suggestion:
+          type: boolean
+          description: Tags are suggested while a thread is written.
+        semester_suggestion:
+          type: boolean
+          description: The semester is suggested while a thread is written.
+        library_assist:
+          type: boolean
+          description: Titles, tags and content can be generated for pages.
+        pdf_summary:
+          type: boolean
+          description: Members can summarise PDFs attached to threads. Off by default.
+        pdf_summary_background:
+          type: boolean
+          description: PDF summaries are prepared in the background after upload.
+        pdf_summary_night_only:
+          type: boolean
+          description: Background PDF summaries only run between 01:00 and 07:00.
 
     MarketServiceSettings:
       type: object
@@ -9411,6 +10058,7 @@ components:
         - account_password_reset_token_issued
         - account_password_reset_email_sent
         - access_grant_updated
+        - access_pass_updated
 
     AuditEventProps:
       required: [id, type, timestamp]
@@ -9441,6 +10089,7 @@ components:
           account_password_reset_token_issued: "#/components/schemas/AuditEventAccountPasswordResetTokenIssued"
           account_password_reset_email_sent: "#/components/schemas/AuditEventAccountPasswordResetEmailSent"
           access_grant_updated: "#/components/schemas/AuditEventAccessGrantUpdated"
+          access_pass_updated: "#/components/schemas/AuditEventAccessPassUpdated"
       oneOf:
         - $ref: "#/components/schemas/AuditEventThreadDeleted"
         - $ref: "#/components/schemas/AuditEventThreadReplyDeleted"
@@ -9455,6 +10104,18 @@ components:
         - $ref: "#/components/schemas/AuditEventAccountPasswordResetTokenIssued"
         - $ref: "#/components/schemas/AuditEventAccountPasswordResetEmailSent"
         - $ref: "#/components/schemas/AuditEventAccessGrantUpdated"
+        - $ref: "#/components/schemas/AuditEventAccessPassUpdated"
+
+    AuditEventAccessPassUpdated:
+      type: object
+      required: [type, pass_id, pass_name, action]
+      properties:
+        type: { $ref: "#/components/schemas/AuditEventType" }
+        pass_id: { $ref: "#/components/schemas/Identifier" }
+        pass_name: { type: string }
+        action:
+          type: string
+          enum: [created, updated, deleted]
 
     AuditEventAccessGrantUpdated:
       type: object
@@ -9467,6 +10128,7 @@ components:
         status: { $ref: "#/components/schemas/AccessGrantStatus" }
         expires_at: { type: string, format: date-time }
         note: { type: string }
+        reason: { type: string }
 
     AuditEventThreadDeleted:
       type: object
@@ -10141,6 +10803,9 @@ components:
         expires_at: { type: string, format: date-time }
         requested_at: { type: string, format: date-time }
         decided_at: { type: string, format: date-time }
+        reason:
+          type: string
+          description: Why a request was rejected or access was revoked.
 
     AccessGrantStatus:
       type: string
@@ -10177,6 +10842,9 @@ components:
         note:
           type: string
           description: Internal note for whoever manages access.
+        reason:
+          type: string
+          description: Why a request was rejected or access was revoked, shown to the member.
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
@@ -10189,6 +10857,28 @@ components:
       required: [grants]
       properties:
         grants: { $ref: "#/components/schemas/AccessGrantList" }
+
+    AccessGrantHistoryEntry:
+      type: object
+      required: [id, created_at, pass_id, pass_name, status]
+      properties:
+        id: { $ref: "#/components/schemas/Identifier" }
+        created_at: { type: string, format: date-time }
+        pass_id: { $ref: "#/components/schemas/Identifier" }
+        pass_name: { type: string }
+        status: { $ref: "#/components/schemas/AccessGrantStatus" }
+        expires_at: { type: string, format: date-time }
+        note: { type: string }
+        reason: { type: string }
+        decided_by: { $ref: "#/components/schemas/ProfileReference" }
+
+    AccessGrantHistoryResult:
+      type: object
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          items: { $ref: "#/components/schemas/AccessGrantHistoryEntry" }
 
     AccessGrantMutableProps:
       type: object
@@ -10377,6 +11067,8 @@ components:
         - "PIN_POSTS"
         - "MANAGE_CATEGORIES"
         - "POST_IN_ANY_CATEGORY"
+        - "MANAGE_TAGS"
+        - "CREATE_TAGS"
         - "CREATE_INVITATION"
         # Library (Page tree nodes)
         - "READ_PUBLISHED_LIBRARY"
@@ -12113,6 +12805,7 @@ components:
         - access_requested
         - access_granted
         - access_rejected
+        - access_revoked
         - access_expiring
 
     NotificationStatus:
@@ -12359,6 +13052,26 @@ components:
           required: [profiles]
           properties:
             profiles: { $ref: "#/components/schemas/PublicProfileList" }
+
+    ProfileStatsResult:
+      type: object
+      required: [total, joined_30d, active_30d, by_semester]
+      properties:
+        total:
+          type: integer
+          description: Total number of members.
+        joined_30d:
+          type: integer
+          description: Members who joined in the last 30 days.
+        active_30d:
+          type: integer
+          description: Members who authored a post in the last 30 days.
+        by_semester:
+          description: |
+            Members per currently recorded study semester, in the order
+            unknown (0), 1-11, finished (-1).
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsFachsemesterPoint" }
 
     PublicProfileList:
       type: array
@@ -12745,6 +13458,197 @@ components:
           properties:
             replies: { $ref: "#/components/schemas/PaginatedReplyList" }
 
+    ThreadSemesterSuggestionRequest:
+      type: object
+      properties:
+        title: { type: string }
+        body:
+          type: string
+          description: The rich text body as currently written in the editor.
+        filenames:
+          type: array
+          description: Names of attached files, which often contain the term.
+          items: { type: string }
+
+    ThreadSemesterSuggestion:
+      type: object
+      properties:
+        term:
+          type: string
+          description: |
+            The suggested term as YEAR-WS or YEAR-SS, where YEAR is the year
+            the term begins in. Absent when nothing was detected.
+        source:
+          type: string
+          enum: [pattern, model]
+          description: |
+            pattern when the term is written explicitly, model when an indirect
+            reference was confirmed by the language model.
+        evidence:
+          type: string
+          description: The passage the suggestion is based on.
+
+    ThreadSimilarList:
+      type: object
+      required: [items]
+      properties:
+        items: { $ref: "#/components/schemas/DatagraphItemList" }
+
+    ThreadTagSuggestionRequest:
+      type: object
+      properties:
+        title: { type: string }
+        body:
+          type: string
+          description: The rich text body as currently written in the editor.
+
+    ThreadTagSuggestion:
+      type: object
+      required: [tags]
+      properties:
+        tags:
+          type: array
+          items: { type: string }
+
+    ThreadSummary:
+      type: object
+      required: [summary, includes_attachments]
+      properties:
+        summary:
+          type: string
+          description: HTML summary, empty when nothing was summarised.
+        includes_attachments:
+          type: boolean
+          description: Whether text from attached documents was used.
+
+    AttachmentSummary:
+      type: object
+      required: [status, preview]
+      properties:
+        status:
+          type: string
+          enum: [ready, pending, unavailable]
+          description: |
+            `ready` when a language model summary is stored, `pending` when
+            only the quick overview exists and the stream can be opened,
+            `unavailable` when no text could be extracted from the file.
+        summary:
+          type: string
+          description: HTML summary written by the language model.
+        quality:
+          type: string
+          enum: [quick, full]
+          description: |
+            `quick` summaries were generated live from a shorter excerpt and
+            are replaced by a `full` summary prepared in the background.
+        preview:
+          type: string
+          description: HTML overview built without the language model.
+
+    SemesterBackfillStatus:
+      type: object
+      required: [running, checked, total, failed, applied, proposals]
+      properties:
+        running: { type: boolean }
+        checked: { type: integer }
+        total: { type: integer }
+        failed: { type: integer }
+        applied:
+          type: integer
+          description: Threads changed by the apply request that returned this.
+        started_at: { type: string, format: date-time }
+        finished_at: { type: string, format: date-time }
+        error: { type: string }
+        proposals:
+          type: array
+          items: { $ref: "#/components/schemas/SemesterBackfillProposal" }
+
+    SemesterBackfillProposal:
+      type: object
+      required: [thread_id, slug, title, created_at, current, current_explicit, suggested, source, evidence]
+      properties:
+        thread_id: { $ref: "#/components/schemas/Identifier" }
+        slug: { type: string }
+        title: { type: string }
+        created_at: { type: string, format: date-time }
+        current:
+          type: string
+          description: |
+            The thread's semester as shown today, such as "2025-WS". Taken
+            from the thread's metadata or else from when it was posted.
+        current_explicit:
+          type: boolean
+          description: Whether the current semester was chosen explicitly.
+        suggested: { type: string }
+        source: { type: string, enum: [pattern, model] }
+        evidence: { type: string }
+
+    SemesterBackfillApplyItem:
+      type: object
+      required: [thread_id, term]
+      properties:
+        thread_id: { $ref: "#/components/schemas/Identifier" }
+        term:
+          type: string
+          description: Academic term such as "2025-WS" or "2026-SS".
+
+    TagBackfillStatus:
+      type: object
+      required: [running, checked, total, failed, applied, proposals]
+      properties:
+        running: { type: boolean }
+        checked: { type: integer }
+        total: { type: integer }
+        failed: { type: integer }
+        applied:
+          type: integer
+          description: Tags added by the apply request that returned this.
+        started_at: { type: string, format: date-time }
+        finished_at: { type: string, format: date-time }
+        error: { type: string }
+        proposals:
+          type: array
+          items: { $ref: "#/components/schemas/TagBackfillProposal" }
+
+    TagBackfillProposal:
+      type: object
+      required: [thread_id, slug, title, current, add]
+      properties:
+        thread_id: { $ref: "#/components/schemas/Identifier" }
+        slug: { type: string }
+        title: { type: string }
+        current:
+          type: array
+          items: { type: string }
+        add:
+          type: array
+          items: { type: string }
+
+    TagBackfillApplyItem:
+      type: object
+      required: [thread_id, tags]
+      properties:
+        thread_id: { $ref: "#/components/schemas/Identifier" }
+        tags:
+          type: array
+          maxItems: 10
+          items: { type: string }
+
+    TagMeaningsDraft:
+      type: object
+      required: [meanings, added, skipped]
+      properties:
+        meanings:
+          type: string
+          description: |
+            The existing "tag: meaning" lines followed by the drafted ones.
+        added:
+          type: array
+          items: { type: string }
+        skipped:
+          type: array
+          items: { type: string }
+
     ThreadInitialProps:
       type: object
       required: [title]
@@ -13011,6 +13915,33 @@ components:
           type: number
         # NOTE: Presence is dictated by the callee, not the API (currently.)
         parent: { $ref: "#/components/schemas/Asset" }
+        duplicate_of: { $ref: "#/components/schemas/AssetDuplicateInfo" }
+
+    AssetDuplicateInfo:
+      description: |
+        Only present on upload responses when a file with byte-identical
+        content had already been uploaded. Locations only lists published
+        threads and library pages so nothing private is revealed.
+      type: object
+      required: [count, locations]
+      properties:
+        count:
+          type: integer
+        locations:
+          type: array
+          items: { $ref: "#/components/schemas/AssetDuplicateLocation" }
+
+    AssetDuplicateLocation:
+      type: object
+      required: [kind, slug, title]
+      properties:
+        kind:
+          type: string
+          enum: [thread, node]
+        slug:
+          type: string
+        title:
+          type: string
 
     AssetSourceURL:
       description:
@@ -13786,6 +14717,12 @@ components:
         title: { $ref: "#/components/schemas/LinkTitle" }
         description: { $ref: "#/components/schemas/LinkDescription" }
 
+    AssetImportProps:
+      type: object
+      required: [url]
+      properties:
+        url: { $ref: "#/components/schemas/URL" }
+
     #
     # 8888888b.           888                                               888
     # 888  "Y88b          888                                               888
@@ -13808,6 +14745,13 @@ components:
           required: [items]
           properties:
             items: { $ref: "#/components/schemas/DatagraphItemList" }
+            semantic_matches:
+              type: array
+              description: |
+                IDs of results found only because their meaning matches the
+                query, not its words. Only set when a semantic index is
+                configured.
+              items: { $ref: "#/components/schemas/Identifier" }
 
     DatagraphMatchResult:
       type: object
@@ -13833,12 +14777,14 @@ components:
           reply: "#/components/schemas/DatagraphItemReply"
           node: "#/components/schemas/DatagraphItemNode"
           profile: "#/components/schemas/DatagraphItemProfile"
+          listing: "#/components/schemas/DatagraphItemListing"
       oneOf:
         - $ref: "#/components/schemas/DatagraphItemPost"
         - $ref: "#/components/schemas/DatagraphItemThread"
         - $ref: "#/components/schemas/DatagraphItemReply"
         - $ref: "#/components/schemas/DatagraphItemNode"
         - $ref: "#/components/schemas/DatagraphItemProfile"
+        - $ref: "#/components/schemas/DatagraphItemListing"
 
     DatagraphItemPost:
       type: object
@@ -13878,6 +14824,22 @@ components:
       properties:
         kind: { $ref: "#/components/schemas/DatagraphItemKind" }
         ref: { $ref: "#/components/schemas/PublicProfile" }
+
+    DatagraphItemListing:
+      type: object
+      required: [kind, ref]
+      properties:
+        kind: { $ref: "#/components/schemas/DatagraphItemKind" }
+        ref: { $ref: "#/components/schemas/ListingReference" }
+
+    ListingReference:
+      type: object
+      description: A minimal reference to a Flohmarkt listing.
+      required: [id, slug, title]
+      properties:
+        id: { $ref: "#/components/schemas/Identifier" }
+        slug: { type: string }
+        title: { $ref: "#/components/schemas/ListingTitle" }
 
     DatagraphAssetMatch:
       type: object
@@ -14142,6 +15104,9 @@ components:
         offer_count:
           type: integer
           description: Number of offers, only present for the owner.
+        my_offer:
+          $ref: "#/components/schemas/ListingOffer"
+          description: The authenticated account's own offer, if any.
 
     ListingList:
       type: array

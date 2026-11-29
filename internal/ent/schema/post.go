@@ -14,7 +14,7 @@ type Post struct {
 }
 
 func (Post) Mixin() []ent.Mixin {
-	return []ent.Mixin{Identifier{}, CreatedAt{}, UpdatedAtManual{}, DeletedAt{}, IndexedAt{}}
+	return []ent.Mixin{Identifier{}, CreatedAt{}, UpdatedAtManual{}, DeletedAt{}, IndexedAt{}, SemdexIndexedAt{}}
 }
 
 func (Post) Fields() []ent.Field {
@@ -36,6 +36,9 @@ func (Post) Fields() []ent.Field {
 			Optional().
 			Comment("Arbitrary metadata used by clients to store domain specific information."),
 		field.Enum("visibility").Values(VisibilityTypes...).Default(VisibilityTypesDraft),
+
+		field.Text("ai_summary").Optional().Nillable(),
+		field.String("ai_summary_hash").Optional().Nillable(),
 
 		// Edges
 		field.String("account_posts").GoType(xid.ID{}),

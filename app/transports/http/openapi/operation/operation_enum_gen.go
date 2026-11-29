@@ -29,7 +29,17 @@ var (
 	OperationIDAdminOCRAssetList                      = OperationID{`AdminOCRAssetList`}
 	OperationIDAdminOCRAssetSkip                      = OperationID{`AdminOCRAssetSkip`}
 	OperationIDAdminOCRReindex                        = OperationID{`AdminOCRReindex`}
+	OperationIDAdminGenerateTagMeanings               = OperationID{`AdminGenerateTagMeanings`}
+	OperationIDAdminTagBackfillStatus                 = OperationID{`AdminTagBackfillStatus`}
+	OperationIDAdminTagBackfillStart                  = OperationID{`AdminTagBackfillStart`}
+	OperationIDAdminTagBackfillCancel                 = OperationID{`AdminTagBackfillCancel`}
+	OperationIDAdminTagBackfillApply                  = OperationID{`AdminTagBackfillApply`}
+	OperationIDAdminSemesterBackfillStatus            = OperationID{`AdminSemesterBackfillStatus`}
+	OperationIDAdminSemesterBackfillStart             = OperationID{`AdminSemesterBackfillStart`}
+	OperationIDAdminSemesterBackfillCancel            = OperationID{`AdminSemesterBackfillCancel`}
+	OperationIDAdminSemesterBackfillApply             = OperationID{`AdminSemesterBackfillApply`}
 	OperationIDAdminStatistics                        = OperationID{`AdminStatistics`}
+	OperationIDAdminServerMetrics                     = OperationID{`AdminServerMetrics`}
 	OperationIDAdminDriveFolderList                   = OperationID{`AdminDriveFolderList`}
 	OperationIDAdminDriveFolderCreate                 = OperationID{`AdminDriveFolderCreate`}
 	OperationIDAdminDriveFolderUpdate                 = OperationID{`AdminDriveFolderUpdate`}
@@ -91,6 +101,7 @@ var (
 	OperationIDAccessGrantSet                         = OperationID{`AccessGrantSet`}
 	OperationIDAccessGrantRemove                      = OperationID{`AccessGrantRemove`}
 	OperationIDAccessGrantList                        = OperationID{`AccessGrantList`}
+	OperationIDAccessGrantHistory                     = OperationID{`AccessGrantHistory`}
 	OperationIDAuthProviderList                       = OperationID{`AuthProviderList`}
 	OperationIDAuthPasswordSignup                     = OperationID{`AuthPasswordSignup`}
 	OperationIDAuthPasswordSignin                     = OperationID{`AuthPasswordSignin`}
@@ -179,6 +190,7 @@ var (
 	OperationIDAdminBugReportUpdate                   = OperationID{`AdminBugReportUpdate`}
 	OperationIDAdminBugReportDelete                   = OperationID{`AdminBugReportDelete`}
 	OperationIDProfileList                            = OperationID{`ProfileList`}
+	OperationIDProfileStats                           = OperationID{`ProfileStats`}
 	OperationIDProfileGet                             = OperationID{`ProfileGet`}
 	OperationIDProfileFollowersGet                    = OperationID{`ProfileFollowersGet`}
 	OperationIDProfileFollowersAdd                    = OperationID{`ProfileFollowersAdd`}
@@ -197,6 +209,14 @@ var (
 	OperationIDTagUpdate                              = OperationID{`TagUpdate`}
 	OperationIDThreadCreate                           = OperationID{`ThreadCreate`}
 	OperationIDThreadList                             = OperationID{`ThreadList`}
+	OperationIDThreadSuggestSemester                  = OperationID{`ThreadSuggestSemester`}
+	OperationIDThreadSuggestTags                      = OperationID{`ThreadSuggestTags`}
+	OperationIDThreadSimilar                          = OperationID{`ThreadSimilar`}
+	OperationIDThreadRelated                          = OperationID{`ThreadRelated`}
+	OperationIDThreadSummarise                        = OperationID{`ThreadSummarise`}
+	OperationIDThreadSummaryStream                    = OperationID{`ThreadSummaryStream`}
+	OperationIDThreadAttachmentSummaryGet             = OperationID{`ThreadAttachmentSummaryGet`}
+	OperationIDThreadAttachmentSummaryStream          = OperationID{`ThreadAttachmentSummaryStream`}
 	OperationIDThreadGet                              = OperationID{`ThreadGet`}
 	OperationIDThreadUpdate                           = OperationID{`ThreadUpdate`}
 	OperationIDThreadDelete                           = OperationID{`ThreadDelete`}
@@ -207,6 +227,7 @@ var (
 	OperationIDPostReactRemove                        = OperationID{`PostReactRemove`}
 	OperationIDPostLocationGet                        = OperationID{`PostLocationGet`}
 	OperationIDAssetUpload                            = OperationID{`AssetUpload`}
+	OperationIDAssetImport                            = OperationID{`AssetImport`}
 	OperationIDAssetGet                               = OperationID{`AssetGet`}
 	OperationIDLikePostGet                            = OperationID{`LikePostGet`}
 	OperationIDLikePostAdd                            = OperationID{`LikePostAdd`}
@@ -373,8 +394,28 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDAdminOCRAssetSkip, nil
 	case string(`AdminOCRReindex`):
 		return OperationIDAdminOCRReindex, nil
+	case string(`AdminGenerateTagMeanings`):
+		return OperationIDAdminGenerateTagMeanings, nil
+	case string(`AdminTagBackfillStatus`):
+		return OperationIDAdminTagBackfillStatus, nil
+	case string(`AdminTagBackfillStart`):
+		return OperationIDAdminTagBackfillStart, nil
+	case string(`AdminTagBackfillCancel`):
+		return OperationIDAdminTagBackfillCancel, nil
+	case string(`AdminTagBackfillApply`):
+		return OperationIDAdminTagBackfillApply, nil
+	case string(`AdminSemesterBackfillStatus`):
+		return OperationIDAdminSemesterBackfillStatus, nil
+	case string(`AdminSemesterBackfillStart`):
+		return OperationIDAdminSemesterBackfillStart, nil
+	case string(`AdminSemesterBackfillCancel`):
+		return OperationIDAdminSemesterBackfillCancel, nil
+	case string(`AdminSemesterBackfillApply`):
+		return OperationIDAdminSemesterBackfillApply, nil
 	case string(`AdminStatistics`):
 		return OperationIDAdminStatistics, nil
+	case string(`AdminServerMetrics`):
+		return OperationIDAdminServerMetrics, nil
 	case string(`AdminDriveFolderList`):
 		return OperationIDAdminDriveFolderList, nil
 	case string(`AdminDriveFolderCreate`):
@@ -497,6 +538,8 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDAccessGrantRemove, nil
 	case string(`AccessGrantList`):
 		return OperationIDAccessGrantList, nil
+	case string(`AccessGrantHistory`):
+		return OperationIDAccessGrantHistory, nil
 	case string(`AuthProviderList`):
 		return OperationIDAuthProviderList, nil
 	case string(`AuthPasswordSignup`):
@@ -673,6 +716,8 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDAdminBugReportDelete, nil
 	case string(`ProfileList`):
 		return OperationIDProfileList, nil
+	case string(`ProfileStats`):
+		return OperationIDProfileStats, nil
 	case string(`ProfileGet`):
 		return OperationIDProfileGet, nil
 	case string(`ProfileFollowersGet`):
@@ -709,6 +754,22 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDThreadCreate, nil
 	case string(`ThreadList`):
 		return OperationIDThreadList, nil
+	case string(`ThreadSuggestSemester`):
+		return OperationIDThreadSuggestSemester, nil
+	case string(`ThreadSuggestTags`):
+		return OperationIDThreadSuggestTags, nil
+	case string(`ThreadSimilar`):
+		return OperationIDThreadSimilar, nil
+	case string(`ThreadRelated`):
+		return OperationIDThreadRelated, nil
+	case string(`ThreadSummarise`):
+		return OperationIDThreadSummarise, nil
+	case string(`ThreadSummaryStream`):
+		return OperationIDThreadSummaryStream, nil
+	case string(`ThreadAttachmentSummaryGet`):
+		return OperationIDThreadAttachmentSummaryGet, nil
+	case string(`ThreadAttachmentSummaryStream`):
+		return OperationIDThreadAttachmentSummaryStream, nil
 	case string(`ThreadGet`):
 		return OperationIDThreadGet, nil
 	case string(`ThreadUpdate`):
@@ -729,6 +790,8 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDPostLocationGet, nil
 	case string(`AssetUpload`):
 		return OperationIDAssetUpload, nil
+	case string(`AssetImport`):
+		return OperationIDAssetImport, nil
 	case string(`AssetGet`):
 		return OperationIDAssetGet, nil
 	case string(`LikePostGet`):

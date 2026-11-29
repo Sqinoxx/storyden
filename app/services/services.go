@@ -42,6 +42,7 @@ import (
 	"github.com/Southclaws/storyden/app/services/notification"
 	"github.com/Southclaws/storyden/app/services/ocr"
 	"github.com/Southclaws/storyden/app/services/onboarding"
+	"github.com/Southclaws/storyden/app/services/pdf_summary"
 	"github.com/Southclaws/storyden/app/services/plugin"
 	"github.com/Southclaws/storyden/app/services/presence"
 	"github.com/Southclaws/storyden/app/services/profile/following"
@@ -53,11 +54,20 @@ import (
 	"github.com/Southclaws/storyden/app/services/search/redis_search"
 	"github.com/Southclaws/storyden/app/services/search/search_indexer"
 	"github.com/Southclaws/storyden/app/services/semdex/robot"
+	"github.com/Southclaws/storyden/app/services/semdex/semdex_indexer"
 	"github.com/Southclaws/storyden/app/services/semdex/semdexer"
+	"github.com/Southclaws/storyden/app/services/semester_backfill"
+	"github.com/Southclaws/storyden/app/services/semester_suggest"
 	"github.com/Southclaws/storyden/app/services/system/instance_info"
+	"github.com/Southclaws/storyden/app/services/system/server_metrics"
 	"github.com/Southclaws/storyden/app/services/tag/autotagger"
+	"github.com/Southclaws/storyden/app/services/tag/tag_create"
+	"github.com/Southclaws/storyden/app/services/tag/tag_backfill"
+	"github.com/Southclaws/storyden/app/services/tag/tag_suggest"
+	"github.com/Southclaws/storyden/app/services/thread_similar"
 	"github.com/Southclaws/storyden/app/services/thread"
 	"github.com/Southclaws/storyden/app/services/thread_mark"
+	"github.com/Southclaws/storyden/app/services/thread_summary"
 )
 
 func Build() fx.Option {
@@ -94,6 +104,14 @@ func Build() fx.Option {
 		generative.Build(),
 		robot.Build(),
 		semdexer.Build(),
+		semdex_indexer.Build(),
+		semester_suggest.Build(),
+		semester_backfill.Build(),
+		tag_suggest.Build(),
+		thread_similar.Build(),
+		tag_backfill.Build(),
+		thread_summary.Build(),
+		pdf_summary.Build(),
 		event.Build(),
 		listing.Build(),
 		moderation.Build(),
@@ -104,7 +122,9 @@ func Build() fx.Option {
 		fx.Provide(avatar_gen.New),
 		fx.Provide(following.New),
 		fx.Provide(autotagger.New),
+		fx.Provide(tag_create.New),
 		fx.Provide(instance_info.New),
+		server_metrics.Build(),
 		ocr.Build(),
 		semester.Build(),
 		drive_credentials.Build(),

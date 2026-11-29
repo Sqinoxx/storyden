@@ -469,6 +469,85 @@ tar xzf backups/assets-2026-08-16-0330.tar.gz
 
 ---
 
+## 11. KI (optional, kostenlos ueber Ollama)
+
+Tag-, Titel- und Zusammenfassungs-Vorschlaege sowie die semantische Suche
+laufen ueber ein lokales Ollama. Es entstehen keine Kosten, und keine Daten
+verlassen den Server. Der Ollama-Container ist auf 5,5 GB RAM begrenzt und
+haelt alle drei Modelle geladen, damit keine Antwort kalt starten muss. Nach
+dem Start mit `docker stats --no-stream` pruefen, dass `ollama` unter dem
+Limit bleibt; sonst in `.env` `OLLAMA_MAX_LOADED_MODELS=2` und
+`OLLAMA_MEM_LIMIT=5g` setzen.
+
+1. Vorher pruefen, ob genug RAM frei ist (ca. 5-5,5 GB):
+   ```bash
+   free -h
+   docker stats --no-stream
+   ```
+2. In `.env` den Block "KI" einkommentieren.
+3. Starten und Modelle einmalig laden:
+   ```bash
+   docker compose --profile ai up -d
+   docker compose exec ollama ollama pull qwen2.5:3b
+   docker compose exec ollama ollama pull qwen2.5:1.5b
+   docker compose exec ollama ollama pull bge-m3
+   docker compose up -d storyden
+   ```
+4. `qwen2.5:3b` braucht ohne GPU ca. 2-4 s pro Vorschlag. Kleinere Modelle wie
+   `gemma3:1b` sind schneller, liefern aber oft kaputtes JSON (dann erscheint
+   kein Vorschlag). Wird der RAM knapp, das kleinere Embedding-Modell
+   `paraphrase-multilingual` nehmen.
+   Modell in `.env` eintragen und Schritt 3 mit dem neuen Namen wiederholen.
+   Nach einem Wechsel des Embedding-Modells `data/semdex` loeschen, damit der
+   Index neu aufgebaut wird.
+5. KI-Funktionen einzeln schalten: im Admin-Bereich unter dem Reiter
+   **KI**. Dort gibt es Schalter für
+   - "Lange Threads zusammenfassen" (standardmaessig aus): Button
+     "Zusammenfassen" ab 5 Antworten. Text aus angehaengten PDFs (per OCR
+     extrahiert) fliesst mit ein. Die Antwort erscheint laufend beim
+     Schreiben und wird in der Datenbank gespeichert, bis sich der Thread
+     aendert.
+   - "PDFs zusammenfassen" (standardmaessig aus): Button an jeder PDF im
+     Thread, unabhaengig von der Zahl der Antworten. Ablauf:
+     - Ist schon eine Zusammenfassung gespeichert, erscheint sie sofort.
+     - Sonst erscheint sofort ein Schnellueberblick ohne KI (Art des
+       Dokuments, Semester, Ueberschriften, Stichworte), und die
+       KI-Zusammenfassung wird live mit `qwen2.5:1.5b` geschrieben
+       (erste Woerter nach ca. 5-8 s, fertig nach ca. 12-20 s) und gespeichert.
+     - Vorher waehlt Storyden die wichtigsten Stellen aus dem ganzen PDF aus
+       (2.500 Zeichen live, 6.000 im Hintergrund), damit das Modell nicht das
+       ganze Dokument lesen muss.
+     - "Im Hintergrund vorbereiten": neue und alte PDFs werden mit
+       `qwen2.5:3b` ausfuehrlicher zusammengefasst, wenn 30 s lang niemand die
+       KI benutzt hat (ca. 1 min pro PDF). Nutzt jemand die KI, wird der
+       Hintergrund-Job sofort abgebrochen und spaeter wiederholt.
+     - "Nur nachts (01-07 Uhr)": Hintergrund-Jobs nur nachts.
+     - Fortschritt steht im KI-Reiter ("X von Y PDFs vorbereitet").
+     - Es laeuft immer nur ein KI-Aufruf gleichzeitig. Warten mehr als 3
+       Mitglieder, bekommt der naechste "KI ist gerade ausgelastet".
+     - Dauer pro Zusammenfassung im Log: `docker compose logs storyden | grep
+       "pdf summary"`. Ist die Live-Antwort zu langsam, statt `qwen2.5:1.5b`
+       `qwen2.5:0.5b` testen (schneller, aber ungenauer).
+   - "Tags beim Schreiben vorschlagen"
+   - "Semester beim Schreiben vorschlagen" (funktioniert auch ohne Ollama)
+   - "Bibliotheks-Assistent"
+6. Automatische KI-Tags im Thread-Editor: funktionieren ohne Pflege. Beim
+   Schreiben werden die 5 aehnlichsten bereits getaggten Threads gesucht;
+   Tags, die mindestens 2 davon mit klarer Mehrheit teilen, werden gesetzt.
+   Je mehr Threads getaggt sind, desto besser die Vorschlaege. Optional unter
+   **KI** → "Tag-Bedeutungen" pro Zeile `tag: Bedeutung` eintragen (z. B.
+   `endo: endodontics (root canal treatment)`), damit neue, noch selten
+   genutzte Tags ebenfalls erkannt werden. Der Button **"Mit KI ergaenzen"**
+   schlaegt fuer bis zu 25 Tags mit mindestens 3 Threads eine Bedeutung vor
+   (ein Modellaufruf pro Tag, dauert ein paar Minuten). Unklare Tags werden
+   uebersprungen. Nichts wird automatisch gespeichert: Vorschlag pruefen,
+   korrigieren und dann speichern.
+
+Ausschalten: die Zeilen in `.env` wieder auskommentieren,
+`docker compose up -d storyden` und `docker compose stop ollama`.
+
+---
+
 ## Fehlersuche
 
 ```bash

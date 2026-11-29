@@ -83,6 +83,20 @@ func (_c *PostCreate) SetNillableIndexedAt(v *time.Time) *PostCreate {
 	return _c
 }
 
+// SetSemdexIndexedAt sets the "semdex_indexed_at" field.
+func (_c *PostCreate) SetSemdexIndexedAt(v time.Time) *PostCreate {
+	_c.mutation.SetSemdexIndexedAt(v)
+	return _c
+}
+
+// SetNillableSemdexIndexedAt sets the "semdex_indexed_at" field if the given value is not nil.
+func (_c *PostCreate) SetNillableSemdexIndexedAt(v *time.Time) *PostCreate {
+	if v != nil {
+		_c.SetSemdexIndexedAt(*v)
+	}
+	return _c
+}
+
 // SetTitle sets the "title" field.
 func (_c *PostCreate) SetTitle(v string) *PostCreate {
 	_c.mutation.SetTitle(v)
@@ -187,6 +201,34 @@ func (_c *PostCreate) SetVisibility(v post.Visibility) *PostCreate {
 func (_c *PostCreate) SetNillableVisibility(v *post.Visibility) *PostCreate {
 	if v != nil {
 		_c.SetVisibility(*v)
+	}
+	return _c
+}
+
+// SetAiSummary sets the "ai_summary" field.
+func (_c *PostCreate) SetAiSummary(v string) *PostCreate {
+	_c.mutation.SetAiSummary(v)
+	return _c
+}
+
+// SetNillableAiSummary sets the "ai_summary" field if the given value is not nil.
+func (_c *PostCreate) SetNillableAiSummary(v *string) *PostCreate {
+	if v != nil {
+		_c.SetAiSummary(*v)
+	}
+	return _c
+}
+
+// SetAiSummaryHash sets the "ai_summary_hash" field.
+func (_c *PostCreate) SetAiSummaryHash(v string) *PostCreate {
+	_c.mutation.SetAiSummaryHash(v)
+	return _c
+}
+
+// SetNillableAiSummaryHash sets the "ai_summary_hash" field if the given value is not nil.
+func (_c *PostCreate) SetNillableAiSummaryHash(v *string) *PostCreate {
+	if v != nil {
+		_c.SetAiSummaryHash(*v)
 	}
 	return _c
 }
@@ -607,6 +649,10 @@ func (_c *PostCreate) createSpec() (*Post, *sqlgraph.CreateSpec) {
 		_spec.SetField(post.FieldIndexedAt, field.TypeTime, value)
 		_node.IndexedAt = &value
 	}
+	if value, ok := _c.mutation.SemdexIndexedAt(); ok {
+		_spec.SetField(post.FieldSemdexIndexedAt, field.TypeTime, value)
+		_node.SemdexIndexedAt = &value
+	}
 	if value, ok := _c.mutation.Title(); ok {
 		_spec.SetField(post.FieldTitle, field.TypeString, value)
 		_node.Title = value
@@ -638,6 +684,14 @@ func (_c *PostCreate) createSpec() (*Post, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Visibility(); ok {
 		_spec.SetField(post.FieldVisibility, field.TypeEnum, value)
 		_node.Visibility = value
+	}
+	if value, ok := _c.mutation.AiSummary(); ok {
+		_spec.SetField(post.FieldAiSummary, field.TypeString, value)
+		_node.AiSummary = &value
+	}
+	if value, ok := _c.mutation.AiSummaryHash(); ok {
+		_spec.SetField(post.FieldAiSummaryHash, field.TypeString, value)
+		_node.AiSummaryHash = &value
 	}
 	if nodes := _c.mutation.AuthorIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -1000,6 +1054,24 @@ func (u *PostUpsert) ClearIndexedAt() *PostUpsert {
 	return u
 }
 
+// SetSemdexIndexedAt sets the "semdex_indexed_at" field.
+func (u *PostUpsert) SetSemdexIndexedAt(v time.Time) *PostUpsert {
+	u.Set(post.FieldSemdexIndexedAt, v)
+	return u
+}
+
+// UpdateSemdexIndexedAt sets the "semdex_indexed_at" field to the value that was provided on create.
+func (u *PostUpsert) UpdateSemdexIndexedAt() *PostUpsert {
+	u.SetExcluded(post.FieldSemdexIndexedAt)
+	return u
+}
+
+// ClearSemdexIndexedAt clears the value of the "semdex_indexed_at" field.
+func (u *PostUpsert) ClearSemdexIndexedAt() *PostUpsert {
+	u.SetNull(post.FieldSemdexIndexedAt)
+	return u
+}
+
 // SetTitle sets the "title" field.
 func (u *PostUpsert) SetTitle(v string) *PostUpsert {
 	u.Set(post.FieldTitle, v)
@@ -1156,6 +1228,42 @@ func (u *PostUpsert) UpdateVisibility() *PostUpsert {
 	return u
 }
 
+// SetAiSummary sets the "ai_summary" field.
+func (u *PostUpsert) SetAiSummary(v string) *PostUpsert {
+	u.Set(post.FieldAiSummary, v)
+	return u
+}
+
+// UpdateAiSummary sets the "ai_summary" field to the value that was provided on create.
+func (u *PostUpsert) UpdateAiSummary() *PostUpsert {
+	u.SetExcluded(post.FieldAiSummary)
+	return u
+}
+
+// ClearAiSummary clears the value of the "ai_summary" field.
+func (u *PostUpsert) ClearAiSummary() *PostUpsert {
+	u.SetNull(post.FieldAiSummary)
+	return u
+}
+
+// SetAiSummaryHash sets the "ai_summary_hash" field.
+func (u *PostUpsert) SetAiSummaryHash(v string) *PostUpsert {
+	u.Set(post.FieldAiSummaryHash, v)
+	return u
+}
+
+// UpdateAiSummaryHash sets the "ai_summary_hash" field to the value that was provided on create.
+func (u *PostUpsert) UpdateAiSummaryHash() *PostUpsert {
+	u.SetExcluded(post.FieldAiSummaryHash)
+	return u
+}
+
+// ClearAiSummaryHash clears the value of the "ai_summary_hash" field.
+func (u *PostUpsert) ClearAiSummaryHash() *PostUpsert {
+	u.SetNull(post.FieldAiSummaryHash)
+	return u
+}
+
 // SetAccountPosts sets the "account_posts" field.
 func (u *PostUpsert) SetAccountPosts(v xid.ID) *PostUpsert {
 	u.Set(post.FieldAccountPosts, v)
@@ -1308,6 +1416,27 @@ func (u *PostUpsertOne) UpdateIndexedAt() *PostUpsertOne {
 func (u *PostUpsertOne) ClearIndexedAt() *PostUpsertOne {
 	return u.Update(func(s *PostUpsert) {
 		s.ClearIndexedAt()
+	})
+}
+
+// SetSemdexIndexedAt sets the "semdex_indexed_at" field.
+func (u *PostUpsertOne) SetSemdexIndexedAt(v time.Time) *PostUpsertOne {
+	return u.Update(func(s *PostUpsert) {
+		s.SetSemdexIndexedAt(v)
+	})
+}
+
+// UpdateSemdexIndexedAt sets the "semdex_indexed_at" field to the value that was provided on create.
+func (u *PostUpsertOne) UpdateSemdexIndexedAt() *PostUpsertOne {
+	return u.Update(func(s *PostUpsert) {
+		s.UpdateSemdexIndexedAt()
+	})
+}
+
+// ClearSemdexIndexedAt clears the value of the "semdex_indexed_at" field.
+func (u *PostUpsertOne) ClearSemdexIndexedAt() *PostUpsertOne {
+	return u.Update(func(s *PostUpsert) {
+		s.ClearSemdexIndexedAt()
 	})
 }
 
@@ -1490,6 +1619,48 @@ func (u *PostUpsertOne) SetVisibility(v post.Visibility) *PostUpsertOne {
 func (u *PostUpsertOne) UpdateVisibility() *PostUpsertOne {
 	return u.Update(func(s *PostUpsert) {
 		s.UpdateVisibility()
+	})
+}
+
+// SetAiSummary sets the "ai_summary" field.
+func (u *PostUpsertOne) SetAiSummary(v string) *PostUpsertOne {
+	return u.Update(func(s *PostUpsert) {
+		s.SetAiSummary(v)
+	})
+}
+
+// UpdateAiSummary sets the "ai_summary" field to the value that was provided on create.
+func (u *PostUpsertOne) UpdateAiSummary() *PostUpsertOne {
+	return u.Update(func(s *PostUpsert) {
+		s.UpdateAiSummary()
+	})
+}
+
+// ClearAiSummary clears the value of the "ai_summary" field.
+func (u *PostUpsertOne) ClearAiSummary() *PostUpsertOne {
+	return u.Update(func(s *PostUpsert) {
+		s.ClearAiSummary()
+	})
+}
+
+// SetAiSummaryHash sets the "ai_summary_hash" field.
+func (u *PostUpsertOne) SetAiSummaryHash(v string) *PostUpsertOne {
+	return u.Update(func(s *PostUpsert) {
+		s.SetAiSummaryHash(v)
+	})
+}
+
+// UpdateAiSummaryHash sets the "ai_summary_hash" field to the value that was provided on create.
+func (u *PostUpsertOne) UpdateAiSummaryHash() *PostUpsertOne {
+	return u.Update(func(s *PostUpsert) {
+		s.UpdateAiSummaryHash()
+	})
+}
+
+// ClearAiSummaryHash clears the value of the "ai_summary_hash" field.
+func (u *PostUpsertOne) ClearAiSummaryHash() *PostUpsertOne {
+	return u.Update(func(s *PostUpsert) {
+		s.ClearAiSummaryHash()
 	})
 }
 
@@ -1823,6 +1994,27 @@ func (u *PostUpsertBulk) ClearIndexedAt() *PostUpsertBulk {
 	})
 }
 
+// SetSemdexIndexedAt sets the "semdex_indexed_at" field.
+func (u *PostUpsertBulk) SetSemdexIndexedAt(v time.Time) *PostUpsertBulk {
+	return u.Update(func(s *PostUpsert) {
+		s.SetSemdexIndexedAt(v)
+	})
+}
+
+// UpdateSemdexIndexedAt sets the "semdex_indexed_at" field to the value that was provided on create.
+func (u *PostUpsertBulk) UpdateSemdexIndexedAt() *PostUpsertBulk {
+	return u.Update(func(s *PostUpsert) {
+		s.UpdateSemdexIndexedAt()
+	})
+}
+
+// ClearSemdexIndexedAt clears the value of the "semdex_indexed_at" field.
+func (u *PostUpsertBulk) ClearSemdexIndexedAt() *PostUpsertBulk {
+	return u.Update(func(s *PostUpsert) {
+		s.ClearSemdexIndexedAt()
+	})
+}
+
 // SetTitle sets the "title" field.
 func (u *PostUpsertBulk) SetTitle(v string) *PostUpsertBulk {
 	return u.Update(func(s *PostUpsert) {
@@ -2002,6 +2194,48 @@ func (u *PostUpsertBulk) SetVisibility(v post.Visibility) *PostUpsertBulk {
 func (u *PostUpsertBulk) UpdateVisibility() *PostUpsertBulk {
 	return u.Update(func(s *PostUpsert) {
 		s.UpdateVisibility()
+	})
+}
+
+// SetAiSummary sets the "ai_summary" field.
+func (u *PostUpsertBulk) SetAiSummary(v string) *PostUpsertBulk {
+	return u.Update(func(s *PostUpsert) {
+		s.SetAiSummary(v)
+	})
+}
+
+// UpdateAiSummary sets the "ai_summary" field to the value that was provided on create.
+func (u *PostUpsertBulk) UpdateAiSummary() *PostUpsertBulk {
+	return u.Update(func(s *PostUpsert) {
+		s.UpdateAiSummary()
+	})
+}
+
+// ClearAiSummary clears the value of the "ai_summary" field.
+func (u *PostUpsertBulk) ClearAiSummary() *PostUpsertBulk {
+	return u.Update(func(s *PostUpsert) {
+		s.ClearAiSummary()
+	})
+}
+
+// SetAiSummaryHash sets the "ai_summary_hash" field.
+func (u *PostUpsertBulk) SetAiSummaryHash(v string) *PostUpsertBulk {
+	return u.Update(func(s *PostUpsert) {
+		s.SetAiSummaryHash(v)
+	})
+}
+
+// UpdateAiSummaryHash sets the "ai_summary_hash" field to the value that was provided on create.
+func (u *PostUpsertBulk) UpdateAiSummaryHash() *PostUpsertBulk {
+	return u.Update(func(s *PostUpsert) {
+		s.UpdateAiSummaryHash()
+	})
+}
+
+// ClearAiSummaryHash clears the value of the "ai_summary_hash" field.
+func (u *PostUpsertBulk) ClearAiSummaryHash() *PostUpsertBulk {
+	return u.Update(func(s *PostUpsert) {
+		s.ClearAiSummaryHash()
 	})
 }
 

@@ -14777,12 +14777,14 @@ components:
           reply: "#/components/schemas/DatagraphItemReply"
           node: "#/components/schemas/DatagraphItemNode"
           profile: "#/components/schemas/DatagraphItemProfile"
+          listing: "#/components/schemas/DatagraphItemListing"
       oneOf:
         - $ref: "#/components/schemas/DatagraphItemPost"
         - $ref: "#/components/schemas/DatagraphItemThread"
         - $ref: "#/components/schemas/DatagraphItemReply"
         - $ref: "#/components/schemas/DatagraphItemNode"
         - $ref: "#/components/schemas/DatagraphItemProfile"
+        - $ref: "#/components/schemas/DatagraphItemListing"
 
     DatagraphItemPost:
       type: object
@@ -14822,6 +14824,22 @@ components:
       properties:
         kind: { $ref: "#/components/schemas/DatagraphItemKind" }
         ref: { $ref: "#/components/schemas/PublicProfile" }
+
+    DatagraphItemListing:
+      type: object
+      required: [kind, ref]
+      properties:
+        kind: { $ref: "#/components/schemas/DatagraphItemKind" }
+        ref: { $ref: "#/components/schemas/ListingReference" }
+
+    ListingReference:
+      type: object
+      description: A minimal reference to a Flohmarkt listing.
+      required: [id, slug, title]
+      properties:
+        id: { $ref: "#/components/schemas/Identifier" }
+        slug: { type: string }
+        title: { $ref: "#/components/schemas/ListingTitle" }
 
     DatagraphAssetMatch:
       type: object

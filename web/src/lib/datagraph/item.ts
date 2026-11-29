@@ -36,5 +36,12 @@ export function getCommonProperties(item: DatagraphItem) {
         slug: item.ref.handle,
         id: item.ref.id,
       };
+    case DatagraphItemKind.listing:
+      return {
+        name: item.ref.title,
+        description: item.ref.title,
+        slug: item.ref.slug,
+        id: item.ref.id,
+      };
   }
 }

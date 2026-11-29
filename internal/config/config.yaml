@@ -259,6 +259,35 @@
       description: |-
         When `OTEL_PROVIDER` is set to `sentry`, this is the DSN for the Sentry project.
 
+- section: Push notifications
+  description: |-
+    Web Push notifications for browsers and installed home screen apps (Android, iOS 16.4+ when added to the home screen). No external service is required: a VAPID key pair is generated on first start and stored in the database, encrypted with `JWT_SECRET` when it is set.
+  fields:
+    - env: "PUSH_NOTIFICATIONS_ENABLED"
+      name: PushNotificationsEnabled
+      type: bool
+      default: "true"
+      description: |-
+        Set to `false` to disable Web Push notifications entirely.
+
+    - env: "PUSH_VAPID_PUBLIC_KEY"
+      name: PushVAPIDPublicKey
+      type: string
+      description: |-
+        Optional VAPID public key (URL-safe base64). Must be set together with `PUSH_VAPID_PRIVATE_KEY`. When unset, a key pair is generated and stored automatically.
+
+    - env: "PUSH_VAPID_PRIVATE_KEY"
+      name: PushVAPIDPrivateKey
+      type: string
+      description: |-
+        Optional VAPID private key (URL-safe base64). Must be set together with `PUSH_VAPID_PUBLIC_KEY`.
+
+    - env: "PUSH_VAPID_SUBJECT"
+      name: PushVAPIDSubject
+      type: string
+      description: |-
+        Contact for push services, either a `mailto:` address or an `https:` URL. Defaults to `PUBLIC_WEB_ADDRESS`.
+
 - section: Email
   description: |-
     Email sending configuration. This must be enabled in order to enable email-based authentication and password reset functionality.

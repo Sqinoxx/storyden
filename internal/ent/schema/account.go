@@ -42,6 +42,7 @@ func (Account) Fields() []ent.Field {
 		field.Bool("admin").Default(false),
 		field.JSON("links", []ExternalLink{}).Optional(),
 		field.JSON("metadata", map[string]any{}).Optional(),
+		field.JSON("push_preferences", map[string]bool{}).Optional(),
 		field.String("phone").Optional().Nillable().Sensitive(),
 
 		field.String("invited_by_id").
@@ -54,6 +55,9 @@ func (Account) Fields() []ent.Field {
 func (Account) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("sessions", Session.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
+
+		edge.To("push_subscriptions", PushSubscription.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 
 		edge.To("plugins", Plugin.Type).

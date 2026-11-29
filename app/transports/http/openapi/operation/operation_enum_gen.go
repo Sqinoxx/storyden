@@ -181,6 +181,11 @@ var (
 	OperationIDNotificationList                       = OperationID{`NotificationList`}
 	OperationIDNotificationUpdateMany                 = OperationID{`NotificationUpdateMany`}
 	OperationIDNotificationUpdate                     = OperationID{`NotificationUpdate`}
+	OperationIDNotificationPushConfigGet              = OperationID{`NotificationPushConfigGet`}
+	OperationIDNotificationPushSubscribe              = OperationID{`NotificationPushSubscribe`}
+	OperationIDNotificationPushUnsubscribe            = OperationID{`NotificationPushUnsubscribe`}
+	OperationIDNotificationPreferencesGet             = OperationID{`NotificationPreferencesGet`}
+	OperationIDNotificationPreferencesUpdate          = OperationID{`NotificationPreferencesUpdate`}
 	OperationIDReportCreate                           = OperationID{`ReportCreate`}
 	OperationIDReportList                             = OperationID{`ReportList`}
 	OperationIDReportUpdate                           = OperationID{`ReportUpdate`}
@@ -698,6 +703,16 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDNotificationUpdateMany, nil
 	case string(`NotificationUpdate`):
 		return OperationIDNotificationUpdate, nil
+	case string(`NotificationPushConfigGet`):
+		return OperationIDNotificationPushConfigGet, nil
+	case string(`NotificationPushSubscribe`):
+		return OperationIDNotificationPushSubscribe, nil
+	case string(`NotificationPushUnsubscribe`):
+		return OperationIDNotificationPushUnsubscribe, nil
+	case string(`NotificationPreferencesGet`):
+		return OperationIDNotificationPreferencesGet, nil
+	case string(`NotificationPreferencesUpdate`):
+		return OperationIDNotificationPreferencesUpdate, nil
 	case string(`ReportCreate`):
 		return OperationIDReportCreate, nil
 	case string(`ReportList`):

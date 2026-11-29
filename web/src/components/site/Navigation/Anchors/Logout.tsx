@@ -1,9 +1,12 @@
 "use client";
 
+import { FormEvent } from "react";
+
 import { LogoutIcon } from "@/components/ui/icons/Logout";
 import { useTranslation } from "@/lib/i18n";
 import { Item } from "@/components/ui/menu";
 import { API_ADDRESS } from "@/config";
+import { disablePushBeforeLogout } from "@/lib/push/push";
 
 // NOTE:
 //
@@ -34,12 +37,25 @@ export const LogoutLabel = "Logout";
 
 const LogoutMenuFormID = "account-menu-logout-form";
 
+async function handleLogoutSubmit(e: FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+  const form = e.currentTarget;
+  await disablePushBeforeLogout();
+  form.submit();
+}
+
 export function LogoutMenuItem() {
   const t = useTranslation();
   return (
     <>
       {/* NOTE: we use hidden form for proper HTML POST+redirect semantics. */}
-      <form id={LogoutMenuFormID} action={LogoutAction} method="POST" hidden />
+      <form
+        id={LogoutMenuFormID}
+        action={LogoutAction}
+        method="POST"
+        onSubmit={handleLogoutSubmit}
+        hidden
+      />
 
       <Item value={LogoutID} asChild>
         <button type="submit" form={LogoutMenuFormID} title={t.nav.logout}>

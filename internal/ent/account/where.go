@@ -641,6 +641,16 @@ func MetadataNotNil() predicate.Account {
 	return predicate.Account(sql.FieldNotNull(FieldMetadata))
 }
 
+// PushPreferencesIsNil applies the IsNil predicate on the "push_preferences" field.
+func PushPreferencesIsNil() predicate.Account {
+	return predicate.Account(sql.FieldIsNull(FieldPushPreferences))
+}
+
+// PushPreferencesNotNil applies the NotNil predicate on the "push_preferences" field.
+func PushPreferencesNotNil() predicate.Account {
+	return predicate.Account(sql.FieldNotNull(FieldPushPreferences))
+}
+
 // PhoneEQ applies the EQ predicate on the "phone" field.
 func PhoneEQ(v string) predicate.Account {
 	return predicate.Account(sql.FieldEQ(FieldPhone, v))
@@ -811,6 +821,29 @@ func HasSessions() predicate.Account {
 func HasSessionsWith(preds ...predicate.Session) predicate.Account {
 	return predicate.Account(func(s *sql.Selector) {
 		step := newSessionsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasPushSubscriptions applies the HasEdge predicate on the "push_subscriptions" edge.
+func HasPushSubscriptions() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, PushSubscriptionsTable, PushSubscriptionsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasPushSubscriptionsWith applies the HasEdge predicate on the "push_subscriptions" edge with a given conditions (other predicates).
+func HasPushSubscriptionsWith(preds ...predicate.PushSubscription) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newPushSubscriptionsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

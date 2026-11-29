@@ -15,12 +15,15 @@ import (
 	"github.com/Southclaws/storyden/app/resources/account/notification/notify_writer"
 	"github.com/Southclaws/storyden/app/resources/datagraph"
 	"github.com/Southclaws/storyden/app/resources/message"
+	"github.com/Southclaws/storyden/app/services/notification/push"
 	"github.com/Southclaws/storyden/internal/infrastructure/pubsub"
 )
 
 type Notifier struct {
+	logger       *slog.Logger
 	bus          *pubsub.Bus
 	notifyWriter *notify_writer.Writer
+	pushSender   *push.Sender
 }
 
 func New(
@@ -29,10 +32,13 @@ func New(
 	logger *slog.Logger,
 	bus *pubsub.Bus,
 	notifyWriter *notify_writer.Writer,
+	pushSender *push.Sender,
 ) *Notifier {
 	n := &Notifier{
+		logger:       logger,
 		bus:          bus,
 		notifyWriter: notifyWriter,
+		pushSender:   pushSender,
 	}
 
 	lc.Append(fx.StartHook(func(hctx context.Context) error {
@@ -72,9 +78,15 @@ func (s *Notifier) notify(ctx context.Context,
 		return &i
 	})
 
-	_, err := s.notifyWriter.Notification(ctx, targetID, event, itemref, sourceID)
+	ref, err := s.notifyWriter.Notification(ctx, targetID, event, itemref, sourceID)
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if err := s.pushSender.Dispatch(ctx, targetID, ref); err != nil {
+		s.logger.Warn("failed to dispatch push notification",
+			slog.String("event", event.String()),
+			slog.String("error", err.Error()))
 	}
 
 	return nil

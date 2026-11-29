@@ -3208,6 +3208,67 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorised" }
         "200": { $ref: "#/components/responses/NotificationUpdateOK" }
 
+  /notifications/push/config:
+    get:
+      operationId: NotificationPushConfigGet
+      description: |
+        Retrieve the Web Push configuration, including the VAPID public key
+        that browsers need to create a push subscription.
+      tags: [notifications]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/NotificationPushConfigGetOK" }
+
+  /notifications/push/subscriptions:
+    put:
+      operationId: NotificationPushSubscribe
+      description: |
+        Register this browser or device for push notifications. Calling this
+        again with the same endpoint updates the existing registration.
+      tags: [notifications]
+      requestBody: { $ref: "#/components/requestBodies/NotificationPushSubscribe" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/NoContent" }
+    delete:
+      operationId: NotificationPushUnsubscribe
+      description: Remove a push registration of this account.
+      tags: [notifications]
+      requestBody: { $ref: "#/components/requestBodies/NotificationPushUnsubscribe" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/NoContent" }
+
+  /notifications/preferences:
+    get:
+      operationId: NotificationPreferencesGet
+      description: |
+        List the push notification preferences of the current account. Only
+        events the account is permitted to receive are included.
+      tags: [notifications]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/NotificationPreferencesOK" }
+    patch:
+      operationId: NotificationPreferencesUpdate
+      description: |
+        Change which events are delivered as push notifications. Events the
+        account is not permitted to receive are rejected.
+      tags: [notifications]
+      requestBody: { $ref: "#/components/requestBodies/NotificationPreferencesUpdate" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200": { $ref: "#/components/responses/NotificationPreferencesOK" }
+
   #
   #                                           888
   #                                           888
@@ -6953,6 +7014,21 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/NotificationListUpdate" }
 
+    NotificationPushSubscribe:
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/PushSubscriptionInitialProps" }
+
+    NotificationPushUnsubscribe:
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/PushSubscriptionRemoveProps" }
+
+    NotificationPreferencesUpdate:
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/NotificationPreferencesMutableProps" }
+
     BugReportCreate:
       content:
         application/json:
@@ -7832,6 +7908,20 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/NotificationListResult"
+
+    NotificationPushConfigGetOK:
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/PushConfig"
+
+    NotificationPreferencesOK:
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/NotificationPreferences"
 
     BugReportCreateOK:
       description: OK
@@ -12807,6 +12897,98 @@ components:
         - access_rejected
         - access_revoked
         - access_expiring
+
+    PushConfig:
+      type: object
+      required: [enabled, vapid_public_key]
+      properties:
+        enabled:
+          type: boolean
+          description: Whether Web Push notifications are enabled on this instance.
+        vapid_public_key:
+          type: string
+          description: URL-safe base64 VAPID public key for `applicationServerKey`.
+
+    PushSubscriptionKeys:
+      type: object
+      required: [p256dh, auth]
+      properties:
+        p256dh: { type: string }
+        auth: { type: string }
+
+    PushSubscriptionInitialProps:
+      type: object
+      required: [endpoint, keys]
+      properties:
+        endpoint: { type: string }
+        keys: { $ref: "#/components/schemas/PushSubscriptionKeys" }
+
+    PushSubscriptionRemoveProps:
+      type: object
+      required: [endpoint]
+      properties:
+        endpoint: { type: string }
+
+    NotificationPreferenceGroupID:
+      type: string
+      enum:
+        - marketplace
+        - access
+        - access_manage
+        - discussion
+        - events
+        - library
+        - suggestions
+        - moderation
+        - admin
+        - account
+
+    NotificationPreference:
+      type: object
+      required: [event, enabled, default, locked]
+      properties:
+        event: { $ref: "#/components/schemas/NotificationEvent" }
+        enabled:
+          type: boolean
+          description: Whether this event is delivered as a push notification.
+        default:
+          type: boolean
+          description: The value used when the member has not chosen one.
+        locked:
+          type: boolean
+          description: Locked preferences cannot be changed by the member.
+
+    NotificationPreferenceGroup:
+      type: object
+      required: [id, preferences]
+      properties:
+        id: { $ref: "#/components/schemas/NotificationPreferenceGroupID" }
+        preferences:
+          type: array
+          items: { $ref: "#/components/schemas/NotificationPreference" }
+
+    NotificationPreferences:
+      type: object
+      required: [groups]
+      properties:
+        groups:
+          type: array
+          items: { $ref: "#/components/schemas/NotificationPreferenceGroup" }
+
+    NotificationPreferenceMutation:
+      type: object
+      required: [event, enabled]
+      properties:
+        event: { $ref: "#/components/schemas/NotificationEvent" }
+        enabled: { type: boolean }
+
+    NotificationPreferencesMutableProps:
+      type: object
+      required: [preferences]
+      properties:
+        preferences:
+          type: array
+          items: { $ref: "#/components/schemas/NotificationPreferenceMutation" }
 
     NotificationStatus:
       type: string

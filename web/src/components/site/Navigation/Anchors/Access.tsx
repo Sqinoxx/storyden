@@ -1,10 +1,9 @@
 "use client";
 
-import { Lock } from "lucide-react";
-
 import { Permission } from "@/api/openapi-schema";
 import { useSession } from "@/auth";
 import { useOpenRequests } from "@/components/access/manage/RequestsTab";
+import { AccessIcon } from "@/components/ui/icons/Access";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton, LinkButtonStyleProps } from "@/components/ui/link-button";
 import { useAccessPasses } from "@/lib/access/useAccess";
@@ -36,7 +35,7 @@ export function AccessAnchor({
 
   return (
     <LinkButton href={AccessRoute} size="xs" p="1" variant="ghost" {...props}>
-      <Lock size={16} width="1.5rem" />
+      <AccessIcon width="6" />
       {!hideLabel && (
         <>
           &nbsp;<span>{t.nav.access}</span>

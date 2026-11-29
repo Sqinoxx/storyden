@@ -24,29 +24,29 @@ type eventCopy struct {
 
 var copies = map[notification.Event]eventCopy{
 	notification.EventThreadReply:           {"Neue Antwort", "hat auf deinen Beitrag geantwortet"},
-	notification.EventReplyToReply:          {"Neue Antwort", "hat dir geantwortet"},
+	notification.EventReplyToReply:          {"Antwort an dich", "hat dir geantwortet"},
 	notification.EventPostLike:              {"Gefällt mir", "mag deinen Beitrag"},
 	notification.EventFollow:                {"Neuer Follower", "folgt dir jetzt"},
 	notification.EventProfileMention:        {"Erwähnung", "hat dich erwähnt"},
-	notification.EventEventHostAdded:        {"Veranstaltung", "hat dich als Veranstalter hinzugefügt"},
-	notification.EventMemberAttendingEvent:  {"Veranstaltung", "nimmt an deiner Veranstaltung teil"},
-	notification.EventMemberDeclinedEvent:   {"Veranstaltung", "hat deine Veranstaltung abgesagt"},
-	notification.EventAttendeeRemoved:       {"Veranstaltung", "hat dich von der Veranstaltung entfernt"},
-	notification.EventReportSubmitted:       {"Neue Meldung", "hat eine Meldung eingereicht"},
-	notification.EventReportUpdated:         {"Meldung", "Meldungsstatus aktualisiert"},
+	notification.EventEventHostAdded:        {"Mitveranstalter", "hat dich als Veranstalter hinzugefügt"},
+	notification.EventMemberAttendingEvent:  {"Neue Zusage", "nimmt an deiner Veranstaltung teil"},
+	notification.EventMemberDeclinedEvent:   {"Absage", "hat für deine Veranstaltung abgesagt"},
+	notification.EventAttendeeRemoved:       {"Teilnahme entfernt", "hat dich von der Veranstaltung entfernt"},
+	notification.EventReportSubmitted:       {"Neue Meldung", "hat einen Inhalt gemeldet"},
+	notification.EventReportUpdated:         {"Meldung aktualisiert", "hat eine Meldung bearbeitet"},
 	notification.EventBugReportSubmitted:    {"Fehlerbericht", "hat einen Fehler gemeldet"},
-	notification.EventSuggestionPlanned:     {"Vorschlag", "hat deinen Vorschlag eingeplant"},
-	notification.EventSuggestionImplemented: {"Vorschlag", "hat deinen Vorschlag umgesetzt"},
-	notification.EventSuggestionDeclined:    {"Vorschlag", "hat deinen Vorschlag abgelehnt"},
+	notification.EventSuggestionPlanned:     {"Vorschlag geplant", "hat deinen Vorschlag eingeplant"},
+	notification.EventSuggestionImplemented: {"Vorschlag umgesetzt", "hat deinen Vorschlag umgesetzt"},
+	notification.EventSuggestionDeclined:    {"Vorschlag abgelehnt", "hat deinen Vorschlag abgelehnt"},
 	notification.EventWarningIssued:         {"Verwarnung", "hat dich verwarnt"},
-	notification.EventNodeVersionCreated:    {"Bibliothek", "hat einen Entwurf für deine Seite erstellt"},
-	notification.EventNodeVersionApplied:    {"Bibliothek", "hat deinen Entwurf übernommen"},
-	notification.EventNodeVersionDeleted:    {"Bibliothek", "hat deinen Entwurf verworfen"},
-	notification.EventListingOfferReceived:  {"Flohmarkt: Neues Angebot", "hat ein Angebot für dein Inserat gemacht"},
-	notification.EventListingExpiring:       {"Flohmarkt", "dein Inserat läuft in 3 Tagen ab"},
-	notification.EventAccessRequested:       {"Neue Zugangsanfrage", "hat Zugang zu einem Paket angefragt"},
+	notification.EventNodeVersionCreated:    {"Neuer Entwurf", "hat einen Entwurf für deine Seite erstellt"},
+	notification.EventNodeVersionApplied:    {"Entwurf übernommen", "hat deinen Entwurf übernommen"},
+	notification.EventNodeVersionDeleted:    {"Entwurf verworfen", "hat deinen Entwurf verworfen"},
+	notification.EventListingOfferReceived:  {"Neues Angebot", "hat ein Angebot für dein Inserat gemacht"},
+	notification.EventListingExpiring:       {"Inserat läuft ab", "dein Flohmarkt-Inserat läuft in 3 Tagen ab"},
+	notification.EventAccessRequested:       {"Zugangsanfrage", "möchte Zugang zu einem Paket"},
 	notification.EventAccessGranted:         {"Zugang freigeschaltet", "hat deinen Zugang freigeschaltet"},
-	notification.EventAccessRejected:        {"Zugangsanfrage abgelehnt", "hat deine Zugangsanfrage abgelehnt"},
+	notification.EventAccessRejected:        {"Anfrage abgelehnt", "hat deine Zugangsanfrage abgelehnt"},
 	notification.EventAccessRevoked:         {"Zugang entzogen", "hat dir einen Zugang entzogen"},
 	notification.EventAccessExpiring:        {"Zugang läuft ab", "dein Zugang läuft bald ab"},
 }
@@ -54,7 +54,7 @@ var copies = map[notification.Event]eventCopy{
 func BuildMessage(n *notification.Notification) Message {
 	c, ok := copies[n.Event]
 	if !ok {
-		c = eventCopy{"Neue Benachrichtigung", "Du hast eine neue Benachrichtigung"}
+		c = eventCopy{"Benachrichtigung", "Du hast eine neue Benachrichtigung"}
 	}
 
 	body := capitalise(c.text)

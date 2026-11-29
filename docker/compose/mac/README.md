@@ -70,6 +70,18 @@ docker compose up -d
 Dann ist das eine lokale Kopie mit echten Accounts – E-Mail-Versand ist hier
 absichtlich aus, Bilder/Uploads fehlen (nur DB).
 
+Mit Uploads, aus einem Backup-Dump (z.B. aus der Nextcloud):
+
+```bash
+./restore-from-backup.sh --fetch-uploads ~/Downloads/db-2026-11-29-0330.sql.gz
+```
+
+`--fetch-uploads` holt die Uploads per rsync vom Server nach `backups/uploads`
+(nur lesend, ~3,6 GB, danach nur noch Änderungen). Ohne den Schalter kann als
+zweites Argument ein vorhandener Uploads-Ordner angegeben werden. Umlaute in
+Dateinamen werden beim Kopieren in den Container korrigiert (HFS+ speichert
+sie zerlegt, Storyden findet die Dateien sonst nicht).
+
 Nützlich:
 
 ```bash

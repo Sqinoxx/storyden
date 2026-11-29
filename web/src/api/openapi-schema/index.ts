@@ -883,6 +883,8 @@ export * from "./presenceCounts";
 export * from "./presenceHeartbeatBody";
 export * from "./presenceHeartbeatOKResponse";
 export * from "./presenceHeartbeatProps";
+export * from "./presenceMemberListOKResponse";
+export * from "./presenceMemberListResult";
 export * from "./profileExternalLink";
 export * from "./profileExternalLinkList";
 export * from "./profileFollowersCount";

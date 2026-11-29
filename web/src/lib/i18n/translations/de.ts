@@ -46,6 +46,10 @@ export const de: Translations = {
     inCategoryDescription: "{count} weitere lernen gerade {name}.",
     inCategoryDescriptionOne: "Ein weiteres Mitglied lernt gerade {name}.",
     inCategoryAlone: "Gerade lernt sonst niemand {name}.",
+    whoIsOnline: "Wer ist online",
+    whoIsOnlineLoading: "Mitglieder werden geladen...",
+    whoIsOnlineEmpty: "Gerade ist niemand online.",
+    whoIsOnlineError: "Online-Mitglieder konnten nicht geladen werden.",
   },
   auth: {
     passwordResetDisabled: "Das Zurücksetzen des Passworts ist derzeit deaktiviert. Bitte wende dich an die Administration.",

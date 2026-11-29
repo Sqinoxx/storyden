@@ -16,6 +16,7 @@ import type {
   GetSpec200,
   PresenceHeartbeatBody,
   PresenceHeartbeatOKResponse,
+  PresenceMemberListOKResponse,
 } from "../openapi-schema";
 import { fetcher } from "../server";
 
@@ -300,6 +301,32 @@ export const presenceHeartbeat = async (
       method: "POST",
       headers: { "Content-Type": "application/json", ...options?.headers },
       body: JSON.stringify(presenceHeartbeatBody),
+    },
+  );
+};
+
+/**
+ * Lists the members that are currently online. Only available to
+administrators.
+
+ */
+export type presenceMemberListResponse = {
+  data: PresenceMemberListOKResponse;
+  status: number;
+};
+
+export const getPresenceMemberListUrl = () => {
+  return `/presence/members`;
+};
+
+export const presenceMemberList = async (
+  options?: RequestInit,
+): Promise<presenceMemberListResponse> => {
+  return fetcher<Promise<presenceMemberListResponse>>(
+    getPresenceMemberListUrl(),
+    {
+      ...options,
+      method: "GET",
     },
   );
 };

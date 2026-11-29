@@ -23,6 +23,7 @@ var (
 	OperationIDBannerUpload                           = OperationID{`BannerUpload`}
 	OperationIDSendBeacon                             = OperationID{`SendBeacon`}
 	OperationIDPresenceHeartbeat                      = OperationID{`PresenceHeartbeat`}
+	OperationIDPresenceMemberList                     = OperationID{`PresenceMemberList`}
 	OperationIDAdminSettingsGet                       = OperationID{`AdminSettingsGet`}
 	OperationIDAdminSettingsUpdate                    = OperationID{`AdminSettingsUpdate`}
 	OperationIDAdminOCRStats                          = OperationID{`AdminOCRStats`}
@@ -387,6 +388,8 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDSendBeacon, nil
 	case string(`PresenceHeartbeat`):
 		return OperationIDPresenceHeartbeat, nil
+	case string(`PresenceMemberList`):
+		return OperationIDPresenceMemberList, nil
 	case string(`AdminSettingsGet`):
 		return OperationIDAdminSettingsGet, nil
 	case string(`AdminSettingsUpdate`):

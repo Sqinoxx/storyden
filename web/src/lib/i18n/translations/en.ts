@@ -44,6 +44,10 @@ export const en = {
     inCategoryDescription: "{count} others are studying {name} right now.",
     inCategoryDescriptionOne: "1 other is studying {name} right now.",
     inCategoryAlone: "Nobody else is studying {name} right now.",
+    whoIsOnline: "Who's online",
+    whoIsOnlineLoading: "Loading members...",
+    whoIsOnlineEmpty: "Nobody is online right now.",
+    whoIsOnlineError: "Could not load online members.",
   },
   auth: {
     passwordResetDisabled: "Password reset is currently disabled. Please contact the site administrator.",

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/Southclaws/dt"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -32,9 +33,9 @@ func TestPresenceHeartbeat(t *testing.T) {
 			r := require.New(t)
 			a := assert.New(t)
 
-			adminCtx, _ := e2e.WithAccount(root, aw, seed.Account_001_Odin)
-			user1Ctx, _ := e2e.WithAccount(root, aw, seed.Account_003_Baldur)
-			user2Ctx, _ := e2e.WithAccount(root, aw, seed.Account_004_Loki)
+			adminCtx, admin := e2e.WithAccount(root, aw, seed.Account_001_Odin)
+			user1Ctx, user1 := e2e.WithAccount(root, aw, seed.Account_003_Baldur)
+			user2Ctx, user2 := e2e.WithAccount(root, aw, seed.Account_004_Loki)
 			adminSession := sh.WithSession(adminCtx)
 			user1Session := sh.WithSession(user1Ctx)
 			user2Session := sh.WithSession(user2Ctx)
@@ -71,6 +72,26 @@ func TestPresenceHeartbeat(t *testing.T) {
 				tests.Ok(t, err, res)
 				a.Equal(3, res.JSON200.Online)
 				a.Nil(res.JSON200.InCategory)
+			})
+
+			t.Run("member_list_unauthenticated", func(t *testing.T) {
+				res, err := cl.PresenceMemberListWithResponse(root)
+				r.NoError(err)
+				a.Equal(http.StatusUnauthorized, res.StatusCode())
+			})
+
+			t.Run("member_list_forbidden_for_members", func(t *testing.T) {
+				res, err := cl.PresenceMemberListWithResponse(root, user1Session)
+				r.NoError(err)
+				a.Equal(http.StatusForbidden, res.StatusCode())
+			})
+
+			t.Run("member_list_admin", func(t *testing.T) {
+				res, err := cl.PresenceMemberListWithResponse(root, adminSession)
+				tests.Ok(t, err, res)
+
+				ids := dt.Map(res.JSON200.Members, func(p openapi.ProfileReference) string { return p.Id })
+				a.ElementsMatch([]string{admin.ID.String(), user1.ID.String(), user2.ID.String()}, ids)
 			})
 		}))
 	}))

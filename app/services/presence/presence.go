@@ -9,6 +9,7 @@ import (
 	"github.com/Southclaws/fault"
 	"github.com/Southclaws/fault/fctx"
 	"github.com/Southclaws/opt"
+	"github.com/rs/xid"
 	"go.uber.org/fx"
 
 	"github.com/Southclaws/storyden/app/resources/account"
@@ -53,11 +54,55 @@ func (t *Tracker) Heartbeat(ctx context.Context, accountID account.AccountID, ca
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
+	accounts, err := t.active(ctx, current)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	counts := &Counts{Online: len(accounts)}
+
+	if cid, ok := categoryID.Get(); ok {
+		target := cid.String()
+		self := accountID.String()
+		n := 0
+		for acc, cats := range accounts {
+			if acc == self {
+				continue
+			}
+			if _, ok := cats[target]; ok {
+				n++
+			}
+		}
+		counts.InCategory = opt.New(n)
+	}
+
+	return counts, nil
+}
+
+func (t *Tracker) Online(ctx context.Context) ([]account.AccountID, error) {
+	accounts, err := t.active(ctx, t.bucket())
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	ids := make([]account.AccountID, 0, len(accounts))
+	for acc := range accounts {
+		id, err := xid.FromString(acc)
+		if err != nil {
+			continue
+		}
+		ids = append(ids, account.AccountID(id))
+	}
+
+	return ids, nil
+}
+
+func (t *Tracker) active(ctx context.Context, current int64) (map[string]map[string]struct{}, error) {
 	accounts := map[string]map[string]struct{}{}
 	for _, b := range []int64{current, current - 1} {
 		entries, err := t.store.HGetAll(ctx, bucketKey(b))
 		if err != nil {
-			return nil, fault.Wrap(err, fctx.With(ctx))
+			return nil, err
 		}
 
 		latest := map[string]map[string]struct{}{}
@@ -80,24 +125,7 @@ func (t *Tracker) Heartbeat(ctx context.Context, accountID account.AccountID, ca
 		}
 	}
 
-	counts := &Counts{Online: len(accounts)}
-
-	if cid, ok := categoryID.Get(); ok {
-		target := cid.String()
-		self := accountID.String()
-		n := 0
-		for acc, cats := range accounts {
-			if acc == self {
-				continue
-			}
-			if _, ok := cats[target]; ok {
-				n++
-			}
-		}
-		counts.InCategory = opt.New(n)
-	}
-
-	return counts, nil
+	return accounts, nil
 }
 
 func (t *Tracker) bucket() int64 {

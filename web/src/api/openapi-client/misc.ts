@@ -17,12 +17,14 @@ import type {
   AssetGetOKResponse,
   AssetUploadBody,
   BeaconBody,
+  ForbiddenResponse,
   GetInfoOKResponse,
   GetSessionOKResponse,
   GetSpec200,
   InternalServerErrorResponse,
   PresenceHeartbeatBody,
   PresenceHeartbeatOKResponse,
+  PresenceMemberListOKResponse,
   UnauthorisedResponse,
 } from "../openapi-schema";
 
@@ -532,6 +534,58 @@ export const usePresenceHeartbeat = <
   const swrFn = getPresenceHeartbeatMutationFetcher();
 
   const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Lists the members that are currently online. Only available to
+administrators.
+
+ */
+export const presenceMemberList = () => {
+  return fetcher<PresenceMemberListOKResponse>({
+    url: `/presence/members`,
+    method: "GET",
+  });
+};
+
+export const getPresenceMemberListKey = () => [`/presence/members`] as const;
+
+export type PresenceMemberListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof presenceMemberList>>
+>;
+export type PresenceMemberListQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const usePresenceMemberList = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof presenceMemberList>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getPresenceMemberListKey() : null));
+  const swrFn = () => presenceMemberList();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
 
   return {
     swrKey,

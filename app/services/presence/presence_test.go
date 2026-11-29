@@ -104,4 +104,26 @@ func TestTracker(t *testing.T) {
 		r.Equal(1, c.Online)
 		r.Equal(0, c.InCategory.OrZero())
 	})
+
+	t.Run("online_lists_distinct_accounts", func(t *testing.T) {
+		r := require.New(t)
+		now := time.Unix(1_000_000_020, 0)
+		tr := newTracker(&now)
+
+		_, err := tr.Heartbeat(ctx, accA, opt.New(catX))
+		r.NoError(err)
+		_, err = tr.Heartbeat(ctx, accA, opt.New(catY))
+		r.NoError(err)
+		_, err = tr.Heartbeat(ctx, accB, opt.NewEmpty[category.CategoryID]())
+		r.NoError(err)
+
+		ids, err := tr.Online(ctx)
+		r.NoError(err)
+		r.ElementsMatch([]account.AccountID{accA, accB}, ids)
+
+		now = now.Add(3 * bucketSize)
+		ids, err = tr.Online(ctx)
+		r.NoError(err)
+		r.Empty(ids)
+	})
 }

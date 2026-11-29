@@ -50,6 +50,10 @@ func (m *Mapping) PresenceHeartbeat() (bool, *rbac.Permission) {
 	return true, nil
 }
 
+func (m *Mapping) PresenceMemberList() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
 func (m *Mapping) AdminSettingsGet() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionManageSettings
 }

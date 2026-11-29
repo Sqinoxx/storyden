@@ -305,6 +305,19 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorised" }
         "200": { $ref: "#/components/responses/PresenceHeartbeatOK" }
 
+  /presence/members:
+    get:
+      operationId: PresenceMemberList
+      description: |
+        Lists the members that are currently online. Only available to
+        administrators.
+      tags: [misc]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200": { $ref: "#/components/responses/PresenceMemberListOK" }
+
   #
   #               888               d8b
   #               888               Y8P
@@ -7335,6 +7348,12 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/PresenceCounts" }
 
+    PresenceMemberListOK:
+      description: OK
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/PresenceMemberListResult" }
+
     GetInfoOK:
       description: OK
       content:
@@ -9341,6 +9360,14 @@ components:
           description: |
             Number of other members currently viewing the same category, only
             present when a category was specified in the heartbeat.
+
+    PresenceMemberListResult:
+      type: object
+      required: [members]
+      properties:
+        members:
+          type: array
+          items: { $ref: "#/components/schemas/ProfileReference" }
 
     BeaconProps:
       x-go-type: string

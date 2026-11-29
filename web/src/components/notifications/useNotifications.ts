@@ -193,7 +193,7 @@ function getNotificationContent(t: Translations, n: Notification) {
     case "listing_offer_received":
       return {
         description: d.listingOfferReceived,
-        url: "/flohmarkt?scope=mine",
+        url: p?.slug ? `/flohmarkt/${p.slug}` : "/flohmarkt?scope=mine",
       };
     case "listing_expiring":
       return {

@@ -16,6 +16,8 @@ import (
 	"github.com/Southclaws/storyden/app/resources/datagraph"
 	"github.com/Southclaws/storyden/app/resources/library"
 	"github.com/Southclaws/storyden/app/resources/library/node_querier"
+	"github.com/Southclaws/storyden/app/resources/listing"
+	"github.com/Southclaws/storyden/app/resources/listing/listing_repo"
 	"github.com/Southclaws/storyden/app/resources/post"
 	"github.com/Southclaws/storyden/app/resources/post/post_search"
 	"github.com/Southclaws/storyden/app/resources/profile"
@@ -31,6 +33,7 @@ type Querier struct {
 	nodeQuerier    *node_querier.Querier
 	roleQuerier    *role_hydrate.Hydrator
 	profileQuerier *profile_querier.Querier
+	listingRepo    *listing_repo.Repository
 	logger         *slog.Logger
 }
 
@@ -40,6 +43,7 @@ func New(
 	nodeQuerier *node_querier.Querier,
 	roleQuerier *role_hydrate.Hydrator,
 	profileQuerier *profile_querier.Querier,
+	listingRepo *listing_repo.Repository,
 	logger *slog.Logger,
 ) *Querier {
 	return &Querier{
@@ -48,6 +52,7 @@ func New(
 		nodeQuerier:    nodeQuerier,
 		roleQuerier:    roleQuerier,
 		profileQuerier: profileQuerier,
+		listingRepo:    listingRepo,
 		logger:         logger,
 	}
 }
@@ -117,6 +122,15 @@ func (n *Querier) hydrateRefs(ctx context.Context, refs notification.Notificatio
 	}
 	profileLookup := lo.KeyBy(profiles, func(p *profile.Public) account.AccountID { return p.ID })
 
+	listingIDs := dt.Map(grouped[datagraph.KindListing], func(n *notification.NotificationRef) listing.ID {
+		return listing.ID(n.ItemRef.OrZero().ID)
+	})
+	listings, err := n.listingRepo.GetMany(ctx, listingIDs...)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+	listingLookup := lo.KeyBy(listings, func(l *listing.Listing) listing.ID { return l.ID })
+
 	ns := dt.Map(refs, func(r *notification.NotificationRef) *notification.Notification {
 		itemRef, hasItem := r.ItemRef.Get()
 		if !hasItem {
@@ -170,6 +184,20 @@ func (n *Querier) hydrateRefs(ctx context.Context, refs notification.Notificatio
 				ID:     r.ID,
 				Event:  r.Event,
 				Item:   p,
+				Source: r.Source,
+				Time:   r.Time,
+				Read:   r.Read,
+			}
+		case datagraph.KindListing:
+			l := listingLookup[listing.ID(itemRef.ID)]
+			if l == nil {
+				return nil
+			}
+
+			return &notification.Notification{
+				ID:     r.ID,
+				Event:  r.Event,
+				Item:   l,
 				Source: r.Source,
 				Time:   r.Time,
 				Read:   r.Read,

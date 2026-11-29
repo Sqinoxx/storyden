@@ -184,6 +184,21 @@ func (r *Repository) Get(ctx context.Context, key listing.QueryKey) (*listing.Li
 	return items[0], nil
 }
 
+func (r *Repository) GetMany(ctx context.Context, ids ...listing.ID) ([]*listing.Listing, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+
+	rows, err := r.query().
+		Where(ent_listing.IDIn(dt.Map(ids, func(id listing.ID) xid.ID { return xid.ID(id) })...)).
+		All(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return r.mapMany(ctx, rows)
+}
+
 type Filter func(*ent.ListingQuery)
 
 func WithQuery(q string) Filter {

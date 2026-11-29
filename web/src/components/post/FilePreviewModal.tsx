@@ -9,6 +9,8 @@ import { LinkButton } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
 import { styled } from "@/styled-system/jsx";
 
+import { PdfPageViewer, canFramePdf } from "./pdf/PdfPageViewer";
+
 /** Mime types / extensions that can be previewed inline in the browser. */
 export function isPreviewableAsset(
   mimeType?: string,
@@ -119,9 +121,11 @@ export function FilePreviewModal({
   const [showOcr, setShowOcr] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [framePdf, setFramePdf] = useState(true);
 
   useEffect(() => {
     setMounted(true);
+    setFramePdf(canFramePdf());
   }, []);
 
   useEffect(() => {
@@ -338,6 +342,7 @@ export function FilePreviewModal({
               probe={probe}
               url={url}
               displayName={displayName}
+              framePdf={framePdf}
             />
           )}
         </styled.div>
@@ -351,11 +356,13 @@ function PreviewBody({
   probe,
   url,
   displayName,
+  framePdf,
 }: {
   previewType: PreviewType;
   probe: AssetProbe;
   url: string;
   displayName: string;
+  framePdf: boolean;
 }) {
   const t = useTranslation();
 
@@ -383,6 +390,17 @@ function PreviewBody({
 
   switch (previewType) {
     case "pdf":
+      if (!framePdf) {
+        return (
+          <PdfPageViewer
+            url={url}
+            title={displayName}
+            loading={<PreviewNotice>{t.filePreview.loading}</PreviewNotice>}
+            failed={<PreviewNotice>{t.filePreview.loadFailed}</PreviewNotice>}
+          />
+        );
+      }
+
       return (
         <iframe
           src={url}

@@ -18,6 +18,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/account/account_querier"
 	"github.com/Southclaws/storyden/app/resources/datagraph"
 	"github.com/Southclaws/storyden/app/resources/library"
+	"github.com/Southclaws/storyden/app/resources/listing"
 	"github.com/Southclaws/storyden/app/resources/post"
 	"github.com/Southclaws/storyden/app/resources/post/category"
 	"github.com/Southclaws/storyden/app/resources/post/reply"
@@ -248,6 +249,16 @@ func serialiseDatagraphItemWithMatches(v datagraph.Item, matches []asset_match.M
 
 	case *profile.Public:
 		err = out.FromDatagraphItemProfile(serialiseDatagraphItemProfile(in))
+
+	case *listing.Listing:
+		err = out.FromDatagraphItemListing(openapi.DatagraphItemListing{
+			Kind: openapi.DatagraphItemKindListing,
+			Ref: openapi.ListingReference{
+				Id:    in.ID.String(),
+				Slug:  in.Slug,
+				Title: in.Title,
+			},
+		})
 
 	default:
 		err = fault.Newf("invalid datagraph item type: %T", v)

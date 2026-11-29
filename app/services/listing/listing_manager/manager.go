@@ -16,6 +16,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/account/account_querier"
 	"github.com/Southclaws/storyden/app/resources/account/notification"
 	"github.com/Southclaws/storyden/app/resources/asset"
+	"github.com/Southclaws/storyden/app/resources/datagraph"
 	"github.com/Southclaws/storyden/app/resources/listing"
 	"github.com/Southclaws/storyden/app/resources/listing/listing_repo"
 	"github.com/Southclaws/storyden/app/resources/pagination"
@@ -439,7 +440,7 @@ func (m *Manager) MakeOffer(ctx context.Context, key listing.QueryKey, amountCen
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	_, existed, err := m.repo.GetOffer(ctx, l.ID, acc.ID)
+	previous, existed, err := m.repo.GetOffer(ctx, l.ID, acc.ID)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -449,8 +450,9 @@ func (m *Manager) MakeOffer(ctx context.Context, key listing.QueryKey, amountCen
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	if !existed {
-		if err := m.notifier.Send(ctx, l.Owner.ID, opt.New(acc.ID), notification.EventListingOfferReceived, nil); err != nil {
+	if !existed || previous.AmountCents != amountCents {
+		ref := datagraph.NewRef(l)
+		if err := m.notifier.Send(ctx, l.Owner.ID, opt.New(acc.ID), notification.EventListingOfferReceived, ref); err != nil {
 			return nil, fault.Wrap(err, fctx.With(ctx))
 		}
 	}

@@ -59,6 +59,12 @@ docker compose up -d
 open http://localhost:8000
 ```
 
+Nach Code-Änderungen neu bauen und neu starten (Daten bleiben erhalten):
+
+```bash
+./rebuild.sh
+```
+
 Startet mit leerer Datenbank (erster registrierter Account wird Admin).
 Mit den echten Forendaten testen:
 

@@ -11,13 +11,22 @@ type Props = {
   route: string | (() => string);
   icon: React.ReactElement;
   label: string;
+  children?: React.ReactNode;
 } & AnchorProps;
 
 export type AnchorProps = {
   hideLabel?: boolean;
 };
 
-export function Anchor({ id, route, icon, label, hideLabel, ...props }: Props) {
+export function Anchor({
+  id,
+  route,
+  icon,
+  label,
+  hideLabel,
+  children,
+  ...props
+}: Props) {
   const href = typeof route === "function" ? route() : route;
 
   return (
@@ -30,6 +39,7 @@ export function Anchor({ id, route, icon, label, hideLabel, ...props }: Props) {
           &nbsp;<span>{label}</span>
         </>
       )}
+      {children}
     </LinkButton>
   );
 }

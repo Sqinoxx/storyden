@@ -3,13 +3,27 @@
 import { MarketplaceIcon } from "@/components/ui/icons/Marketplace";
 import { LinkButtonStyleProps } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
-import { isMarketplaceBeta } from "@/lib/marketplace/visibility";
+import { useSession } from "@/auth";
+import {
+  canSeeMarketplace,
+  isMarketplaceBeta,
+} from "@/lib/marketplace/visibility";
 import { useSettings } from "@/lib/settings/settings-client";
 
 import { Anchor, AnchorProps, MenuItem } from "./Anchor";
 
 export const MarketplaceID = "marketplace";
 export const MarketplaceRoute = "/flohmarkt";
+
+export function useMarketplaceVisible() {
+  const session = useSession();
+  const settings = useSettings(undefined, true);
+  return (
+    !!session &&
+    settings.ready &&
+    canSeeMarketplace(settings.settings.marketplace_enabled, session)
+  );
+}
 
 function useMarketplaceLabel() {
   const t = useTranslation();

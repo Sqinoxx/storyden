@@ -4,8 +4,6 @@ import { CategoryListOKResponse, NodeListResult, Permission } from "@/api/openap
 import { useSession } from "@/auth";
 import { CategoryList } from "@/components/category/CategoryList/CategoryList";
 import { LStack, styled } from "@/styled-system/jsx";
-import { canSeeMarketplace } from "@/lib/marketplace/visibility";
-import { useSettings } from "@/lib/settings/settings-client";
 import {
   canManageTags,
   hasPermission,
@@ -19,7 +17,10 @@ import { CollectionsAnchor } from "../Anchors/Collections";
 import { DriveAnchor, useHasDriveFolders } from "../Anchors/Drive";
 import { LatestAnchor } from "../Anchors/Latest";
 import { LinksAnchor } from "../Anchors/Link";
-import { MarketplaceAnchor } from "../Anchors/Marketplace";
+import {
+  MarketplaceAnchor,
+  useMarketplaceVisible,
+} from "../Anchors/Marketplace";
 import { MembersAnchor } from "../Anchors/Members";
 import { RolesAnchor } from "../Anchors/Roles";
 import { TagManagementAnchor, TagsAnchor } from "../Anchors/Tags";
@@ -30,6 +31,7 @@ import { useNavigation } from "../useNavigation";
 type Props = {
   initialNodeList?: NodeListResult;
   initialCategoryList?: CategoryListOKResponse;
+  hideMarketplace?: boolean;
 };
 
 export function ContentNavigationList(props: Props) {
@@ -40,10 +42,7 @@ export function ContentNavigationList(props: Props) {
   const isTagManager = canManageTags(session);
   const hasDriveFolders = useHasDriveFolders();
   const hasAccessPasses = useHasAccessPasses();
-  const settings = useSettings(undefined, true);
-  const marketplaceVisible =
-    settings.ready &&
-    canSeeMarketplace(settings.settings.marketplace_enabled, session);
+  const marketplaceVisible = useMarketplaceVisible();
 
   return (
     <styled.nav
@@ -92,7 +91,7 @@ export function ContentNavigationList(props: Props) {
       </LStack>
 
       <LStack gap="1">
-        {session && marketplaceVisible && <MarketplaceAnchor />}
+        {marketplaceVisible && !props.hideMarketplace && <MarketplaceAnchor />}
         <LatestAnchor />
         <CollectionsAnchor />
         {session && <TagsAnchor />}

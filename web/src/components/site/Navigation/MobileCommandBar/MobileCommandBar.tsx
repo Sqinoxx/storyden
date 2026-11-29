@@ -14,6 +14,10 @@ import { AccountMenu } from "../AccountMenu/AccountMenu";
 import { ComposeAnchor } from "../Anchors/Compose";
 import { HomeAnchor } from "../Anchors/Home";
 import { LoginAnchor } from "../Anchors/Login";
+import {
+  MarketplaceAnchor,
+  useMarketplaceVisible,
+} from "../Anchors/Marketplace";
 import { SearchAnchor } from "../Anchors/Search";
 import { ContentNavigationList } from "../ContentNavigationList/ContentNavigationList";
 
@@ -32,6 +36,7 @@ export function MobileCommandBar({ canRegister }: Props) {
     isAccountMenuOpen,
     onAccountMenuOpenChange,
   } = useMobileCommandBar();
+  const marketplaceVisible = useMarketplaceVisible();
 
   function handleAccountMenuOpenChange(details: { open: boolean }) {
     onAccountMenuOpenChange(details.open);
@@ -42,7 +47,7 @@ export function MobileCommandBar({ canRegister }: Props) {
       isOpen={isExpanded}
       onClickOutside={onClose}
       render={() => {
-        return <ContentNavigationList />;
+        return <ContentNavigationList hideMarketplace />;
       }}
     >
       <WStack alignItems="center">
@@ -62,6 +67,7 @@ export function MobileCommandBar({ canRegister }: Props) {
             )}
             <HomeAnchor hideLabel size="sm" />
             {account ? <ComposeAnchor hideLabel size="sm" /> : <LoginAnchor />}
+            {marketplaceVisible && <MarketplaceAnchor hideLabel size="sm" />}
             <SearchAnchor hideLabel size="sm" />
             <CloseAction onClick={onClose} size="sm" />
           </>
@@ -81,6 +87,7 @@ export function MobileCommandBar({ canRegister }: Props) {
             )}
             <HomeAnchor hideLabel size="sm" />
             {account ? <ComposeAnchor hideLabel size="sm" /> : <LoginAnchor />}
+            {marketplaceVisible && <MarketplaceAnchor hideLabel size="sm" />}
             <SearchAnchor hideLabel size="sm" />
             {account && <ExpandTrigger onClick={onExpand} />}
           </>

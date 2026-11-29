@@ -76,6 +76,7 @@ type Bindings struct {
 	Accounts
 	Invitations
 	Notifications
+	NotificationPush
 	Reports
 	BugReports
 	Profiles
@@ -119,6 +120,7 @@ func bindingsProviders() fx.Option {
 		NewAccounts,
 		NewInvitations,
 		NewNotifications,
+		NewNotificationPush,
 		NewReports,
 		NewBugReports,
 		NewProfiles,

@@ -19,6 +19,8 @@ import (
 	"github.com/Southclaws/storyden/app/resources/account/moderation_note/moderation_note_writer"
 	"github.com/Southclaws/storyden/app/resources/account/notification/notify_querier"
 	"github.com/Southclaws/storyden/app/resources/account/notification/notify_writer"
+	"github.com/Southclaws/storyden/app/resources/account/notification/push_pref"
+	"github.com/Southclaws/storyden/app/resources/account/push_subscription"
 	"github.com/Southclaws/storyden/app/resources/account/password_reset_token"
 	"github.com/Southclaws/storyden/app/resources/account/role/role_assign"
 	"github.com/Southclaws/storyden/app/resources/account/role/role_hydrate"
@@ -128,6 +130,9 @@ func Build() fx.Option {
 			category_cache.New,
 			notify_querier.New,
 			notify_writer.New,
+			push_pref.New,
+			push_subscription.New,
+			push_subscription.NewKeyStore,
 			warning_repo.New,
 			tag_querier.New,
 			tag_writer.New,

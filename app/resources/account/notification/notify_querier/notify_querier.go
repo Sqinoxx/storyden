@@ -224,3 +224,14 @@ func (n *Querier) hydrateRefs(ctx context.Context, refs notification.Notificatio
 
 	return ns, nil
 }
+
+func (n *Querier) Hydrate(ctx context.Context, ref *notification.NotificationRef) (*notification.Notification, bool, error) {
+	ns, err := n.hydrateRefs(ctx, notification.NotificationRefs{ref})
+	if err != nil {
+		return nil, false, fault.Wrap(err, fctx.With(ctx))
+	}
+	if len(ns) == 0 || ns[0] == nil {
+		return nil, false, nil
+	}
+	return ns[0], true, nil
+}

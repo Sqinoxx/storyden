@@ -17,6 +17,10 @@ Migrationsschritt ist nicht nötig.
 
 Dauer: etwa 15–30 Minuten, der Server ist davon nur 1–2 Minuten offline.
 
+> **Vom Mac aus statt vom Windows-PC:** Schritte 2 und 3 gehen dort mit
+> `./build-image.sh` und `./copy-to-server.sh --image-only` (gleiche Optionen
+> in Kleinbuchstaben). Einrichtung und Start der Docker-VM: `../mac/README.md`.
+
 ---
 
 ## Schritt 0 – Code auf dem PC aktualisieren

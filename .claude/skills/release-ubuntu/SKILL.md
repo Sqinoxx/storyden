@@ -56,6 +56,14 @@ git fetch origin main; git status -sb
 
 ## 2. Build (PC)
 
+**On the Mac** (darwin, repo at `/Volumes/Martin1TB/Coden/Forum/storyden`): Docker runs in a
+Colima VM on the external drive, set up per `docker/compose/mac/README.md`. Use the Bash
+equivalents instead of the PowerShell commands in steps 2-3:
+`source /Volumes/Martin1TB/DockerMac/env.sh && (docker info >/dev/null 2>&1 || dockermac_start)`,
+then `docker/compose/ubuntuserver/build-image.sh` (prebuilds the Go stage itself) and
+`docker/compose/ubuntuserver/copy-to-server.sh --image-only`. Step 4's BOM/CRLF stripping
+is not needed there: `printf '%s\n' "$PW" | ssh ... "sudo -S -p '' bash -c '... </dev/null'"`.
+
 Docker Desktop has only ~6 GB RAM. Building Go and Next.js in parallel crashed the daemon
 (`failed to receive status: rpc error: code = Unavailable desc = error reading from server: EOF`).
 Prebuild the Go stage first, then the full image. Run it with `run_in_background: true`

@@ -13,6 +13,7 @@ import {
   ListingPriceType,
 } from "@/api/openapi-schema";
 import { useMarketCategories } from "@/components/marketplace/useMarketCategories";
+import { usePushPrompt } from "@/components/notifications/PushPrompt/PushPromptProvider";
 import { useTranslation } from "@/lib/i18n";
 import {
   centsToEuros,
@@ -38,6 +39,7 @@ export function useListingForm({ listing }: Props) {
   const t = useTranslation();
   const { categories } = useMarketCategories();
   const router = useRouter();
+  const pushPrompt = usePushPrompt();
   const [assets, setAssets] = useState<Asset[]>(listing?.assets ?? []);
   const [uploading, setUploading] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -99,6 +101,9 @@ export function useListingForm({ listing }: Props) {
     );
 
     if (saved) {
+      if (!listing) {
+        pushPrompt.offer("listing_create");
+      }
       router.push(listingURL(saved));
     } else {
       setPublishing(false);

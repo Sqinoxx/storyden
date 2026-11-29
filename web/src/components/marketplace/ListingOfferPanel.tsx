@@ -11,6 +11,7 @@ import {
   useListingContactGet,
 } from "@/api/openapi-client/listings";
 import { Listing, ListingStatus } from "@/api/openapi-schema";
+import { usePushPrompt } from "@/components/notifications/PushPrompt/PushPromptProvider";
 import { Button } from "@/components/ui/button";
 import { FormControl } from "@/components/ui/form/FormControl";
 import { FormErrorText } from "@/components/ui/form/FormErrorText";
@@ -41,6 +42,7 @@ type Props = {
 
 export function ListingOfferPanel({ listing, onOffered }: Props) {
   const t = useTranslation();
+  const pushPrompt = usePushPrompt();
   const phone = useAccountPhoneGet();
   const contact = useListingContactGet(listing.slug, {
     swr: { enabled: listing.has_offered },
@@ -69,6 +71,7 @@ export function ListingOfferPanel({ listing, onOffered }: Props) {
       },
     );
     if (offer) {
+      pushPrompt.offer("listing_offer");
       await onOffered();
       await contact.mutate();
     }

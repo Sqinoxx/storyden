@@ -17,6 +17,7 @@ import { MemberAuthenticationSettingsScreen } from "./MemberAuthenticationSettin
 import { MemberEmailSettingsScreen } from "./MemberEmailSettingsScreen";
 import { MemberInterfaceSettingsScreen } from "./MemberInterfaceSettingsScreen";
 import { MemberInvitationsSettingsScreen } from "./MemberInvitationsSettingsScreen";
+import { MemberNotificationSettingsScreen } from "./MemberNotificationSettingsScreen";
 import { MemberOAuthSettingsScreen } from "./MemberOAuthSettingsScreen";
 import { MemberSessionSettingsScreen } from "./MemberSessionSettingsScreen";
 
@@ -63,6 +64,7 @@ export function SettingsScreen({ initialSettings }: Props) {
 
   const availableTabs = [
     "interface",
+    "notifications",
     "authentication",
     ...(emailEnabled ? ["email"] : []),
     ...(invitationsEnabled ? ["invitations"] : []),
@@ -85,6 +87,9 @@ export function SettingsScreen({ initialSettings }: Props) {
       <Tabs.List>
         <Tabs.Trigger value="interface">
           {t.settings?.tabs?.interface || "Interface"}
+        </Tabs.Trigger>
+        <Tabs.Trigger value="notifications">
+          {t.settings?.tabs?.notifications || "Notifications"}
         </Tabs.Trigger>
         <Tabs.Trigger value="authentication">
           {t.settings?.tabs?.authentication || "Authentication"}
@@ -120,6 +125,10 @@ export function SettingsScreen({ initialSettings }: Props) {
 
       <Tabs.Content value="interface">
         <MemberInterfaceSettingsScreen />
+      </Tabs.Content>
+
+      <Tabs.Content value="notifications">
+        <MemberNotificationSettingsScreen />
       </Tabs.Content>
 
       <Tabs.Content value="authentication">

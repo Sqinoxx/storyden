@@ -1,0 +1,70 @@
+"use client";
+
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/lib/i18n";
+import { enablePush, getPushSupport } from "@/lib/push/push";
+import { HStack, VStack, styled } from "@/styled-system/jsx";
+
+import type { PushPromptReason } from "./PushPromptProvider";
+
+type Props = {
+  reason: PushPromptReason;
+  onDone: () => void;
+};
+
+export function PushPromptContent({ reason, onDone }: Props) {
+  const t = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const needsInstall = getPushSupport() === "needs_install";
+
+  async function handleEnable() {
+    setBusy(true);
+    try {
+      const result = await enablePush();
+      if (result === "enabled") {
+        toast.success(t.push.enabledToast);
+      } else if (result === "denied") {
+        toast.info(t.push.blocked);
+      } else {
+        toast.error(t.push.failed);
+      }
+    } catch {
+      toast.error(t.push.failed);
+    } finally {
+      setBusy(false);
+      onDone();
+    }
+  }
+
+  return (
+    <VStack alignItems="start" gap="4" data-testid="push-prompt">
+      <styled.p>{t.push.prompt[reason].body}</styled.p>
+
+      {needsInstall ? (
+        <>
+          <styled.p color="fg.muted">{t.push.installHint}</styled.p>
+          <Button w="full" onClick={onDone}>
+            {t.push.understood}
+          </Button>
+        </>
+      ) : (
+        <>
+          <styled.p color="fg.muted" fontSize="sm">
+            {t.push.promptFootnote}
+          </styled.p>
+          <HStack w="full">
+            <Button flexGrow="1" variant="outline" onClick={onDone}>
+              {t.push.later}
+            </Button>
+            <Button flexGrow="1" loading={busy} onClick={handleEnable}>
+              {t.push.enable}
+            </Button>
+          </HStack>
+        </>
+      )}
+    </VStack>
+  );
+}

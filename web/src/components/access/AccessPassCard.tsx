@@ -19,6 +19,7 @@ import {
 } from "@/api/openapi-client/access";
 import { AccessPass } from "@/api/openapi-schema";
 import { useSession } from "@/auth";
+import { usePushPrompt } from "@/components/notifications/PushPrompt/PushPromptProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
@@ -54,6 +55,7 @@ export function AccessPassCard({ pass, categoryNames }: Props) {
   const session = useSession();
   const { t, language } = useLanguage();
   const { mutate } = useAccessPasses();
+  const pushPrompt = usePushPrompt();
   const [busy, setBusy] = useState(false);
 
   const membership = pass.membership;
@@ -70,6 +72,7 @@ export function AccessPassCard({ pass, categoryNames }: Props) {
         await accessPassRequest(pass.id);
         await mutate();
         toast.success(t.access.requestSent);
+        pushPrompt.offer("access_request");
       },
       { cleanup: async () => setBusy(false) },
     );

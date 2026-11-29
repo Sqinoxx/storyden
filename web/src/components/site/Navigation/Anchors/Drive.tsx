@@ -1,8 +1,7 @@
 "use client";
 
-import { Folder } from "lucide-react";
-
 import { useDriveFolderList } from "@/api/openapi-client/drive";
+import { DriveIcon } from "@/components/ui/icons/Drive";
 import { LinkButtonStyleProps } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
 
@@ -31,7 +30,7 @@ export function DriveAnchor(props: AnchorProps & LinkButtonStyleProps) {
       id={DriveID}
       route={DriveRoute}
       label={t.nav.drive}
-      icon={<Folder size={16} />}
+      icon={<DriveIcon />}
       {...props}
     />
   );
@@ -44,7 +43,7 @@ export function DriveMenuItem() {
       id={DriveID}
       route={DriveRoute}
       label={t.nav.drive}
-      icon={<Folder size={16} />}
+      icon={<DriveIcon />}
     />
   );
 }

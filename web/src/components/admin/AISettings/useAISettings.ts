@@ -47,7 +47,7 @@ export function useAISettings({ settings }: Props) {
       libraryAssist: ai?.library_assist ?? true,
       pdfSummary: ai?.pdf_summary ?? false,
       pdfSummaryBackground: ai?.pdf_summary_background ?? true,
-      pdfSummaryNightOnly: ai?.pdf_summary_night_only ?? false,
+      pdfSummaryNightOnly: ai?.pdf_summary_night_only ?? true,
       tagMeanings: settings.metadata.ai.tagMeanings,
     },
   });

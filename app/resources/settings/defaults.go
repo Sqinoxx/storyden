@@ -134,7 +134,7 @@ func (s *Settings) AIPDFSummaryBackgroundEnabled() bool {
 }
 
 func (s *Settings) AIPDFSummaryNightOnly() bool {
-	return s.aiSettings().PDFSummaryNightOnly.Or(false)
+	return s.aiSettings().PDFSummaryNightOnly.Or(true)
 }
 
 var DefaultMarketCategories = []MarketCategory{

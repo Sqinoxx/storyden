@@ -111,6 +111,16 @@ func AiSummaryHash(v string) predicate.Asset {
 	return predicate.Asset(sql.FieldEQ(FieldAiSummaryHash, v))
 }
 
+// AiSummaryVersion applies equality check predicate on the "ai_summary_version" field. It's identical to AiSummaryVersionEQ.
+func AiSummaryVersion(v string) predicate.Asset {
+	return predicate.Asset(sql.FieldEQ(FieldAiSummaryVersion, v))
+}
+
+// PageCount applies equality check predicate on the "page_count" field. It's identical to PageCountEQ.
+func PageCount(v int) predicate.Asset {
+	return predicate.Asset(sql.FieldEQ(FieldPageCount, v))
+}
+
 // AccountID applies equality check predicate on the "account_id" field. It's identical to AccountIDEQ.
 func AccountID(v xid.ID) predicate.Asset {
 	return predicate.Asset(sql.FieldEQ(FieldAccountID, v))
@@ -874,6 +884,131 @@ func AiSummaryStatusIn(vs ...AiSummaryStatus) predicate.Asset {
 // AiSummaryStatusNotIn applies the NotIn predicate on the "ai_summary_status" field.
 func AiSummaryStatusNotIn(vs ...AiSummaryStatus) predicate.Asset {
 	return predicate.Asset(sql.FieldNotIn(FieldAiSummaryStatus, vs...))
+}
+
+// AiSummaryVersionEQ applies the EQ predicate on the "ai_summary_version" field.
+func AiSummaryVersionEQ(v string) predicate.Asset {
+	return predicate.Asset(sql.FieldEQ(FieldAiSummaryVersion, v))
+}
+
+// AiSummaryVersionNEQ applies the NEQ predicate on the "ai_summary_version" field.
+func AiSummaryVersionNEQ(v string) predicate.Asset {
+	return predicate.Asset(sql.FieldNEQ(FieldAiSummaryVersion, v))
+}
+
+// AiSummaryVersionIn applies the In predicate on the "ai_summary_version" field.
+func AiSummaryVersionIn(vs ...string) predicate.Asset {
+	return predicate.Asset(sql.FieldIn(FieldAiSummaryVersion, vs...))
+}
+
+// AiSummaryVersionNotIn applies the NotIn predicate on the "ai_summary_version" field.
+func AiSummaryVersionNotIn(vs ...string) predicate.Asset {
+	return predicate.Asset(sql.FieldNotIn(FieldAiSummaryVersion, vs...))
+}
+
+// AiSummaryVersionGT applies the GT predicate on the "ai_summary_version" field.
+func AiSummaryVersionGT(v string) predicate.Asset {
+	return predicate.Asset(sql.FieldGT(FieldAiSummaryVersion, v))
+}
+
+// AiSummaryVersionGTE applies the GTE predicate on the "ai_summary_version" field.
+func AiSummaryVersionGTE(v string) predicate.Asset {
+	return predicate.Asset(sql.FieldGTE(FieldAiSummaryVersion, v))
+}
+
+// AiSummaryVersionLT applies the LT predicate on the "ai_summary_version" field.
+func AiSummaryVersionLT(v string) predicate.Asset {
+	return predicate.Asset(sql.FieldLT(FieldAiSummaryVersion, v))
+}
+
+// AiSummaryVersionLTE applies the LTE predicate on the "ai_summary_version" field.
+func AiSummaryVersionLTE(v string) predicate.Asset {
+	return predicate.Asset(sql.FieldLTE(FieldAiSummaryVersion, v))
+}
+
+// AiSummaryVersionContains applies the Contains predicate on the "ai_summary_version" field.
+func AiSummaryVersionContains(v string) predicate.Asset {
+	return predicate.Asset(sql.FieldContains(FieldAiSummaryVersion, v))
+}
+
+// AiSummaryVersionHasPrefix applies the HasPrefix predicate on the "ai_summary_version" field.
+func AiSummaryVersionHasPrefix(v string) predicate.Asset {
+	return predicate.Asset(sql.FieldHasPrefix(FieldAiSummaryVersion, v))
+}
+
+// AiSummaryVersionHasSuffix applies the HasSuffix predicate on the "ai_summary_version" field.
+func AiSummaryVersionHasSuffix(v string) predicate.Asset {
+	return predicate.Asset(sql.FieldHasSuffix(FieldAiSummaryVersion, v))
+}
+
+// AiSummaryVersionIsNil applies the IsNil predicate on the "ai_summary_version" field.
+func AiSummaryVersionIsNil() predicate.Asset {
+	return predicate.Asset(sql.FieldIsNull(FieldAiSummaryVersion))
+}
+
+// AiSummaryVersionNotNil applies the NotNil predicate on the "ai_summary_version" field.
+func AiSummaryVersionNotNil() predicate.Asset {
+	return predicate.Asset(sql.FieldNotNull(FieldAiSummaryVersion))
+}
+
+// AiSummaryVersionEqualFold applies the EqualFold predicate on the "ai_summary_version" field.
+func AiSummaryVersionEqualFold(v string) predicate.Asset {
+	return predicate.Asset(sql.FieldEqualFold(FieldAiSummaryVersion, v))
+}
+
+// AiSummaryVersionContainsFold applies the ContainsFold predicate on the "ai_summary_version" field.
+func AiSummaryVersionContainsFold(v string) predicate.Asset {
+	return predicate.Asset(sql.FieldContainsFold(FieldAiSummaryVersion, v))
+}
+
+// PageCountEQ applies the EQ predicate on the "page_count" field.
+func PageCountEQ(v int) predicate.Asset {
+	return predicate.Asset(sql.FieldEQ(FieldPageCount, v))
+}
+
+// PageCountNEQ applies the NEQ predicate on the "page_count" field.
+func PageCountNEQ(v int) predicate.Asset {
+	return predicate.Asset(sql.FieldNEQ(FieldPageCount, v))
+}
+
+// PageCountIn applies the In predicate on the "page_count" field.
+func PageCountIn(vs ...int) predicate.Asset {
+	return predicate.Asset(sql.FieldIn(FieldPageCount, vs...))
+}
+
+// PageCountNotIn applies the NotIn predicate on the "page_count" field.
+func PageCountNotIn(vs ...int) predicate.Asset {
+	return predicate.Asset(sql.FieldNotIn(FieldPageCount, vs...))
+}
+
+// PageCountGT applies the GT predicate on the "page_count" field.
+func PageCountGT(v int) predicate.Asset {
+	return predicate.Asset(sql.FieldGT(FieldPageCount, v))
+}
+
+// PageCountGTE applies the GTE predicate on the "page_count" field.
+func PageCountGTE(v int) predicate.Asset {
+	return predicate.Asset(sql.FieldGTE(FieldPageCount, v))
+}
+
+// PageCountLT applies the LT predicate on the "page_count" field.
+func PageCountLT(v int) predicate.Asset {
+	return predicate.Asset(sql.FieldLT(FieldPageCount, v))
+}
+
+// PageCountLTE applies the LTE predicate on the "page_count" field.
+func PageCountLTE(v int) predicate.Asset {
+	return predicate.Asset(sql.FieldLTE(FieldPageCount, v))
+}
+
+// PageCountIsNil applies the IsNil predicate on the "page_count" field.
+func PageCountIsNil() predicate.Asset {
+	return predicate.Asset(sql.FieldIsNull(FieldPageCount))
+}
+
+// PageCountNotNil applies the NotNil predicate on the "page_count" field.
+func PageCountNotNil() predicate.Asset {
+	return predicate.Asset(sql.FieldNotNull(FieldPageCount))
 }
 
 // AccountIDEQ applies the EQ predicate on the "account_id" field.

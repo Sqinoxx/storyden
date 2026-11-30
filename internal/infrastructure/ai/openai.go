@@ -18,10 +18,11 @@ const (
 )
 
 type OpenAI struct {
-	client *openai.Client
-	model  string
-	fast   string
-	ef     func(ctx context.Context, text string) ([]float32, error)
+	client     *openai.Client
+	model      string
+	fast       string
+	background string
+	ef         func(ctx context.Context, text string) ([]float32, error)
 }
 
 func newOpenAI(cfg config.Config) (*OpenAI, error) {
@@ -57,7 +58,12 @@ func newOpenAI(cfg config.Config) (*OpenAI, error) {
 		fast = model
 	}
 
-	return &OpenAI{client: &client, model: model, fast: fast, ef: ef}, nil
+	background := cfg.LanguageModelBackgroundModel
+	if background == "" {
+		background = model
+	}
+
+	return &OpenAI{client: &client, model: model, fast: fast, background: background, ef: ef}, nil
 }
 
 func (o *OpenAI) params(input string, opts []Option) openai.ChatCompletionNewParams {
@@ -75,7 +81,10 @@ func (o *OpenAI) params(input string, opts []Option) openai.ChatCompletionNewPar
 	if opt.Temperature != nil {
 		p.Temperature = openai.Float(*opt.Temperature)
 	}
-	if opt.Fast {
+	switch {
+	case opt.Background:
+		p.Model = o.background
+	case opt.Fast:
 		p.Model = o.fast
 	}
 	if opt.MaxTokens > 0 {

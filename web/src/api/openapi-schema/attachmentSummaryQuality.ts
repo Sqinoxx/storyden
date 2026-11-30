@@ -9,8 +9,8 @@ The Storyden API does not adhere to semantic versioning but instead applies a ro
  */
 
 /**
- * `quick` summaries were generated live from a shorter excerpt and
-are replaced by a `full` summary prepared in the background.
+ * Always `full` for new summaries. `quick` is kept for summaries
+stored by older versions.
 
  */
 export type AttachmentSummaryQuality =

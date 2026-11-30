@@ -52,6 +52,7 @@ import (
 	"github.com/Southclaws/storyden/app/services/moderation/action_dispatcher"
 	"github.com/Southclaws/storyden/app/services/moderation/warning_manager"
 	"github.com/Southclaws/storyden/app/services/ocr"
+	"github.com/Southclaws/storyden/app/services/pdf_summary"
 	"github.com/Southclaws/storyden/app/services/system/instance_info"
 	"github.com/Southclaws/storyden/app/services/system/server_metrics"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
@@ -169,7 +170,7 @@ func (a *Admin) AdminOCRStats(ctx context.Context, request openapi.AdminOCRStats
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
-	summaries, err := a.assetQuerier.GetSummaryStats(ctx)
+	summaries, err := a.assetQuerier.GetSummaryStats(ctx, pdf_summary.Version)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}

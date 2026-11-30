@@ -46,6 +46,10 @@ const (
 	FieldAiSummaryQuality = "ai_summary_quality"
 	// FieldAiSummaryStatus holds the string denoting the ai_summary_status field in the database.
 	FieldAiSummaryStatus = "ai_summary_status"
+	// FieldAiSummaryVersion holds the string denoting the ai_summary_version field in the database.
+	FieldAiSummaryVersion = "ai_summary_version"
+	// FieldPageCount holds the string denoting the page_count field in the database.
+	FieldPageCount = "page_count"
 	// FieldAccountID holds the string denoting the account_id field in the database.
 	FieldAccountID = "account_id"
 	// FieldParentAssetID holds the string denoting the parent_asset_id field in the database.
@@ -139,6 +143,8 @@ var Columns = []string{
 	FieldAiSummaryHash,
 	FieldAiSummaryQuality,
 	FieldAiSummaryStatus,
+	FieldAiSummaryVersion,
+	FieldPageCount,
 	FieldAccountID,
 	FieldParentAssetID,
 }
@@ -338,6 +344,16 @@ func ByAiSummaryQuality(opts ...sql.OrderTermOption) OrderOption {
 // ByAiSummaryStatus orders the results by the ai_summary_status field.
 func ByAiSummaryStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAiSummaryStatus, opts...).ToFunc()
+}
+
+// ByAiSummaryVersion orders the results by the ai_summary_version field.
+func ByAiSummaryVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAiSummaryVersion, opts...).ToFunc()
+}
+
+// ByPageCount orders the results by the page_count field.
+func ByPageCount(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPageCount, opts...).ToFunc()
 }
 
 // ByAccountID orders the results by the account_id field.

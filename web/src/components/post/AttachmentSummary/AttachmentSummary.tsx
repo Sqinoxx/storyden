@@ -2,21 +2,22 @@
 
 import { usePathname } from "next/navigation";
 
+import { ModalDrawer } from "@/components/site/Modaldrawer/Modaldrawer";
 import { IconButton } from "@/components/ui/icon-button";
 import { IntelligenceIcon } from "@/components/ui/icons/Intelligence";
-import { ModalDrawer } from "@/components/site/Modaldrawer/Modaldrawer";
 import { useTranslation } from "@/lib/i18n";
 import { useAIFeature } from "@/lib/settings/ai-features";
 import { css } from "@/styled-system/css";
 import { HStack, LStack, styled } from "@/styled-system/jsx";
 import { normalizeAssetPath } from "@/utils/asset";
 
-import { plainText, useAttachmentSummary } from "./useAttachmentSummary";
+import { useAttachmentSummary } from "./useAttachmentSummary";
 
 const summaryContent = css({
   fontSize: "sm",
-  "& p": { mt: "2" },
+  "& p": { mt: "1" },
   "& p:first-child": { mt: "0" },
+  "& strong": { fontWeight: "semibold", color: "fg.muted" },
   "& ul": { listStyleType: "disc", pl: "5", mt: "1" },
   "& li": { mt: "1" },
 });
@@ -86,10 +87,7 @@ function AttachmentSummaryTrigger({
   const { state, open, close } = useAttachmentSummary(slug, assetID);
 
   return (
-    <styled.span
-      display="inline-flex"
-      onClick={(e) => e.stopPropagation()}
-    >
+    <styled.span display="inline-flex" onClick={(e) => e.stopPropagation()}>
       <IconButton
         type="button"
         size="xs"
@@ -141,53 +139,34 @@ function SummaryBody({
       );
 
     case "unavailable":
-      return <styled.p fontSize="sm">{t.thread.pdfSummaryUnavailable}</styled.p>;
-
-    case "streaming":
       return (
-        <LStack gap="3">
-          {state.text && (
-            <styled.p
-              fontSize="sm"
-              whiteSpace="pre-line"
-              data-testid="pdf-summary-live"
-            >
-              {plainText(state.text)}
-            </styled.p>
-          )}
-          <Preview html={state.preview} hint={t.thread.pdfSummaryQuickHint} />
-        </LStack>
+        <styled.p fontSize="sm">{t.thread.pdfSummaryUnavailable}</styled.p>
+      );
+
+    case "pending":
+      return (
+        <Preview html={state.preview} hint={t.thread.pdfSummaryPendingHint} />
       );
 
     case "done":
       return (
-        <LStack gap="2">
-          <div
-            className={summaryContent}
-            data-testid="pdf-summary"
-            dangerouslySetInnerHTML={{ __html: state.summary }}
-          />
-          {state.quality === "quick" && (
-            <styled.p fontSize="xs" color="fg.muted">
-              {t.thread.pdfSummaryQuickLive}
-            </styled.p>
-          )}
-        </LStack>
+        <div
+          className={summaryContent}
+          data-testid="pdf-summary"
+          dangerouslySetInnerHTML={{ __html: state.summary }}
+        />
       );
 
     case "failed":
       return (
-        <LStack gap="3">
-          <styled.p fontSize="sm" color="fg.destructive">
-            {t.thread.pdfSummaryFailed}
-          </styled.p>
-          {state.preview && <Preview html={state.preview} />}
-        </LStack>
+        <styled.p fontSize="sm" color="fg.destructive">
+          {t.thread.pdfSummaryFailed}
+        </styled.p>
       );
   }
 }
 
-function Preview({ html, hint }: { html: string; hint?: string }) {
+function Preview({ html, hint }: { html: string; hint: string }) {
   const t = useTranslation();
   return (
     <LStack
@@ -200,18 +179,16 @@ function Preview({ html, hint }: { html: string; hint?: string }) {
       bg="bg.muted"
     >
       <HStack gap="2" color="fg.muted" fontSize="sm" fontWeight="medium">
-        {t.thread.pdfSummaryQuick}
+        {t.thread.pdfSummaryPreview}
       </HStack>
       <div
         className={summaryContent}
         data-testid="pdf-summary-preview"
         dangerouslySetInnerHTML={{ __html: html }}
       />
-      {hint && (
-        <styled.p fontSize="xs" color="fg.subtle">
-          {hint}
-        </styled.p>
-      )}
+      <styled.p fontSize="xs" color="fg.subtle">
+        {hint}
+      </styled.p>
     </LStack>
   );
 }

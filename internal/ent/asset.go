@@ -50,6 +50,10 @@ type Asset struct {
 	AiSummaryQuality *asset.AiSummaryQuality `json:"ai_summary_quality,omitempty"`
 	// AiSummaryStatus holds the value of the "ai_summary_status" field.
 	AiSummaryStatus asset.AiSummaryStatus `json:"ai_summary_status,omitempty"`
+	// AiSummaryVersion holds the value of the "ai_summary_version" field.
+	AiSummaryVersion *string `json:"ai_summary_version,omitempty"`
+	// PageCount holds the value of the "page_count" field.
+	PageCount *int `json:"page_count,omitempty"`
 	// AccountID holds the value of the "account_id" field.
 	AccountID xid.ID `json:"account_id,omitempty"`
 	// ParentAssetID holds the value of the "parent_asset_id" field.
@@ -179,9 +183,9 @@ func (*Asset) scanValues(columns []string) ([]any, error) {
 			values[i] = &sql.NullScanner{S: new(xid.ID)}
 		case asset.FieldMetadata:
 			values[i] = new([]byte)
-		case asset.FieldSize:
+		case asset.FieldSize, asset.FieldPageCount:
 			values[i] = new(sql.NullInt64)
-		case asset.FieldFilename, asset.FieldMimeType, asset.FieldContentHash, asset.FieldOcrText, asset.FieldOcrStatus, asset.FieldOcrError, asset.FieldAiSummary, asset.FieldAiSummaryHash, asset.FieldAiSummaryQuality, asset.FieldAiSummaryStatus:
+		case asset.FieldFilename, asset.FieldMimeType, asset.FieldContentHash, asset.FieldOcrText, asset.FieldOcrStatus, asset.FieldOcrError, asset.FieldAiSummary, asset.FieldAiSummaryHash, asset.FieldAiSummaryQuality, asset.FieldAiSummaryStatus, asset.FieldAiSummaryVersion:
 			values[i] = new(sql.NullString)
 		case asset.FieldCreatedAt, asset.FieldUpdatedAt, asset.FieldOcrProcessedAt:
 			values[i] = new(sql.NullTime)
@@ -306,6 +310,20 @@ func (_m *Asset) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field ai_summary_status", values[i])
 			} else if value.Valid {
 				_m.AiSummaryStatus = asset.AiSummaryStatus(value.String)
+			}
+		case asset.FieldAiSummaryVersion:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field ai_summary_version", values[i])
+			} else if value.Valid {
+				_m.AiSummaryVersion = new(string)
+				*_m.AiSummaryVersion = value.String
+			}
+		case asset.FieldPageCount:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field page_count", values[i])
+			} else if value.Valid {
+				_m.PageCount = new(int)
+				*_m.PageCount = int(value.Int64)
 			}
 		case asset.FieldAccountID:
 			if value, ok := values[i].(*xid.ID); !ok {
@@ -459,6 +477,16 @@ func (_m *Asset) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("ai_summary_status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AiSummaryStatus))
+	builder.WriteString(", ")
+	if v := _m.AiSummaryVersion; v != nil {
+		builder.WriteString("ai_summary_version=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.PageCount; v != nil {
+		builder.WriteString("page_count=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("account_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AccountID))

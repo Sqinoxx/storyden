@@ -127,9 +127,12 @@ services:
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
       - LANGUAGE_MODEL_CHAT_MODEL=${LANGUAGE_MODEL_CHAT_MODEL:-qwen2.5:3b}
-      # Kleineres Modell fuer Live-Antworten (PDF zusammenfassen), ca. doppelt
-      # so schnell. Leer lassen = LANGUAGE_MODEL_CHAT_MODEL.
+      # Kleineres Modell fuer Live-Antworten, ca. doppelt so schnell.
+      # Leer lassen = LANGUAGE_MODEL_CHAT_MODEL.
       - LANGUAGE_MODEL_FAST_MODEL=${LANGUAGE_MODEL_FAST_MODEL:-qwen2.5:1.5b}
+      # Groesseres Modell fuer PDF-Zusammenfassungen in der Nacht, z. B.
+      # qwen2.5:7b (ca. 5 GB RAM, vorher pullen). Leer = Chat-Modell.
+      - LANGUAGE_MODEL_BACKGROUND_MODEL=${LANGUAGE_MODEL_BACKGROUND_MODEL:-}
       - LANGUAGE_MODEL_EMBEDDING_MODEL=${LANGUAGE_MODEL_EMBEDDING_MODEL:-bge-m3}
       - SEMDEX_PROVIDER=${SEMDEX_PROVIDER:-}
 

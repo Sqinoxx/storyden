@@ -3841,9 +3841,9 @@ paths:
       x-storyden: { rate-limit-cost: 1 }
       description: |
         Get the stored language model summary of a PDF attached to the thread
-        or one of its replies. When no summary exists yet, a quick overview
-        built without the language model is returned so the client can show
-        something immediately and open the summary stream.
+        or one of its replies. Summaries are prepared in the background from
+        the whole document. Until then an overview of the facts computed from
+        the text, such as the page count, is returned as `preview`.
       tags: [threads]
       parameters:
         - $ref: "#/components/parameters/ThreadMarkParam"
@@ -3854,28 +3854,6 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "401": { $ref: "#/components/responses/Unauthorised" }
         "200": { $ref: "#/components/responses/ThreadAttachmentSummaryGetOK" }
-
-  /threads/{thread_mark}/attachments/{asset_id}/summary/stream:
-    get:
-      operationId: ThreadAttachmentSummaryStream
-      x-storyden: { rate-limit-cost: 10 }
-      description: |
-        Summarise a PDF attached to the thread with the language model and
-        stream the answer as server-sent events. Each `message` event carries
-        a JSON object `{"t": "<text>"}` with the next piece of the answer. A
-        final `done` event carries `{"summary": "<html>"}`, an `error` event
-        carries `{"message": "<reason>"}`. The result is stored, later calls
-        to the summary endpoint return it directly.
-      tags: [threads]
-      parameters:
-        - $ref: "#/components/parameters/ThreadMarkParam"
-        - $ref: "#/components/parameters/AssetIDParam"
-      responses:
-        default: { $ref: "#/components/responses/InternalServerError" }
-        "404": { $ref: "#/components/responses/NotFound" }
-        "403": { $ref: "#/components/responses/Forbidden" }
-        "401": { $ref: "#/components/responses/Unauthorised" }
-        "200": { $ref: "#/components/responses/ThreadAttachmentSummaryStreamOK" }
 
   /threads/{thread_mark}:
     get:
@@ -8116,17 +8094,10 @@ components:
             type: string
 
     ThreadAttachmentSummaryGetOK:
-      description: Stored summary or a quick overview of the attachment.
+      description: Stored summary or a preview of the attachment.
       content:
         application/json:
           schema: { $ref: "#/components/schemas/AttachmentSummary" }
-
-    ThreadAttachmentSummaryStreamOK:
-      description: Server-sent events stream of the attachment summary.
-      content:
-        text/event-stream:
-          schema:
-            type: string
 
     AdminSemesterBackfillOK:
       description: State of the semester backfill run.
@@ -13739,8 +13710,8 @@ components:
           enum: [ready, pending, unavailable]
           description: |
             `ready` when a language model summary is stored, `pending` when
-            only the quick overview exists and the stream can be opened,
-            `unavailable` when no text could be extracted from the file.
+            it is still being prepared in the background and only the preview
+            exists, `unavailable` when no text could be extracted from the file.
         summary:
           type: string
           description: HTML summary written by the language model.
@@ -13748,11 +13719,13 @@ components:
           type: string
           enum: [quick, full]
           description: |
-            `quick` summaries were generated live from a shorter excerpt and
-            are replaced by a `full` summary prepared in the background.
+            Always `full` for new summaries. `quick` is kept for summaries
+            stored by older versions.
         preview:
           type: string
-          description: HTML overview built without the language model.
+          description: |
+            HTML overview built without the language model, set while the
+            summary is pending.
 
     SemesterBackfillStatus:
       type: object

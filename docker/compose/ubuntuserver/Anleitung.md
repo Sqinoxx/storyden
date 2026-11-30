@@ -509,25 +509,34 @@ Limit bleibt; sonst in `.env` `OLLAMA_MAX_LOADED_MODELS=2` und
      aendert.
    - "PDFs zusammenfassen" (standardmaessig aus): Button an jeder PDF im
      Thread, unabhaengig von der Zahl der Antworten. Ablauf:
+     - Jede Zusammenfassung hat dasselbe Format: Seitenanzahl, Dokumentart,
+       Fach, Semester, Dozent/Uni, bei Klausuren/Testaten/Protokollen
+       zusaetzlich "Loesungen enthalten" und "Fragen/Aufgaben", dann
+       Kurzbeschreibung und Themen. Seitenanzahl, Semester und Fragenzahl
+       rechnet Storyden selbst aus, der Rest kommt von der KI. Dozent/Uni
+       wird nur uebernommen, wenn der Name wirklich im PDF steht.
      - Ist schon eine Zusammenfassung gespeichert, erscheint sie sofort.
-     - Sonst erscheint sofort ein Schnellueberblick ohne KI (Art des
-       Dokuments, Semester, Ueberschriften, Stichworte), und die
-       KI-Zusammenfassung wird live mit `qwen2.5:1.5b` geschrieben
-       (erste Woerter nach ca. 5-8 s, fertig nach ca. 12-20 s) und gespeichert.
-     - Vorher waehlt Storyden die wichtigsten Stellen aus dem ganzen PDF aus
-       (2.500 Zeichen live, 6.000 im Hintergrund), damit das Modell nicht das
-       ganze Dokument lesen muss.
-     - "Im Hintergrund vorbereiten": neue und alte PDFs werden mit
-       `qwen2.5:3b` ausfuehrlicher zusammengefasst, wenn 30 s lang niemand die
-       KI benutzt hat (ca. 1 min pro PDF). Nutzt jemand die KI, wird der
-       Hintergrund-Job sofort abgebrochen und spaeter wiederholt.
-     - "Nur nachts (01-07 Uhr)": Hintergrund-Jobs nur nachts.
+       Sonst erscheint eine Vorschau mit den berechneten Angaben und dem
+       Hinweis, dass die Zusammenfassung nachts erstellt wird.
+     - "Im Hintergrund vorbereiten": die KI liest das ganze PDF in
+       Abschnitten von ca. 4.500 Zeichen (bei sehr langen PDFs 12 gleichmaessig
+       verteilte Abschnitte) und fasst danach alles zusammen. Ohne GPU dauert
+       das je nach Laenge und Modell 2-25 min pro PDF. Nutzt jemand die KI,
+       wird pausiert und spaeter beim naechsten Abschnitt weitergemacht.
+     - "Nur nachts (01-07 Uhr)" ist standardmaessig an.
+     - Besseres Modell fuer die Nacht: in `.env`
+       `LANGUAGE_MODEL_BACKGROUND_MODEL=qwen2.5:7b` setzen,
+       `docker compose exec ollama ollama pull qwen2.5:7b` ausfuehren und
+       `OLLAMA_MEM_LIMIT` auf ca. `6500m` erhoehen. Das 7b-Modell braucht
+       ca. 5 GB RAM. Bei 8 GB Gesamt-RAM vorher mit `free -h` pruefen, ob
+       genug frei ist, sonst leer lassen (dann wird `qwen2.5:3b` genutzt).
+     - Nach einem Update werden alle PDFs einmal neu zusammengefasst, wenn
+       sich das Format geaendert hat.
      - Fortschritt steht im KI-Reiter ("X von Y PDFs vorbereitet").
      - Es laeuft immer nur ein KI-Aufruf gleichzeitig. Warten mehr als 3
        Mitglieder, bekommt der naechste "KI ist gerade ausgelastet".
      - Dauer pro Zusammenfassung im Log: `docker compose logs storyden | grep
-       "pdf summary"`. Ist die Live-Antwort zu langsam, statt `qwen2.5:1.5b`
-       `qwen2.5:0.5b` testen (schneller, aber ungenauer).
+       "pdf summary"`.
    - "Tags beim Schreiben vorschlagen"
    - "Semester beim Schreiben vorschlagen" (funktioniert auch ohne Ollama)
    - "Bibliotheks-Assistent"

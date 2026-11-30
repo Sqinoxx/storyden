@@ -10,6 +10,6 @@ The Storyden API does not adhere to semantic versioning but instead applies a ro
 import type { AttachmentSummary } from "./attachmentSummary";
 
 /**
- * Stored summary or a quick overview of the attachment.
+ * Stored summary or a preview of the attachment.
  */
 export type ThreadAttachmentSummaryGetOKResponse = AttachmentSummary;

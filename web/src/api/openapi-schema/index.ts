@@ -1189,7 +1189,6 @@ export * from "./textUIPartType";
 export * from "./thread";
 export * from "./threadAllOf";
 export * from "./threadAttachmentSummaryGetOKResponse";
-export * from "./threadAttachmentSummaryStreamOKResponse";
 export * from "./threadCreateBody";
 export * from "./threadCreateOKResponse";
 export * from "./threadGetParams";

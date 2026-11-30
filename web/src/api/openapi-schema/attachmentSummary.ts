@@ -11,15 +11,17 @@ import type { AttachmentSummaryQuality } from "./attachmentSummaryQuality";
 import type { AttachmentSummaryStatus } from "./attachmentSummaryStatus";
 
 export interface AttachmentSummary {
-  /** HTML overview built without the language model. */
+  /** HTML overview built without the language model, set while the
+summary is pending.
+ */
   preview: string;
-  /** `quick` summaries were generated live from a shorter excerpt and
-are replaced by a `full` summary prepared in the background.
+  /** Always `full` for new summaries. `quick` is kept for summaries
+stored by older versions.
  */
   quality?: AttachmentSummaryQuality;
   /** `ready` when a language model summary is stored, `pending` when
-only the quick overview exists and the stream can be opened,
-`unavailable` when no text could be extracted from the file.
+it is still being prepared in the background and only the preview
+exists, `unavailable` when no text could be extracted from the file.
  */
   status: AttachmentSummaryStatus;
   /** HTML summary written by the language model. */

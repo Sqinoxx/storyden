@@ -202,6 +202,8 @@ var (
 		{Name: "ai_summary_hash", Type: field.TypeString, Nullable: true},
 		{Name: "ai_summary_quality", Type: field.TypeEnum, Nullable: true, Enums: []string{"quick", "full"}},
 		{Name: "ai_summary_status", Type: field.TypeEnum, Enums: []string{"none", "queued", "done", "failed", "skipped"}, Default: "none"},
+		{Name: "ai_summary_version", Type: field.TypeString, Nullable: true},
+		{Name: "page_count", Type: field.TypeInt, Nullable: true},
 		{Name: "account_id", Type: field.TypeString, Size: 20},
 		{Name: "parent_asset_id", Type: field.TypeString, Nullable: true, Size: 20},
 	}
@@ -213,13 +215,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "assets_accounts_assets",
-				Columns:    []*schema.Column{AssetsColumns[16]},
+				Columns:    []*schema.Column{AssetsColumns[18]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "assets_assets_assets",
-				Columns:    []*schema.Column{AssetsColumns[17]},
+				Columns:    []*schema.Column{AssetsColumns[19]},
 				RefColumns: []*schema.Column{AssetsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},

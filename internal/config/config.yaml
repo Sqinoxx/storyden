@@ -1027,7 +1027,13 @@
       name: LanguageModelFastModel
       type: string
       description: |-
-        An optional smaller chat model for features where a member is waiting for the answer, such as live PDF summaries. Leave empty to use `LANGUAGE_MODEL_CHAT_MODEL`. With Ollama on a CPU-only server `qwen2.5:1.5b` answers about twice as fast as `qwen2.5:3b`.
+        An optional smaller chat model for features where a member is waiting for the answer. Leave empty to use `LANGUAGE_MODEL_CHAT_MODEL`. With Ollama on a CPU-only server `qwen2.5:1.5b` answers about twice as fast as `qwen2.5:3b`.
+
+    - env: "LANGUAGE_MODEL_BACKGROUND_MODEL"
+      name: LanguageModelBackgroundModel
+      type: string
+      description: |-
+        An optional larger chat model for background work nobody waits for, such as PDF summaries prepared at night. Leave empty to use `LANGUAGE_MODEL_CHAT_MODEL`. With Ollama `qwen2.5:7b` gives much better summaries than `qwen2.5:3b` but needs about 5 GB of memory.
 
     - env: "LANGUAGE_MODEL_EMBEDDING_MODEL"
       name: LanguageModelEmbeddingModel

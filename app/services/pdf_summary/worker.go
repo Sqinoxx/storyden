@@ -2,7 +2,6 @@ package pdf_summary
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"time"
 
@@ -20,7 +19,7 @@ import (
 const (
 	idlePoll   = time.Minute
 	busyPoll   = 15 * time.Second
-	jobTimeout = 5 * time.Minute
+	jobTimeout = 90 * time.Minute
 	nightStart = 1
 	nightEnd   = 7
 )
@@ -109,13 +108,13 @@ func (w *Worker) step(ctx context.Context) time.Duration {
 	}
 
 	if !w.queued {
-		n, err := w.svc.assetW.QueueUnsummarisedPDFs(ctx)
+		n, err := w.svc.assetW.QueueOutdatedPDFSummaries(ctx, Version)
 		if err != nil {
 			return idlePoll
 		}
 		w.queued = true
 		if n > 0 {
-			w.svc.logger.Info("queued existing pdfs for summaries", slog.Int("count", n))
+			w.svc.logger.Info("queued pdfs for new summaries", slog.Int("count", n), slog.String("version", Version))
 		}
 	}
 
@@ -140,10 +139,14 @@ func (w *Worker) step(ctx context.Context) time.Duration {
 	case err == nil:
 		w.svc.logger.Info("pdf summary prepared", slog.String("asset", a.ID.String()), slog.Duration("took", w.svc.now().Sub(start)))
 		return 0
-	case errors.Is(err, ai.ErrPreempted), errors.Is(err, context.Canceled):
+	case ctx.Err() == nil && interrupted(jctx, err):
+		w.svc.logger.Info("pdf summary paused", slog.String("asset", a.ID.String()), slog.String("reason", err.Error()))
+		return busyPoll
+	case ctx.Err() != nil:
 		return busyPoll
 	default:
 		w.svc.logger.Warn("pdf summary failed", slog.String("asset", a.ID.String()), slog.String("error", err.Error()))
+		w.svc.forget(xid.ID(a.ID))
 		_ = w.svc.assetW.SetSummaryStatus(ctx, xid.ID(a.ID), ent_asset.AiSummaryStatusFailed)
 		return busyPoll
 	}

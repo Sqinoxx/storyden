@@ -51,7 +51,7 @@ type SummaryStats struct {
 	Done  int
 }
 
-func (q *Querier) GetSummaryStats(ctx context.Context) (*SummaryStats, error) {
+func (q *Querier) GetSummaryStats(ctx context.Context, version string) (*SummaryStats, error) {
 	base := func() *ent.AssetQuery {
 		return q.db.Asset.Query().Where(
 			ent_asset.MimeTypeEQ("application/pdf"),
@@ -62,7 +62,7 @@ func (q *Querier) GetSummaryStats(ctx context.Context) (*SummaryStats, error) {
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
-	done, err := base().Where(ent_asset.AiSummaryNotNil(), ent_asset.AiSummaryNEQ("")).Count(ctx)
+	done, err := base().Where(ent_asset.AiSummaryVersionEQ(version), ent_asset.AiSummaryStatusEQ(ent_asset.AiSummaryStatusDone)).Count(ctx)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}

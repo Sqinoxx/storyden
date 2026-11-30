@@ -45,6 +45,12 @@ func Valid(html, source string) bool {
 		return false
 	}
 
-	want, got := Language(source), Language(StripTags(html))
+	return SameLanguage(StripTags(html), source)
+}
+
+// SameLanguage reports false only when both texts clearly are in different
+// languages.
+func SameLanguage(text, source string) bool {
+	want, got := Language(source), Language(text)
 	return want == "" || got == "" || want == got
 }

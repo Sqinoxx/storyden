@@ -272,6 +272,53 @@ func (_u *AssetUpdate) SetNillableAiSummaryStatus(v *asset.AiSummaryStatus) *Ass
 	return _u
 }
 
+// SetAiSummaryVersion sets the "ai_summary_version" field.
+func (_u *AssetUpdate) SetAiSummaryVersion(v string) *AssetUpdate {
+	_u.mutation.SetAiSummaryVersion(v)
+	return _u
+}
+
+// SetNillableAiSummaryVersion sets the "ai_summary_version" field if the given value is not nil.
+func (_u *AssetUpdate) SetNillableAiSummaryVersion(v *string) *AssetUpdate {
+	if v != nil {
+		_u.SetAiSummaryVersion(*v)
+	}
+	return _u
+}
+
+// ClearAiSummaryVersion clears the value of the "ai_summary_version" field.
+func (_u *AssetUpdate) ClearAiSummaryVersion() *AssetUpdate {
+	_u.mutation.ClearAiSummaryVersion()
+	return _u
+}
+
+// SetPageCount sets the "page_count" field.
+func (_u *AssetUpdate) SetPageCount(v int) *AssetUpdate {
+	_u.mutation.ResetPageCount()
+	_u.mutation.SetPageCount(v)
+	return _u
+}
+
+// SetNillablePageCount sets the "page_count" field if the given value is not nil.
+func (_u *AssetUpdate) SetNillablePageCount(v *int) *AssetUpdate {
+	if v != nil {
+		_u.SetPageCount(*v)
+	}
+	return _u
+}
+
+// AddPageCount adds value to the "page_count" field.
+func (_u *AssetUpdate) AddPageCount(v int) *AssetUpdate {
+	_u.mutation.AddPageCount(v)
+	return _u
+}
+
+// ClearPageCount clears the value of the "page_count" field.
+func (_u *AssetUpdate) ClearPageCount() *AssetUpdate {
+	_u.mutation.ClearPageCount()
+	return _u
+}
+
 // SetAccountID sets the "account_id" field.
 func (_u *AssetUpdate) SetAccountID(v xid.ID) *AssetUpdate {
 	_u.mutation.SetAccountID(v)
@@ -750,6 +797,21 @@ func (_u *AssetUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.AiSummaryStatus(); ok {
 		_spec.SetField(asset.FieldAiSummaryStatus, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.AiSummaryVersion(); ok {
+		_spec.SetField(asset.FieldAiSummaryVersion, field.TypeString, value)
+	}
+	if _u.mutation.AiSummaryVersionCleared() {
+		_spec.ClearField(asset.FieldAiSummaryVersion, field.TypeString)
+	}
+	if value, ok := _u.mutation.PageCount(); ok {
+		_spec.SetField(asset.FieldPageCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedPageCount(); ok {
+		_spec.AddField(asset.FieldPageCount, field.TypeInt, value)
+	}
+	if _u.mutation.PageCountCleared() {
+		_spec.ClearField(asset.FieldPageCount, field.TypeInt)
 	}
 	if _u.mutation.PostsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1381,6 +1443,53 @@ func (_u *AssetUpdateOne) SetNillableAiSummaryStatus(v *asset.AiSummaryStatus) *
 	return _u
 }
 
+// SetAiSummaryVersion sets the "ai_summary_version" field.
+func (_u *AssetUpdateOne) SetAiSummaryVersion(v string) *AssetUpdateOne {
+	_u.mutation.SetAiSummaryVersion(v)
+	return _u
+}
+
+// SetNillableAiSummaryVersion sets the "ai_summary_version" field if the given value is not nil.
+func (_u *AssetUpdateOne) SetNillableAiSummaryVersion(v *string) *AssetUpdateOne {
+	if v != nil {
+		_u.SetAiSummaryVersion(*v)
+	}
+	return _u
+}
+
+// ClearAiSummaryVersion clears the value of the "ai_summary_version" field.
+func (_u *AssetUpdateOne) ClearAiSummaryVersion() *AssetUpdateOne {
+	_u.mutation.ClearAiSummaryVersion()
+	return _u
+}
+
+// SetPageCount sets the "page_count" field.
+func (_u *AssetUpdateOne) SetPageCount(v int) *AssetUpdateOne {
+	_u.mutation.ResetPageCount()
+	_u.mutation.SetPageCount(v)
+	return _u
+}
+
+// SetNillablePageCount sets the "page_count" field if the given value is not nil.
+func (_u *AssetUpdateOne) SetNillablePageCount(v *int) *AssetUpdateOne {
+	if v != nil {
+		_u.SetPageCount(*v)
+	}
+	return _u
+}
+
+// AddPageCount adds value to the "page_count" field.
+func (_u *AssetUpdateOne) AddPageCount(v int) *AssetUpdateOne {
+	_u.mutation.AddPageCount(v)
+	return _u
+}
+
+// ClearPageCount clears the value of the "page_count" field.
+func (_u *AssetUpdateOne) ClearPageCount() *AssetUpdateOne {
+	_u.mutation.ClearPageCount()
+	return _u
+}
+
 // SetAccountID sets the "account_id" field.
 func (_u *AssetUpdateOne) SetAccountID(v xid.ID) *AssetUpdateOne {
 	_u.mutation.SetAccountID(v)
@@ -1889,6 +1998,21 @@ func (_u *AssetUpdateOne) sqlSave(ctx context.Context) (_node *Asset, err error)
 	}
 	if value, ok := _u.mutation.AiSummaryStatus(); ok {
 		_spec.SetField(asset.FieldAiSummaryStatus, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.AiSummaryVersion(); ok {
+		_spec.SetField(asset.FieldAiSummaryVersion, field.TypeString, value)
+	}
+	if _u.mutation.AiSummaryVersionCleared() {
+		_spec.ClearField(asset.FieldAiSummaryVersion, field.TypeString)
+	}
+	if value, ok := _u.mutation.PageCount(); ok {
+		_spec.SetField(asset.FieldPageCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedPageCount(); ok {
+		_spec.AddField(asset.FieldPageCount, field.TypeInt, value)
+	}
+	if _u.mutation.PageCountCleared() {
+		_spec.ClearField(asset.FieldPageCount, field.TypeInt)
 	}
 	if _u.mutation.PostsCleared() {
 		edge := &sqlgraph.EdgeSpec{

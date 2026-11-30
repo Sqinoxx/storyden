@@ -209,6 +209,34 @@ func (_c *AssetCreate) SetNillableAiSummaryStatus(v *asset.AiSummaryStatus) *Ass
 	return _c
 }
 
+// SetAiSummaryVersion sets the "ai_summary_version" field.
+func (_c *AssetCreate) SetAiSummaryVersion(v string) *AssetCreate {
+	_c.mutation.SetAiSummaryVersion(v)
+	return _c
+}
+
+// SetNillableAiSummaryVersion sets the "ai_summary_version" field if the given value is not nil.
+func (_c *AssetCreate) SetNillableAiSummaryVersion(v *string) *AssetCreate {
+	if v != nil {
+		_c.SetAiSummaryVersion(*v)
+	}
+	return _c
+}
+
+// SetPageCount sets the "page_count" field.
+func (_c *AssetCreate) SetPageCount(v int) *AssetCreate {
+	_c.mutation.SetPageCount(v)
+	return _c
+}
+
+// SetNillablePageCount sets the "page_count" field if the given value is not nil.
+func (_c *AssetCreate) SetNillablePageCount(v *int) *AssetCreate {
+	if v != nil {
+		_c.SetPageCount(*v)
+	}
+	return _c
+}
+
 // SetAccountID sets the "account_id" field.
 func (_c *AssetCreate) SetAccountID(v xid.ID) *AssetCreate {
 	_c.mutation.SetAccountID(v)
@@ -579,6 +607,14 @@ func (_c *AssetCreate) createSpec() (*Asset, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.AiSummaryStatus(); ok {
 		_spec.SetField(asset.FieldAiSummaryStatus, field.TypeEnum, value)
 		_node.AiSummaryStatus = value
+	}
+	if value, ok := _c.mutation.AiSummaryVersion(); ok {
+		_spec.SetField(asset.FieldAiSummaryVersion, field.TypeString, value)
+		_node.AiSummaryVersion = &value
+	}
+	if value, ok := _c.mutation.PageCount(); ok {
+		_spec.SetField(asset.FieldPageCount, field.TypeInt, value)
+		_node.PageCount = &value
 	}
 	if nodes := _c.mutation.PostsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -1000,6 +1036,48 @@ func (u *AssetUpsert) UpdateAiSummaryStatus() *AssetUpsert {
 	return u
 }
 
+// SetAiSummaryVersion sets the "ai_summary_version" field.
+func (u *AssetUpsert) SetAiSummaryVersion(v string) *AssetUpsert {
+	u.Set(asset.FieldAiSummaryVersion, v)
+	return u
+}
+
+// UpdateAiSummaryVersion sets the "ai_summary_version" field to the value that was provided on create.
+func (u *AssetUpsert) UpdateAiSummaryVersion() *AssetUpsert {
+	u.SetExcluded(asset.FieldAiSummaryVersion)
+	return u
+}
+
+// ClearAiSummaryVersion clears the value of the "ai_summary_version" field.
+func (u *AssetUpsert) ClearAiSummaryVersion() *AssetUpsert {
+	u.SetNull(asset.FieldAiSummaryVersion)
+	return u
+}
+
+// SetPageCount sets the "page_count" field.
+func (u *AssetUpsert) SetPageCount(v int) *AssetUpsert {
+	u.Set(asset.FieldPageCount, v)
+	return u
+}
+
+// UpdatePageCount sets the "page_count" field to the value that was provided on create.
+func (u *AssetUpsert) UpdatePageCount() *AssetUpsert {
+	u.SetExcluded(asset.FieldPageCount)
+	return u
+}
+
+// AddPageCount adds v to the "page_count" field.
+func (u *AssetUpsert) AddPageCount(v int) *AssetUpsert {
+	u.Add(asset.FieldPageCount, v)
+	return u
+}
+
+// ClearPageCount clears the value of the "page_count" field.
+func (u *AssetUpsert) ClearPageCount() *AssetUpsert {
+	u.SetNull(asset.FieldPageCount)
+	return u
+}
+
 // SetAccountID sets the "account_id" field.
 func (u *AssetUpsert) SetAccountID(v xid.ID) *AssetUpsert {
 	u.Set(asset.FieldAccountID, v)
@@ -1337,6 +1415,55 @@ func (u *AssetUpsertOne) SetAiSummaryStatus(v asset.AiSummaryStatus) *AssetUpser
 func (u *AssetUpsertOne) UpdateAiSummaryStatus() *AssetUpsertOne {
 	return u.Update(func(s *AssetUpsert) {
 		s.UpdateAiSummaryStatus()
+	})
+}
+
+// SetAiSummaryVersion sets the "ai_summary_version" field.
+func (u *AssetUpsertOne) SetAiSummaryVersion(v string) *AssetUpsertOne {
+	return u.Update(func(s *AssetUpsert) {
+		s.SetAiSummaryVersion(v)
+	})
+}
+
+// UpdateAiSummaryVersion sets the "ai_summary_version" field to the value that was provided on create.
+func (u *AssetUpsertOne) UpdateAiSummaryVersion() *AssetUpsertOne {
+	return u.Update(func(s *AssetUpsert) {
+		s.UpdateAiSummaryVersion()
+	})
+}
+
+// ClearAiSummaryVersion clears the value of the "ai_summary_version" field.
+func (u *AssetUpsertOne) ClearAiSummaryVersion() *AssetUpsertOne {
+	return u.Update(func(s *AssetUpsert) {
+		s.ClearAiSummaryVersion()
+	})
+}
+
+// SetPageCount sets the "page_count" field.
+func (u *AssetUpsertOne) SetPageCount(v int) *AssetUpsertOne {
+	return u.Update(func(s *AssetUpsert) {
+		s.SetPageCount(v)
+	})
+}
+
+// AddPageCount adds v to the "page_count" field.
+func (u *AssetUpsertOne) AddPageCount(v int) *AssetUpsertOne {
+	return u.Update(func(s *AssetUpsert) {
+		s.AddPageCount(v)
+	})
+}
+
+// UpdatePageCount sets the "page_count" field to the value that was provided on create.
+func (u *AssetUpsertOne) UpdatePageCount() *AssetUpsertOne {
+	return u.Update(func(s *AssetUpsert) {
+		s.UpdatePageCount()
+	})
+}
+
+// ClearPageCount clears the value of the "page_count" field.
+func (u *AssetUpsertOne) ClearPageCount() *AssetUpsertOne {
+	return u.Update(func(s *AssetUpsert) {
+		s.ClearPageCount()
 	})
 }
 
@@ -1849,6 +1976,55 @@ func (u *AssetUpsertBulk) SetAiSummaryStatus(v asset.AiSummaryStatus) *AssetUpse
 func (u *AssetUpsertBulk) UpdateAiSummaryStatus() *AssetUpsertBulk {
 	return u.Update(func(s *AssetUpsert) {
 		s.UpdateAiSummaryStatus()
+	})
+}
+
+// SetAiSummaryVersion sets the "ai_summary_version" field.
+func (u *AssetUpsertBulk) SetAiSummaryVersion(v string) *AssetUpsertBulk {
+	return u.Update(func(s *AssetUpsert) {
+		s.SetAiSummaryVersion(v)
+	})
+}
+
+// UpdateAiSummaryVersion sets the "ai_summary_version" field to the value that was provided on create.
+func (u *AssetUpsertBulk) UpdateAiSummaryVersion() *AssetUpsertBulk {
+	return u.Update(func(s *AssetUpsert) {
+		s.UpdateAiSummaryVersion()
+	})
+}
+
+// ClearAiSummaryVersion clears the value of the "ai_summary_version" field.
+func (u *AssetUpsertBulk) ClearAiSummaryVersion() *AssetUpsertBulk {
+	return u.Update(func(s *AssetUpsert) {
+		s.ClearAiSummaryVersion()
+	})
+}
+
+// SetPageCount sets the "page_count" field.
+func (u *AssetUpsertBulk) SetPageCount(v int) *AssetUpsertBulk {
+	return u.Update(func(s *AssetUpsert) {
+		s.SetPageCount(v)
+	})
+}
+
+// AddPageCount adds v to the "page_count" field.
+func (u *AssetUpsertBulk) AddPageCount(v int) *AssetUpsertBulk {
+	return u.Update(func(s *AssetUpsert) {
+		s.AddPageCount(v)
+	})
+}
+
+// UpdatePageCount sets the "page_count" field to the value that was provided on create.
+func (u *AssetUpsertBulk) UpdatePageCount() *AssetUpsertBulk {
+	return u.Update(func(s *AssetUpsert) {
+		s.UpdatePageCount()
+	})
+}
+
+// ClearPageCount clears the value of the "page_count" field.
+func (u *AssetUpsertBulk) ClearPageCount() *AssetUpsertBulk {
+	return u.Update(func(s *AssetUpsert) {
+		s.ClearPageCount()
 	})
 }
 

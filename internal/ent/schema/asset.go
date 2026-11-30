@@ -40,6 +40,8 @@ func (Asset) Fields() []ent.Field {
 		field.String("ai_summary_hash").Optional().Nillable(),
 		field.Enum("ai_summary_quality").Values("quick", "full").Optional().Nillable(),
 		field.Enum("ai_summary_status").Values("none", "queued", "done", "failed", "skipped").Default("none"),
+		field.String("ai_summary_version").Optional().Nillable(),
+		field.Int("page_count").Optional().Nillable(),
 
 		// Edges
 		field.String("account_id").GoType(xid.ID{}),

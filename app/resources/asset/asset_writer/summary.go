@@ -10,17 +10,15 @@ import (
 	ent_asset "github.com/Southclaws/storyden/internal/ent/asset"
 )
 
-func (w *Writer) SetSummary(ctx context.Context, id xid.ID, html, hash string, quality ent_asset.AiSummaryQuality) error {
-	q := w.db.Asset.UpdateOneID(id).
+func (w *Writer) SetSummary(ctx context.Context, id xid.ID, html, hash, version string) error {
+	err := w.db.Asset.UpdateOneID(id).
 		SetAiSummary(html).
 		SetAiSummaryHash(hash).
-		SetAiSummaryQuality(quality)
-	if quality == ent_asset.AiSummaryQualityFull {
-		q = q.SetAiSummaryStatus(ent_asset.AiSummaryStatusDone)
-	} else {
-		q = q.SetAiSummaryStatus(ent_asset.AiSummaryStatusQueued)
-	}
-	if err := q.Exec(ctx); err != nil {
+		SetAiSummaryVersion(version).
+		SetAiSummaryQuality(ent_asset.AiSummaryQualityFull).
+		SetAiSummaryStatus(ent_asset.AiSummaryStatusDone).
+		Exec(ctx)
+	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 	return nil
@@ -33,10 +31,20 @@ func (w *Writer) SetSummaryStatus(ctx context.Context, id xid.ID, status ent_ass
 	return nil
 }
 
-func (w *Writer) QueueUnsummarisedPDFs(ctx context.Context) (int, error) {
+func (w *Writer) SetPageCount(ctx context.Context, id xid.ID, pages int) error {
+	if err := w.db.Asset.UpdateOneID(id).SetPageCount(pages).Exec(ctx); err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+	return nil
+}
+
+// QueueOutdatedPDFSummaries queues every PDF whose summary was never made or
+// was made by an older version of the summariser, including failed ones.
+func (w *Writer) QueueOutdatedPDFSummaries(ctx context.Context, version string) (int, error) {
 	n, err := w.db.Asset.Update().
 		Where(
-			ent_asset.AiSummaryStatusEQ(ent_asset.AiSummaryStatusNone),
+			ent_asset.AiSummaryStatusIn(ent_asset.AiSummaryStatusNone, ent_asset.AiSummaryStatusDone, ent_asset.AiSummaryStatusFailed),
+			ent_asset.Or(ent_asset.AiSummaryVersionIsNil(), ent_asset.AiSummaryVersionNEQ(version)),
 			ent_asset.MimeTypeEQ("application/pdf"),
 			ent_asset.OcrStatusEQ(ent_asset.OcrStatusCompleted),
 		).

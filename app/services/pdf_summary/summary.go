@@ -5,8 +5,10 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"io"
 	"log/slog"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/Southclaws/fault"
@@ -20,27 +22,29 @@ import (
 	"github.com/Southclaws/storyden/app/resources/asset/asset_writer"
 	"github.com/Southclaws/storyden/app/resources/pagination"
 	"github.com/Southclaws/storyden/app/resources/post"
-	"github.com/Southclaws/storyden/app/services/summary_stream"
 	"github.com/Southclaws/storyden/app/services/summary_text"
 	thread_service "github.com/Southclaws/storyden/app/services/thread"
 	"github.com/Southclaws/storyden/internal/config"
 	ent_asset "github.com/Southclaws/storyden/internal/ent/asset"
 	"github.com/Southclaws/storyden/internal/infrastructure/ai"
+	"github.com/Southclaws/storyden/internal/infrastructure/object"
+	"github.com/Southclaws/storyden/internal/infrastructure/ocr"
 )
 
+// Version identifies how summaries are made. Changing it queues every PDF
+// for a new summary.
+const Version = "pdf-v2"
+
 const (
-	promptVersion = "pdf-v1"
-	minTextChars  = 300
+	minTextChars = 300
+	previewTerms = 6
 
-	quickBudget    = 2500
-	quickMaxTokens = 180
-	liveTimeout    = 90 * time.Second
+	mapMaxTokens    = 250
+	mapAttempts     = 2
+	reduceMaxTokens = 500
+	reduceAttempts  = 3
 
-	fullBudget    = 6000
-	fullMaxTokens = 300
-	fullAttempts  = 2
-
-	temperature = 0.2
+	temperature = 0.1
 )
 
 type Status string
@@ -58,13 +62,14 @@ type Result struct {
 	Preview string
 }
 
-type Event = summary_stream.Event
+var errNotFound = fault.New("attachment not found in thread", ftag.With(ftag.NotFound))
 
-var (
-	errNotFound  = fault.New("attachment not found in thread", ftag.With(ftag.NotFound))
-	errNoText    = fault.New("no text could be extracted from this file", ftag.With(ftag.InvalidArgument))
-	errEmptyLive = errors.New("language model returned an empty summary")
-)
+// progress keeps the notes of chunks already read, so a job interrupted by a
+// member request continues where it stopped instead of starting over.
+type progress struct {
+	hash  string
+	notes []*chunkNotes
+}
 
 type Service struct {
 	logger   *slog.Logger
@@ -73,8 +78,11 @@ type Service struct {
 	threads  thread_service.Service
 	assetQ   *asset_querier.Querier
 	assetW   *asset_writer.Writer
+	objects  object.Storer
 	now      func() time.Time
-	live     *summary_stream.Group[xid.ID]
+
+	mu       sync.Mutex
+	progress map[xid.ID]*progress
 }
 
 func Build() fx.Option {
@@ -84,7 +92,7 @@ func Build() fx.Option {
 	)
 }
 
-func New(logger *slog.Logger, cfg config.Config, prompter ai.Prompter, threads thread_service.Service, assetQ *asset_querier.Querier, assetW *asset_writer.Writer) *Service {
+func New(logger *slog.Logger, cfg config.Config, prompter ai.Prompter, threads thread_service.Service, assetQ *asset_querier.Querier, assetW *asset_writer.Writer, objects object.Storer) *Service {
 	return &Service{
 		logger:   logger,
 		cfg:      cfg,
@@ -92,8 +100,9 @@ func New(logger *slog.Logger, cfg config.Config, prompter ai.Prompter, threads t
 		threads:  threads,
 		assetQ:   assetQ,
 		assetW:   assetW,
+		objects:  objects,
 		now:      time.Now,
-		live:     summary_stream.NewGroup[xid.ID](),
+		progress: map[xid.ID]*progress{},
 	}
 }
 
@@ -111,7 +120,7 @@ func textOf(a *asset.Asset) (string, bool) {
 }
 
 func hashOf(text string) string {
-	h := sha256.Sum256([]byte(promptVersion + "\x00" + text))
+	h := sha256.Sum256([]byte(Version + "\x00" + text))
 	return hex.EncodeToString(h[:16])
 }
 
@@ -142,6 +151,8 @@ func (s *Service) load(ctx context.Context, threadID post.ID, assetID asset.Asse
 	return a, nil
 }
 
+// Get returns the stored summary, or a preview of the computed facts while
+// the summary is still waiting for the night.
 func (s *Service) Get(ctx context.Context, threadID post.ID, assetID asset.AssetID) (*Result, error) {
 	a, err := s.load(ctx, threadID, assetID)
 	if err != nil {
@@ -153,125 +164,167 @@ func (s *Service) Get(ctx context.Context, threadID post.ID, assetID asset.Asset
 		return &Result{Status: StatusUnavailable}, nil
 	}
 
-	sel := selectText(text, quickBudget)
-	res := &Result{
-		Status:  StatusPending,
-		Preview: buildPreview(summary_text.DisplayName(a.Name.String()), text, sel, s.now()),
-	}
 	if sum, ok := stored(a, text); ok {
-		res.Status = StatusReady
-		res.Summary = sum.HTML
-		res.Quality = sum.Quality
+		return &Result{Status: StatusReady, Summary: sum.HTML, Quality: sum.Quality}, nil
 	}
-	return res, nil
+
+	name := summary_text.DisplayName(a.Name.String())
+	f := factsOf(name, text, s.pageCount(ctx, a), s.now())
+	terms := selectText(text, chunkChars).terms
+	if len(terms) > previewTerms {
+		terms = terms[:previewTerms]
+	}
+	return &Result{Status: StatusPending, Preview: renderPreview(f, terms)}, nil
 }
 
-// Stream returns the stored summary at once or generates a quick one live.
-// Concurrent callers for the same attachment share one model call.
-func (s *Service) Stream(ctx context.Context, threadID post.ID, assetID asset.AssetID) (func(yield func(Event) bool), error) {
-	a, err := s.load(ctx, threadID, assetID)
+// pageCount reads the page count from the file once and stores it. Zero means
+// it could not be read.
+func (s *Service) pageCount(ctx context.Context, a *asset.Asset) int {
+	if n, ok := a.PageCount.Get(); ok {
+		return n
+	}
+
+	n, err := s.readPageCount(ctx, a)
 	if err != nil {
-		return nil, err
+		s.logger.Warn("could not read pdf page count", slog.String("asset", a.ID.String()), slog.String("error", err.Error()))
+		if ctx.Err() != nil {
+			return 0
+		}
 	}
-
-	text, ok := textOf(a)
-	if !ok {
-		return nil, fault.Wrap(errNoText, fctx.With(ctx))
+	if err := s.assetW.SetPageCount(ctx, xid.ID(a.ID), n); err != nil {
+		s.logger.Error("failed to store pdf page count", slog.String("asset", a.ID.String()), slog.String("error", err.Error()))
 	}
-
-	if sum, ok := stored(a, text); ok {
-		return summary_stream.Ready(sum.HTML), nil
-	}
-
-	b, err := s.join(ctx, a, text)
-	if err != nil {
-		return nil, err
-	}
-	return b.Subscribe(ctx), nil
+	return n
 }
 
-func (s *Service) join(ctx context.Context, a *asset.Asset, text string) (*summary_stream.Broadcast, error) {
+func (s *Service) readPageCount(ctx context.Context, a *asset.Asset) (int, error) {
+	maxBytes := int64(s.cfg.OCRMaxFileSizeMB) * 1024 * 1024
+	if maxBytes > 0 && int64(a.Size) > maxBytes {
+		return 0, fault.New("file exceeds size limit")
+	}
+
+	rc, _, err := s.objects.Read(ctx, asset.BuildAssetPath(a.Name))
+	if err != nil {
+		return 0, fault.Wrap(err, fctx.With(ctx))
+	}
+	if c, ok := rc.(io.Closer); ok {
+		defer c.Close()
+	}
+
+	var r io.Reader = rc
+	if maxBytes > 0 {
+		r = io.LimitReader(rc, maxBytes+1)
+	}
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return 0, fault.Wrap(err, fctx.With(ctx))
+	}
+	return ocr.PDFPageCount(ctx, data)
+}
+
+func interrupted(ctx context.Context, err error) bool {
+	return errors.Is(err, ai.ErrPreempted) || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) || ctx.Err() != nil
+}
+
+// summariseFull reads the whole document in chunks with the background model,
+// then asks for one overview built from the notes of every chunk.
+func (s *Service) summariseFull(ctx context.Context, a *asset.Asset) error {
 	id := xid.ID(a.ID)
 
-	b, started, done := s.live.Join(id)
-	if !started {
-		return b, nil
-	}
-
-	gctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), liveTimeout)
-	sel := selectText(text, quickBudget)
-	it, err := s.prompter.PromptStream(gctx, quickPrompt(a, sel), ai.WithSystem(quickInstructions), ai.WithFastModel(), ai.WithMaxTokens(quickMaxTokens), ai.WithTemperature(temperature))
-	if err == nil && it == nil {
-		err = fault.Wrap(errNoText, fctx.With(ctx))
-	}
-	if err != nil {
-		cancel()
-		b.Finish("", err)
-		done()
-		return nil, fault.Wrap(err, fctx.With(ctx))
-	}
-
-	go func() {
-		defer cancel()
-		defer done()
-
-		var answer strings.Builder
-		for chunk, err := range it {
-			if err != nil {
-				b.Finish("", err)
-				return
-			}
-			answer.WriteString(chunk)
-			b.Push(chunk)
-		}
-
-		html, err := summary_text.SanitiseHTML(answer.String())
-		if err == nil && html == "" {
-			err = errEmptyLive
-		}
-		if err != nil {
-			s.logger.Warn("live pdf summary failed", slog.String("asset", a.ID.String()), slog.String("error", err.Error()))
-			b.Finish("", err)
-			return
-		}
-
-		if summary_text.Valid(html, sel.text) {
-			if err := s.assetW.SetSummary(gctx, id, html, hashOf(text), ent_asset.AiSummaryQualityQuick); err != nil {
-				s.logger.Error("failed to store pdf summary", slog.String("asset", a.ID.String()), slog.String("error", err.Error()))
-			}
-		}
-		b.Finish(html, nil)
-	}()
-
-	return b, nil
-}
-
-func (s *Service) summariseFull(ctx context.Context, a *asset.Asset) error {
 	text, ok := textOf(a)
 	if !ok || !isPDF(a) {
-		return s.assetW.SetSummaryStatus(ctx, xid.ID(a.ID), ent_asset.AiSummaryStatusSkipped)
+		return s.assetW.SetSummaryStatus(ctx, id, ent_asset.AiSummaryStatusSkipped)
 	}
-	if sum, ok := stored(a, text); ok && sum.Quality == string(ent_asset.AiSummaryQualityFull) {
-		return s.assetW.SetSummaryStatus(ctx, xid.ID(a.ID), ent_asset.AiSummaryStatusDone)
+	if _, ok := stored(a, text); ok {
+		return s.assetW.SetSummaryStatus(ctx, id, ent_asset.AiSummaryStatusDone)
 	}
 
-	sel := selectText(text, fullBudget)
+	name := summary_text.DisplayName(a.Name.String())
+	hash := hashOf(text)
+	f := factsOf(name, text, s.pageCount(ctx, a), s.now())
 
-	// Small models occasionally answer in prose or in English; one more
-	// attempt is cheaper than keeping a poor summary until the text changes.
-	for range fullAttempts {
-		res, err := s.prompter.Prompt(ctx, fullPrompt(a, sel), ai.WithSystem(fullInstructions), ai.WithLowPriority(), ai.WithMaxTokens(fullMaxTokens), ai.WithTemperature(temperature))
+	notes, err := s.readChunks(ctx, id, name, hash, text)
+	if err != nil {
+		return err
+	}
+
+	fl, err := s.overview(ctx, name, text, f, notes)
+	if err != nil {
+		return err
+	}
+
+	s.forget(id)
+
+	if fl == nil {
+		return s.assetW.SetSummaryStatus(ctx, id, ent_asset.AiSummaryStatusFailed)
+	}
+
+	html, err := summary_text.SanitiseHTML(render(*fl))
+	if err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+	return s.assetW.SetSummary(ctx, id, html, hash, Version)
+}
+
+func (s *Service) readChunks(ctx context.Context, id xid.ID, name, hash, text string) ([]*chunkNotes, error) {
+	chunks := sampleChunks(chunkText(text), maxChunks)
+
+	s.mu.Lock()
+	p, ok := s.progress[id]
+	if !ok || p.hash != hash || len(p.notes) != len(chunks) {
+		p = &progress{hash: hash, notes: make([]*chunkNotes, len(chunks))}
+		s.progress[id] = p
+	}
+	s.mu.Unlock()
+
+	for i, chunk := range chunks {
+		if p.notes[i] != nil {
+			continue
+		}
+		n, err := s.readChunk(ctx, name, i, len(chunks), chunk)
 		if err != nil {
-			return err
+			return nil, err
 		}
-		if res == nil {
-			return s.assetW.SetSummaryStatus(ctx, xid.ID(a.ID), ent_asset.AiSummaryStatusSkipped)
-		}
+		p.notes[i] = n
+	}
+	return p.notes, nil
+}
 
-		html, err := summary_text.SanitiseHTML(res.Answer)
-		if err == nil && summary_text.Valid(html, sel.text) {
-			return s.assetW.SetSummary(ctx, xid.ID(a.ID), html, hashOf(text), ent_asset.AiSummaryQualityFull)
+func (s *Service) readChunk(ctx context.Context, name string, i, total int, chunk string) (*chunkNotes, error) {
+	for range mapAttempts {
+		n, err := ai.PromptObject(ctx, s.prompter, "Notizen zu einem Abschnitt", mapPrompt(name, i, total, chunk), chunkNotes{},
+			ai.WithSystem(mapInstructions), ai.WithBackgroundModel(), ai.WithLowPriority(), ai.WithMaxTokens(mapMaxTokens), ai.WithTemperature(temperature))
+		if err == nil {
+			return n, nil
+		}
+		if interrupted(ctx, err) || !errors.Is(err, ai.ErrInvalidAnswer) {
+			return nil, err
 		}
 	}
-	return s.assetW.SetSummaryStatus(ctx, xid.ID(a.ID), ent_asset.AiSummaryStatusFailed)
+	return &chunkNotes{}, nil
+}
+
+// overview returns nil fields when the model gave no usable answer.
+func (s *Service) overview(ctx context.Context, name, text string, f facts, notes []*chunkNotes) (*fields, error) {
+	prompt := reducePrompt(name, text, f, mergeTopics(notes))
+	for range reduceAttempts {
+		o, err := ai.PromptObject(ctx, s.prompter, "Übersicht über ein Dokument", prompt, overview{},
+			ai.WithSystem(reduceInstructions), ai.WithBackgroundModel(), ai.WithLowPriority(), ai.WithMaxTokens(reduceMaxTokens), ai.WithTemperature(temperature))
+		if err != nil {
+			if interrupted(ctx, err) || !errors.Is(err, ai.ErrInvalidAnswer) {
+				return nil, err
+			}
+			continue
+		}
+		if fl, ok := buildFields(f, o, notes, text); ok {
+			return &fl, nil
+		}
+	}
+	return nil, nil
+}
+
+func (s *Service) forget(id xid.ID) {
+	s.mu.Lock()
+	delete(s.progress, id)
+	s.mu.Unlock()
 }

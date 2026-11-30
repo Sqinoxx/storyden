@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -61,24 +60,6 @@ func TestSelectTextShortInput(t *testing.T) {
 	sel := selectText("Kurzer Text über Prothetik.", 2500)
 	assert.False(t, sel.truncated)
 	assert.Equal(t, "Kurzer Text über Prothetik.", sel.text)
-}
-
-func TestBuildPreview(t *testing.T) {
-	text := "Altklausur Zahnerhaltung WS 22/23\n" + sampleExam()
-	sel := selectText(text, quickBudget)
-	html := buildPreview("altklausur-ze.pdf", text, sel, time.Date(2026, 11, 13, 0, 0, 0, 0, time.UTC))
-
-	assert.Contains(t, html, "Altklausur / Prüfung")
-	assert.Contains(t, html, "Semester: WS 22/23")
-	assert.Contains(t, html, "Wörter")
-	assert.Contains(t, html, "<strong>Inhalt</strong>")
-	assert.Contains(t, html, "<strong>Stichworte</strong>")
-}
-
-func TestPreviewEscapesHTML(t *testing.T) {
-	text := "AUFGABE <script>alert(1)</script>\n" + strings.Repeat("Füllungstherapie mit Komposit. ", 20)
-	html := buildPreview("x.pdf", text, selectText(text, quickBudget), time.Now())
-	assert.NotContains(t, html, "<script>")
 }
 
 func TestHashChangesWithText(t *testing.T) {

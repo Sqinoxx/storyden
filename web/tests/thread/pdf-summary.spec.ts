@@ -64,6 +64,7 @@ test.describe("PDF summary", () => {
     await expect(button).toBeVisible({ timeout: 15000 });
 
     const dialog = page.getByRole("dialog");
+    const preview = dialog.getByTestId("pdf-summary-preview");
 
     // Text extraction runs right after the upload, so the first attempt may
     // still report that no text is available.
@@ -71,25 +72,18 @@ test.describe("PDF summary", () => {
       await page.keyboard.press("Escape");
       await expect(dialog).toHaveCount(0);
       await button.click();
-      await expect(dialog.getByTestId("pdf-summary")).toBeVisible({
-        timeout: 5000,
-      });
+      await expect(preview).toBeVisible({ timeout: 5000 });
     }).toPass({ timeout: 30000 });
 
-    await expect(dialog.getByTestId("pdf-summary")).toContainText(
-      "An answer for",
-    );
     await expect(dialog).toContainText("endoklausur.pdf");
-
-    await page.keyboard.press("Escape");
-    await expect(dialog).toHaveCount(0);
-
-    await button.click();
-    await expect(dialog.getByTestId("pdf-summary")).toBeVisible();
+    await expect(preview).toContainText("Seitenanzahl: 1");
+    await expect(preview).toContainText("Dokumentart: Altklausur");
+    await expect(preview).toContainText("Semester: WS 22/23");
     await expect(
       dialog.getByText(
-        "Quick AI summary from the most relevant lines. A more detailed version is prepared later.",
+        "Computed from the text of the file. The detailed AI summary is prepared at night from the whole document – check back tomorrow.",
       ),
     ).toBeVisible();
+    await expect(dialog.getByTestId("pdf-summary")).toHaveCount(0);
   });
 });

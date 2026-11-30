@@ -222,7 +222,6 @@ var (
 	OperationIDThreadSummarise                        = OperationID{`ThreadSummarise`}
 	OperationIDThreadSummaryStream                    = OperationID{`ThreadSummaryStream`}
 	OperationIDThreadAttachmentSummaryGet             = OperationID{`ThreadAttachmentSummaryGet`}
-	OperationIDThreadAttachmentSummaryStream          = OperationID{`ThreadAttachmentSummaryStream`}
 	OperationIDThreadGet                              = OperationID{`ThreadGet`}
 	OperationIDThreadUpdate                           = OperationID{`ThreadUpdate`}
 	OperationIDThreadDelete                           = OperationID{`ThreadDelete`}
@@ -786,8 +785,6 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDThreadSummaryStream, nil
 	case string(`ThreadAttachmentSummaryGet`):
 		return OperationIDThreadAttachmentSummaryGet, nil
-	case string(`ThreadAttachmentSummaryStream`):
-		return OperationIDThreadAttachmentSummaryStream, nil
 	case string(`ThreadGet`):
 		return OperationIDThreadGet, nil
 	case string(`ThreadUpdate`):

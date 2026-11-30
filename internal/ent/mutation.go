@@ -9126,6 +9126,9 @@ type AssetMutation struct {
 	ai_summary_hash    *string
 	ai_summary_quality *asset.AiSummaryQuality
 	ai_summary_status  *asset.AiSummaryStatus
+	ai_summary_version *string
+	page_count         *int
+	addpage_count      *int
 	clearedFields      map[string]struct{}
 	posts              map[xid.ID]struct{}
 	removedposts       map[xid.ID]struct{}
@@ -9925,6 +9928,125 @@ func (m *AssetMutation) ResetAiSummaryStatus() {
 	m.ai_summary_status = nil
 }
 
+// SetAiSummaryVersion sets the "ai_summary_version" field.
+func (m *AssetMutation) SetAiSummaryVersion(s string) {
+	m.ai_summary_version = &s
+}
+
+// AiSummaryVersion returns the value of the "ai_summary_version" field in the mutation.
+func (m *AssetMutation) AiSummaryVersion() (r string, exists bool) {
+	v := m.ai_summary_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAiSummaryVersion returns the old "ai_summary_version" field's value of the Asset entity.
+// If the Asset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetMutation) OldAiSummaryVersion(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAiSummaryVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAiSummaryVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAiSummaryVersion: %w", err)
+	}
+	return oldValue.AiSummaryVersion, nil
+}
+
+// ClearAiSummaryVersion clears the value of the "ai_summary_version" field.
+func (m *AssetMutation) ClearAiSummaryVersion() {
+	m.ai_summary_version = nil
+	m.clearedFields[asset.FieldAiSummaryVersion] = struct{}{}
+}
+
+// AiSummaryVersionCleared returns if the "ai_summary_version" field was cleared in this mutation.
+func (m *AssetMutation) AiSummaryVersionCleared() bool {
+	_, ok := m.clearedFields[asset.FieldAiSummaryVersion]
+	return ok
+}
+
+// ResetAiSummaryVersion resets all changes to the "ai_summary_version" field.
+func (m *AssetMutation) ResetAiSummaryVersion() {
+	m.ai_summary_version = nil
+	delete(m.clearedFields, asset.FieldAiSummaryVersion)
+}
+
+// SetPageCount sets the "page_count" field.
+func (m *AssetMutation) SetPageCount(i int) {
+	m.page_count = &i
+	m.addpage_count = nil
+}
+
+// PageCount returns the value of the "page_count" field in the mutation.
+func (m *AssetMutation) PageCount() (r int, exists bool) {
+	v := m.page_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPageCount returns the old "page_count" field's value of the Asset entity.
+// If the Asset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetMutation) OldPageCount(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPageCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPageCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPageCount: %w", err)
+	}
+	return oldValue.PageCount, nil
+}
+
+// AddPageCount adds i to the "page_count" field.
+func (m *AssetMutation) AddPageCount(i int) {
+	if m.addpage_count != nil {
+		*m.addpage_count += i
+	} else {
+		m.addpage_count = &i
+	}
+}
+
+// AddedPageCount returns the value that was added to the "page_count" field in this mutation.
+func (m *AssetMutation) AddedPageCount() (r int, exists bool) {
+	v := m.addpage_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearPageCount clears the value of the "page_count" field.
+func (m *AssetMutation) ClearPageCount() {
+	m.page_count = nil
+	m.addpage_count = nil
+	m.clearedFields[asset.FieldPageCount] = struct{}{}
+}
+
+// PageCountCleared returns if the "page_count" field was cleared in this mutation.
+func (m *AssetMutation) PageCountCleared() bool {
+	_, ok := m.clearedFields[asset.FieldPageCount]
+	return ok
+}
+
+// ResetPageCount resets all changes to the "page_count" field.
+func (m *AssetMutation) ResetPageCount() {
+	m.page_count = nil
+	m.addpage_count = nil
+	delete(m.clearedFields, asset.FieldPageCount)
+}
+
 // SetAccountID sets the "account_id" field.
 func (m *AssetMutation) SetAccountID(x xid.ID) {
 	m.owner = &x
@@ -10502,7 +10624,7 @@ func (m *AssetMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AssetMutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 19)
 	if m.created_at != nil {
 		fields = append(fields, asset.FieldCreatedAt)
 	}
@@ -10548,6 +10670,12 @@ func (m *AssetMutation) Fields() []string {
 	if m.ai_summary_status != nil {
 		fields = append(fields, asset.FieldAiSummaryStatus)
 	}
+	if m.ai_summary_version != nil {
+		fields = append(fields, asset.FieldAiSummaryVersion)
+	}
+	if m.page_count != nil {
+		fields = append(fields, asset.FieldPageCount)
+	}
 	if m.owner != nil {
 		fields = append(fields, asset.FieldAccountID)
 	}
@@ -10592,6 +10720,10 @@ func (m *AssetMutation) Field(name string) (ent.Value, bool) {
 		return m.AiSummaryQuality()
 	case asset.FieldAiSummaryStatus:
 		return m.AiSummaryStatus()
+	case asset.FieldAiSummaryVersion:
+		return m.AiSummaryVersion()
+	case asset.FieldPageCount:
+		return m.PageCount()
 	case asset.FieldAccountID:
 		return m.AccountID()
 	case asset.FieldParentAssetID:
@@ -10635,6 +10767,10 @@ func (m *AssetMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldAiSummaryQuality(ctx)
 	case asset.FieldAiSummaryStatus:
 		return m.OldAiSummaryStatus(ctx)
+	case asset.FieldAiSummaryVersion:
+		return m.OldAiSummaryVersion(ctx)
+	case asset.FieldPageCount:
+		return m.OldPageCount(ctx)
 	case asset.FieldAccountID:
 		return m.OldAccountID(ctx)
 	case asset.FieldParentAssetID:
@@ -10753,6 +10889,20 @@ func (m *AssetMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAiSummaryStatus(v)
 		return nil
+	case asset.FieldAiSummaryVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAiSummaryVersion(v)
+		return nil
+	case asset.FieldPageCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPageCount(v)
+		return nil
 	case asset.FieldAccountID:
 		v, ok := value.(xid.ID)
 		if !ok {
@@ -10778,6 +10928,9 @@ func (m *AssetMutation) AddedFields() []string {
 	if m.addsize != nil {
 		fields = append(fields, asset.FieldSize)
 	}
+	if m.addpage_count != nil {
+		fields = append(fields, asset.FieldPageCount)
+	}
 	return fields
 }
 
@@ -10788,6 +10941,8 @@ func (m *AssetMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case asset.FieldSize:
 		return m.AddedSize()
+	case asset.FieldPageCount:
+		return m.AddedPageCount()
 	}
 	return nil, false
 }
@@ -10803,6 +10958,13 @@ func (m *AssetMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddSize(v)
+		return nil
+	case asset.FieldPageCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPageCount(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Asset numeric field %s", name)
@@ -10835,6 +10997,12 @@ func (m *AssetMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(asset.FieldAiSummaryQuality) {
 		fields = append(fields, asset.FieldAiSummaryQuality)
+	}
+	if m.FieldCleared(asset.FieldAiSummaryVersion) {
+		fields = append(fields, asset.FieldAiSummaryVersion)
+	}
+	if m.FieldCleared(asset.FieldPageCount) {
+		fields = append(fields, asset.FieldPageCount)
 	}
 	if m.FieldCleared(asset.FieldParentAssetID) {
 		fields = append(fields, asset.FieldParentAssetID)
@@ -10876,6 +11044,12 @@ func (m *AssetMutation) ClearField(name string) error {
 		return nil
 	case asset.FieldAiSummaryQuality:
 		m.ClearAiSummaryQuality()
+		return nil
+	case asset.FieldAiSummaryVersion:
+		m.ClearAiSummaryVersion()
+		return nil
+	case asset.FieldPageCount:
+		m.ClearPageCount()
 		return nil
 	case asset.FieldParentAssetID:
 		m.ClearParentAssetID()
@@ -10932,6 +11106,12 @@ func (m *AssetMutation) ResetField(name string) error {
 		return nil
 	case asset.FieldAiSummaryStatus:
 		m.ResetAiSummaryStatus()
+		return nil
+	case asset.FieldAiSummaryVersion:
+		m.ResetAiSummaryVersion()
+		return nil
+	case asset.FieldPageCount:
+		m.ResetPageCount()
 		return nil
 	case asset.FieldAccountID:
 		m.ResetAccountID()

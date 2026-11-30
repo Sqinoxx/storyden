@@ -10,8 +10,8 @@ The Storyden API does not adhere to semantic versioning but instead applies a ro
 
 /**
  * `ready` when a language model summary is stored, `pending` when
-only the quick overview exists and the stream can be opened,
-`unavailable` when no text could be extracted from the file.
+it is still being prepared in the background and only the preview
+exists, `unavailable` when no text could be extracted from the file.
 
  */
 export type AttachmentSummaryStatus =

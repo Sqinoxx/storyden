@@ -11,6 +11,7 @@ const (
 
 type Options struct {
 	Fast        bool
+	Background  bool
 	MaxTokens   int
 	Priority    Priority
 	System      string
@@ -21,6 +22,11 @@ type Option func(*Options)
 
 func WithFastModel() Option {
 	return func(o *Options) { o.Fast = true }
+}
+
+// WithBackgroundModel uses the larger model meant for work nobody waits for.
+func WithBackgroundModel() Option {
+	return func(o *Options) { o.Background = true }
 }
 
 func WithMaxTokens(n int) Option {

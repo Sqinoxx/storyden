@@ -29,6 +29,7 @@ type Asset struct {
 	OCRProcessedAt opt.Optional[time.Time]
 	Summary        opt.Optional[Summary]
 	SummaryStatus  string
+	PageCount      opt.Optional[int]
 	ContentHash    opt.Optional[string]
 	DuplicateOf    opt.Optional[DuplicateInfo]
 }
@@ -55,6 +56,7 @@ type Summary struct {
 	HTML    string
 	Hash    string
 	Quality string
+	Version string
 }
 
 func Map(a *ent.Asset) *Asset {
@@ -84,6 +86,9 @@ func Map(a *ent.Asset) *Asset {
 		if a.AiSummaryQuality != nil {
 			sum.Quality = a.AiSummaryQuality.String()
 		}
+		if a.AiSummaryVersion != nil {
+			sum.Version = *a.AiSummaryVersion
+		}
 		summary = opt.New(sum)
 	}
 
@@ -104,6 +109,7 @@ func Map(a *ent.Asset) *Asset {
 		OCRProcessedAt: ocrProcessedAt,
 		Summary:        summary,
 		SummaryStatus:  string(a.AiSummaryStatus),
+		PageCount:      opt.NewPtr(a.PageCount),
 		ContentHash:    opt.NewPtr(a.ContentHash),
 	}
 }

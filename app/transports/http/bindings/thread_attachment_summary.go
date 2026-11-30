@@ -57,24 +57,6 @@ func (i *Threads) ThreadAttachmentSummaryGet(ctx context.Context, request openap
 	}, nil
 }
 
-func (i *Threads) ThreadAttachmentSummaryStream(ctx context.Context, request openapi.ThreadAttachmentSummaryStreamRequestObject) (openapi.ThreadAttachmentSummaryStreamResponseObject, error) {
-	if err := i.requirePDFSummary(ctx); err != nil {
-		return nil, err
-	}
-
-	postID, err := i.thread_mark_svc.Lookup(ctx, string(request.ThreadMark))
-	if err != nil {
-		return nil, fault.Wrap(err, fctx.With(ctx))
-	}
-
-	events, err := i.pdfSummary.Stream(ctx, postID, asset.AssetID(openapi.ParseID(request.AssetId)))
-	if err != nil {
-		return nil, fault.Wrap(err, fctx.With(ctx))
-	}
-
-	return summaryStream{ctx: ctx, events: events}, nil
-}
-
 func (i *Threads) ThreadSummaryStream(ctx context.Context, request openapi.ThreadSummaryStreamRequestObject) (openapi.ThreadSummaryStreamResponseObject, error) {
 	enabled, err := i.aiEnabled(ctx, (*settings.Settings).AIThreadSummaryEnabled)
 	if err != nil {
@@ -105,10 +87,6 @@ type summaryStream struct {
 	ctx    context.Context
 	events summary_stream.Stream
 	done   map[string]any
-}
-
-func (s summaryStream) VisitThreadAttachmentSummaryStreamResponse(w http.ResponseWriter) error {
-	return s.write(w)
 }
 
 func (s summaryStream) VisitThreadSummaryStreamResponse(w http.ResponseWriter) error {

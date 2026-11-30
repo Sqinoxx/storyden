@@ -59,6 +59,18 @@ docker compose up -d
 open http://localhost:8000
 ```
 
+### Steuerung per Menü
+
+```bash
+./menu.sh                 # interaktives Menü (Start, Stop, Logs, Rebuild, Backup, ...)
+./menu.sh start           # VM bei Bedarf hochfahren + Forum starten
+./menu.sh stop            # Container stoppen, Daten bleiben
+./menu.sh restart|rebuild|status|logs|open
+./menu.sh off             # alles aus, danach kann die Platte ab
+```
+
+`env.sh` wird automatisch geladen.
+
 Nach Code-Änderungen neu bauen und neu starten (Daten bleiben erhalten):
 
 ```bash

@@ -81,6 +81,7 @@ type AIServiceSettings struct {
 	PDFSummary           opt.Optional[bool]
 	PDFSummaryBackground opt.Optional[bool]
 	PDFSummaryNightOnly  opt.Optional[bool]
+	PDFSummaryLargeModel opt.Optional[bool]
 }
 
 type MarketServiceSettings struct {

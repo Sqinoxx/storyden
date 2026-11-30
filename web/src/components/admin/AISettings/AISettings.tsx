@@ -49,6 +49,7 @@ export function AISettingsForm(props: Props) {
   const {
     configured,
     pdfProgress,
+    largeModel,
     watch,
     control,
     register,
@@ -118,6 +119,22 @@ export function AISettingsForm(props: Props) {
               label={t.aiSettings.pdfSummaryNightOnlyLabel}
               help={t.aiSettings.pdfSummaryNightOnlyHelp}
               disabled={!configured || !watch("pdfSummaryBackground")}
+            />
+            <Toggle
+              control={control}
+              name="pdfSummaryLargeModel"
+              label={t.aiSettings.pdfSummaryLargeModelLabel}
+              help={
+                largeModel
+                  ? t.aiSettings.pdfSummaryLargeModelHelp.replace(
+                      "{model}",
+                      largeModel,
+                    )
+                  : t.aiSettings.pdfSummaryLargeModelMissing
+              }
+              disabled={
+                !configured || !watch("pdfSummaryBackground") || !largeModel
+              }
             />
             {pdfProgress && (
               <styled.p fontSize="sm" color="fg.muted">

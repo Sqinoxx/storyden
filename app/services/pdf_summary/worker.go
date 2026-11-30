@@ -2,7 +2,9 @@ package pdf_summary
 
 import (
 	"context"
+	"errors"
 	"log/slog"
+	"runtime/debug"
 	"time"
 
 	"github.com/rs/xid"
@@ -17,11 +19,14 @@ import (
 )
 
 const (
-	idlePoll   = time.Minute
-	busyPoll   = 15 * time.Second
-	jobTimeout = 90 * time.Minute
-	nightStart = 1
-	nightEnd   = 7
+	idlePoll     = time.Minute
+	busyPoll     = 15 * time.Second
+	retryWait    = 5 * time.Minute
+	maxRetryWait = time.Hour
+	maxAttempts  = 3
+	jobTimeout   = 90 * time.Minute
+	nightStart   = 1
+	nightEnd     = 7
 )
 
 type Worker struct {
@@ -29,10 +34,12 @@ type Worker struct {
 	settings *settings.SettingsRepository
 	queued   bool
 	wake     chan struct{}
+	attempts map[asset.AssetID]int
+	streak   int
 }
 
 func newWorker(ctx context.Context, lc fx.Lifecycle, svc *Service, settingsRepo *settings.SettingsRepository, bus *pubsub.Bus) *Worker {
-	w := &Worker{svc: svc, settings: settingsRepo, wake: make(chan struct{}, 1)}
+	w := &Worker{svc: svc, settings: settingsRepo, wake: make(chan struct{}, 1), attempts: map[asset.AssetID]int{}}
 	if ai.IsDisabled(svc.prompter) {
 		return w
 	}
@@ -83,9 +90,39 @@ func inNight(t time.Time) bool {
 	return h >= nightStart && h < nightEnd
 }
 
+type plan struct {
+	run      bool
+	large    bool
+	deadline time.Time
+	// night means the deadline is the end of the night, not the job timeout.
+	night bool
+}
+
+// planJob decides whether a job may start now, which model it uses and when
+// it must stop. The larger model only runs at night and never past it.
+func planJob(now time.Time, nightOnly, wantLarge, largeUsable bool) plan {
+	night := inNight(now)
+	if nightOnly && !night {
+		return plan{}
+	}
+	p := plan{
+		run:      true,
+		large:    night && wantLarge && largeUsable,
+		deadline: now.Add(jobTimeout),
+	}
+	if night && (nightOnly || p.large) {
+		end := time.Date(now.Year(), now.Month(), now.Day(), nightEnd, 0, 0, 0, now.Location())
+		if end.Before(p.deadline) {
+			p.deadline = end
+			p.night = true
+		}
+	}
+	return p
+}
+
 func (w *Worker) run(ctx context.Context) {
 	for {
-		wait := w.step(ctx)
+		wait := w.safeStep(ctx)
 		select {
 		case <-ctx.Done():
 			return
@@ -93,6 +130,16 @@ func (w *Worker) run(ctx context.Context) {
 		case <-w.wake:
 		}
 	}
+}
+
+func (w *Worker) safeStep(ctx context.Context) (wait time.Duration) {
+	defer func() {
+		if r := recover(); r != nil {
+			w.svc.logger.Error("pdf summary worker panicked", slog.Any("panic", r), slog.String("stack", string(debug.Stack())))
+			wait = idlePoll
+		}
+	}()
+	return w.step(ctx)
 }
 
 func (w *Worker) step(ctx context.Context) time.Duration {
@@ -103,7 +150,8 @@ func (w *Worker) step(ctx context.Context) time.Duration {
 	if !set.AIPDFSummaryBackgroundEnabled() {
 		return idlePoll
 	}
-	if set.AIPDFSummaryNightOnly() && !inNight(w.svc.now()) {
+	p := planJob(w.svc.now(), set.AIPDFSummaryNightOnly(), set.AIPDFSummaryLargeModel(), w.svc.largeUsable())
+	if !p.run {
 		return idlePoll
 	}
 
@@ -130,24 +178,53 @@ func (w *Worker) step(ctx context.Context) time.Duration {
 		return idlePoll
 	}
 
-	jctx, cancel := context.WithTimeout(ctx, jobTimeout)
+	jctx, cancel := context.WithDeadline(ctx, p.deadline)
 	defer cancel()
 
+	j := &job{large: p.large}
 	start := w.svc.now()
-	err = w.svc.summariseFull(jctx, a)
+	err = w.svc.summariseFull(jctx, a, j)
 	switch {
 	case err == nil:
-		w.svc.logger.Info("pdf summary prepared", slog.String("asset", a.ID.String()), slog.Duration("took", w.svc.now().Sub(start)))
+		delete(w.attempts, a.ID)
+		w.streak = 0
+		w.svc.logger.Info("pdf summary prepared", slog.String("asset", a.ID.String()), slog.Bool("large_model", j.large), slog.Duration("took", w.svc.now().Sub(start)))
 		return 0
-	case ctx.Err() == nil && interrupted(jctx, err):
-		w.svc.logger.Info("pdf summary paused", slog.String("asset", a.ID.String()), slog.String("reason", err.Error()))
-		return busyPoll
 	case ctx.Err() != nil:
 		return busyPoll
-	default:
-		w.svc.logger.Warn("pdf summary failed", slog.String("asset", a.ID.String()), slog.String("error", err.Error()))
-		w.svc.forget(xid.ID(a.ID))
-		_ = w.svc.assetW.SetSummaryStatus(ctx, xid.ID(a.ID), ent_asset.AiSummaryStatusFailed)
+	case p.night && errors.Is(jctx.Err(), context.DeadlineExceeded):
+		w.svc.logger.Info("pdf summary paused until the next night", slog.String("asset", a.ID.String()))
+		return idlePoll
+	case interrupted(jctx, err):
+		w.svc.logger.Info("pdf summary paused", slog.String("asset", a.ID.String()), slog.String("reason", err.Error()))
 		return busyPoll
+	default:
+		return w.failed(ctx, a, err)
 	}
+}
+
+// failed keeps the PDF queued for a few attempts, because most errors come
+// from the model server rather than the document, and waits longer after each
+// failure in a row so a broken model server is not hammered.
+func (w *Worker) failed(ctx context.Context, a *asset.Asset, err error) time.Duration {
+	w.attempts[a.ID]++
+	w.streak++
+	wait := min(retryWait<<min(w.streak-1, 8), maxRetryWait)
+
+	if n := w.attempts[a.ID]; n < maxAttempts {
+		w.svc.logger.Warn("pdf summary failed, retrying later",
+			slog.String("asset", a.ID.String()),
+			slog.Int("attempt", n),
+			slog.Duration("wait", wait),
+			slog.String("error", err.Error()))
+		return wait
+	}
+
+	delete(w.attempts, a.ID)
+	w.svc.logger.Warn("pdf summary failed", slog.String("asset", a.ID.String()), slog.String("error", err.Error()))
+	w.svc.forget(xid.ID(a.ID))
+	if err := w.svc.assetW.SetSummaryStatus(ctx, xid.ID(a.ID), ent_asset.AiSummaryStatusFailed); err != nil {
+		w.svc.logger.Error("failed to mark pdf summary as failed", slog.String("asset", a.ID.String()), slog.String("error", err.Error()))
+	}
+	return wait
 }

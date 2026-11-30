@@ -318,6 +318,15 @@ func TestPDFSummaryPreview(t *testing.T) {
 			res := tests.AssertRequest(e.cl.AdminSettingsGetWithResponse(e.root, e.admin))(t, http.StatusOK)
 			require.True(t, *res.JSON200.Services.Ai.PdfSummary)
 			require.False(t, *res.JSON200.Services.Ai.PdfSummaryBackground)
+			require.Nil(t, res.JSON200.Services.Ai.PdfSummaryLargeModel)
+
+			e.enable(t, openapi.AIServiceSettings{
+				PdfSummary:           opt.New(true).Ptr(),
+				PdfSummaryBackground: opt.New(false).Ptr(),
+				PdfSummaryLargeModel: opt.New(true).Ptr(),
+			})
+			res = tests.AssertRequest(e.cl.AdminSettingsGetWithResponse(e.root, e.admin))(t, http.StatusOK)
+			require.True(t, *res.JSON200.Services.Ai.PdfSummaryLargeModel)
 		})
 
 		t.Run("preview_has_computed_facts_without_model", func(t *testing.T) {
@@ -375,7 +384,7 @@ func TestPDFSummaryBackground(t *testing.T) {
 
 		summary := e.ready(t, slug, pdf)
 
-		t.Run("reads_every_chunk_with_the_background_model", func(t *testing.T) {
+		t.Run("reads_every_chunk_with_the_chat_model_unless_the_large_model_is_enabled", func(t *testing.T) {
 			maps, reduces := rec.of(mapSchema), rec.of(reduceSchema)
 			require.GreaterOrEqual(t, len(maps), 2)
 			require.Len(t, reduces, 1)
@@ -383,7 +392,7 @@ func TestPDFSummaryBackground(t *testing.T) {
 			require.Contains(t, maps[len(maps)-1].prompt, "Aufgabe 60")
 
 			for _, c := range rec.all() {
-				require.Equal(t, "night", c.model)
+				require.Equal(t, "chat", c.model)
 				require.NotEmpty(t, c.system)
 			}
 			require.Equal(t, 250, maps[0].maxTokens)
@@ -414,6 +423,7 @@ func TestPDFSummaryBackground(t *testing.T) {
 
 		t.Run("stats_count_current_summaries", func(t *testing.T) {
 			stats := tests.AssertRequest(e.cl.AdminOCRStatsWithResponse(e.root, e.admin))(t, http.StatusOK)
+			require.Equal(t, "night", *stats.JSON200.PdfSummaryLargeModel)
 			require.GreaterOrEqual(t, *stats.JSON200.PdfSummariesDone, 1)
 			require.GreaterOrEqual(t, *stats.JSON200.PdfSummariesTotal, *stats.JSON200.PdfSummariesDone)
 		})
@@ -485,5 +495,44 @@ func TestPDFSummaryBackgroundGivesUp(t *testing.T) {
 			return err == nil && a.SummaryStatus == string(ent_asset.AiSummaryStatusFailed)
 		}, 20*time.Second, 100*time.Millisecond)
 		require.Len(t, rec.of(reduceSchema), 3)
+	})
+}
+
+func TestPDFSummaryBackgroundKeepsQueuedWhenModelServerFails(t *testing.T) {
+	t.Parallel()
+
+	var mu sync.Mutex
+	requests := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		requests++
+		mu.Unlock()
+		http.Error(w, `{"error":{"message":"model not found"}}`, http.StatusNotFound)
+	}))
+	t.Cleanup(srv.Close)
+
+	setup(t, modelConfig(srv), func(e env, bus *pubsub.Bus) {
+		e.enableBackground(t)
+
+		pdf := e.upload(t, "altklausur-endo.pdf", examText, 1)
+		slug := e.thread(t, openapi.VisibilityPublished, pdf)
+
+		id, _ := xid.FromString(pdf)
+		bus.Publish(e.root, &message.EventAssetOCRCompleted{AssetID: id})
+
+		require.Eventually(t, func() bool {
+			mu.Lock()
+			defer mu.Unlock()
+			return requests > 0
+		}, 20*time.Second, 100*time.Millisecond)
+
+		require.Never(t, func() bool {
+			a, err := e.assetsQ.GetByID(e.root, id)
+			return err != nil || a.SummaryStatus != string(ent_asset.AiSummaryStatusQueued)
+		}, 2*time.Second, 100*time.Millisecond)
+
+		res := e.get(t, slug, pdf)
+		require.Equal(t, openapi.AttachmentSummaryStatusPending, res.Status)
+		require.NotEmpty(t, res.Preview)
 	})
 }

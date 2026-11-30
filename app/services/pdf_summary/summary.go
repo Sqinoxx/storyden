@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"time"
@@ -81,8 +82,9 @@ type Service struct {
 	objects  object.Storer
 	now      func() time.Time
 
-	mu       sync.Mutex
-	progress map[xid.ID]*progress
+	mu                sync.Mutex
+	progress          map[xid.ID]*progress
+	largeBlockedUntil time.Time
 }
 
 func Build() fx.Option {
@@ -226,9 +228,15 @@ func interrupted(ctx context.Context, err error) bool {
 	return errors.Is(err, ai.ErrPreempted) || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) || ctx.Err() != nil
 }
 
-// summariseFull reads the whole document in chunks with the background model,
-// then asks for one overview built from the notes of every chunk.
-func (s *Service) summariseFull(ctx context.Context, a *asset.Asset) error {
+// summariseFull reads the whole document in chunks, then asks for one overview built from the notes of every chunk.
+func (s *Service) summariseFull(ctx context.Context, a *asset.Asset, j *job) (err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			s.logger.Error("pdf summary panicked", slog.String("asset", a.ID.String()), slog.Any("panic", r), slog.String("stack", string(debug.Stack())))
+			err = fault.Newf("pdf summary panicked: %v", r)
+		}
+	}()
+
 	id := xid.ID(a.ID)
 
 	text, ok := textOf(a)
@@ -243,12 +251,12 @@ func (s *Service) summariseFull(ctx context.Context, a *asset.Asset) error {
 	hash := hashOf(text)
 	f := factsOf(name, text, s.pageCount(ctx, a), s.now())
 
-	notes, err := s.readChunks(ctx, id, name, hash, text)
+	notes, err := s.readChunks(ctx, j, id, name, hash, text)
 	if err != nil {
 		return err
 	}
 
-	fl, err := s.overview(ctx, name, text, f, notes)
+	fl, err := s.overview(ctx, j, name, text, f, notes)
 	if err != nil {
 		return err
 	}
@@ -266,7 +274,7 @@ func (s *Service) summariseFull(ctx context.Context, a *asset.Asset) error {
 	return s.assetW.SetSummary(ctx, id, html, hash, Version)
 }
 
-func (s *Service) readChunks(ctx context.Context, id xid.ID, name, hash, text string) ([]*chunkNotes, error) {
+func (s *Service) readChunks(ctx context.Context, j *job, id xid.ID, name, hash, text string) ([]*chunkNotes, error) {
 	chunks := sampleChunks(chunkText(text), maxChunks)
 
 	s.mu.Lock()
@@ -281,7 +289,7 @@ func (s *Service) readChunks(ctx context.Context, id xid.ID, name, hash, text st
 		if p.notes[i] != nil {
 			continue
 		}
-		n, err := s.readChunk(ctx, name, i, len(chunks), chunk)
+		n, err := s.readChunk(ctx, j, name, i, len(chunks), chunk)
 		if err != nil {
 			return nil, err
 		}
@@ -290,10 +298,10 @@ func (s *Service) readChunks(ctx context.Context, id xid.ID, name, hash, text st
 	return p.notes, nil
 }
 
-func (s *Service) readChunk(ctx context.Context, name string, i, total int, chunk string) (*chunkNotes, error) {
+func (s *Service) readChunk(ctx context.Context, j *job, name string, i, total int, chunk string) (*chunkNotes, error) {
 	for range mapAttempts {
-		n, err := ai.PromptObject(ctx, s.prompter, "Notizen zu einem Abschnitt", mapPrompt(name, i, total, chunk), chunkNotes{},
-			ai.WithSystem(mapInstructions), ai.WithBackgroundModel(), ai.WithLowPriority(), ai.WithMaxTokens(mapMaxTokens), ai.WithTemperature(temperature))
+		n, err := ask(ctx, s, j, "Notizen zu einem Abschnitt", mapPrompt(name, i, total, chunk), chunkNotes{},
+			ai.WithSystem(mapInstructions), ai.WithLowPriority(), ai.WithMaxTokens(mapMaxTokens), ai.WithTemperature(temperature))
 		if err == nil {
 			return n, nil
 		}
@@ -305,11 +313,11 @@ func (s *Service) readChunk(ctx context.Context, name string, i, total int, chun
 }
 
 // overview returns nil fields when the model gave no usable answer.
-func (s *Service) overview(ctx context.Context, name, text string, f facts, notes []*chunkNotes) (*fields, error) {
+func (s *Service) overview(ctx context.Context, j *job, name, text string, f facts, notes []*chunkNotes) (*fields, error) {
 	prompt := reducePrompt(name, text, f, mergeTopics(notes))
 	for range reduceAttempts {
-		o, err := ai.PromptObject(ctx, s.prompter, "Übersicht über ein Dokument", prompt, overview{},
-			ai.WithSystem(reduceInstructions), ai.WithBackgroundModel(), ai.WithLowPriority(), ai.WithMaxTokens(reduceMaxTokens), ai.WithTemperature(temperature))
+		o, err := ask(ctx, s, j, "Übersicht über ein Dokument", prompt, overview{},
+			ai.WithSystem(reduceInstructions), ai.WithLowPriority(), ai.WithMaxTokens(reduceMaxTokens), ai.WithTemperature(temperature))
 		if err != nil {
 			if interrupted(ctx, err) || !errors.Is(err, ai.ErrInvalidAnswer) {
 				return nil, err

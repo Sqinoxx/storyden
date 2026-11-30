@@ -381,6 +381,11 @@ paths:
                   pdf_summaries_done:
                     type: integer
                     description: PDFs that already have a stored summary.
+                  pdf_summary_large_model:
+                    type: string
+                    description: |
+                      The larger model configured for night-time PDF summaries.
+                      Empty when no separate model is configured.
 
   /admin/ocr/assets:
     get:
@@ -9866,6 +9871,12 @@ components:
         pdf_summary_night_only:
           type: boolean
           description: Background PDF summaries only run between 01:00 and 07:00.
+        pdf_summary_large_model:
+          type: boolean
+          description: |
+            Background PDF summaries use the larger model between 01:00 and
+            07:00. Outside the night and after a failure of the larger model
+            the regular chat model is used. Off by default.
 
     MarketServiceSettings:
       type: object

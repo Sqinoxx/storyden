@@ -25,6 +25,7 @@ export const FormSchema = z.object({
   pdfSummary: z.boolean(),
   pdfSummaryBackground: z.boolean(),
   pdfSummaryNightOnly: z.boolean(),
+  pdfSummaryLargeModel: z.boolean(),
   tagMeanings: z.string().max(10000),
 });
 export type Form = z.infer<typeof FormSchema>;
@@ -48,6 +49,7 @@ export function useAISettings({ settings }: Props) {
       pdfSummary: ai?.pdf_summary ?? false,
       pdfSummaryBackground: ai?.pdf_summary_background ?? true,
       pdfSummaryNightOnly: ai?.pdf_summary_night_only ?? true,
+      pdfSummaryLargeModel: ai?.pdf_summary_large_model ?? false,
       tagMeanings: settings.metadata.ai.tagMeanings,
     },
   });
@@ -71,6 +73,7 @@ export function useAISettings({ settings }: Props) {
               pdf_summary: data.pdfSummary,
               pdf_summary_background: data.pdfSummaryBackground,
               pdf_summary_night_only: data.pdfSummaryNightOnly,
+              pdf_summary_large_model: data.pdfSummaryLargeModel,
             },
           },
         });
@@ -117,9 +120,12 @@ export function useAISettings({ settings }: Props) {
           .replace("{total}", String(stats.pdf_summaries_total))
       : null;
 
+  const largeModel = stats?.pdf_summary_large_model ?? "";
+
   return {
     configured,
     pdfProgress,
+    largeModel,
     watch: form.watch,
     control: form.control,
     register: form.register,

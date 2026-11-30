@@ -15,6 +15,10 @@ export type AdminOCRStats200 = {
   pdf_summaries_done?: number;
   /** PDFs with extracted text that can be summarised. */
   pdf_summaries_total?: number;
+  /** The larger model configured for night-time PDF summaries.
+Empty when no separate model is configured.
+ */
+  pdf_summary_large_model?: string;
   pending: number;
   processing: number;
   skipped: number;

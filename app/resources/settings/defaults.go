@@ -137,6 +137,10 @@ func (s *Settings) AIPDFSummaryNightOnly() bool {
 	return s.aiSettings().PDFSummaryNightOnly.Or(true)
 }
 
+func (s *Settings) AIPDFSummaryLargeModel() bool {
+	return s.aiSettings().PDFSummaryLargeModel.Or(false)
+}
+
 var DefaultMarketCategories = []MarketCategory{
 	{ID: "books", Name: "Bücher & Skripten"},
 	{ID: "instruments", Name: "Instrumente & Ausrüstung"},

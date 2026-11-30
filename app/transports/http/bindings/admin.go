@@ -86,6 +86,7 @@ type Admin struct {
 	tagBackfill       *tag_backfill.Backfill
 	semesterBackfill  *semester_backfill.Backfill
 	serverMetrics     *server_metrics.Service
+	pdfSummary        *pdf_summary.Service
 }
 
 func NewAdmin(
@@ -113,6 +114,7 @@ func NewAdmin(
 	tagBackfill *tag_backfill.Backfill,
 	semesterBackfill *semester_backfill.Backfill,
 	serverMetrics *server_metrics.Service,
+	pdfSummary *pdf_summary.Service,
 ) Admin {
 	a := Admin{
 		accountQuery:      accountQuery,
@@ -138,6 +140,7 @@ func NewAdmin(
 		tagBackfill:       tagBackfill,
 		semesterBackfill:  semesterBackfill,
 		serverMetrics:     serverMetrics,
+		pdfSummary:        pdfSummary,
 	}
 
 	router.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
@@ -174,15 +177,17 @@ func (a *Admin) AdminOCRStats(ctx context.Context, request openapi.AdminOCRStats
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
+	largeModel := a.pdfSummary.LargeModel()
 	return openapi.AdminOCRStats200JSONResponse{
-		PdfSummariesTotal: &summaries.Total,
-		PdfSummariesDone:  &summaries.Done,
-		Total:             stats.Total,
-		Pending:           stats.Pending,
-		Processing:        stats.Processing,
-		Completed:         stats.Completed,
-		Failed:            stats.Failed,
-		Skipped:           stats.Skipped,
+		PdfSummariesTotal:    &summaries.Total,
+		PdfSummariesDone:     &summaries.Done,
+		PdfSummaryLargeModel: &largeModel,
+		Total:                stats.Total,
+		Pending:              stats.Pending,
+		Processing:           stats.Processing,
+		Completed:            stats.Completed,
+		Failed:               stats.Failed,
+		Skipped:              stats.Skipped,
 	}, nil
 }
 
@@ -678,6 +683,7 @@ func (a *Admin) AdminSettingsUpdate(ctx context.Context, request openapi.AdminSe
 				PDFSummary:           opt.NewPtr(b.PdfSummary),
 				PDFSummaryBackground: opt.NewPtr(b.PdfSummaryBackground),
 				PDFSummaryNightOnly:  opt.NewPtr(b.PdfSummaryNightOnly),
+				PDFSummaryLargeModel: opt.NewPtr(b.PdfSummaryLargeModel),
 			})
 		}
 
@@ -1430,6 +1436,7 @@ func serialiseAISettings(in settings.AIServiceSettings) openapi.AIServiceSetting
 		PdfSummary:           in.PDFSummary.Ptr(),
 		PdfSummaryBackground: in.PDFSummaryBackground.Ptr(),
 		PdfSummaryNightOnly:  in.PDFSummaryNightOnly.Ptr(),
+		PdfSummaryLargeModel: in.PDFSummaryLargeModel.Ptr(),
 	}
 }
 

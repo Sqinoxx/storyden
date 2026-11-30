@@ -530,6 +530,14 @@ Limit bleibt; sonst in `.env` `OLLAMA_MAX_LOADED_MODELS=2` und
        `OLLAMA_MEM_LIMIT` auf ca. `6500m` erhoehen. Das 7b-Modell braucht
        ca. 5 GB RAM. Bei 8 GB Gesamt-RAM vorher mit `free -h` pruefen, ob
        genug frei ist, sonst leer lassen (dann wird `qwen2.5:3b` genutzt).
+       Danach im KI-Reiter "Groesseres KI-Modell nutzen (nur nachts)"
+       einschalten (standardmaessig aus). Es laeuft nur 01-07 Uhr, ein
+       angefangenes PDF wird um 07 Uhr pausiert und in der naechsten Nacht
+       fortgesetzt. Meldet das Modell einen Fehler (z. B. zu wenig RAM), wird
+       fuer eine Stunde automatisch `qwen2.5:3b` genutzt.
+     - Faellt der KI-Server aus, bleibt das PDF in der Warteschlange und wird
+       spaeter erneut versucht (5 min, dann immer laenger bis 1 h). Erst nach
+       3 Fehlversuchen wird es als fehlgeschlagen markiert.
      - Nach einem Update werden alle PDFs einmal neu zusammengefasst, wenn
        sich das Format geaendert hat.
      - Fortschritt steht im KI-Reiter ("X von Y PDFs vorbereitet").

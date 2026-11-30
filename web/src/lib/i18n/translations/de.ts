@@ -863,8 +863,6 @@ export const de: Translations = {
       access: "Zugänge",
       access_manage: "Zugangsverwaltung",
       discussion: "Diskussionen",
-      events: "Veranstaltungen",
-      library: "Bibliothek",
       suggestions: "Vorschläge",
       moderation: "Moderation",
       admin: "Administration",

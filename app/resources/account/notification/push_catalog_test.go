@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"slices"
 	"strconv"
 	"testing"
 
@@ -46,6 +47,10 @@ func TestPushCatalogCoversEveryEvent(t *testing.T) {
 		e, err := NewEvent(raw)
 		require.NoError(t, err)
 		_, ok := LookupPushCatalog(e)
+		if slices.Contains(PushExcluded, e) {
+			assert.False(t, ok, "excluded event %q listed in push catalog", raw)
+			continue
+		}
 		assert.True(t, ok, "event %q missing from push catalog", raw)
 	}
 
@@ -54,7 +59,7 @@ func TestPushCatalogCoversEveryEvent(t *testing.T) {
 		assert.False(t, seen[c.Event], "event %q listed twice", c.Event)
 		seen[c.Event] = true
 	}
-	assert.Len(t, PushCatalog, len(events))
+	assert.Len(t, PushCatalog, len(events)-len(PushExcluded))
 }
 
 func TestPushPreferencesEnabled(t *testing.T) {

@@ -12945,8 +12945,6 @@ components:
         - access
         - access_manage
         - discussion
-        - events
-        - library
         - suggestions
         - moderation
         - admin

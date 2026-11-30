@@ -17,8 +17,6 @@ export const NotificationPreferenceGroupID = {
   access: "access",
   access_manage: "access_manage",
   discussion: "discussion",
-  events: "events",
-  library: "library",
   suggestions: "suggestions",
   moderation: "moderation",
   admin: "admin",

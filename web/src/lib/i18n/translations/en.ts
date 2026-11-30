@@ -860,8 +860,6 @@ export const en = {
       access: "Access",
       access_manage: "Access management",
       discussion: "Discussions",
-      events: "Events",
-      library: "Library",
       suggestions: "Suggestions",
       moderation: "Moderation",
       admin: "Administration",

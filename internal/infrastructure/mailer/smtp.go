@@ -1,11 +1,16 @@
 package mailer
 
 import (
+	"bytes"
 	"context"
+	"crypto/rand"
 	"crypto/tls"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"log/slog"
+	"mime"
+	"mime/quotedprintable"
 	"net"
 	"net/mail"
 	"net/smtp"
@@ -115,7 +120,7 @@ func (s *SMTP) Send(
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 
-	messageBytes := buildMessage(from, to, subject, msg.Content)
+	messageBytes := buildMessage(from, to, subject, msg.Content, s.fromAddress, time.Now())
 
 	addr := smtpServerAddress(s.host, s.port)
 
@@ -134,46 +139,74 @@ func (s *SMTP) Send(
 	return nil
 }
 
-func buildMessage(from string, to string, subject string, content Content) []byte {
-	headers := []string{
-		fmt.Sprintf("From: %s", from),
-		fmt.Sprintf("To: %s", to),
-		fmt.Sprintf("Subject: %s", subject),
-		"MIME-Version: 1.0",
+func buildMessage(from string, to string, subject string, content Content, fromAddress string, now time.Time) []byte {
+	var b strings.Builder
+
+	writeHeader := func(k, v string) {
+		b.WriteString(k)
+		b.WriteString(": ")
+		b.WriteString(v)
+		b.WriteString("\r\n")
+	}
+
+	writeHeader("From", from)
+	writeHeader("To", to)
+	writeHeader("Subject", mime.QEncoding.Encode("utf-8", subject))
+	writeHeader("Date", now.Format(time.RFC1123Z))
+	writeHeader("Message-ID", newMessageID(fromAddress))
+	writeHeader("MIME-Version", "1.0")
+
+	writePart := func(contentType, body string) {
+		writeHeader("Content-Type", contentType)
+		writeHeader("Content-Transfer-Encoding", "quoted-printable")
+		b.WriteString("\r\n")
+		b.WriteString(encodeQuotedPrintable(body))
+		b.WriteString("\r\n")
 	}
 
 	if content.HTML != "" && content.Plain != "" {
-		boundary := fmt.Sprintf("%s-%d", defaultSMTPBoundary, time.Now().UnixNano())
-		lines := append(headers,
-			fmt.Sprintf("Content-Type: multipart/alternative; boundary=%q", boundary),
-			"",
-			fmt.Sprintf("--%s", boundary),
-			fmt.Sprintf("Content-Type: %s", defaultSMTPPlainType),
-			"",
-			content.Plain,
-			fmt.Sprintf("--%s", boundary),
-			fmt.Sprintf("Content-Type: %s", defaultSMTPHTMLType),
-			"",
-			content.HTML,
-			fmt.Sprintf("--%s--", boundary),
-			"",
-		)
-		return []byte(strings.Join(lines, "\r\n"))
+		boundary := fmt.Sprintf("%s-%d", defaultSMTPBoundary, now.UnixNano())
+		writeHeader("Content-Type", fmt.Sprintf("multipart/alternative; boundary=%q", boundary))
+		b.WriteString("\r\n")
+		b.WriteString("--" + boundary + "\r\n")
+		writePart(defaultSMTPPlainType, content.Plain)
+		b.WriteString("--" + boundary + "\r\n")
+		writePart(defaultSMTPHTMLType, content.HTML)
+		b.WriteString("--" + boundary + "--\r\n")
+		return []byte(b.String())
 	}
 
-	body := content.Plain
-	contentType := defaultSMTPPlainType
 	if content.HTML != "" {
-		body = content.HTML
-		contentType = defaultSMTPHTMLType
+		writePart(defaultSMTPHTMLType, content.HTML)
+	} else {
+		writePart(defaultSMTPPlainType, content.Plain)
 	}
 
-	lines := append(headers,
-		fmt.Sprintf("Content-Type: %s", contentType),
-		"",
-		body,
-	)
-	return []byte(strings.Join(lines, "\r\n"))
+	return []byte(b.String())
+}
+
+func encodeQuotedPrintable(body string) string {
+	body = strings.ReplaceAll(body, "\r\n", "\n")
+	body = strings.ReplaceAll(body, "\r", "\n")
+
+	var buf bytes.Buffer
+	w := quotedprintable.NewWriter(&buf)
+	_, _ = w.Write([]byte(body))
+	_ = w.Close()
+
+	return buf.String()
+}
+
+func newMessageID(fromAddress string) string {
+	domain := "localhost"
+	if at := strings.LastIndex(fromAddress, "@"); at >= 0 && at < len(fromAddress)-1 {
+		domain = fromAddress[at+1:]
+	}
+
+	random := make([]byte, 16)
+	_, _ = rand.Read(random)
+
+	return fmt.Sprintf("<%d.%s@%s>", time.Now().UnixNano(), hex.EncodeToString(random), domain)
 }
 
 func (s *SMTP) sendWithTLS(ctx context.Context, addr string, messageBytes []byte, toAddr string) error {

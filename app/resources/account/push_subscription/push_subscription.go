@@ -92,6 +92,14 @@ func (r *Repository) DeleteByID(ctx context.Context, id xid.ID) error {
 	return nil
 }
 
+func (r *Repository) DeleteAll(ctx context.Context) (int, error) {
+	n, err := r.db.PushSubscription.Delete().Exec(ctx)
+	if err != nil {
+		return 0, fault.Wrap(err, fctx.With(ctx))
+	}
+	return n, nil
+}
+
 func (r *Repository) ListByAccount(ctx context.Context, accountID account.AccountID) ([]*Subscription, error) {
 	rows, err := r.db.PushSubscription.Query().
 		Where(ent_push.AccountID(xid.ID(accountID))).

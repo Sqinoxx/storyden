@@ -2,6 +2,10 @@ package push
 
 import (
 	"context"
+	"errors"
+	"log/slog"
+	"net/url"
+	"strings"
 	"sync"
 
 	webpush "github.com/SherClockHolmes/webpush-go"
@@ -18,15 +22,17 @@ type VAPID struct {
 }
 
 type Keys struct {
-	cfg   config.Config
-	store *push_subscription.KeyStore
+	logger *slog.Logger
+	cfg    config.Config
+	store  *push_subscription.KeyStore
+	subs   *push_subscription.Repository
 
 	mu     sync.Mutex
 	cached *VAPID
 }
 
-func NewKeys(cfg config.Config, store *push_subscription.KeyStore) *Keys {
-	return &Keys{cfg: cfg, store: store}
+func NewKeys(logger *slog.Logger, cfg config.Config, store *push_subscription.KeyStore, subs *push_subscription.Repository) *Keys {
+	return &Keys{logger: logger, cfg: cfg, store: store, subs: subs}
 }
 
 func (k *Keys) Enabled() bool {
@@ -34,10 +40,31 @@ func (k *Keys) Enabled() bool {
 }
 
 func (k *Keys) Subject() string {
-	if k.cfg.PushVAPIDSubject != "" {
-		return k.cfg.PushVAPIDSubject
+	return normaliseSubject(k.cfg.PushVAPIDSubject, k.cfg.PublicWebAddress)
+}
+
+// webpush-go prefixes everything that is not an https: URL with "mailto:".
+func normaliseSubject(configured string, public url.URL) string {
+	s := strings.TrimSpace(configured)
+	if s != "" {
+		lower := strings.ToLower(s)
+		if strings.HasPrefix(lower, "mailto:") {
+			return strings.TrimSpace(s[len("mailto:"):])
+		}
+		if strings.HasPrefix(lower, "https:") || strings.Contains(s, "@") {
+			return s
+		}
 	}
-	return k.cfg.PublicWebAddress.String()
+
+	if public.Scheme == "https" && public.Host != "" {
+		return "https://" + public.Host
+	}
+
+	host := public.Hostname()
+	if host == "" || !strings.Contains(host, ".") {
+		host = "example.com"
+	}
+	return "noreply@" + host
 }
 
 func (k *Keys) Get(ctx context.Context) (VAPID, error) {
@@ -54,6 +81,9 @@ func (k *Keys) Get(ctx context.Context) (VAPID, error) {
 	}
 
 	stored, ok, err := k.store.Load(ctx)
+	if errors.Is(err, push_subscription.ErrUndecryptable) {
+		return k.regenerate(ctx)
+	}
 	if err != nil {
 		return VAPID{}, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -78,5 +108,27 @@ func (k *Keys) Get(ctx context.Context) (VAPID, error) {
 	}
 
 	k.cached = &VAPID{PublicKey: stored.PublicKey, PrivateKey: stored.PrivateKey}
+	return *k.cached, nil
+}
+
+func (k *Keys) regenerate(ctx context.Context) (VAPID, error) {
+	priv, pub, err := webpush.GenerateVAPIDKeys()
+	if err != nil {
+		return VAPID{}, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if err := k.store.Replace(ctx, push_subscription.VAPIDKeys{PublicKey: pub, PrivateKey: priv}); err != nil {
+		return VAPID{}, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	removed, err := k.subs.DeleteAll(ctx)
+	if err != nil {
+		return VAPID{}, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	k.logger.Warn("stored VAPID key could not be decrypted (JWT_SECRET changed?), generated a new key pair and removed subscriptions bound to the old one",
+		slog.Int("removed_subscriptions", removed))
+
+	k.cached = &VAPID{PublicKey: pub, PrivateKey: priv}
 	return *k.cached, nil
 }

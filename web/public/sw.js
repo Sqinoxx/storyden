@@ -23,7 +23,7 @@ self.addEventListener("push", (event) => {
       tag: data.tag,
       renotify: Boolean(data.tag),
       icon: "/icon-192x192.png",
-      badge: "/icon-192x192.png",
+      badge: "/badge-96x96.png",
       data: { url },
     }),
   );
@@ -52,5 +52,43 @@ self.addEventListener("notificationclick", (event) => {
         }
         return self.clients.openWindow(target);
       }),
+  );
+});
+
+function apiAddress() {
+  const configured = new URL(self.location.href).searchParams.get("api");
+  return (configured || self.location.origin).replace(/\/+$/, "");
+}
+
+self.addEventListener("pushsubscriptionchange", (event) => {
+  const options =
+    (event.oldSubscription && event.oldSubscription.options) || null;
+
+  event.waitUntil(
+    Promise.resolve(event.newSubscription)
+      .then((sub) => {
+        if (sub) return sub;
+        if (!options || !options.applicationServerKey) return null;
+        return self.registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: options.applicationServerKey,
+        });
+      })
+      .then((sub) => {
+        if (!sub) return;
+        const json = sub.toJSON();
+        if (!json.endpoint || !json.keys) return;
+        return fetch(`${apiAddress()}/api/notifications/push/subscriptions`, {
+          method: "PUT",
+          mode: "cors",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            endpoint: json.endpoint,
+            keys: { p256dh: json.keys.p256dh, auth: json.keys.auth },
+          }),
+        });
+      })
+      .catch(() => undefined),
   );
 });

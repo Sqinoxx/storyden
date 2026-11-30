@@ -3,6 +3,7 @@ import {
   notificationPushSubscribe,
   notificationPushUnsubscribe,
 } from "@/api/openapi-client/notifications";
+import { getAPIAddress } from "@/config";
 
 export type PushSupport = "supported" | "needs_install" | "unsupported";
 
@@ -66,7 +67,8 @@ export function getPermission(): NotificationPermission | "unsupported" {
 
 export async function registerServiceWorker() {
   if (getPushSupport() !== "supported") return undefined;
-  return navigator.serviceWorker.register(SERVICE_WORKER_URL, { scope: "/" });
+  const script = `${SERVICE_WORKER_URL}?api=${encodeURIComponent(getAPIAddress())}`;
+  return navigator.serviceWorker.register(script, { scope: "/" });
 }
 
 async function readyRegistration() {
@@ -111,6 +113,25 @@ async function sendToServer(sub: PushSubscription) {
   });
 }
 
+async function ensureSubscription(
+  reg: ServiceWorkerRegistration,
+  key: Uint8Array,
+) {
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && !sameKey(sub, key)) {
+    await sub.unsubscribe();
+    sub = null;
+  }
+
+  return (
+    sub ??
+    reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: key as BufferSource,
+    })
+  );
+}
+
 export type EnableResult = "enabled" | "denied" | "unsupported" | "disabled";
 
 export async function enablePush(accountID: string): Promise<EnableResult> {
@@ -127,20 +148,10 @@ export async function enablePush(accountID: string): Promise<EnableResult> {
   if (permission !== "granted") return "denied";
 
   const reg = await readyRegistration();
-  const key = urlBase64ToUint8Array(config.vapid_public_key);
-
-  let sub = await reg.pushManager.getSubscription();
-  if (sub && !sameKey(sub, key)) {
-    await sub.unsubscribe();
-    sub = null;
-  }
-
-  if (!sub) {
-    sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: key,
-    });
-  }
+  const sub = await ensureSubscription(
+    reg,
+    urlBase64ToUint8Array(config.vapid_public_key),
+  );
 
   await sendToServer(sub);
   writeOwner(accountID);
@@ -170,15 +181,26 @@ export async function disablePushBeforeLogout(timeoutMs = 2000) {
 
 export async function resyncPush(accountID: string) {
   if (getPermission() !== "granted") return;
-  const sub = await getCurrentSubscription();
-  if (!sub) return;
 
+  const current = await getCurrentSubscription();
   const owner = readOwner();
+
   if (owner && owner !== accountID) {
     writeOwner(null);
-    await sub.unsubscribe();
+    await current?.unsubscribe();
     return;
   }
+
+  if (!current && owner !== accountID) return;
+
+  const config = await notificationPushConfigGet();
+  if (!config.enabled || !config.vapid_public_key) return;
+
+  const reg = await readyRegistration();
+  const sub = await ensureSubscription(
+    reg,
+    urlBase64ToUint8Array(config.vapid_public_key),
+  );
 
   await sendToServer(sub);
   writeOwner(accountID);

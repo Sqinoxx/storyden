@@ -16,6 +16,8 @@ import (
 
 const vapidSettingKey = "push_vapid_keys"
 
+var ErrUndecryptable = errors.New("stored vapid private key cannot be decrypted with the current JWT_SECRET")
+
 type VAPIDKeys struct {
 	PublicKey  string
 	PrivateKey string
@@ -54,7 +56,7 @@ func (k *KeyStore) Load(ctx context.Context) (*VAPIDKeys, bool, error) {
 	if s.Encrypted {
 		priv, err = secretbox.Decrypt(k.secret, s.PrivateKey)
 		if err != nil {
-			return nil, false, fault.Wrap(err, fctx.With(ctx))
+			return nil, false, fault.Wrap(errors.Join(ErrUndecryptable, err), fctx.With(ctx))
 		}
 	}
 
@@ -62,24 +64,14 @@ func (k *KeyStore) Load(ctx context.Context) (*VAPIDKeys, bool, error) {
 }
 
 func (k *KeyStore) Store(ctx context.Context, keys VAPIDKeys) error {
-	s := storedVAPID{PublicKey: keys.PublicKey, PrivateKey: keys.PrivateKey}
-	if len(k.secret) > 0 {
-		enc, err := secretbox.Encrypt(k.secret, keys.PrivateKey)
-		if err != nil {
-			return fault.Wrap(err, fctx.With(ctx))
-		}
-		s.PrivateKey = enc
-		s.Encrypted = true
-	}
-
-	b, err := json.Marshal(s)
+	b, err := k.encode(keys)
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 
 	err = k.db.Setting.Create().
 		SetID(vapidSettingKey).
-		SetValue(string(b)).
+		SetValue(b).
 		OnConflictColumns("id").
 		DoNothing().
 		Exec(ctx)
@@ -88,4 +80,42 @@ func (k *KeyStore) Store(ctx context.Context, keys VAPIDKeys) error {
 	}
 
 	return nil
+}
+
+func (k *KeyStore) Replace(ctx context.Context, keys VAPIDKeys) error {
+	b, err := k.encode(keys)
+	if err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	err = k.db.Setting.Create().
+		SetID(vapidSettingKey).
+		SetValue(b).
+		OnConflictColumns("id").
+		UpdateNewValues().
+		Exec(ctx)
+	if err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return nil
+}
+
+func (k *KeyStore) encode(keys VAPIDKeys) (string, error) {
+	s := storedVAPID{PublicKey: keys.PublicKey, PrivateKey: keys.PrivateKey}
+	if len(k.secret) > 0 {
+		enc, err := secretbox.Encrypt(k.secret, keys.PrivateKey)
+		if err != nil {
+			return "", err
+		}
+		s.PrivateKey = enc
+		s.Encrypted = true
+	}
+
+	b, err := json.Marshal(s)
+	if err != nil {
+		return "", err
+	}
+
+	return string(b), nil
 }

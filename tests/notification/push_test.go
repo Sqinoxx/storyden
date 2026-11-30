@@ -20,6 +20,7 @@ import (
 	"github.com/Southclaws/storyden/app/services/notification/push"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
 	"github.com/Southclaws/storyden/internal/config"
+	"github.com/Southclaws/storyden/internal/ent"
 	"github.com/Southclaws/storyden/internal/integration"
 	"github.com/Southclaws/storyden/internal/integration/e2e"
 	"github.com/Southclaws/storyden/tests"
@@ -29,16 +30,27 @@ type fakeTransport struct {
 	mu         sync.Mutex
 	deliveries []push.Delivery
 	status     map[string]int
+	queued     map[string][]int
 }
 
-func (f *fakeTransport) Send(ctx context.Context, d push.Delivery) (int, error) {
+func (f *fakeTransport) Send(ctx context.Context, d push.Delivery) (push.Response, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.deliveries = append(f.deliveries, d)
-	if s, ok := f.status[d.Target.Endpoint]; ok {
-		return s, nil
+	if q := f.queued[d.Target.Endpoint]; len(q) > 0 {
+		f.queued[d.Target.Endpoint] = q[1:]
+		return push.Response{Status: q[0]}, nil
 	}
-	return http.StatusCreated, nil
+	if s, ok := f.status[d.Target.Endpoint]; ok {
+		return push.Response{Status: s}, nil
+	}
+	return push.Response{Status: http.StatusCreated}, nil
+}
+
+func (f *fakeTransport) queue(endpoint string, statuses ...int) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.queued[endpoint] = append(f.queued[endpoint], statuses...)
 }
 
 func (f *fakeTransport) to(endpoint string) []push.Delivery {
@@ -90,7 +102,7 @@ const settle = 500 * time.Millisecond
 func TestPushNotifications(t *testing.T) {
 	t.Parallel()
 
-	fake := &fakeTransport{status: map[string]int{}}
+	fake := &fakeTransport{status: map[string]int{}, queued: map[string][]int{}}
 
 	integration.Test(t, &config.Config{PushNotificationsEnabled: true}, e2e.Setup(),
 		fx.Decorate(func(push.Transport) push.Transport { return fake }),
@@ -236,6 +248,21 @@ func TestPushNotifications(t *testing.T) {
 					r.Regexp(`^[A-Za-z0-9_-]+$`, d.Topic)
 				})
 
+				t.Run("transient_failure_is_retried_once", func(t *testing.T) {
+					r := require.New(t)
+
+					fake.queue(sellerDevice, http.StatusServiceUnavailable)
+					tests.AssertRequest(cl.ListingOfferSubmitWithResponse(root, listing.Slug, openapi.ListingOfferProps{Amount: 41500}, buyerSession))(t, http.StatusOK)
+
+					r.Eventually(func() bool { return len(fake.to(sellerDevice)) == 3 }, 5*time.Second, 50*time.Millisecond)
+					time.Sleep(settle)
+					r.Len(fake.to(sellerDevice), 3)
+
+					list, err := subs.ListByAccount(root, seller.ID)
+					r.NoError(err)
+					r.Len(list, 1)
+				})
+
 				t.Run("disabled_event_skips_push_but_keeps_in_app", func(t *testing.T) {
 					r := require.New(t)
 
@@ -252,7 +279,7 @@ func TestPushNotifications(t *testing.T) {
 					}, 5*time.Second, 50*time.Millisecond)
 
 					time.Sleep(settle)
-					r.Len(fake.to(sellerDevice), 1)
+					r.Len(fake.to(sellerDevice), 3)
 				})
 
 				pass := tests.AssertRequest(cl.AccessPassCreateWithResponse(root, openapi.AccessPassInitialProps{
@@ -369,9 +396,49 @@ func TestPushNotifications(t *testing.T) {
 						list, err := subs.ListByAccount(root, seller.ID)
 						return err == nil && len(list) == 0
 					}, 5*time.Second, 50*time.Millisecond)
-					a.Len(fake.to(sellerDevice), 2)
-					a.False(strings.Contains(string(fake.to(sellerDevice)[1].Payload), "43000"))
+					a.Len(fake.to(sellerDevice), 4)
+					a.False(strings.Contains(string(fake.to(sellerDevice)[3].Payload), "43000"))
 				})
+			}))
+		}))
+}
+
+func TestPushKeysRecoverFromForeignSecret(t *testing.T) {
+	t.Parallel()
+
+	integration.Test(t, &config.Config{PushNotificationsEnabled: true}, e2e.Setup(),
+		fx.Invoke(func(
+			lc fx.Lifecycle,
+			root context.Context,
+			db *ent.Client,
+			cl *openapi.ClientWithResponses,
+			sh *e2e.SessionHelper,
+			aw *account_writer.Writer,
+			subs *push_subscription.Repository,
+		) {
+			lc.Append(fx.StartHook(func() {
+				r := require.New(t)
+
+				memberCtx, member := e2e.WithAccount(root, aw, seed.Account_003_Baldur)
+				memberSession := sh.WithSession(memberCtx)
+
+				foreign := push_subscription.NewKeyStore(db, config.Config{JWTSecret: []byte("ffffffffffffffffffffffffffffffff")})
+				r.NoError(foreign.Store(root, push_subscription.VAPIDKeys{PublicKey: "old-public", PrivateKey: "old-private"}))
+
+				_, err := subs.Upsert(root, member.ID, "https://fcm.googleapis.com/fcm/send/old-"+uuid.NewString(), "p", "a", "ua")
+				r.NoError(err)
+
+				cfg := tests.AssertRequest(cl.NotificationPushConfigGetWithResponse(root, memberSession))(t, http.StatusOK).JSON200
+				r.True(cfg.Enabled)
+				r.NotEmpty(cfg.VapidPublicKey)
+				r.NotEqual("old-public", cfg.VapidPublicKey)
+
+				list, err := subs.ListByAccount(root, member.ID)
+				r.NoError(err)
+				r.Empty(list)
+
+				again := tests.AssertRequest(cl.NotificationPushConfigGetWithResponse(root, memberSession))(t, http.StatusOK).JSON200
+				r.Equal(cfg.VapidPublicKey, again.VapidPublicKey)
 			}))
 		}))
 }

@@ -41,11 +41,9 @@ export function useNotificationScreen(props: Props) {
     };
   }
 
-  function handleToggleStatus() {
+  function handleToggleStatus(showArchived: boolean) {
     setStatus(
-      status === NotificationStatus.unread
-        ? NotificationStatus.read
-        : NotificationStatus.unread,
+      showArchived ? NotificationStatus.read : NotificationStatus.unread,
     );
   }
 
@@ -83,7 +81,9 @@ export function NotificationScreen(props: Props) {
           <Switch
             size="sm"
             checked={showingArchived}
-            onClick={handlers.handleToggleStatus}
+            onCheckedChange={({ checked }) =>
+              handlers.handleToggleStatus(checked)
+            }
           >
             {t.notifications.archived}
           </Switch>

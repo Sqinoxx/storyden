@@ -96,10 +96,14 @@ export function ContentComposerMarkdown(props: ContentComposerProps) {
         enabled={!props.disabled}
         icon={<ChevronLeftIcon />}
         expandedIcon={<ChevronRightIcon />}
-        onClick={handleTogglePreview}
+        onClick={() => handleTogglePreview()}
         workingCount={uploadingCount}
       >
-        <Switch size="sm" checked={showPreview} onClick={handleTogglePreview}>
+        <Switch
+          size="sm"
+          checked={showPreview}
+          onCheckedChange={({ checked }) => handleTogglePreview(checked)}
+        >
           {t.link.preview}
         </Switch>
         <label

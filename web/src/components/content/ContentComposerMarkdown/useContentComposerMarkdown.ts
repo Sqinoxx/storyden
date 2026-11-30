@@ -89,12 +89,12 @@ export function useContentComposerMarkdown(props: ContentComposerProps) {
     }
   }
 
-  async function handleTogglePreview() {
-    if (!showPreview) {
+  async function handleTogglePreview(show = !showPreview) {
+    if (show) {
       const html = await markdownToHTML(value);
       setPreviewHTML(html);
     }
-    setShowPreview(!showPreview);
+    setShowPreview(show);
   }
 
   function getDragOverlayMessage() {

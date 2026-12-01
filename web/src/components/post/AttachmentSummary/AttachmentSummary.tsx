@@ -167,7 +167,6 @@ function SummaryBody({
 }
 
 function Preview({ html, hint }: { html: string; hint: string }) {
-  const t = useTranslation();
   return (
     <LStack
       gap="2"
@@ -178,9 +177,6 @@ function Preview({ html, hint }: { html: string; hint: string }) {
       borderColor="border.subtle"
       bg="bg.muted"
     >
-      <HStack gap="2" color="fg.muted" fontSize="sm" fontWeight="medium">
-        {t.thread.pdfSummaryPreview}
-      </HStack>
       <div
         className={summaryContent}
         data-testid="pdf-summary-preview"

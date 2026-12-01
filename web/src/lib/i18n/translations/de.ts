@@ -127,7 +127,6 @@ export const de: Translations = {
     summaryFailed: "Die KI konnte den Thread gerade nicht zusammenfassen. Bitte gleich nochmal versuchen.",
     pdfSummarise: "PDF zusammenfassen",
     pdfSummaryTitle: "PDF-Zusammenfassung",
-    pdfSummaryPreview: "Vorschau",
     pdfSummaryPendingHint: "Aus dem Text der Datei berechnet. Die ausführliche KI-Zusammenfassung wird nachts aus dem ganzen Dokument erstellt – schau morgen nochmal rein.",
     pdfSummaryUnavailable: "Aus dieser Datei konnte kein Text gelesen werden, deshalb ist keine Zusammenfassung möglich.",
     pdfSummaryFailed: "Die Zusammenfassung konnte gerade nicht geladen werden. Bitte gleich nochmal versuchen.",

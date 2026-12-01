@@ -125,7 +125,6 @@ export const en = {
     summaryFailed: "The AI could not summarise this thread right now. Please try again in a moment.",
     pdfSummarise: "Summarise PDF",
     pdfSummaryTitle: "PDF summary",
-    pdfSummaryPreview: "Preview",
     pdfSummaryPendingHint: "Computed from the text of the file. The detailed AI summary is prepared at night from the whole document – check back tomorrow.",
     pdfSummaryUnavailable: "No text could be extracted from this file, so it cannot be summarised.",
     pdfSummaryFailed: "The summary could not be loaded right now. Please try again in a moment.",

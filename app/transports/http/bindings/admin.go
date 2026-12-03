@@ -33,6 +33,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/datagraph"
 	"github.com/Southclaws/storyden/app/resources/email_queue"
 	"github.com/Southclaws/storyden/app/resources/email_queue/email_queue_querier"
+	"github.com/Southclaws/storyden/app/resources/exam_protocol"
 	"github.com/Southclaws/storyden/app/resources/message"
 	oauthresource "github.com/Southclaws/storyden/app/resources/oauth"
 	"github.com/Southclaws/storyden/app/resources/pagination"
@@ -673,6 +674,24 @@ func (a *Admin) AdminSettingsUpdate(ctx context.Context, request openapi.AdminSe
 			})
 		}
 
+		var exam opt.Optional[settings.ExamServiceSettings]
+		if b := request.Body.Services.Exam; b != nil {
+			exams, err := deserialiseExamTypes(b.Exams)
+			if err != nil {
+				return nil, fault.Wrap(err, fctx.With(ctx))
+			}
+			required, err := deserialiseExamRequiredFields(b.RequiredFields)
+			if err != nil {
+				return nil, fault.Wrap(err, fctx.With(ctx))
+			}
+			exam = opt.New(settings.ExamServiceSettings{
+				Enabled:        opt.NewPtr(b.Enabled),
+				Exams:          exams,
+				RequiredFields: required,
+				LogoAsset:      opt.NewPtr(b.LogoAsset),
+			})
+		}
+
 		var ai opt.Optional[settings.AIServiceSettings]
 		if b := request.Body.Services.Ai; b != nil {
 			ai = opt.New(settings.AIServiceSettings{
@@ -687,7 +706,7 @@ func (a *Admin) AdminSettingsUpdate(ctx context.Context, request openapi.AdminSe
 			})
 		}
 
-		if clientIP.Ok() || rateLimit.Ok() || moderation.Ok() || robots.Ok() || content.Ok() || sessionSettings.Ok() || assets.Ok() || market.Ok() || ai.Ok() {
+		if clientIP.Ok() || rateLimit.Ok() || moderation.Ok() || robots.Ok() || content.Ok() || sessionSettings.Ok() || assets.Ok() || market.Ok() || ai.Ok() || exam.Ok() {
 			services = opt.New(settings.ServiceSettings{
 				ClientIP:   clientIP,
 				RateLimit:  rateLimit,
@@ -698,6 +717,7 @@ func (a *Admin) AdminSettingsUpdate(ctx context.Context, request openapi.AdminSe
 				Assets:     assets,
 				Market:     market,
 				AI:         ai,
+				Exam:       exam,
 			})
 		}
 	}
@@ -1387,6 +1407,11 @@ func serialiseSettings(in *instance_info.Info, headers *openapi.NetworkHeadersSa
 	}
 	categories := serialiseMarketCategories(in.Settings.MarketCategories())
 	services.Market.Categories = &categories
+	if services.Exam == nil {
+		services.Exam = &openapi.ExamServiceSettings{}
+	}
+	exams := serialiseExamTypes(in.Settings.Exams())
+	services.Exam.Exams = &exams
 
 	return openapi.AdminSettingsProps{
 		AccentColour:       in.Settings.AccentColour.OrZero(),
@@ -1424,7 +1449,121 @@ func serialiseServiceSettings(in settings.ServiceSettings) openapi.AdminSettings
 		Assets:       opt.Map(in.Assets, serialiseAssetSettings).Ptr(),
 		Market:       opt.Map(in.Market, serialiseMarketSettings).Ptr(),
 		Ai:           opt.Map(in.AI, serialiseAISettings).Ptr(),
+		Exam:         opt.Map(in.Exam, serialiseExamSettings).Ptr(),
 	}
+}
+
+func serialiseExamSettings(in settings.ExamServiceSettings) openapi.ExamServiceSettings {
+	return openapi.ExamServiceSettings{
+		Enabled:        in.Enabled.Ptr(),
+		Exams:          opt.Map(in.Exams, serialiseExamTypes).Ptr(),
+		RequiredFields: in.RequiredFields.Ptr(),
+		LogoAsset:      in.LogoAsset.Ptr(),
+	}
+}
+
+func serialiseExamSubjects(in []settings.ExamSubject) openapi.ExamSubjectList {
+	return dt.Map(in, func(c settings.ExamSubject) openapi.ExamSubject {
+		return openapi.ExamSubject{Id: c.ID, Name: c.Name}
+	})
+}
+
+func serialiseExamTypes(in []settings.ExamType) openapi.ExamTypeList {
+	return dt.Map(in, func(e settings.ExamType) openapi.ExamType {
+		out := openapi.ExamType{
+			Id:            e.ID,
+			Name:          e.Name,
+			TitleTemplate: e.TitleTemplate,
+			Subjects:      serialiseExamSubjects(e.Subjects),
+		}
+		if e.CategoryID != "" {
+			out.CategoryId = &e.CategoryID
+		}
+		return out
+	})
+}
+
+func deserialiseExamTypes(in *openapi.ExamTypeList) (opt.Optional[[]settings.ExamType], error) {
+	if in == nil {
+		return opt.NewEmpty[[]settings.ExamType](), nil
+	}
+	if len(*in) == 0 {
+		return opt.NewEmpty[[]settings.ExamType](), fault.New("at least one exam is required", ftag.With(ftag.InvalidArgument))
+	}
+
+	seen := map[string]struct{}{}
+	out := make([]settings.ExamType, 0, len(*in))
+	for _, e := range *in {
+		id := strings.TrimSpace(e.Id)
+		name := strings.TrimSpace(e.Name)
+		if id == "" || name == "" {
+			return opt.NewEmpty[[]settings.ExamType](), fault.New("exam id and name are required", ftag.With(ftag.InvalidArgument))
+		}
+		if _, ok := seen[id]; ok {
+			return opt.NewEmpty[[]settings.ExamType](), fault.New("duplicate exam id", ftag.With(ftag.InvalidArgument))
+		}
+		seen[id] = struct{}{}
+
+		subjects, err := deserialiseExamSubjects(e.Subjects)
+		if err != nil {
+			return opt.NewEmpty[[]settings.ExamType](), err
+		}
+
+		categoryID := ""
+		if e.CategoryId != nil && *e.CategoryId != "" {
+			if _, err := xid.FromString(*e.CategoryId); err != nil {
+				return opt.NewEmpty[[]settings.ExamType](), fault.Wrap(err, ftag.With(ftag.InvalidArgument))
+			}
+			categoryID = *e.CategoryId
+		}
+
+		out = append(out, settings.ExamType{
+			ID:            id,
+			Name:          name,
+			TitleTemplate: strings.TrimSpace(e.TitleTemplate),
+			CategoryID:    categoryID,
+			Subjects:      subjects,
+		})
+	}
+
+	return opt.New(out), nil
+}
+
+func deserialiseExamSubjects(in openapi.ExamSubjectList) ([]settings.ExamSubject, error) {
+	if len(in) == 0 {
+		return nil, fault.New("at least one subject is required", ftag.With(ftag.InvalidArgument))
+	}
+
+	seen := map[string]struct{}{}
+	out := make([]settings.ExamSubject, 0, len(in))
+	for _, c := range in {
+		id := strings.TrimSpace(c.Id)
+		name := strings.TrimSpace(c.Name)
+		if id == "" || name == "" {
+			return nil, fault.New("subject id and name are required", ftag.With(ftag.InvalidArgument))
+		}
+		if _, ok := seen[id]; ok {
+			return nil, fault.New("duplicate subject id", ftag.With(ftag.InvalidArgument))
+		}
+		seen[id] = struct{}{}
+		out = append(out, settings.ExamSubject{ID: id, Name: name})
+	}
+
+	return out, nil
+}
+
+func deserialiseExamRequiredFields(in *map[string]bool) (opt.Optional[map[string]bool], error) {
+	if in == nil {
+		return opt.NewEmpty[map[string]bool](), nil
+	}
+	out := map[string]bool{}
+	for k, v := range *in {
+		if !exam_protocol.IsField(k) {
+			return opt.NewEmpty[map[string]bool](), fault.New("unknown exam protocol field", ftag.With(ftag.InvalidArgument))
+		}
+		out[k] = v
+	}
+	return opt.New(out), nil
 }
 
 func serialiseAISettings(in settings.AIServiceSettings) openapi.AIServiceSettings {

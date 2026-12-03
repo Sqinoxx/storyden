@@ -94,6 +94,7 @@ type Bindings struct {
 	Datagraph
 	Events
 	Listings
+	ExamProtocols
 	AccountPhone
 	OAuth
 	Robots
@@ -138,6 +139,7 @@ func bindingsProviders() fx.Option {
 		NewDatagraph,
 		NewEvents,
 		NewListings,
+		NewExamProtocols,
 		NewAccountPhone,
 		NewOAuth,
 		NewRobots,

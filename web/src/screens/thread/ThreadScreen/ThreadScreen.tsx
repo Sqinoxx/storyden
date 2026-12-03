@@ -5,6 +5,7 @@ import { match } from "ts-pattern";
 
 import { Asset, Thread, Visibility } from "@/api/openapi-schema";
 import { LockedContentNotice } from "@/components/access/AccessPassCard";
+import { ExamSurveyCard } from "@/components/exam-protocol/ExamSurveyCard";
 import { CategoryBadge } from "@/components/category/CategoryBadge";
 import { Byline } from "@/components/content/Byline";
 import { ContentComposer } from "@/components/content/ContentComposer/ContentComposer";
@@ -241,6 +242,10 @@ export function ThreadScreen(props: Props) {
               />
             )}
           </styled.form>
+
+          {typeof thread.meta?.["exam_survey_id"] === "string" && (
+            <ExamSurveyCard surveyID={thread.meta["exam_survey_id"]} />
+          )}
 
           {!locked && (
             <ThreadStats

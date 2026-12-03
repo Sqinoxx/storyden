@@ -11,6 +11,7 @@ import type { AIServiceSettings } from "./aIServiceSettings";
 import type { AssetServiceSettings } from "./assetServiceSettings";
 import type { ClientIPServiceSettings } from "./clientIPServiceSettings";
 import type { ContentServiceSettings } from "./contentServiceSettings";
+import type { ExamServiceSettings } from "./examServiceSettings";
 import type { MarketServiceSettings } from "./marketServiceSettings";
 import type { ModerationServiceSettings } from "./moderationServiceSettings";
 import type { RateLimitServiceSettings } from "./rateLimitServiceSettings";
@@ -22,6 +23,7 @@ export interface AdminSettingsServiceProps {
   assets?: AssetServiceSettings;
   client_ip?: ClientIPServiceSettings;
   content?: ContentServiceSettings;
+  exam?: ExamServiceSettings;
   market?: MarketServiceSettings;
   moderation?: ModerationServiceSettings;
   rate_limiting?: RateLimitServiceSettings;

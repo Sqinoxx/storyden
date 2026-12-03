@@ -38,6 +38,7 @@ var writePermissions = []Permission{
 	PermissionUploadAsset,
 	PermissionManageEvents,
 	PermissionManageListings,
+	PermissionManageExamProtocols,
 	PermissionCreateCollection,
 	PermissionManageCollections,
 	PermissionCollectionSubmit,

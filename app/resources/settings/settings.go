@@ -70,6 +70,27 @@ type ServiceSettings struct {
 	Assets     opt.Optional[AssetServiceSettings]
 	Market     opt.Optional[MarketServiceSettings]
 	AI         opt.Optional[AIServiceSettings]
+	Exam       opt.Optional[ExamServiceSettings]
+}
+
+type ExamServiceSettings struct {
+	Enabled        opt.Optional[bool]
+	Exams          opt.Optional[[]ExamType]
+	RequiredFields opt.Optional[map[string]bool]
+	LogoAsset      opt.Optional[string]
+}
+
+type ExamSubject struct {
+	ID   string
+	Name string
+}
+
+type ExamType struct {
+	ID            string
+	Name          string
+	TitleTemplate string
+	CategoryID    string
+	Subjects      []ExamSubject
 }
 
 // MarketServiceSettings controls the Flohmarkt classifieds feature.

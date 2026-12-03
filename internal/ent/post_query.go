@@ -17,6 +17,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/category"
 	"github.com/Southclaws/storyden/internal/ent/collection"
 	"github.com/Southclaws/storyden/internal/ent/event"
+	"github.com/Southclaws/storyden/internal/ent/examsurvey"
 	"github.com/Southclaws/storyden/internal/ent/likepost"
 	"github.com/Southclaws/storyden/internal/ent/link"
 	"github.com/Southclaws/storyden/internal/ent/mentionprofile"
@@ -50,6 +51,7 @@ type PostQuery struct {
 	withLink         *LinkQuery
 	withContentLinks *LinkQuery
 	withEvent        *EventQuery
+	withExamSurvey   *ExamSurveyQuery
 	withPostReads    *PostReadQuery
 	modifiers        []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -418,6 +420,28 @@ func (_q *PostQuery) QueryEvent() *EventQuery {
 	return query
 }
 
+// QueryExamSurvey chains the current query on the "exam_survey" edge.
+func (_q *PostQuery) QueryExamSurvey() *ExamSurveyQuery {
+	query := (&ExamSurveyClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(post.Table, post.FieldID, selector),
+			sqlgraph.To(examsurvey.Table, examsurvey.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, post.ExamSurveyTable, post.ExamSurveyColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryPostReads chains the current query on the "post_reads" edge.
 func (_q *PostQuery) QueryPostReads() *PostReadQuery {
 	query := (&PostReadClient{config: _q.config}).Query()
@@ -647,6 +671,7 @@ func (_q *PostQuery) Clone() *PostQuery {
 		withLink:         _q.withLink.Clone(),
 		withContentLinks: _q.withContentLinks.Clone(),
 		withEvent:        _q.withEvent.Clone(),
+		withExamSurvey:   _q.withExamSurvey.Clone(),
 		withPostReads:    _q.withPostReads.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -820,6 +845,17 @@ func (_q *PostQuery) WithEvent(opts ...func(*EventQuery)) *PostQuery {
 	return _q
 }
 
+// WithExamSurvey tells the query-builder to eager-load the nodes that are connected to
+// the "exam_survey" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PostQuery) WithExamSurvey(opts ...func(*ExamSurveyQuery)) *PostQuery {
+	query := (&ExamSurveyClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withExamSurvey = query
+	return _q
+}
+
 // WithPostReads tells the query-builder to eager-load the nodes that are connected to
 // the "post_reads" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *PostQuery) WithPostReads(opts ...func(*PostReadQuery)) *PostQuery {
@@ -909,7 +945,7 @@ func (_q *PostQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Post, e
 	var (
 		nodes       = []*Post{}
 		_spec       = _q.querySpec()
-		loadedTypes = [16]bool{
+		loadedTypes = [17]bool{
 			_q.withAuthor != nil,
 			_q.withCategory != nil,
 			_q.withTags != nil,
@@ -925,6 +961,7 @@ func (_q *PostQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Post, e
 			_q.withLink != nil,
 			_q.withContentLinks != nil,
 			_q.withEvent != nil,
+			_q.withExamSurvey != nil,
 			_q.withPostReads != nil,
 		}
 	)
@@ -1046,6 +1083,12 @@ func (_q *PostQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Post, e
 		if err := _q.loadEvent(ctx, query, nodes,
 			func(n *Post) { n.Edges.Event = []*Event{} },
 			func(n *Post, e *Event) { n.Edges.Event = append(n.Edges.Event, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withExamSurvey; query != nil {
+		if err := _q.loadExamSurvey(ctx, query, nodes, nil,
+			func(n *Post, e *ExamSurvey) { n.Edges.ExamSurvey = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -1636,6 +1679,36 @@ func (_q *PostQuery) loadEvent(ctx context.Context, query *EventQuery, nodes []*
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "post_event" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *PostQuery) loadExamSurvey(ctx context.Context, query *ExamSurveyQuery, nodes []*Post, init func(*Post), assign func(*Post, *ExamSurvey)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[xid.ID]*Post)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(examsurvey.FieldThreadID)
+	}
+	query.Where(predicate.ExamSurvey(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(post.ExamSurveyColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.ThreadID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "thread_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "thread_id" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}

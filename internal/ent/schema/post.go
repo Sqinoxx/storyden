@@ -119,6 +119,10 @@ func (Post) Edges() []ent.Edge {
 
 		edge.To("event", Event.Type),
 
+		edge.To("exam_survey", ExamSurvey.Type).
+			Unique().
+			Annotations(entsql.OnDelete(entsql.SetNull)),
+
 		edge.To("post_reads", PostRead.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}

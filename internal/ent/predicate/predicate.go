@@ -60,6 +60,15 @@ type Event func(*sql.Selector)
 // EventParticipant is the predicate function for eventparticipant builders.
 type EventParticipant func(*sql.Selector)
 
+// ExamProtocol is the predicate function for examprotocol builders.
+type ExamProtocol func(*sql.Selector)
+
+// ExamSurvey is the predicate function for examsurvey builders.
+type ExamSurvey func(*sql.Selector)
+
+// ExamSurveyMember is the predicate function for examsurveymember builders.
+type ExamSurveyMember func(*sql.Selector)
+
 // Invitation is the predicate function for invitation builders.
 type Invitation func(*sql.Selector)
 

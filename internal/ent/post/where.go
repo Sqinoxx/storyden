@@ -1651,6 +1651,29 @@ func HasEventWith(preds ...predicate.Event) predicate.Post {
 	})
 }
 
+// HasExamSurvey applies the HasEdge predicate on the "exam_survey" edge.
+func HasExamSurvey() predicate.Post {
+	return predicate.Post(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, ExamSurveyTable, ExamSurveyColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasExamSurveyWith applies the HasEdge predicate on the "exam_survey" edge with a given conditions (other predicates).
+func HasExamSurveyWith(preds ...predicate.ExamSurvey) predicate.Post {
+	return predicate.Post(func(s *sql.Selector) {
+		step := newExamSurveyStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasPostReads applies the HasEdge predicate on the "post_reads" edge.
 func HasPostReads() predicate.Post {
 	return predicate.Post(func(s *sql.Selector) {

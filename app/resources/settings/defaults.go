@@ -141,6 +141,69 @@ func (s *Settings) AIPDFSummaryLargeModel() bool {
 	return s.aiSettings().PDFSummaryLargeModel.Or(false)
 }
 
+var DefaultExams = []ExamType{
+	{
+		ID:            "physikum",
+		Name:          "Physikum",
+		TitleTemplate: "Fragensammlung zum Physikum {semester} {jahr}",
+		Subjects: []ExamSubject{
+			{ID: "anatomie", Name: "Anatomie"},
+			{ID: "biochemie", Name: "Biochemie"},
+			{ID: "physiologie", Name: "Physiologie"},
+			{ID: "zahnersatzkunde", Name: "Zahnersatzkunde"},
+		},
+	},
+	{
+		ID:            "staatsexamen",
+		Name:          "Staatsexamen",
+		TitleTemplate: "Fragensammlung zum Staatsexamen {semester} {jahr}",
+		Subjects: []ExamSubject{
+			{ID: "mkg", Name: "MKG"},
+			{ID: "kfo", Name: "KFO"},
+			{ID: "cons", Name: "Cons"},
+			{ID: "prothetik", Name: "Prothetik"},
+		},
+	},
+}
+
+func (s *Settings) Exams() []ExamType {
+	c := s.Services.OrZero().Exam.OrZero().Exams.OrZero()
+	if len(c) == 0 {
+		c = DefaultExams
+	}
+	out := make([]ExamType, len(c))
+	for i, e := range c {
+		e.Subjects = append([]ExamSubject{}, e.Subjects...)
+		out[i] = e
+	}
+	return out
+}
+
+func (s *Settings) ExamEnabled() bool {
+	return s.Services.OrZero().Exam.OrZero().Enabled.OrZero()
+}
+
+func (s *Settings) ExamFieldRequired(id string) bool {
+	v, ok := s.Services.OrZero().Exam.OrZero().RequiredFields.OrZero()[id]
+	return !ok || v
+}
+
+func (s *Settings) ExamRequiredFields() map[string]bool {
+	out := map[string]bool{}
+	for k, v := range s.Services.OrZero().Exam.OrZero().RequiredFields.OrZero() {
+		out[k] = v
+	}
+	return out
+}
+
+func (s *Settings) ExamLogoAsset() opt.Optional[string] {
+	v := s.Services.OrZero().Exam.OrZero().LogoAsset.OrZero()
+	if v == "" {
+		return opt.NewEmpty[string]()
+	}
+	return opt.New(v)
+}
+
 var DefaultMarketCategories = []MarketCategory{
 	{ID: "books", Name: "Bücher & Skripten"},
 	{ID: "instruments", Name: "Instrumente & Ausrüstung"},

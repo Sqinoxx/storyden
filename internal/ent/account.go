@@ -141,6 +141,10 @@ type AccountEdges struct {
 	Warnings []*Warning `json:"warnings,omitempty"`
 	// AccessGrants holds the value of the access_grants edge.
 	AccessGrants []*AccessGrant `json:"access_grants,omitempty"`
+	// ExamProtocols holds the value of the exam_protocols edge.
+	ExamProtocols []*ExamProtocol `json:"exam_protocols,omitempty"`
+	// ExamSurveyMemberships holds the value of the exam_survey_memberships edge.
+	ExamSurveyMemberships []*ExamSurveyMember `json:"exam_survey_memberships,omitempty"`
 	// AuthoredWarnings holds the value of the authored_warnings edge.
 	AuthoredWarnings []*Warning `json:"authored_warnings,omitempty"`
 	// Robots holds the value of the robots edge.
@@ -165,7 +169,7 @@ type AccountEdges struct {
 	AccountRoles []*AccountRoles `json:"account_roles,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [51]bool
+	loadedTypes [53]bool
 }
 
 // SessionsOrErr returns the Sessions value or an error if the edge
@@ -530,10 +534,28 @@ func (e AccountEdges) AccessGrantsOrErr() ([]*AccessGrant, error) {
 	return nil, &NotLoadedError{edge: "access_grants"}
 }
 
+// ExamProtocolsOrErr returns the ExamProtocols value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccountEdges) ExamProtocolsOrErr() ([]*ExamProtocol, error) {
+	if e.loadedTypes[40] {
+		return e.ExamProtocols, nil
+	}
+	return nil, &NotLoadedError{edge: "exam_protocols"}
+}
+
+// ExamSurveyMembershipsOrErr returns the ExamSurveyMemberships value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccountEdges) ExamSurveyMembershipsOrErr() ([]*ExamSurveyMember, error) {
+	if e.loadedTypes[41] {
+		return e.ExamSurveyMemberships, nil
+	}
+	return nil, &NotLoadedError{edge: "exam_survey_memberships"}
+}
+
 // AuthoredWarningsOrErr returns the AuthoredWarnings value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) AuthoredWarningsOrErr() ([]*Warning, error) {
-	if e.loadedTypes[40] {
+	if e.loadedTypes[42] {
 		return e.AuthoredWarnings, nil
 	}
 	return nil, &NotLoadedError{edge: "authored_warnings"}
@@ -542,7 +564,7 @@ func (e AccountEdges) AuthoredWarningsOrErr() ([]*Warning, error) {
 // RobotsOrErr returns the Robots value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) RobotsOrErr() ([]*Robot, error) {
-	if e.loadedTypes[41] {
+	if e.loadedTypes[43] {
 		return e.Robots, nil
 	}
 	return nil, &NotLoadedError{edge: "robots"}
@@ -551,7 +573,7 @@ func (e AccountEdges) RobotsOrErr() ([]*Robot, error) {
 // RobotWorkspacesOrErr returns the RobotWorkspaces value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) RobotWorkspacesOrErr() ([]*RobotWorkspace, error) {
-	if e.loadedTypes[42] {
+	if e.loadedTypes[44] {
 		return e.RobotWorkspaces, nil
 	}
 	return nil, &NotLoadedError{edge: "robot_workspaces"}
@@ -560,7 +582,7 @@ func (e AccountEdges) RobotWorkspacesOrErr() ([]*RobotWorkspace, error) {
 // RobotWorkspaceInstancesOrErr returns the RobotWorkspaceInstances value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) RobotWorkspaceInstancesOrErr() ([]*RobotWorkspaceInstance, error) {
-	if e.loadedTypes[43] {
+	if e.loadedTypes[45] {
 		return e.RobotWorkspaceInstances, nil
 	}
 	return nil, &NotLoadedError{edge: "robot_workspace_instances"}
@@ -569,7 +591,7 @@ func (e AccountEdges) RobotWorkspaceInstancesOrErr() ([]*RobotWorkspaceInstance,
 // RobotMcpServersOrErr returns the RobotMcpServers value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) RobotMcpServersOrErr() ([]*RobotMCPServer, error) {
-	if e.loadedTypes[44] {
+	if e.loadedTypes[46] {
 		return e.RobotMcpServers, nil
 	}
 	return nil, &NotLoadedError{edge: "robot_mcp_servers"}
@@ -578,7 +600,7 @@ func (e AccountEdges) RobotMcpServersOrErr() ([]*RobotMCPServer, error) {
 // RobotSessionsOrErr returns the RobotSessions value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) RobotSessionsOrErr() ([]*RobotSession, error) {
-	if e.loadedTypes[45] {
+	if e.loadedTypes[47] {
 		return e.RobotSessions, nil
 	}
 	return nil, &NotLoadedError{edge: "robot_sessions"}
@@ -587,7 +609,7 @@ func (e AccountEdges) RobotSessionsOrErr() ([]*RobotSession, error) {
 // RobotMessagesOrErr returns the RobotMessages value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) RobotMessagesOrErr() ([]*RobotSessionMessage, error) {
-	if e.loadedTypes[46] {
+	if e.loadedTypes[48] {
 		return e.RobotMessages, nil
 	}
 	return nil, &NotLoadedError{edge: "robot_messages"}
@@ -596,7 +618,7 @@ func (e AccountEdges) RobotMessagesOrErr() ([]*RobotSessionMessage, error) {
 // ListingsOrErr returns the Listings value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) ListingsOrErr() ([]*Listing, error) {
-	if e.loadedTypes[47] {
+	if e.loadedTypes[49] {
 		return e.Listings, nil
 	}
 	return nil, &NotLoadedError{edge: "listings"}
@@ -605,7 +627,7 @@ func (e AccountEdges) ListingsOrErr() ([]*Listing, error) {
 // ListingOffersOrErr returns the ListingOffers value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) ListingOffersOrErr() ([]*ListingOffer, error) {
-	if e.loadedTypes[48] {
+	if e.loadedTypes[50] {
 		return e.ListingOffers, nil
 	}
 	return nil, &NotLoadedError{edge: "listing_offers"}
@@ -614,7 +636,7 @@ func (e AccountEdges) ListingOffersOrErr() ([]*ListingOffer, error) {
 // ListingFavouritesOrErr returns the ListingFavourites value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) ListingFavouritesOrErr() ([]*ListingFavourite, error) {
-	if e.loadedTypes[49] {
+	if e.loadedTypes[51] {
 		return e.ListingFavourites, nil
 	}
 	return nil, &NotLoadedError{edge: "listing_favourites"}
@@ -623,7 +645,7 @@ func (e AccountEdges) ListingFavouritesOrErr() ([]*ListingFavourite, error) {
 // AccountRolesOrErr returns the AccountRoles value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) AccountRolesOrErr() ([]*AccountRoles, error) {
-	if e.loadedTypes[50] {
+	if e.loadedTypes[52] {
 		return e.AccountRoles, nil
 	}
 	return nil, &NotLoadedError{edge: "account_roles"}
@@ -985,6 +1007,16 @@ func (_m *Account) QueryWarnings() *WarningQuery {
 // QueryAccessGrants queries the "access_grants" edge of the Account entity.
 func (_m *Account) QueryAccessGrants() *AccessGrantQuery {
 	return NewAccountClient(_m.config).QueryAccessGrants(_m)
+}
+
+// QueryExamProtocols queries the "exam_protocols" edge of the Account entity.
+func (_m *Account) QueryExamProtocols() *ExamProtocolQuery {
+	return NewAccountClient(_m.config).QueryExamProtocols(_m)
+}
+
+// QueryExamSurveyMemberships queries the "exam_survey_memberships" edge of the Account entity.
+func (_m *Account) QueryExamSurveyMemberships() *ExamSurveyMemberQuery {
+	return NewAccountClient(_m.config).QueryExamSurveyMemberships(_m)
 }
 
 // QueryAuthoredWarnings queries the "authored_warnings" edge of the Account entity.

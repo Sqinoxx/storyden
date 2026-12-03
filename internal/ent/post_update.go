@@ -16,6 +16,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/category"
 	"github.com/Southclaws/storyden/internal/ent/collection"
 	"github.com/Southclaws/storyden/internal/ent/event"
+	"github.com/Southclaws/storyden/internal/ent/examsurvey"
 	"github.com/Southclaws/storyden/internal/ent/likepost"
 	"github.com/Southclaws/storyden/internal/ent/link"
 	"github.com/Southclaws/storyden/internal/ent/mentionprofile"
@@ -587,6 +588,25 @@ func (_u *PostUpdate) AddEvent(v ...*Event) *PostUpdate {
 	return _u.AddEventIDs(ids...)
 }
 
+// SetExamSurveyID sets the "exam_survey" edge to the ExamSurvey entity by ID.
+func (_u *PostUpdate) SetExamSurveyID(id xid.ID) *PostUpdate {
+	_u.mutation.SetExamSurveyID(id)
+	return _u
+}
+
+// SetNillableExamSurveyID sets the "exam_survey" edge to the ExamSurvey entity by ID if the given value is not nil.
+func (_u *PostUpdate) SetNillableExamSurveyID(id *xid.ID) *PostUpdate {
+	if id != nil {
+		_u = _u.SetExamSurveyID(*id)
+	}
+	return _u
+}
+
+// SetExamSurvey sets the "exam_survey" edge to the ExamSurvey entity.
+func (_u *PostUpdate) SetExamSurvey(v *ExamSurvey) *PostUpdate {
+	return _u.SetExamSurveyID(v.ID)
+}
+
 // AddPostReadIDs adds the "post_reads" edge to the PostRead entity by IDs.
 func (_u *PostUpdate) AddPostReadIDs(ids ...xid.ID) *PostUpdate {
 	_u.mutation.AddPostReadIDs(ids...)
@@ -845,6 +865,12 @@ func (_u *PostUpdate) RemoveEvent(v ...*Event) *PostUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEventIDs(ids...)
+}
+
+// ClearExamSurvey clears the "exam_survey" edge to the ExamSurvey entity.
+func (_u *PostUpdate) ClearExamSurvey() *PostUpdate {
+	_u.mutation.ClearExamSurvey()
+	return _u
 }
 
 // ClearPostReads clears all "post_reads" edges to the PostRead entity.
@@ -1590,6 +1616,35 @@ func (_u *PostUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ExamSurveyCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   post.ExamSurveyTable,
+			Columns: []string{post.ExamSurveyColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examsurvey.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ExamSurveyIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   post.ExamSurveyTable,
+			Columns: []string{post.ExamSurveyColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examsurvey.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.PostReadsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -2203,6 +2258,25 @@ func (_u *PostUpdateOne) AddEvent(v ...*Event) *PostUpdateOne {
 	return _u.AddEventIDs(ids...)
 }
 
+// SetExamSurveyID sets the "exam_survey" edge to the ExamSurvey entity by ID.
+func (_u *PostUpdateOne) SetExamSurveyID(id xid.ID) *PostUpdateOne {
+	_u.mutation.SetExamSurveyID(id)
+	return _u
+}
+
+// SetNillableExamSurveyID sets the "exam_survey" edge to the ExamSurvey entity by ID if the given value is not nil.
+func (_u *PostUpdateOne) SetNillableExamSurveyID(id *xid.ID) *PostUpdateOne {
+	if id != nil {
+		_u = _u.SetExamSurveyID(*id)
+	}
+	return _u
+}
+
+// SetExamSurvey sets the "exam_survey" edge to the ExamSurvey entity.
+func (_u *PostUpdateOne) SetExamSurvey(v *ExamSurvey) *PostUpdateOne {
+	return _u.SetExamSurveyID(v.ID)
+}
+
 // AddPostReadIDs adds the "post_reads" edge to the PostRead entity by IDs.
 func (_u *PostUpdateOne) AddPostReadIDs(ids ...xid.ID) *PostUpdateOne {
 	_u.mutation.AddPostReadIDs(ids...)
@@ -2461,6 +2535,12 @@ func (_u *PostUpdateOne) RemoveEvent(v ...*Event) *PostUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEventIDs(ids...)
+}
+
+// ClearExamSurvey clears the "exam_survey" edge to the ExamSurvey entity.
+func (_u *PostUpdateOne) ClearExamSurvey() *PostUpdateOne {
+	_u.mutation.ClearExamSurvey()
+	return _u
 }
 
 // ClearPostReads clears all "post_reads" edges to the PostRead entity.
@@ -3229,6 +3309,35 @@ func (_u *PostUpdateOne) sqlSave(ctx context.Context) (_node *Post, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(event.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ExamSurveyCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   post.ExamSurveyTable,
+			Columns: []string{post.ExamSurveyColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examsurvey.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ExamSurveyIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   post.ExamSurveyTable,
+			Columns: []string{post.ExamSurveyColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examsurvey.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

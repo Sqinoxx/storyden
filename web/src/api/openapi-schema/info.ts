@@ -30,6 +30,10 @@ export interface Info {
   capabilities: InstanceCapabilityList;
   content: PostContent;
   description: string;
+  /** Whether exam protocols are open to all members. When false, only
+admins and members who may manage exam protocols can use them.
+ */
+  exam_protocols_enabled?: boolean;
   marketplace_categories?: MarketCategoryList;
   /** Whether the Flohmarkt is open to all members. When false, only
 admins and listing moderators can access it.

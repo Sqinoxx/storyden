@@ -210,5 +210,7 @@ function getNotificationContent(t: Translations, n: Notification) {
       return { description: d.accessRevoked, url: "/access" };
     case "access_expiring":
       return { description: d.accessExpiring, url: "/access" };
+    case "exam_protocol_reminder":
+      return { description: d.examProtocolReminder, url: "/gedankenprotokolle" };
   }
 }

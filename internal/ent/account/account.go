@@ -128,6 +128,10 @@ const (
 	EdgeWarnings = "warnings"
 	// EdgeAccessGrants holds the string denoting the access_grants edge name in mutations.
 	EdgeAccessGrants = "access_grants"
+	// EdgeExamProtocols holds the string denoting the exam_protocols edge name in mutations.
+	EdgeExamProtocols = "exam_protocols"
+	// EdgeExamSurveyMemberships holds the string denoting the exam_survey_memberships edge name in mutations.
+	EdgeExamSurveyMemberships = "exam_survey_memberships"
 	// EdgeAuthoredWarnings holds the string denoting the authored_warnings edge name in mutations.
 	EdgeAuthoredWarnings = "authored_warnings"
 	// EdgeRobots holds the string denoting the robots edge name in mutations.
@@ -428,6 +432,20 @@ const (
 	AccessGrantsInverseTable = "access_grants"
 	// AccessGrantsColumn is the table column denoting the access_grants relation/edge.
 	AccessGrantsColumn = "account_id"
+	// ExamProtocolsTable is the table that holds the exam_protocols relation/edge.
+	ExamProtocolsTable = "exam_protocols"
+	// ExamProtocolsInverseTable is the table name for the ExamProtocol entity.
+	// It exists in this package in order to avoid circular dependency with the "examprotocol" package.
+	ExamProtocolsInverseTable = "exam_protocols"
+	// ExamProtocolsColumn is the table column denoting the exam_protocols relation/edge.
+	ExamProtocolsColumn = "account_id"
+	// ExamSurveyMembershipsTable is the table that holds the exam_survey_memberships relation/edge.
+	ExamSurveyMembershipsTable = "exam_survey_members"
+	// ExamSurveyMembershipsInverseTable is the table name for the ExamSurveyMember entity.
+	// It exists in this package in order to avoid circular dependency with the "examsurveymember" package.
+	ExamSurveyMembershipsInverseTable = "exam_survey_members"
+	// ExamSurveyMembershipsColumn is the table column denoting the exam_survey_memberships relation/edge.
+	ExamSurveyMembershipsColumn = "account_id"
 	// AuthoredWarningsTable is the table that holds the authored_warnings relation/edge.
 	AuthoredWarningsTable = "warnings"
 	// AuthoredWarningsInverseTable is the table name for the Warning entity.
@@ -1245,6 +1263,34 @@ func ByAccessGrants(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByExamProtocolsCount orders the results by exam_protocols count.
+func ByExamProtocolsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newExamProtocolsStep(), opts...)
+	}
+}
+
+// ByExamProtocols orders the results by exam_protocols terms.
+func ByExamProtocols(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newExamProtocolsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByExamSurveyMembershipsCount orders the results by exam_survey_memberships count.
+func ByExamSurveyMembershipsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newExamSurveyMembershipsStep(), opts...)
+	}
+}
+
+// ByExamSurveyMemberships orders the results by exam_survey_memberships terms.
+func ByExamSurveyMemberships(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newExamSurveyMembershipsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByAuthoredWarningsCount orders the results by authored_warnings count.
 func ByAuthoredWarningsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1676,6 +1722,20 @@ func newAccessGrantsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(AccessGrantsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, AccessGrantsTable, AccessGrantsColumn),
+	)
+}
+func newExamProtocolsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ExamProtocolsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ExamProtocolsTable, ExamProtocolsColumn),
+	)
+}
+func newExamSurveyMembershipsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ExamSurveyMembershipsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ExamSurveyMembershipsTable, ExamSurveyMembershipsColumn),
 	)
 }
 func newAuthoredWarningsStep() *sqlgraph.Step {

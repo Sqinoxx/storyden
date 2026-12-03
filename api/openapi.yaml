@@ -112,6 +112,10 @@ tags:
     description: Content graph (posts, nodes, links) APIs.
   - name: events
     description: Event scheduling, invites and management.
+  - name: exam-protocols
+    description: |
+      Gedankenprotokolle: surveys in access-restricted categories in which
+      every member writes one exam memory protocol per subject.
   - name: listings
     description: |
       Flohmarkt classifieds. Members post listings with photos and a price,
@@ -5049,6 +5053,241 @@ paths:
         "501": { $ref: "#/components/responses/NotImplemented" }
         "200": { description: OK }
 
+  /exam-protocols/config:
+    get:
+      operationId: ExamProtocolConfigGet
+      description: |
+        The fixed Gedankenprotokoll form definition including which fields
+        are currently required, the default subject list and the logo used
+        in exports.
+      tags: [exam-protocols]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/ExamProtocolConfigOK" }
+
+  /exam-surveys:
+    get:
+      operationId: ExamSurveyList
+      description: |
+        List Gedankenprotokoll surveys the authenticated account takes part in.
+        Accounts with MANAGE_EXAM_PROTOCOLS see every survey.
+      tags: [exam-protocols]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/ExamSurveyListOK" }
+    post:
+      operationId: ExamSurveyCreate
+      description: |
+        Start a Gedankenprotokoll survey in an access-restricted category. A
+        pinned thread linking to the survey is created in that category.
+      tags: [exam-protocols]
+      requestBody: { $ref: "#/components/requestBodies/ExamSurveyCreate" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200": { $ref: "#/components/responses/ExamSurveyGetOK" }
+
+  /exam-surveys/{exam_survey_id}:
+    get:
+      operationId: ExamSurveyGet
+      description: Get a survey the authenticated account takes part in or manages.
+      tags: [exam-protocols]
+      parameters: [$ref: "#/components/parameters/ExamSurveyIDParam"]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/ExamSurveyGetOK" }
+    patch:
+      operationId: ExamSurveyUpdate
+      description: |
+        Change the title, footer or subjects of a survey, or close and reopen
+        it. Closing freezes the current participant list.
+      tags: [exam-protocols]
+      parameters: [$ref: "#/components/parameters/ExamSurveyIDParam"]
+      requestBody: { $ref: "#/components/requestBodies/ExamSurveyUpdate" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/ExamSurveyGetOK" }
+
+  /exam-surveys/{exam_survey_id}/protocols/self:
+    get:
+      operationId: ExamProtocolListSelf
+      description: List the authenticated account's own protocols in a survey.
+      tags: [exam-protocols]
+      parameters: [$ref: "#/components/parameters/ExamSurveyIDParam"]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/ExamProtocolListOK" }
+
+  /exam-surveys/{exam_survey_id}/protocols/self/{exam_subject_id}:
+    put:
+      operationId: ExamProtocolSaveSelf
+      description: |
+        Save the authenticated account's protocol for a subject. Used for
+        autosave. `base_revision` must match the stored revision (0 for a new
+        protocol), otherwise the request fails with 409.
+      tags: [exam-protocols]
+      parameters:
+        - $ref: "#/components/parameters/ExamSurveyIDParam"
+        - $ref: "#/components/parameters/ExamSubjectIDParam"
+      requestBody: { $ref: "#/components/requestBodies/ExamProtocolSave" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/ExamProtocolGetOK" }
+
+  /exam-surveys/{exam_survey_id}/protocols/self/{exam_subject_id}/submit:
+    post:
+      operationId: ExamProtocolSubmitSelf
+      description: |
+        Save and submit the authenticated account's protocol for a subject.
+        Fails with 400 when a required field is empty.
+      tags: [exam-protocols]
+      parameters:
+        - $ref: "#/components/parameters/ExamSurveyIDParam"
+        - $ref: "#/components/parameters/ExamSubjectIDParam"
+      requestBody: { $ref: "#/components/requestBodies/ExamProtocolSave" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/ExamProtocolGetOK" }
+
+  /exam-surveys/{exam_survey_id}/examiners:
+    get:
+      operationId: ExamSurveyExaminerList
+      description: |
+        Examiner names entered previously for a subject across all surveys,
+        most frequent first. Used for autocompletion.
+      tags: [exam-protocols]
+      parameters:
+        - $ref: "#/components/parameters/ExamSurveyIDParam"
+        - $ref: "#/components/parameters/ExamSubjectIDQuery"
+        - $ref: "#/components/parameters/SearchQuery"
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/ExamExaminerListOK" }
+
+  /exam-surveys/{exam_survey_id}/participants:
+    get:
+      operationId: ExamSurveyParticipantList
+      description: |
+        Everyone expected to write protocols for this survey with their
+        progress and deposit state, plus manually excluded members.
+      tags: [exam-protocols]
+      parameters: [$ref: "#/components/parameters/ExamSurveyIDParam"]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/ExamParticipantListOK" }
+    put:
+      operationId: ExamSurveyParticipantAdd
+      description: Manually add a member to the survey.
+      tags: [exam-protocols]
+      parameters: [$ref: "#/components/parameters/ExamSurveyIDParam"]
+      requestBody: { $ref: "#/components/requestBodies/ExamParticipantAdd" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/ExamParticipantGetOK" }
+
+  /exam-surveys/{exam_survey_id}/participants/{account_handle}:
+    get:
+      operationId: ExamSurveyParticipantGet
+      description: A participant's progress including the full text of their protocols.
+      tags: [exam-protocols]
+      parameters:
+        - $ref: "#/components/parameters/ExamSurveyIDParam"
+        - $ref: "#/components/parameters/AccountHandleParam"
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/ExamParticipantGetOK" }
+    patch:
+      operationId: ExamSurveyParticipantUpdate
+      description: Mark subjects as not required or record the deposit refund.
+      tags: [exam-protocols]
+      parameters:
+        - $ref: "#/components/parameters/ExamSurveyIDParam"
+        - $ref: "#/components/parameters/AccountHandleParam"
+      requestBody: { $ref: "#/components/requestBodies/ExamParticipantUpdate" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/ExamParticipantGetOK" }
+    delete:
+      operationId: ExamSurveyParticipantRemove
+      description: |
+        Exclude a member from the survey. Protocols they already submitted
+        stay in the export.
+      tags: [exam-protocols]
+      parameters:
+        - $ref: "#/components/parameters/ExamSurveyIDParam"
+        - $ref: "#/components/parameters/AccountHandleParam"
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { description: OK }
+
+  /exam-surveys/{exam_survey_id}/reminders:
+    post:
+      operationId: ExamSurveyRemind
+      description: |
+        Notify every participant who has not finished all subjects. Can be
+        sent at most once every ten minutes.
+      tags: [exam-protocols]
+      x-storyden: { rate-limit-cost: 10 }
+      parameters: [$ref: "#/components/parameters/ExamSurveyIDParam"]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/ExamReminderOK" }
+
+  /exam-surveys/{exam_survey_id}/export:
+    get:
+      operationId: ExamSurveyExport
+      description: |
+        All submitted protocols, anonymised and formatted for the PDF and
+        Word export, grouped by subject and ordered by examiner.
+      tags: [exam-protocols]
+      parameters: [$ref: "#/components/parameters/ExamSurveyIDParam"]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/ExamExportOK" }
+
   /listings:
     get:
       operationId: ListingList
@@ -6523,6 +6762,30 @@ components:
         type: string
         enum: [tree, flat]
 
+    ExamSurveyIDParam:
+      description: Gedankenprotokoll survey ID.
+      in: path
+      name: exam_survey_id
+      required: true
+      schema:
+        $ref: "#/components/schemas/Identifier"
+
+    ExamSubjectIDParam:
+      description: Subject ID from the survey's subject list.
+      in: path
+      name: exam_subject_id
+      required: true
+      schema:
+        type: string
+
+    ExamSubjectIDQuery:
+      description: Subject ID from the survey's subject list.
+      in: query
+      name: subject_id
+      required: true
+      schema:
+        type: string
+
     ListingMarkParam:
       description: |
         Either:
@@ -7198,6 +7461,31 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/AccountPhoneSetProps" }
+
+    ExamSurveyCreate:
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamSurveyInitialProps" }
+
+    ExamSurveyUpdate:
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamSurveyMutableProps" }
+
+    ExamProtocolSave:
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamProtocolSaveProps" }
+
+    ExamParticipantAdd:
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamParticipantAddProps" }
+
+    ExamParticipantUpdate:
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamParticipantMutableProps" }
 
     ListingCreate:
       content:
@@ -8517,6 +8805,66 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ListingListResult" }
 
+    ExamProtocolConfigOK:
+      description: The Gedankenprotokoll form definition.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamProtocolConfig" }
+
+    ExamSurveyListOK:
+      description: Surveys visible to the authenticated account.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamSurveyListResult" }
+
+    ExamSurveyGetOK:
+      description: A single survey.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamSurvey" }
+
+    ExamProtocolListOK:
+      description: The authenticated account's protocols.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamProtocolListResult" }
+
+    ExamProtocolGetOK:
+      description: A single protocol.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamProtocol" }
+
+    ExamExaminerListOK:
+      description: Examiner name suggestions.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamExaminerListResult" }
+
+    ExamParticipantListOK:
+      description: Participants of a survey.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamParticipantListResult" }
+
+    ExamParticipantGetOK:
+      description: A single participant including their protocols.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamParticipantDetail" }
+
+    ExamReminderOK:
+      description: How many participants were reminded.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamReminderResult" }
+
+    ExamExportOK:
+      description: Export data for the PDF and Word documents.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamExport" }
+
     ListingGetOK:
       description: A single listing.
       content:
@@ -8839,6 +9187,11 @@ components:
           description: |
             Whether the Flohmarkt is open to all members. When false, only
             admins and listing moderators can access it.
+        exam_protocols_enabled:
+          type: boolean
+          description: |
+            Whether exam protocols are open to all members. When false, only
+            admins and members who may manage exam protocols can use them.
         marketplace_categories:
           $ref: "#/components/schemas/MarketCategoryList"
         ai_features:
@@ -9493,6 +9846,8 @@ components:
           $ref: "#/components/schemas/MarketServiceSettings"
         ai:
           $ref: "#/components/schemas/AIServiceSettings"
+        exam:
+          $ref: "#/components/schemas/ExamServiceSettings"
 
     StatisticsSeriesPoint:
       type: object
@@ -9877,6 +10232,28 @@ components:
             Background PDF summaries use the larger model between 01:00 and
             07:00. Outside the night and after a failure of the larger model
             the regular chat model is used. Off by default.
+
+    ExamServiceSettings:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: |
+            Whether exam protocols are open to all members. When false, only
+            admins and members who may manage exam protocols can use them.
+        exams:
+          $ref: "#/components/schemas/ExamTypeList"
+        required_fields:
+          type: object
+          description: |
+            Which Gedankenprotokoll fields must be filled before a protocol
+            can be submitted, keyed by field ID. Missing keys are required.
+          additionalProperties: { type: boolean }
+        logo_asset:
+          type: string
+          description: |
+            Filename of the uploaded asset used as logo in the PDF and Word
+            export. Empty uses the built-in logo.
 
     MarketServiceSettings:
       type: object
@@ -11180,6 +11557,8 @@ components:
         - "MANAGE_EVENTS"
         # Flohmarkt (Listings)
         - "MANAGE_LISTINGS"
+        # Gedankenprotokolle
+        - "MANAGE_EXAM_PROTOCOLS"
         # Profiles (listing and viewing member profiles)
         - "LIST_PROFILES"
         - "READ_PROFILE"
@@ -12906,6 +13285,7 @@ components:
         - access_rejected
         - access_revoked
         - access_expiring
+        - exam_protocol_reminder
 
     PushConfig:
       type: object
@@ -12949,6 +13329,7 @@ components:
         - moderation
         - admin
         - account
+        - exam_protocols
 
     NotificationPreference:
       type: object
@@ -15132,6 +15513,336 @@ components:
       description: |
         The ID of one of the admin-defined Flohmarkt categories, see
         `MarketCategory`.
+
+    ExamSubject:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+          description: |
+            Stable identifier stored on protocols. Renaming a subject keeps
+            its ID so examiner suggestions carry over between surveys.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+
+    ExamSubjectList:
+      type: array
+      items: { $ref: "#/components/schemas/ExamSubject" }
+
+    ExamType:
+      type: object
+      description: |
+        A kind of exam, such as Physikum or Staatsexamen, with the subjects
+        and title that are pre-filled when a survey for it is started.
+      required: [id, name, title_template, subjects]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+        title_template:
+          type: string
+          maxLength: 200
+          description: |
+            Survey title suggestion. {semester} is replaced with the exam
+            term (Frühjahr or Herbst) and {jahr} with the year.
+        category_id:
+          $ref: "#/components/schemas/Identifier"
+        subjects: { $ref: "#/components/schemas/ExamSubjectList" }
+
+    ExamTypeList:
+      type: array
+      items: { $ref: "#/components/schemas/ExamType" }
+
+    ExamFieldKind:
+      type: string
+      enum: [text, multi, textarea, grade]
+      x-enum-varnames:
+        - ExamFieldKindText
+        - ExamFieldKindMulti
+        - ExamFieldKindTextarea
+        - ExamFieldKindGrade
+
+    ExamField:
+      type: object
+      required: [id, label, kind, options, required]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        hint: { type: string }
+        kind: { $ref: "#/components/schemas/ExamFieldKind" }
+        options:
+          type: array
+          items: { type: string }
+        required: { type: boolean }
+        max_length: { type: integer }
+
+    ExamProtocolConfig:
+      type: object
+      required: [fields, exams]
+      properties:
+        fields:
+          type: array
+          items: { $ref: "#/components/schemas/ExamField" }
+        exams: { $ref: "#/components/schemas/ExamTypeList" }
+        logo_url:
+          type: string
+          description: The uploaded export logo. Absent when the default logo is used.
+
+    ExamSurveyStatus:
+      type: string
+      enum: [open, closed]
+
+    ExamSubjectStatus:
+      type: string
+      enum: [open, draft, submitted, exempt]
+
+    ExamSubjectStatusEntry:
+      type: object
+      required: [subject_id, status]
+      properties:
+        subject_id: { type: string }
+        status: { $ref: "#/components/schemas/ExamSubjectStatus" }
+
+    ExamSubjectStatusList:
+      type: array
+      items: { $ref: "#/components/schemas/ExamSubjectStatusEntry" }
+
+    ExamSurveyProgress:
+      type: object
+      required: [complete, participants]
+      properties:
+        complete: { type: integer }
+        participants: { type: integer }
+
+    ExamSurveyViewer:
+      type: object
+      required: [participant, can_manage, statuses, done, total]
+      properties:
+        participant: { type: boolean }
+        can_manage: { type: boolean }
+        statuses: { $ref: "#/components/schemas/ExamSubjectStatusList" }
+        done: { type: integer }
+        total: { type: integer }
+
+    ExamSurvey:
+      type: object
+      required:
+        [
+          id,
+          created_at,
+          title,
+          footer,
+          subjects,
+          category_id,
+          status,
+          progress,
+          viewer,
+        ]
+      properties:
+        id: { $ref: "#/components/schemas/Identifier" }
+        created_at: { type: string, format: date-time }
+        title: { type: string }
+        footer: { type: string }
+        subjects: { $ref: "#/components/schemas/ExamSubjectList" }
+        category_id: { $ref: "#/components/schemas/Identifier" }
+        category_name: { type: string }
+        thread_slug: { type: string }
+        status: { $ref: "#/components/schemas/ExamSurveyStatus" }
+        closed_at: { type: string, format: date-time }
+        last_reminded_at: { type: string, format: date-time }
+        progress: { $ref: "#/components/schemas/ExamSurveyProgress" }
+        viewer: { $ref: "#/components/schemas/ExamSurveyViewer" }
+
+    ExamSurveyListResult:
+      type: object
+      required: [surveys]
+      properties:
+        surveys:
+          type: array
+          items: { $ref: "#/components/schemas/ExamSurvey" }
+
+    ExamSurveyInitialProps:
+      type: object
+      required: [title, category_id, subjects]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        footer: { type: string, maxLength: 200 }
+        category_id: { $ref: "#/components/schemas/Identifier" }
+        subjects: { $ref: "#/components/schemas/ExamSubjectList" }
+
+    ExamSurveyMutableProps:
+      type: object
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        footer: { type: string, maxLength: 200 }
+        subjects: { $ref: "#/components/schemas/ExamSubjectList" }
+        status: { $ref: "#/components/schemas/ExamSurveyStatus" }
+
+    ExamAnswer:
+      type: object
+      properties:
+        values:
+          type: array
+          items: { type: string }
+        other: { type: string }
+        text: { type: string }
+
+    ExamAnswers:
+      type: object
+      additionalProperties: { $ref: "#/components/schemas/ExamAnswer" }
+
+    ExamProtocolSaveProps:
+      type: object
+      required: [examiner, answers, base_revision]
+      properties:
+        examiner: { type: string }
+        answers: { $ref: "#/components/schemas/ExamAnswers" }
+        grade: { type: integer, minimum: 1, maximum: 5 }
+        base_revision: { type: integer, minimum: 0 }
+
+    ExamProtocol:
+      type: object
+      required:
+        [subject_id, examiner, answers, status, revision, updated_at, missing]
+      properties:
+        subject_id: { type: string }
+        examiner: { type: string }
+        answers: { $ref: "#/components/schemas/ExamAnswers" }
+        grade: { type: integer }
+        status: { $ref: "#/components/schemas/ExamSubjectStatus" }
+        submitted_at: { type: string, format: date-time }
+        revision: { type: integer }
+        updated_at: { type: string, format: date-time }
+        missing:
+          type: array
+          description: IDs of required fields that are still empty.
+          items: { type: string }
+
+    ExamProtocolListResult:
+      type: object
+      required: [protocols]
+      properties:
+        protocols:
+          type: array
+          items: { $ref: "#/components/schemas/ExamProtocol" }
+
+    ExamExaminerListResult:
+      type: object
+      required: [examiners]
+      properties:
+        examiners:
+          type: array
+          items: { type: string }
+
+    ExamParticipantSource:
+      type: string
+      enum: [access, included, author, frozen]
+      x-enum-varnames:
+        - ExamParticipantSourceAccess
+        - ExamParticipantSourceIncluded
+        - ExamParticipantSourceAuthor
+        - ExamParticipantSourceFrozen
+
+    ExamParticipant:
+      type: object
+      required:
+        [profile, source, statuses, done, total, complete, exempt_subjects]
+      properties:
+        profile: { $ref: "#/components/schemas/ProfileReference" }
+        source: { $ref: "#/components/schemas/ExamParticipantSource" }
+        statuses: { $ref: "#/components/schemas/ExamSubjectStatusList" }
+        done: { type: integer }
+        total: { type: integer }
+        complete: { type: boolean }
+        exempt_subjects:
+          type: array
+          items: { type: string }
+        deposit_refunded_at: { type: string, format: date-time }
+        deposit_refunded_by: { $ref: "#/components/schemas/ProfileReference" }
+
+    ExamParticipantDetail:
+      allOf:
+        - $ref: "#/components/schemas/ExamParticipant"
+        - type: object
+          required: [protocols]
+          properties:
+            protocols:
+              type: array
+              items: { $ref: "#/components/schemas/ExamProtocol" }
+
+    ExamParticipantListResult:
+      type: object
+      required: [participants, excluded]
+      properties:
+        participants:
+          type: array
+          items: { $ref: "#/components/schemas/ExamParticipant" }
+        excluded:
+          type: array
+          items: { $ref: "#/components/schemas/ProfileReference" }
+
+    ExamParticipantAddProps:
+      type: object
+      required: [handle]
+      properties:
+        handle: { $ref: "#/components/schemas/AccountHandle" }
+
+    ExamParticipantMutableProps:
+      type: object
+      properties:
+        exempt_subjects:
+          type: array
+          items: { type: string }
+        deposit_refunded: { type: boolean }
+
+    ExamReminderResult:
+      type: object
+      required: [sent]
+      properties:
+        sent: { type: integer }
+
+    ExamExportField:
+      type: object
+      required: [id, label, value]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        hint: { type: string }
+        value: { type: string }
+
+    ExamExportProtocol:
+      type: object
+      required: [subject_id, subject_name, fields]
+      properties:
+        subject_id: { type: string }
+        subject_name: { type: string }
+        fields:
+          type: array
+          items: { $ref: "#/components/schemas/ExamExportField" }
+
+    ExamExport:
+      type: object
+      required: [title, footer, generated_at, protocols]
+      properties:
+        title: { type: string }
+        footer: { type: string }
+        logo_url: { type: string }
+        generated_at: { type: string, format: date-time }
+        protocols:
+          type: array
+          items: { $ref: "#/components/schemas/ExamExportProtocol" }
 
     MarketCategory:
       type: object

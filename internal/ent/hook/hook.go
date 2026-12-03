@@ -225,6 +225,42 @@ func (f EventParticipantFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.V
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EventParticipantMutation", m)
 }
 
+// The ExamProtocolFunc type is an adapter to allow the use of ordinary
+// function as ExamProtocol mutator.
+type ExamProtocolFunc func(context.Context, *ent.ExamProtocolMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ExamProtocolFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ExamProtocolMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ExamProtocolMutation", m)
+}
+
+// The ExamSurveyFunc type is an adapter to allow the use of ordinary
+// function as ExamSurvey mutator.
+type ExamSurveyFunc func(context.Context, *ent.ExamSurveyMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ExamSurveyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ExamSurveyMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ExamSurveyMutation", m)
+}
+
+// The ExamSurveyMemberFunc type is an adapter to allow the use of ordinary
+// function as ExamSurveyMember mutator.
+type ExamSurveyMemberFunc func(context.Context, *ent.ExamSurveyMemberMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ExamSurveyMemberFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ExamSurveyMemberMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ExamSurveyMemberMutation", m)
+}
+
 // The InvitationFunc type is an adapter to allow the use of ordinary
 // function as Invitation mutator.
 type InvitationFunc func(context.Context, *ent.InvitationMutation) (ent.Value, error)

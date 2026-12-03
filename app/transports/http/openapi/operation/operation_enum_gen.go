@@ -286,6 +286,22 @@ var (
 	OperationIDEventDelete                            = OperationID{`EventDelete`}
 	OperationIDEventParticipantUpdate                 = OperationID{`EventParticipantUpdate`}
 	OperationIDEventParticipantRemove                 = OperationID{`EventParticipantRemove`}
+	OperationIDExamProtocolConfigGet                  = OperationID{`ExamProtocolConfigGet`}
+	OperationIDExamSurveyList                         = OperationID{`ExamSurveyList`}
+	OperationIDExamSurveyCreate                       = OperationID{`ExamSurveyCreate`}
+	OperationIDExamSurveyGet                          = OperationID{`ExamSurveyGet`}
+	OperationIDExamSurveyUpdate                       = OperationID{`ExamSurveyUpdate`}
+	OperationIDExamProtocolListSelf                   = OperationID{`ExamProtocolListSelf`}
+	OperationIDExamProtocolSaveSelf                   = OperationID{`ExamProtocolSaveSelf`}
+	OperationIDExamProtocolSubmitSelf                 = OperationID{`ExamProtocolSubmitSelf`}
+	OperationIDExamSurveyExaminerList                 = OperationID{`ExamSurveyExaminerList`}
+	OperationIDExamSurveyParticipantList              = OperationID{`ExamSurveyParticipantList`}
+	OperationIDExamSurveyParticipantAdd               = OperationID{`ExamSurveyParticipantAdd`}
+	OperationIDExamSurveyParticipantGet               = OperationID{`ExamSurveyParticipantGet`}
+	OperationIDExamSurveyParticipantUpdate            = OperationID{`ExamSurveyParticipantUpdate`}
+	OperationIDExamSurveyParticipantRemove            = OperationID{`ExamSurveyParticipantRemove`}
+	OperationIDExamSurveyRemind                       = OperationID{`ExamSurveyRemind`}
+	OperationIDExamSurveyExport                       = OperationID{`ExamSurveyExport`}
 	OperationIDListingList                            = OperationID{`ListingList`}
 	OperationIDListingCreate                          = OperationID{`ListingCreate`}
 	OperationIDListingGet                             = OperationID{`ListingGet`}
@@ -913,6 +929,38 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDEventParticipantUpdate, nil
 	case string(`EventParticipantRemove`):
 		return OperationIDEventParticipantRemove, nil
+	case string(`ExamProtocolConfigGet`):
+		return OperationIDExamProtocolConfigGet, nil
+	case string(`ExamSurveyList`):
+		return OperationIDExamSurveyList, nil
+	case string(`ExamSurveyCreate`):
+		return OperationIDExamSurveyCreate, nil
+	case string(`ExamSurveyGet`):
+		return OperationIDExamSurveyGet, nil
+	case string(`ExamSurveyUpdate`):
+		return OperationIDExamSurveyUpdate, nil
+	case string(`ExamProtocolListSelf`):
+		return OperationIDExamProtocolListSelf, nil
+	case string(`ExamProtocolSaveSelf`):
+		return OperationIDExamProtocolSaveSelf, nil
+	case string(`ExamProtocolSubmitSelf`):
+		return OperationIDExamProtocolSubmitSelf, nil
+	case string(`ExamSurveyExaminerList`):
+		return OperationIDExamSurveyExaminerList, nil
+	case string(`ExamSurveyParticipantList`):
+		return OperationIDExamSurveyParticipantList, nil
+	case string(`ExamSurveyParticipantAdd`):
+		return OperationIDExamSurveyParticipantAdd, nil
+	case string(`ExamSurveyParticipantGet`):
+		return OperationIDExamSurveyParticipantGet, nil
+	case string(`ExamSurveyParticipantUpdate`):
+		return OperationIDExamSurveyParticipantUpdate, nil
+	case string(`ExamSurveyParticipantRemove`):
+		return OperationIDExamSurveyParticipantRemove, nil
+	case string(`ExamSurveyRemind`):
+		return OperationIDExamSurveyRemind, nil
+	case string(`ExamSurveyExport`):
+		return OperationIDExamSurveyExport, nil
 	case string(`ListingList`):
 		return OperationIDListingList, nil
 	case string(`ListingCreate`):

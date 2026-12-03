@@ -177,6 +177,12 @@ func (Account) Edges() []ent.Edge {
 		edge.To("access_grants", AccessGrant.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 
+		edge.To("exam_protocols", ExamProtocol.Type).
+			Annotations(entsql.OnDelete(entsql.SetNull)),
+
+		edge.To("exam_survey_memberships", ExamSurveyMember.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
+
 		edge.To("authored_warnings", Warning.Type).
 			Annotations(entsql.OnDelete(entsql.SetNull)),
 

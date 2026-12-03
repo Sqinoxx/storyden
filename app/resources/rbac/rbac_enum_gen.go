@@ -29,6 +29,7 @@ var (
 	PermissionUploadAsset              = Permission{`UPLOAD_ASSET`}
 	PermissionManageEvents             = Permission{`MANAGE_EVENTS`}
 	PermissionManageListings           = Permission{`MANAGE_LISTINGS`}
+	PermissionManageExamProtocols      = Permission{`MANAGE_EXAM_PROTOCOLS`}
 	PermissionListProfiles             = Permission{`LIST_PROFILES`}
 	PermissionReadProfile              = Permission{`READ_PROFILE`}
 	PermissionCreateCollection         = Permission{`CREATE_COLLECTION`}
@@ -124,6 +125,8 @@ func NewPermission(__iNpUt__ string) (Permission, error) {
 		return PermissionManageEvents, nil
 	case string(`MANAGE_LISTINGS`):
 		return PermissionManageListings, nil
+	case string(`MANAGE_EXAM_PROTOCOLS`):
+		return PermissionManageExamProtocols, nil
 	case string(`LIST_PROFILES`):
 		return PermissionListProfiles, nil
 	case string(`READ_PROFILE`):

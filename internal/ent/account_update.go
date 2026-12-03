@@ -24,6 +24,8 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/drivefolder"
 	"github.com/Southclaws/storyden/internal/ent/email"
 	"github.com/Southclaws/storyden/internal/ent/eventparticipant"
+	"github.com/Southclaws/storyden/internal/ent/examprotocol"
+	"github.com/Southclaws/storyden/internal/ent/examsurveymember"
 	"github.com/Southclaws/storyden/internal/ent/invitation"
 	"github.com/Southclaws/storyden/internal/ent/likepost"
 	"github.com/Southclaws/storyden/internal/ent/listing"
@@ -902,6 +904,36 @@ func (_u *AccountUpdate) AddAccessGrants(v ...*AccessGrant) *AccountUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddAccessGrantIDs(ids...)
+}
+
+// AddExamProtocolIDs adds the "exam_protocols" edge to the ExamProtocol entity by IDs.
+func (_u *AccountUpdate) AddExamProtocolIDs(ids ...xid.ID) *AccountUpdate {
+	_u.mutation.AddExamProtocolIDs(ids...)
+	return _u
+}
+
+// AddExamProtocols adds the "exam_protocols" edges to the ExamProtocol entity.
+func (_u *AccountUpdate) AddExamProtocols(v ...*ExamProtocol) *AccountUpdate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddExamProtocolIDs(ids...)
+}
+
+// AddExamSurveyMembershipIDs adds the "exam_survey_memberships" edge to the ExamSurveyMember entity by IDs.
+func (_u *AccountUpdate) AddExamSurveyMembershipIDs(ids ...xid.ID) *AccountUpdate {
+	_u.mutation.AddExamSurveyMembershipIDs(ids...)
+	return _u
+}
+
+// AddExamSurveyMemberships adds the "exam_survey_memberships" edges to the ExamSurveyMember entity.
+func (_u *AccountUpdate) AddExamSurveyMemberships(v ...*ExamSurveyMember) *AccountUpdate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddExamSurveyMembershipIDs(ids...)
 }
 
 // AddAuthoredWarningIDs adds the "authored_warnings" edge to the Warning entity by IDs.
@@ -1897,6 +1929,48 @@ func (_u *AccountUpdate) RemoveAccessGrants(v ...*AccessGrant) *AccountUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAccessGrantIDs(ids...)
+}
+
+// ClearExamProtocols clears all "exam_protocols" edges to the ExamProtocol entity.
+func (_u *AccountUpdate) ClearExamProtocols() *AccountUpdate {
+	_u.mutation.ClearExamProtocols()
+	return _u
+}
+
+// RemoveExamProtocolIDs removes the "exam_protocols" edge to ExamProtocol entities by IDs.
+func (_u *AccountUpdate) RemoveExamProtocolIDs(ids ...xid.ID) *AccountUpdate {
+	_u.mutation.RemoveExamProtocolIDs(ids...)
+	return _u
+}
+
+// RemoveExamProtocols removes "exam_protocols" edges to ExamProtocol entities.
+func (_u *AccountUpdate) RemoveExamProtocols(v ...*ExamProtocol) *AccountUpdate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveExamProtocolIDs(ids...)
+}
+
+// ClearExamSurveyMemberships clears all "exam_survey_memberships" edges to the ExamSurveyMember entity.
+func (_u *AccountUpdate) ClearExamSurveyMemberships() *AccountUpdate {
+	_u.mutation.ClearExamSurveyMemberships()
+	return _u
+}
+
+// RemoveExamSurveyMembershipIDs removes the "exam_survey_memberships" edge to ExamSurveyMember entities by IDs.
+func (_u *AccountUpdate) RemoveExamSurveyMembershipIDs(ids ...xid.ID) *AccountUpdate {
+	_u.mutation.RemoveExamSurveyMembershipIDs(ids...)
+	return _u
+}
+
+// RemoveExamSurveyMemberships removes "exam_survey_memberships" edges to ExamSurveyMember entities.
+func (_u *AccountUpdate) RemoveExamSurveyMemberships(v ...*ExamSurveyMember) *AccountUpdate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveExamSurveyMembershipIDs(ids...)
 }
 
 // ClearAuthoredWarnings clears all "authored_warnings" edges to the Warning entity.
@@ -4085,6 +4159,96 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ExamProtocolsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ExamProtocolsTable,
+			Columns: []string{account.ExamProtocolsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examprotocol.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedExamProtocolsIDs(); len(nodes) > 0 && !_u.mutation.ExamProtocolsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ExamProtocolsTable,
+			Columns: []string{account.ExamProtocolsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examprotocol.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ExamProtocolsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ExamProtocolsTable,
+			Columns: []string{account.ExamProtocolsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examprotocol.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ExamSurveyMembershipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ExamSurveyMembershipsTable,
+			Columns: []string{account.ExamSurveyMembershipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examsurveymember.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedExamSurveyMembershipsIDs(); len(nodes) > 0 && !_u.mutation.ExamSurveyMembershipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ExamSurveyMembershipsTable,
+			Columns: []string{account.ExamSurveyMembershipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examsurveymember.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ExamSurveyMembershipsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ExamSurveyMembershipsTable,
+			Columns: []string{account.ExamSurveyMembershipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examsurveymember.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.AuthoredWarningsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -5430,6 +5594,36 @@ func (_u *AccountUpdateOne) AddAccessGrants(v ...*AccessGrant) *AccountUpdateOne
 	return _u.AddAccessGrantIDs(ids...)
 }
 
+// AddExamProtocolIDs adds the "exam_protocols" edge to the ExamProtocol entity by IDs.
+func (_u *AccountUpdateOne) AddExamProtocolIDs(ids ...xid.ID) *AccountUpdateOne {
+	_u.mutation.AddExamProtocolIDs(ids...)
+	return _u
+}
+
+// AddExamProtocols adds the "exam_protocols" edges to the ExamProtocol entity.
+func (_u *AccountUpdateOne) AddExamProtocols(v ...*ExamProtocol) *AccountUpdateOne {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddExamProtocolIDs(ids...)
+}
+
+// AddExamSurveyMembershipIDs adds the "exam_survey_memberships" edge to the ExamSurveyMember entity by IDs.
+func (_u *AccountUpdateOne) AddExamSurveyMembershipIDs(ids ...xid.ID) *AccountUpdateOne {
+	_u.mutation.AddExamSurveyMembershipIDs(ids...)
+	return _u
+}
+
+// AddExamSurveyMemberships adds the "exam_survey_memberships" edges to the ExamSurveyMember entity.
+func (_u *AccountUpdateOne) AddExamSurveyMemberships(v ...*ExamSurveyMember) *AccountUpdateOne {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddExamSurveyMembershipIDs(ids...)
+}
+
 // AddAuthoredWarningIDs adds the "authored_warnings" edge to the Warning entity by IDs.
 func (_u *AccountUpdateOne) AddAuthoredWarningIDs(ids ...xid.ID) *AccountUpdateOne {
 	_u.mutation.AddAuthoredWarningIDs(ids...)
@@ -6423,6 +6617,48 @@ func (_u *AccountUpdateOne) RemoveAccessGrants(v ...*AccessGrant) *AccountUpdate
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAccessGrantIDs(ids...)
+}
+
+// ClearExamProtocols clears all "exam_protocols" edges to the ExamProtocol entity.
+func (_u *AccountUpdateOne) ClearExamProtocols() *AccountUpdateOne {
+	_u.mutation.ClearExamProtocols()
+	return _u
+}
+
+// RemoveExamProtocolIDs removes the "exam_protocols" edge to ExamProtocol entities by IDs.
+func (_u *AccountUpdateOne) RemoveExamProtocolIDs(ids ...xid.ID) *AccountUpdateOne {
+	_u.mutation.RemoveExamProtocolIDs(ids...)
+	return _u
+}
+
+// RemoveExamProtocols removes "exam_protocols" edges to ExamProtocol entities.
+func (_u *AccountUpdateOne) RemoveExamProtocols(v ...*ExamProtocol) *AccountUpdateOne {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveExamProtocolIDs(ids...)
+}
+
+// ClearExamSurveyMemberships clears all "exam_survey_memberships" edges to the ExamSurveyMember entity.
+func (_u *AccountUpdateOne) ClearExamSurveyMemberships() *AccountUpdateOne {
+	_u.mutation.ClearExamSurveyMemberships()
+	return _u
+}
+
+// RemoveExamSurveyMembershipIDs removes the "exam_survey_memberships" edge to ExamSurveyMember entities by IDs.
+func (_u *AccountUpdateOne) RemoveExamSurveyMembershipIDs(ids ...xid.ID) *AccountUpdateOne {
+	_u.mutation.RemoveExamSurveyMembershipIDs(ids...)
+	return _u
+}
+
+// RemoveExamSurveyMemberships removes "exam_survey_memberships" edges to ExamSurveyMember entities.
+func (_u *AccountUpdateOne) RemoveExamSurveyMemberships(v ...*ExamSurveyMember) *AccountUpdateOne {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveExamSurveyMembershipIDs(ids...)
 }
 
 // ClearAuthoredWarnings clears all "authored_warnings" edges to the Warning entity.
@@ -8634,6 +8870,96 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ExamProtocolsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ExamProtocolsTable,
+			Columns: []string{account.ExamProtocolsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examprotocol.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedExamProtocolsIDs(); len(nodes) > 0 && !_u.mutation.ExamProtocolsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ExamProtocolsTable,
+			Columns: []string{account.ExamProtocolsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examprotocol.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ExamProtocolsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ExamProtocolsTable,
+			Columns: []string{account.ExamProtocolsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examprotocol.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ExamSurveyMembershipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ExamSurveyMembershipsTable,
+			Columns: []string{account.ExamSurveyMembershipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examsurveymember.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedExamSurveyMembershipsIDs(); len(nodes) > 0 && !_u.mutation.ExamSurveyMembershipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ExamSurveyMembershipsTable,
+			Columns: []string{account.ExamSurveyMembershipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examsurveymember.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ExamSurveyMembershipsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ExamSurveyMembershipsTable,
+			Columns: []string{account.ExamSurveyMembershipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examsurveymember.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

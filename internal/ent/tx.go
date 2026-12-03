@@ -50,6 +50,12 @@ type Tx struct {
 	Event *EventClient
 	// EventParticipant is the client for interacting with the EventParticipant builders.
 	EventParticipant *EventParticipantClient
+	// ExamProtocol is the client for interacting with the ExamProtocol builders.
+	ExamProtocol *ExamProtocolClient
+	// ExamSurvey is the client for interacting with the ExamSurvey builders.
+	ExamSurvey *ExamSurveyClient
+	// ExamSurveyMember is the client for interacting with the ExamSurveyMember builders.
+	ExamSurveyMember *ExamSurveyMemberClient
 	// Invitation is the client for interacting with the Invitation builders.
 	Invitation *InvitationClient
 	// LikePost is the client for interacting with the LikePost builders.
@@ -281,6 +287,9 @@ func (tx *Tx) init() {
 	tx.EmailQueue = NewEmailQueueClient(tx.config)
 	tx.Event = NewEventClient(tx.config)
 	tx.EventParticipant = NewEventParticipantClient(tx.config)
+	tx.ExamProtocol = NewExamProtocolClient(tx.config)
+	tx.ExamSurvey = NewExamSurveyClient(tx.config)
+	tx.ExamSurveyMember = NewExamSurveyMemberClient(tx.config)
 	tx.Invitation = NewInvitationClient(tx.config)
 	tx.LikePost = NewLikePostClient(tx.config)
 	tx.Link = NewLinkClient(tx.config)

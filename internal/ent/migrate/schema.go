@@ -665,6 +665,133 @@ var (
 			},
 		},
 	}
+	// ExamProtocolsColumns holds the columns for the "exam_protocols" table.
+	ExamProtocolsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 20},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "subject_id", Type: field.TypeString},
+		{Name: "examiner", Type: field.TypeString, Default: ""},
+		{Name: "answers", Type: field.TypeJSON, Nullable: true},
+		{Name: "grade", Type: field.TypeInt, Nullable: true},
+		{Name: "submitted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "revision", Type: field.TypeInt, Default: 0},
+		{Name: "account_id", Type: field.TypeString, Nullable: true, Size: 20},
+		{Name: "survey_id", Type: field.TypeString, Size: 20},
+	}
+	// ExamProtocolsTable holds the schema information for the "exam_protocols" table.
+	ExamProtocolsTable = &schema.Table{
+		Name:       "exam_protocols",
+		Columns:    ExamProtocolsColumns,
+		PrimaryKey: []*schema.Column{ExamProtocolsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "exam_protocols_accounts_exam_protocols",
+				Columns:    []*schema.Column{ExamProtocolsColumns[9]},
+				RefColumns: []*schema.Column{AccountsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "exam_protocols_exam_surveys_protocols",
+				Columns:    []*schema.Column{ExamProtocolsColumns[10]},
+				RefColumns: []*schema.Column{ExamSurveysColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "unique_exam_protocol",
+				Unique:  true,
+				Columns: []*schema.Column{ExamProtocolsColumns[10], ExamProtocolsColumns[9], ExamProtocolsColumns[3]},
+			},
+			{
+				Name:    "examprotocol_subject_id_examiner",
+				Unique:  false,
+				Columns: []*schema.Column{ExamProtocolsColumns[3], ExamProtocolsColumns[4]},
+			},
+		},
+	}
+	// ExamSurveysColumns holds the columns for the "exam_surveys" table.
+	ExamSurveysColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 20},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "title", Type: field.TypeString},
+		{Name: "footer", Type: field.TypeString, Default: ""},
+		{Name: "subjects", Type: field.TypeJSON},
+		{Name: "category_id", Type: field.TypeString},
+		{Name: "created_by", Type: field.TypeString},
+		{Name: "closed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "closed_by", Type: field.TypeString, Nullable: true},
+		{Name: "last_reminded_at", Type: field.TypeTime, Nullable: true},
+		{Name: "thread_id", Type: field.TypeString, Unique: true, Nullable: true, Size: 20},
+	}
+	// ExamSurveysTable holds the schema information for the "exam_surveys" table.
+	ExamSurveysTable = &schema.Table{
+		Name:       "exam_surveys",
+		Columns:    ExamSurveysColumns,
+		PrimaryKey: []*schema.Column{ExamSurveysColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "exam_surveys_posts_exam_survey",
+				Columns:    []*schema.Column{ExamSurveysColumns[11]},
+				RefColumns: []*schema.Column{PostsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "examsurvey_category_id",
+				Unique:  false,
+				Columns: []*schema.Column{ExamSurveysColumns[6]},
+			},
+			{
+				Name:    "examsurvey_thread_id",
+				Unique:  false,
+				Columns: []*schema.Column{ExamSurveysColumns[11]},
+			},
+		},
+	}
+	// ExamSurveyMembersColumns holds the columns for the "exam_survey_members" table.
+	ExamSurveyMembersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 20},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "inclusion", Type: field.TypeEnum, Enums: []string{"auto", "included", "excluded"}, Default: "auto"},
+		{Name: "frozen", Type: field.TypeBool, Default: false},
+		{Name: "exempt_subjects", Type: field.TypeJSON, Nullable: true},
+		{Name: "deposit_refunded_at", Type: field.TypeTime, Nullable: true},
+		{Name: "deposit_refunded_by", Type: field.TypeString, Nullable: true},
+		{Name: "account_id", Type: field.TypeString, Size: 20},
+		{Name: "survey_id", Type: field.TypeString, Size: 20},
+	}
+	// ExamSurveyMembersTable holds the schema information for the "exam_survey_members" table.
+	ExamSurveyMembersTable = &schema.Table{
+		Name:       "exam_survey_members",
+		Columns:    ExamSurveyMembersColumns,
+		PrimaryKey: []*schema.Column{ExamSurveyMembersColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "exam_survey_members_accounts_exam_survey_memberships",
+				Columns:    []*schema.Column{ExamSurveyMembersColumns[8]},
+				RefColumns: []*schema.Column{AccountsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "exam_survey_members_exam_surveys_members",
+				Columns:    []*schema.Column{ExamSurveyMembersColumns[9]},
+				RefColumns: []*schema.Column{ExamSurveysColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "unique_exam_survey_member",
+				Unique:  true,
+				Columns: []*schema.Column{ExamSurveyMembersColumns[9], ExamSurveyMembersColumns[8]},
+			},
+		},
+	}
 	// InvitationsColumns holds the columns for the "invitations" table.
 	InvitationsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Size: 20},
@@ -2438,6 +2565,9 @@ var (
 		EmailQueuesTable,
 		EventsTable,
 		EventParticipantsTable,
+		ExamProtocolsTable,
+		ExamSurveysTable,
+		ExamSurveyMembersTable,
 		InvitationsTable,
 		LikePostsTable,
 		LinksTable,
@@ -2522,6 +2652,11 @@ func init() {
 	EventsTable.ForeignKeys[1].RefTable = PostsTable
 	EventParticipantsTable.ForeignKeys[0].RefTable = AccountsTable
 	EventParticipantsTable.ForeignKeys[1].RefTable = EventsTable
+	ExamProtocolsTable.ForeignKeys[0].RefTable = AccountsTable
+	ExamProtocolsTable.ForeignKeys[1].RefTable = ExamSurveysTable
+	ExamSurveysTable.ForeignKeys[0].RefTable = PostsTable
+	ExamSurveyMembersTable.ForeignKeys[0].RefTable = AccountsTable
+	ExamSurveyMembersTable.ForeignKeys[1].RefTable = ExamSurveysTable
 	InvitationsTable.ForeignKeys[0].RefTable = AccountsTable
 	LikePostsTable.ForeignKeys[0].RefTable = AccountsTable
 	LikePostsTable.ForeignKeys[1].RefTable = PostsTable

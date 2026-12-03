@@ -101,6 +101,12 @@ export const PermissionDetails: Record<Permission, PermissionDetail> = {
     description:
       "Renew and remove any member's Flohmarkt listings, view their offers and browse expired listings.",
   },
+  [Permission.MANAGE_EXAM_PROTOCOLS]: {
+    value: Permission.MANAGE_EXAM_PROTOCOLS,
+    name: "Gedankenprotokolle verwalten",
+    description:
+      "Gedankenprotokoll-Umfragen in zugangsbeschränkten Kategorien starten, Teilnehmer und Pfand verwalten und die Sammlung als PDF/Word exportieren.",
+  },
   [Permission.LIST_PROFILES]: {
     value: Permission.LIST_PROFILES,
     name: "Access member list",

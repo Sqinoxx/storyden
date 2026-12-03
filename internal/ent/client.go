@@ -34,6 +34,9 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/emailqueue"
 	"github.com/Southclaws/storyden/internal/ent/event"
 	"github.com/Southclaws/storyden/internal/ent/eventparticipant"
+	"github.com/Southclaws/storyden/internal/ent/examprotocol"
+	"github.com/Southclaws/storyden/internal/ent/examsurvey"
+	"github.com/Southclaws/storyden/internal/ent/examsurveymember"
 	"github.com/Southclaws/storyden/internal/ent/invitation"
 	"github.com/Southclaws/storyden/internal/ent/likepost"
 	"github.com/Southclaws/storyden/internal/ent/link"
@@ -120,6 +123,12 @@ type Client struct {
 	Event *EventClient
 	// EventParticipant is the client for interacting with the EventParticipant builders.
 	EventParticipant *EventParticipantClient
+	// ExamProtocol is the client for interacting with the ExamProtocol builders.
+	ExamProtocol *ExamProtocolClient
+	// ExamSurvey is the client for interacting with the ExamSurvey builders.
+	ExamSurvey *ExamSurveyClient
+	// ExamSurveyMember is the client for interacting with the ExamSurveyMember builders.
+	ExamSurveyMember *ExamSurveyMemberClient
 	// Invitation is the client for interacting with the Invitation builders.
 	Invitation *InvitationClient
 	// LikePost is the client for interacting with the LikePost builders.
@@ -231,6 +240,9 @@ func (c *Client) init() {
 	c.EmailQueue = NewEmailQueueClient(c.config)
 	c.Event = NewEventClient(c.config)
 	c.EventParticipant = NewEventParticipantClient(c.config)
+	c.ExamProtocol = NewExamProtocolClient(c.config)
+	c.ExamSurvey = NewExamSurveyClient(c.config)
+	c.ExamSurveyMember = NewExamSurveyMemberClient(c.config)
 	c.Invitation = NewInvitationClient(c.config)
 	c.LikePost = NewLikePostClient(c.config)
 	c.Link = NewLinkClient(c.config)
@@ -382,6 +394,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		EmailQueue:                   NewEmailQueueClient(cfg),
 		Event:                        NewEventClient(cfg),
 		EventParticipant:             NewEventParticipantClient(cfg),
+		ExamProtocol:                 NewExamProtocolClient(cfg),
+		ExamSurvey:                   NewExamSurveyClient(cfg),
+		ExamSurveyMember:             NewExamSurveyMemberClient(cfg),
 		Invitation:                   NewInvitationClient(cfg),
 		LikePost:                     NewLikePostClient(cfg),
 		Link:                         NewLinkClient(cfg),
@@ -460,6 +475,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		EmailQueue:                   NewEmailQueueClient(cfg),
 		Event:                        NewEventClient(cfg),
 		EventParticipant:             NewEventParticipantClient(cfg),
+		ExamProtocol:                 NewExamProtocolClient(cfg),
+		ExamSurvey:                   NewExamSurveyClient(cfg),
+		ExamSurveyMember:             NewExamSurveyMemberClient(cfg),
 		Invitation:                   NewInvitationClient(cfg),
 		LikePost:                     NewLikePostClient(cfg),
 		Link:                         NewLinkClient(cfg),
@@ -533,16 +551,17 @@ func (c *Client) Use(hooks ...Hook) {
 		c.AccessGrant, c.AccessPass, c.Account, c.AccountFollow, c.AccountRoles,
 		c.Asset, c.AuditLog, c.Authentication, c.BugReport, c.Category, c.Collection,
 		c.CollectionNode, c.CollectionPost, c.DriveFolder, c.Email, c.EmailQueue,
-		c.Event, c.EventParticipant, c.Invitation, c.LikePost, c.Link, c.Listing,
-		c.ListingFavourite, c.ListingOffer, c.MentionProfile, c.ModerationNote, c.Node,
-		c.NodeVersion, c.Notification, c.OAuthAuthorisationCode,
-		c.OAuthAuthorisationRequest, c.OAuthClient, c.OAuthDeviceAuthorisation,
-		c.OAuthRefreshToken, c.OAuthRemoteAuthorisationFlow, c.OAuthRemoteConnection,
-		c.PasswordResetToken, c.Plugin, c.Post, c.PostRead, c.Property,
-		c.PropertySchema, c.PropertySchemaField, c.PushSubscription, c.React, c.Report,
-		c.Robot, c.RobotMCPServer, c.RobotMCPTool, c.RobotProviderModel,
-		c.RobotSession, c.RobotSessionMessage, c.RobotWorkspace,
-		c.RobotWorkspaceInstance, c.Role, c.Session, c.Setting, c.Tag, c.Warning,
+		c.Event, c.EventParticipant, c.ExamProtocol, c.ExamSurvey, c.ExamSurveyMember,
+		c.Invitation, c.LikePost, c.Link, c.Listing, c.ListingFavourite,
+		c.ListingOffer, c.MentionProfile, c.ModerationNote, c.Node, c.NodeVersion,
+		c.Notification, c.OAuthAuthorisationCode, c.OAuthAuthorisationRequest,
+		c.OAuthClient, c.OAuthDeviceAuthorisation, c.OAuthRefreshToken,
+		c.OAuthRemoteAuthorisationFlow, c.OAuthRemoteConnection, c.PasswordResetToken,
+		c.Plugin, c.Post, c.PostRead, c.Property, c.PropertySchema,
+		c.PropertySchemaField, c.PushSubscription, c.React, c.Report, c.Robot,
+		c.RobotMCPServer, c.RobotMCPTool, c.RobotProviderModel, c.RobotSession,
+		c.RobotSessionMessage, c.RobotWorkspace, c.RobotWorkspaceInstance, c.Role,
+		c.Session, c.Setting, c.Tag, c.Warning,
 	} {
 		n.Use(hooks...)
 	}
@@ -555,16 +574,17 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.AccessGrant, c.AccessPass, c.Account, c.AccountFollow, c.AccountRoles,
 		c.Asset, c.AuditLog, c.Authentication, c.BugReport, c.Category, c.Collection,
 		c.CollectionNode, c.CollectionPost, c.DriveFolder, c.Email, c.EmailQueue,
-		c.Event, c.EventParticipant, c.Invitation, c.LikePost, c.Link, c.Listing,
-		c.ListingFavourite, c.ListingOffer, c.MentionProfile, c.ModerationNote, c.Node,
-		c.NodeVersion, c.Notification, c.OAuthAuthorisationCode,
-		c.OAuthAuthorisationRequest, c.OAuthClient, c.OAuthDeviceAuthorisation,
-		c.OAuthRefreshToken, c.OAuthRemoteAuthorisationFlow, c.OAuthRemoteConnection,
-		c.PasswordResetToken, c.Plugin, c.Post, c.PostRead, c.Property,
-		c.PropertySchema, c.PropertySchemaField, c.PushSubscription, c.React, c.Report,
-		c.Robot, c.RobotMCPServer, c.RobotMCPTool, c.RobotProviderModel,
-		c.RobotSession, c.RobotSessionMessage, c.RobotWorkspace,
-		c.RobotWorkspaceInstance, c.Role, c.Session, c.Setting, c.Tag, c.Warning,
+		c.Event, c.EventParticipant, c.ExamProtocol, c.ExamSurvey, c.ExamSurveyMember,
+		c.Invitation, c.LikePost, c.Link, c.Listing, c.ListingFavourite,
+		c.ListingOffer, c.MentionProfile, c.ModerationNote, c.Node, c.NodeVersion,
+		c.Notification, c.OAuthAuthorisationCode, c.OAuthAuthorisationRequest,
+		c.OAuthClient, c.OAuthDeviceAuthorisation, c.OAuthRefreshToken,
+		c.OAuthRemoteAuthorisationFlow, c.OAuthRemoteConnection, c.PasswordResetToken,
+		c.Plugin, c.Post, c.PostRead, c.Property, c.PropertySchema,
+		c.PropertySchemaField, c.PushSubscription, c.React, c.Report, c.Robot,
+		c.RobotMCPServer, c.RobotMCPTool, c.RobotProviderModel, c.RobotSession,
+		c.RobotSessionMessage, c.RobotWorkspace, c.RobotWorkspaceInstance, c.Role,
+		c.Session, c.Setting, c.Tag, c.Warning,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -609,6 +629,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Event.mutate(ctx, m)
 	case *EventParticipantMutation:
 		return c.EventParticipant.mutate(ctx, m)
+	case *ExamProtocolMutation:
+		return c.ExamProtocol.mutate(ctx, m)
+	case *ExamSurveyMutation:
+		return c.ExamSurvey.mutate(ctx, m)
+	case *ExamSurveyMemberMutation:
+		return c.ExamSurveyMember.mutate(ctx, m)
 	case *InvitationMutation:
 		return c.Invitation.mutate(ctx, m)
 	case *LikePostMutation:
@@ -1783,6 +1809,38 @@ func (c *AccountClient) QueryAccessGrants(_m *Account) *AccessGrantQuery {
 			sqlgraph.From(account.Table, account.FieldID, id),
 			sqlgraph.To(accessgrant.Table, accessgrant.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, account.AccessGrantsTable, account.AccessGrantsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryExamProtocols queries the exam_protocols edge of a Account.
+func (c *AccountClient) QueryExamProtocols(_m *Account) *ExamProtocolQuery {
+	query := (&ExamProtocolClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, id),
+			sqlgraph.To(examprotocol.Table, examprotocol.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.ExamProtocolsTable, account.ExamProtocolsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryExamSurveyMemberships queries the exam_survey_memberships edge of a Account.
+func (c *AccountClient) QueryExamSurveyMemberships(_m *Account) *ExamSurveyMemberQuery {
+	query := (&ExamSurveyMemberClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, id),
+			sqlgraph.To(examsurveymember.Table, examsurveymember.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.ExamSurveyMembershipsTable, account.ExamSurveyMembershipsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -4557,6 +4615,517 @@ func (c *EventParticipantClient) mutate(ctx context.Context, m *EventParticipant
 		return (&EventParticipantDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown EventParticipant mutation op: %q", m.Op())
+	}
+}
+
+// ExamProtocolClient is a client for the ExamProtocol schema.
+type ExamProtocolClient struct {
+	config
+}
+
+// NewExamProtocolClient returns a client for the ExamProtocol from the given config.
+func NewExamProtocolClient(c config) *ExamProtocolClient {
+	return &ExamProtocolClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `examprotocol.Hooks(f(g(h())))`.
+func (c *ExamProtocolClient) Use(hooks ...Hook) {
+	c.hooks.ExamProtocol = append(c.hooks.ExamProtocol, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `examprotocol.Intercept(f(g(h())))`.
+func (c *ExamProtocolClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ExamProtocol = append(c.inters.ExamProtocol, interceptors...)
+}
+
+// Create returns a builder for creating a ExamProtocol entity.
+func (c *ExamProtocolClient) Create() *ExamProtocolCreate {
+	mutation := newExamProtocolMutation(c.config, OpCreate)
+	return &ExamProtocolCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ExamProtocol entities.
+func (c *ExamProtocolClient) CreateBulk(builders ...*ExamProtocolCreate) *ExamProtocolCreateBulk {
+	return &ExamProtocolCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ExamProtocolClient) MapCreateBulk(slice any, setFunc func(*ExamProtocolCreate, int)) *ExamProtocolCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ExamProtocolCreateBulk{err: fmt.Errorf("calling to ExamProtocolClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ExamProtocolCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ExamProtocolCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ExamProtocol.
+func (c *ExamProtocolClient) Update() *ExamProtocolUpdate {
+	mutation := newExamProtocolMutation(c.config, OpUpdate)
+	return &ExamProtocolUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ExamProtocolClient) UpdateOne(_m *ExamProtocol) *ExamProtocolUpdateOne {
+	mutation := newExamProtocolMutation(c.config, OpUpdateOne, withExamProtocol(_m))
+	return &ExamProtocolUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ExamProtocolClient) UpdateOneID(id xid.ID) *ExamProtocolUpdateOne {
+	mutation := newExamProtocolMutation(c.config, OpUpdateOne, withExamProtocolID(id))
+	return &ExamProtocolUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ExamProtocol.
+func (c *ExamProtocolClient) Delete() *ExamProtocolDelete {
+	mutation := newExamProtocolMutation(c.config, OpDelete)
+	return &ExamProtocolDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ExamProtocolClient) DeleteOne(_m *ExamProtocol) *ExamProtocolDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ExamProtocolClient) DeleteOneID(id xid.ID) *ExamProtocolDeleteOne {
+	builder := c.Delete().Where(examprotocol.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ExamProtocolDeleteOne{builder}
+}
+
+// Query returns a query builder for ExamProtocol.
+func (c *ExamProtocolClient) Query() *ExamProtocolQuery {
+	return &ExamProtocolQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeExamProtocol},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ExamProtocol entity by its id.
+func (c *ExamProtocolClient) Get(ctx context.Context, id xid.ID) (*ExamProtocol, error) {
+	return c.Query().Where(examprotocol.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ExamProtocolClient) GetX(ctx context.Context, id xid.ID) *ExamProtocol {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QuerySurvey queries the survey edge of a ExamProtocol.
+func (c *ExamProtocolClient) QuerySurvey(_m *ExamProtocol) *ExamSurveyQuery {
+	query := (&ExamSurveyClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(examprotocol.Table, examprotocol.FieldID, id),
+			sqlgraph.To(examsurvey.Table, examsurvey.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, examprotocol.SurveyTable, examprotocol.SurveyColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAuthor queries the author edge of a ExamProtocol.
+func (c *ExamProtocolClient) QueryAuthor(_m *ExamProtocol) *AccountQuery {
+	query := (&AccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(examprotocol.Table, examprotocol.FieldID, id),
+			sqlgraph.To(account.Table, account.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, examprotocol.AuthorTable, examprotocol.AuthorColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ExamProtocolClient) Hooks() []Hook {
+	return c.hooks.ExamProtocol
+}
+
+// Interceptors returns the client interceptors.
+func (c *ExamProtocolClient) Interceptors() []Interceptor {
+	return c.inters.ExamProtocol
+}
+
+func (c *ExamProtocolClient) mutate(ctx context.Context, m *ExamProtocolMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ExamProtocolCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ExamProtocolUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ExamProtocolUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ExamProtocolDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ExamProtocol mutation op: %q", m.Op())
+	}
+}
+
+// ExamSurveyClient is a client for the ExamSurvey schema.
+type ExamSurveyClient struct {
+	config
+}
+
+// NewExamSurveyClient returns a client for the ExamSurvey from the given config.
+func NewExamSurveyClient(c config) *ExamSurveyClient {
+	return &ExamSurveyClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `examsurvey.Hooks(f(g(h())))`.
+func (c *ExamSurveyClient) Use(hooks ...Hook) {
+	c.hooks.ExamSurvey = append(c.hooks.ExamSurvey, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `examsurvey.Intercept(f(g(h())))`.
+func (c *ExamSurveyClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ExamSurvey = append(c.inters.ExamSurvey, interceptors...)
+}
+
+// Create returns a builder for creating a ExamSurvey entity.
+func (c *ExamSurveyClient) Create() *ExamSurveyCreate {
+	mutation := newExamSurveyMutation(c.config, OpCreate)
+	return &ExamSurveyCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ExamSurvey entities.
+func (c *ExamSurveyClient) CreateBulk(builders ...*ExamSurveyCreate) *ExamSurveyCreateBulk {
+	return &ExamSurveyCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ExamSurveyClient) MapCreateBulk(slice any, setFunc func(*ExamSurveyCreate, int)) *ExamSurveyCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ExamSurveyCreateBulk{err: fmt.Errorf("calling to ExamSurveyClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ExamSurveyCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ExamSurveyCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ExamSurvey.
+func (c *ExamSurveyClient) Update() *ExamSurveyUpdate {
+	mutation := newExamSurveyMutation(c.config, OpUpdate)
+	return &ExamSurveyUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ExamSurveyClient) UpdateOne(_m *ExamSurvey) *ExamSurveyUpdateOne {
+	mutation := newExamSurveyMutation(c.config, OpUpdateOne, withExamSurvey(_m))
+	return &ExamSurveyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ExamSurveyClient) UpdateOneID(id xid.ID) *ExamSurveyUpdateOne {
+	mutation := newExamSurveyMutation(c.config, OpUpdateOne, withExamSurveyID(id))
+	return &ExamSurveyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ExamSurvey.
+func (c *ExamSurveyClient) Delete() *ExamSurveyDelete {
+	mutation := newExamSurveyMutation(c.config, OpDelete)
+	return &ExamSurveyDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ExamSurveyClient) DeleteOne(_m *ExamSurvey) *ExamSurveyDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ExamSurveyClient) DeleteOneID(id xid.ID) *ExamSurveyDeleteOne {
+	builder := c.Delete().Where(examsurvey.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ExamSurveyDeleteOne{builder}
+}
+
+// Query returns a query builder for ExamSurvey.
+func (c *ExamSurveyClient) Query() *ExamSurveyQuery {
+	return &ExamSurveyQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeExamSurvey},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ExamSurvey entity by its id.
+func (c *ExamSurveyClient) Get(ctx context.Context, id xid.ID) (*ExamSurvey, error) {
+	return c.Query().Where(examsurvey.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ExamSurveyClient) GetX(ctx context.Context, id xid.ID) *ExamSurvey {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryThread queries the thread edge of a ExamSurvey.
+func (c *ExamSurveyClient) QueryThread(_m *ExamSurvey) *PostQuery {
+	query := (&PostClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(examsurvey.Table, examsurvey.FieldID, id),
+			sqlgraph.To(post.Table, post.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, examsurvey.ThreadTable, examsurvey.ThreadColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryProtocols queries the protocols edge of a ExamSurvey.
+func (c *ExamSurveyClient) QueryProtocols(_m *ExamSurvey) *ExamProtocolQuery {
+	query := (&ExamProtocolClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(examsurvey.Table, examsurvey.FieldID, id),
+			sqlgraph.To(examprotocol.Table, examprotocol.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, examsurvey.ProtocolsTable, examsurvey.ProtocolsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryMembers queries the members edge of a ExamSurvey.
+func (c *ExamSurveyClient) QueryMembers(_m *ExamSurvey) *ExamSurveyMemberQuery {
+	query := (&ExamSurveyMemberClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(examsurvey.Table, examsurvey.FieldID, id),
+			sqlgraph.To(examsurveymember.Table, examsurveymember.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, examsurvey.MembersTable, examsurvey.MembersColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ExamSurveyClient) Hooks() []Hook {
+	return c.hooks.ExamSurvey
+}
+
+// Interceptors returns the client interceptors.
+func (c *ExamSurveyClient) Interceptors() []Interceptor {
+	return c.inters.ExamSurvey
+}
+
+func (c *ExamSurveyClient) mutate(ctx context.Context, m *ExamSurveyMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ExamSurveyCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ExamSurveyUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ExamSurveyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ExamSurveyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ExamSurvey mutation op: %q", m.Op())
+	}
+}
+
+// ExamSurveyMemberClient is a client for the ExamSurveyMember schema.
+type ExamSurveyMemberClient struct {
+	config
+}
+
+// NewExamSurveyMemberClient returns a client for the ExamSurveyMember from the given config.
+func NewExamSurveyMemberClient(c config) *ExamSurveyMemberClient {
+	return &ExamSurveyMemberClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `examsurveymember.Hooks(f(g(h())))`.
+func (c *ExamSurveyMemberClient) Use(hooks ...Hook) {
+	c.hooks.ExamSurveyMember = append(c.hooks.ExamSurveyMember, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `examsurveymember.Intercept(f(g(h())))`.
+func (c *ExamSurveyMemberClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ExamSurveyMember = append(c.inters.ExamSurveyMember, interceptors...)
+}
+
+// Create returns a builder for creating a ExamSurveyMember entity.
+func (c *ExamSurveyMemberClient) Create() *ExamSurveyMemberCreate {
+	mutation := newExamSurveyMemberMutation(c.config, OpCreate)
+	return &ExamSurveyMemberCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ExamSurveyMember entities.
+func (c *ExamSurveyMemberClient) CreateBulk(builders ...*ExamSurveyMemberCreate) *ExamSurveyMemberCreateBulk {
+	return &ExamSurveyMemberCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ExamSurveyMemberClient) MapCreateBulk(slice any, setFunc func(*ExamSurveyMemberCreate, int)) *ExamSurveyMemberCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ExamSurveyMemberCreateBulk{err: fmt.Errorf("calling to ExamSurveyMemberClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ExamSurveyMemberCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ExamSurveyMemberCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ExamSurveyMember.
+func (c *ExamSurveyMemberClient) Update() *ExamSurveyMemberUpdate {
+	mutation := newExamSurveyMemberMutation(c.config, OpUpdate)
+	return &ExamSurveyMemberUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ExamSurveyMemberClient) UpdateOne(_m *ExamSurveyMember) *ExamSurveyMemberUpdateOne {
+	mutation := newExamSurveyMemberMutation(c.config, OpUpdateOne, withExamSurveyMember(_m))
+	return &ExamSurveyMemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ExamSurveyMemberClient) UpdateOneID(id xid.ID) *ExamSurveyMemberUpdateOne {
+	mutation := newExamSurveyMemberMutation(c.config, OpUpdateOne, withExamSurveyMemberID(id))
+	return &ExamSurveyMemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ExamSurveyMember.
+func (c *ExamSurveyMemberClient) Delete() *ExamSurveyMemberDelete {
+	mutation := newExamSurveyMemberMutation(c.config, OpDelete)
+	return &ExamSurveyMemberDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ExamSurveyMemberClient) DeleteOne(_m *ExamSurveyMember) *ExamSurveyMemberDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ExamSurveyMemberClient) DeleteOneID(id xid.ID) *ExamSurveyMemberDeleteOne {
+	builder := c.Delete().Where(examsurveymember.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ExamSurveyMemberDeleteOne{builder}
+}
+
+// Query returns a query builder for ExamSurveyMember.
+func (c *ExamSurveyMemberClient) Query() *ExamSurveyMemberQuery {
+	return &ExamSurveyMemberQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeExamSurveyMember},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ExamSurveyMember entity by its id.
+func (c *ExamSurveyMemberClient) Get(ctx context.Context, id xid.ID) (*ExamSurveyMember, error) {
+	return c.Query().Where(examsurveymember.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ExamSurveyMemberClient) GetX(ctx context.Context, id xid.ID) *ExamSurveyMember {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QuerySurvey queries the survey edge of a ExamSurveyMember.
+func (c *ExamSurveyMemberClient) QuerySurvey(_m *ExamSurveyMember) *ExamSurveyQuery {
+	query := (&ExamSurveyClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(examsurveymember.Table, examsurveymember.FieldID, id),
+			sqlgraph.To(examsurvey.Table, examsurvey.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, examsurveymember.SurveyTable, examsurveymember.SurveyColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAccount queries the account edge of a ExamSurveyMember.
+func (c *ExamSurveyMemberClient) QueryAccount(_m *ExamSurveyMember) *AccountQuery {
+	query := (&AccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(examsurveymember.Table, examsurveymember.FieldID, id),
+			sqlgraph.To(account.Table, account.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, examsurveymember.AccountTable, examsurveymember.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ExamSurveyMemberClient) Hooks() []Hook {
+	return c.hooks.ExamSurveyMember
+}
+
+// Interceptors returns the client interceptors.
+func (c *ExamSurveyMemberClient) Interceptors() []Interceptor {
+	return c.inters.ExamSurveyMember
+}
+
+func (c *ExamSurveyMemberClient) mutate(ctx context.Context, m *ExamSurveyMemberMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ExamSurveyMemberCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ExamSurveyMemberUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ExamSurveyMemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ExamSurveyMemberDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ExamSurveyMember mutation op: %q", m.Op())
 	}
 }
 
@@ -8592,6 +9161,22 @@ func (c *PostClient) QueryEvent(_m *Post) *EventQuery {
 	return query
 }
 
+// QueryExamSurvey queries the exam_survey edge of a Post.
+func (c *PostClient) QueryExamSurvey(_m *Post) *ExamSurveyQuery {
+	query := (&ExamSurveyClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(post.Table, post.FieldID, id),
+			sqlgraph.To(examsurvey.Table, examsurvey.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, post.ExamSurveyTable, post.ExamSurveyColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryPostReads queries the post_reads edge of a Post.
 func (c *PostClient) QueryPostReads(_m *Post) *PostReadQuery {
 	query := (&PostReadClient{config: c.config}).Query()
@@ -11907,29 +12492,29 @@ type (
 		AccessGrant, AccessPass, Account, AccountFollow, AccountRoles, Asset, AuditLog,
 		Authentication, BugReport, Category, Collection, CollectionNode,
 		CollectionPost, DriveFolder, Email, EmailQueue, Event, EventParticipant,
-		Invitation, LikePost, Link, Listing, ListingFavourite, ListingOffer,
-		MentionProfile, ModerationNote, Node, NodeVersion, Notification,
-		OAuthAuthorisationCode, OAuthAuthorisationRequest, OAuthClient,
-		OAuthDeviceAuthorisation, OAuthRefreshToken, OAuthRemoteAuthorisationFlow,
-		OAuthRemoteConnection, PasswordResetToken, Plugin, Post, PostRead, Property,
-		PropertySchema, PropertySchemaField, PushSubscription, React, Report, Robot,
-		RobotMCPServer, RobotMCPTool, RobotProviderModel, RobotSession,
-		RobotSessionMessage, RobotWorkspace, RobotWorkspaceInstance, Role, Session,
-		Setting, Tag, Warning []ent.Hook
+		ExamProtocol, ExamSurvey, ExamSurveyMember, Invitation, LikePost, Link,
+		Listing, ListingFavourite, ListingOffer, MentionProfile, ModerationNote, Node,
+		NodeVersion, Notification, OAuthAuthorisationCode, OAuthAuthorisationRequest,
+		OAuthClient, OAuthDeviceAuthorisation, OAuthRefreshToken,
+		OAuthRemoteAuthorisationFlow, OAuthRemoteConnection, PasswordResetToken,
+		Plugin, Post, PostRead, Property, PropertySchema, PropertySchemaField,
+		PushSubscription, React, Report, Robot, RobotMCPServer, RobotMCPTool,
+		RobotProviderModel, RobotSession, RobotSessionMessage, RobotWorkspace,
+		RobotWorkspaceInstance, Role, Session, Setting, Tag, Warning []ent.Hook
 	}
 	inters struct {
 		AccessGrant, AccessPass, Account, AccountFollow, AccountRoles, Asset, AuditLog,
 		Authentication, BugReport, Category, Collection, CollectionNode,
 		CollectionPost, DriveFolder, Email, EmailQueue, Event, EventParticipant,
-		Invitation, LikePost, Link, Listing, ListingFavourite, ListingOffer,
-		MentionProfile, ModerationNote, Node, NodeVersion, Notification,
-		OAuthAuthorisationCode, OAuthAuthorisationRequest, OAuthClient,
-		OAuthDeviceAuthorisation, OAuthRefreshToken, OAuthRemoteAuthorisationFlow,
-		OAuthRemoteConnection, PasswordResetToken, Plugin, Post, PostRead, Property,
-		PropertySchema, PropertySchemaField, PushSubscription, React, Report, Robot,
-		RobotMCPServer, RobotMCPTool, RobotProviderModel, RobotSession,
-		RobotSessionMessage, RobotWorkspace, RobotWorkspaceInstance, Role, Session,
-		Setting, Tag, Warning []ent.Interceptor
+		ExamProtocol, ExamSurvey, ExamSurveyMember, Invitation, LikePost, Link,
+		Listing, ListingFavourite, ListingOffer, MentionProfile, ModerationNote, Node,
+		NodeVersion, Notification, OAuthAuthorisationCode, OAuthAuthorisationRequest,
+		OAuthClient, OAuthDeviceAuthorisation, OAuthRefreshToken,
+		OAuthRemoteAuthorisationFlow, OAuthRemoteConnection, PasswordResetToken,
+		Plugin, Post, PostRead, Property, PropertySchema, PropertySchemaField,
+		PushSubscription, React, Report, Robot, RobotMCPServer, RobotMCPTool,
+		RobotProviderModel, RobotSession, RobotSessionMessage, RobotWorkspace,
+		RobotWorkspaceInstance, Role, Session, Setting, Tag, Warning []ent.Interceptor
 	}
 )
 

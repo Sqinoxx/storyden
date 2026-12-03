@@ -30,6 +30,9 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/emailqueue"
 	"github.com/Southclaws/storyden/internal/ent/event"
 	"github.com/Southclaws/storyden/internal/ent/eventparticipant"
+	"github.com/Southclaws/storyden/internal/ent/examprotocol"
+	"github.com/Southclaws/storyden/internal/ent/examsurvey"
+	"github.com/Southclaws/storyden/internal/ent/examsurveymember"
 	"github.com/Southclaws/storyden/internal/ent/invitation"
 	"github.com/Southclaws/storyden/internal/ent/likepost"
 	"github.com/Southclaws/storyden/internal/ent/link"
@@ -103,6 +106,9 @@ const (
 	TypeEmailQueue                   = "EmailQueue"
 	TypeEvent                        = "Event"
 	TypeEventParticipant             = "EventParticipant"
+	TypeExamProtocol                 = "ExamProtocol"
+	TypeExamSurvey                   = "ExamSurvey"
+	TypeExamSurveyMember             = "ExamSurveyMember"
 	TypeInvitation                   = "Invitation"
 	TypeLikePost                     = "LikePost"
 	TypeLink                         = "Link"
@@ -2525,6 +2531,12 @@ type AccountMutation struct {
 	access_grants                               map[xid.ID]struct{}
 	removedaccess_grants                        map[xid.ID]struct{}
 	clearedaccess_grants                        bool
+	exam_protocols                              map[xid.ID]struct{}
+	removedexam_protocols                       map[xid.ID]struct{}
+	clearedexam_protocols                       bool
+	exam_survey_memberships                     map[xid.ID]struct{}
+	removedexam_survey_memberships              map[xid.ID]struct{}
+	clearedexam_survey_memberships              bool
 	authored_warnings                           map[xid.ID]struct{}
 	removedauthored_warnings                    map[xid.ID]struct{}
 	clearedauthored_warnings                    bool
@@ -5509,6 +5521,114 @@ func (m *AccountMutation) ResetAccessGrants() {
 	m.removedaccess_grants = nil
 }
 
+// AddExamProtocolIDs adds the "exam_protocols" edge to the ExamProtocol entity by ids.
+func (m *AccountMutation) AddExamProtocolIDs(ids ...xid.ID) {
+	if m.exam_protocols == nil {
+		m.exam_protocols = make(map[xid.ID]struct{})
+	}
+	for i := range ids {
+		m.exam_protocols[ids[i]] = struct{}{}
+	}
+}
+
+// ClearExamProtocols clears the "exam_protocols" edge to the ExamProtocol entity.
+func (m *AccountMutation) ClearExamProtocols() {
+	m.clearedexam_protocols = true
+}
+
+// ExamProtocolsCleared reports if the "exam_protocols" edge to the ExamProtocol entity was cleared.
+func (m *AccountMutation) ExamProtocolsCleared() bool {
+	return m.clearedexam_protocols
+}
+
+// RemoveExamProtocolIDs removes the "exam_protocols" edge to the ExamProtocol entity by IDs.
+func (m *AccountMutation) RemoveExamProtocolIDs(ids ...xid.ID) {
+	if m.removedexam_protocols == nil {
+		m.removedexam_protocols = make(map[xid.ID]struct{})
+	}
+	for i := range ids {
+		delete(m.exam_protocols, ids[i])
+		m.removedexam_protocols[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedExamProtocols returns the removed IDs of the "exam_protocols" edge to the ExamProtocol entity.
+func (m *AccountMutation) RemovedExamProtocolsIDs() (ids []xid.ID) {
+	for id := range m.removedexam_protocols {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ExamProtocolsIDs returns the "exam_protocols" edge IDs in the mutation.
+func (m *AccountMutation) ExamProtocolsIDs() (ids []xid.ID) {
+	for id := range m.exam_protocols {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetExamProtocols resets all changes to the "exam_protocols" edge.
+func (m *AccountMutation) ResetExamProtocols() {
+	m.exam_protocols = nil
+	m.clearedexam_protocols = false
+	m.removedexam_protocols = nil
+}
+
+// AddExamSurveyMembershipIDs adds the "exam_survey_memberships" edge to the ExamSurveyMember entity by ids.
+func (m *AccountMutation) AddExamSurveyMembershipIDs(ids ...xid.ID) {
+	if m.exam_survey_memberships == nil {
+		m.exam_survey_memberships = make(map[xid.ID]struct{})
+	}
+	for i := range ids {
+		m.exam_survey_memberships[ids[i]] = struct{}{}
+	}
+}
+
+// ClearExamSurveyMemberships clears the "exam_survey_memberships" edge to the ExamSurveyMember entity.
+func (m *AccountMutation) ClearExamSurveyMemberships() {
+	m.clearedexam_survey_memberships = true
+}
+
+// ExamSurveyMembershipsCleared reports if the "exam_survey_memberships" edge to the ExamSurveyMember entity was cleared.
+func (m *AccountMutation) ExamSurveyMembershipsCleared() bool {
+	return m.clearedexam_survey_memberships
+}
+
+// RemoveExamSurveyMembershipIDs removes the "exam_survey_memberships" edge to the ExamSurveyMember entity by IDs.
+func (m *AccountMutation) RemoveExamSurveyMembershipIDs(ids ...xid.ID) {
+	if m.removedexam_survey_memberships == nil {
+		m.removedexam_survey_memberships = make(map[xid.ID]struct{})
+	}
+	for i := range ids {
+		delete(m.exam_survey_memberships, ids[i])
+		m.removedexam_survey_memberships[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedExamSurveyMemberships returns the removed IDs of the "exam_survey_memberships" edge to the ExamSurveyMember entity.
+func (m *AccountMutation) RemovedExamSurveyMembershipsIDs() (ids []xid.ID) {
+	for id := range m.removedexam_survey_memberships {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ExamSurveyMembershipsIDs returns the "exam_survey_memberships" edge IDs in the mutation.
+func (m *AccountMutation) ExamSurveyMembershipsIDs() (ids []xid.ID) {
+	for id := range m.exam_survey_memberships {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetExamSurveyMemberships resets all changes to the "exam_survey_memberships" edge.
+func (m *AccountMutation) ResetExamSurveyMemberships() {
+	m.exam_survey_memberships = nil
+	m.clearedexam_survey_memberships = false
+	m.removedexam_survey_memberships = nil
+}
+
 // AddAuthoredWarningIDs adds the "authored_warnings" edge to the Warning entity by ids.
 func (m *AccountMutation) AddAuthoredWarningIDs(ids ...xid.ID) {
 	if m.authored_warnings == nil {
@@ -6548,7 +6668,7 @@ func (m *AccountMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AccountMutation) AddedEdges() []string {
-	edges := make([]string, 0, 51)
+	edges := make([]string, 0, 53)
 	if m.sessions != nil {
 		edges = append(edges, account.EdgeSessions)
 	}
@@ -6668,6 +6788,12 @@ func (m *AccountMutation) AddedEdges() []string {
 	}
 	if m.access_grants != nil {
 		edges = append(edges, account.EdgeAccessGrants)
+	}
+	if m.exam_protocols != nil {
+		edges = append(edges, account.EdgeExamProtocols)
+	}
+	if m.exam_survey_memberships != nil {
+		edges = append(edges, account.EdgeExamSurveyMemberships)
 	}
 	if m.authored_warnings != nil {
 		edges = append(edges, account.EdgeAuthoredWarnings)
@@ -6947,6 +7073,18 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case account.EdgeExamProtocols:
+		ids := make([]ent.Value, 0, len(m.exam_protocols))
+		for id := range m.exam_protocols {
+			ids = append(ids, id)
+		}
+		return ids
+	case account.EdgeExamSurveyMemberships:
+		ids := make([]ent.Value, 0, len(m.exam_survey_memberships))
+		for id := range m.exam_survey_memberships {
+			ids = append(ids, id)
+		}
+		return ids
 	case account.EdgeAuthoredWarnings:
 		ids := make([]ent.Value, 0, len(m.authored_warnings))
 		for id := range m.authored_warnings {
@@ -7019,7 +7157,7 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AccountMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 51)
+	edges := make([]string, 0, 53)
 	if m.removedsessions != nil {
 		edges = append(edges, account.EdgeSessions)
 	}
@@ -7136,6 +7274,12 @@ func (m *AccountMutation) RemovedEdges() []string {
 	}
 	if m.removedaccess_grants != nil {
 		edges = append(edges, account.EdgeAccessGrants)
+	}
+	if m.removedexam_protocols != nil {
+		edges = append(edges, account.EdgeExamProtocols)
+	}
+	if m.removedexam_survey_memberships != nil {
+		edges = append(edges, account.EdgeExamSurveyMemberships)
 	}
 	if m.removedauthored_warnings != nil {
 		edges = append(edges, account.EdgeAuthoredWarnings)
@@ -7411,6 +7555,18 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case account.EdgeExamProtocols:
+		ids := make([]ent.Value, 0, len(m.removedexam_protocols))
+		for id := range m.removedexam_protocols {
+			ids = append(ids, id)
+		}
+		return ids
+	case account.EdgeExamSurveyMemberships:
+		ids := make([]ent.Value, 0, len(m.removedexam_survey_memberships))
+		for id := range m.removedexam_survey_memberships {
+			ids = append(ids, id)
+		}
+		return ids
 	case account.EdgeAuthoredWarnings:
 		ids := make([]ent.Value, 0, len(m.removedauthored_warnings))
 		for id := range m.removedauthored_warnings {
@@ -7483,7 +7639,7 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AccountMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 51)
+	edges := make([]string, 0, 53)
 	if m.clearedsessions {
 		edges = append(edges, account.EdgeSessions)
 	}
@@ -7603,6 +7759,12 @@ func (m *AccountMutation) ClearedEdges() []string {
 	}
 	if m.clearedaccess_grants {
 		edges = append(edges, account.EdgeAccessGrants)
+	}
+	if m.clearedexam_protocols {
+		edges = append(edges, account.EdgeExamProtocols)
+	}
+	if m.clearedexam_survey_memberships {
+		edges = append(edges, account.EdgeExamSurveyMemberships)
 	}
 	if m.clearedauthored_warnings {
 		edges = append(edges, account.EdgeAuthoredWarnings)
@@ -7724,6 +7886,10 @@ func (m *AccountMutation) EdgeCleared(name string) bool {
 		return m.clearedwarnings
 	case account.EdgeAccessGrants:
 		return m.clearedaccess_grants
+	case account.EdgeExamProtocols:
+		return m.clearedexam_protocols
+	case account.EdgeExamSurveyMemberships:
+		return m.clearedexam_survey_memberships
 	case account.EdgeAuthoredWarnings:
 		return m.clearedauthored_warnings
 	case account.EdgeRobots:
@@ -7884,6 +8050,12 @@ func (m *AccountMutation) ResetEdge(name string) error {
 		return nil
 	case account.EdgeAccessGrants:
 		m.ResetAccessGrants()
+		return nil
+	case account.EdgeExamProtocols:
+		m.ResetExamProtocols()
+		return nil
+	case account.EdgeExamSurveyMemberships:
+		m.ResetExamSurveyMemberships()
 		return nil
 	case account.EdgeAuthoredWarnings:
 		m.ResetAuthoredWarnings()
@@ -22743,6 +22915,3216 @@ func (m *EventParticipantMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown EventParticipant edge %s", name)
+}
+
+// ExamProtocolMutation represents an operation that mutates the ExamProtocol nodes in the graph.
+type ExamProtocolMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *xid.ID
+	created_at    *time.Time
+	updated_at    *time.Time
+	subject_id    *string
+	examiner      *string
+	answers       *map[string]schema.ExamAnswer
+	grade         *int
+	addgrade      *int
+	submitted_at  *time.Time
+	revision      *int
+	addrevision   *int
+	clearedFields map[string]struct{}
+	survey        *xid.ID
+	clearedsurvey bool
+	author        *xid.ID
+	clearedauthor bool
+	done          bool
+	oldValue      func(context.Context) (*ExamProtocol, error)
+	predicates    []predicate.ExamProtocol
+}
+
+var _ ent.Mutation = (*ExamProtocolMutation)(nil)
+
+// examprotocolOption allows management of the mutation configuration using functional options.
+type examprotocolOption func(*ExamProtocolMutation)
+
+// newExamProtocolMutation creates new mutation for the ExamProtocol entity.
+func newExamProtocolMutation(c config, op Op, opts ...examprotocolOption) *ExamProtocolMutation {
+	m := &ExamProtocolMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeExamProtocol,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withExamProtocolID sets the ID field of the mutation.
+func withExamProtocolID(id xid.ID) examprotocolOption {
+	return func(m *ExamProtocolMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ExamProtocol
+		)
+		m.oldValue = func(ctx context.Context) (*ExamProtocol, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ExamProtocol.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withExamProtocol sets the old ExamProtocol of the mutation.
+func withExamProtocol(node *ExamProtocol) examprotocolOption {
+	return func(m *ExamProtocolMutation) {
+		m.oldValue = func(context.Context) (*ExamProtocol, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ExamProtocolMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ExamProtocolMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ExamProtocol entities.
+func (m *ExamProtocolMutation) SetID(id xid.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ExamProtocolMutation) ID() (id xid.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ExamProtocolMutation) IDs(ctx context.Context) ([]xid.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []xid.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ExamProtocol.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ExamProtocolMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ExamProtocolMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ExamProtocol entity.
+// If the ExamProtocol object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamProtocolMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ExamProtocolMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ExamProtocolMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ExamProtocolMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ExamProtocol entity.
+// If the ExamProtocol object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamProtocolMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ExamProtocolMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetSurveyID sets the "survey_id" field.
+func (m *ExamProtocolMutation) SetSurveyID(x xid.ID) {
+	m.survey = &x
+}
+
+// SurveyID returns the value of the "survey_id" field in the mutation.
+func (m *ExamProtocolMutation) SurveyID() (r xid.ID, exists bool) {
+	v := m.survey
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSurveyID returns the old "survey_id" field's value of the ExamProtocol entity.
+// If the ExamProtocol object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamProtocolMutation) OldSurveyID(ctx context.Context) (v xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSurveyID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSurveyID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSurveyID: %w", err)
+	}
+	return oldValue.SurveyID, nil
+}
+
+// ResetSurveyID resets all changes to the "survey_id" field.
+func (m *ExamProtocolMutation) ResetSurveyID() {
+	m.survey = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *ExamProtocolMutation) SetAccountID(x xid.ID) {
+	m.author = &x
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *ExamProtocolMutation) AccountID() (r xid.ID, exists bool) {
+	v := m.author
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the ExamProtocol entity.
+// If the ExamProtocol object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamProtocolMutation) OldAccountID(ctx context.Context) (v *xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ClearAccountID clears the value of the "account_id" field.
+func (m *ExamProtocolMutation) ClearAccountID() {
+	m.author = nil
+	m.clearedFields[examprotocol.FieldAccountID] = struct{}{}
+}
+
+// AccountIDCleared returns if the "account_id" field was cleared in this mutation.
+func (m *ExamProtocolMutation) AccountIDCleared() bool {
+	_, ok := m.clearedFields[examprotocol.FieldAccountID]
+	return ok
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *ExamProtocolMutation) ResetAccountID() {
+	m.author = nil
+	delete(m.clearedFields, examprotocol.FieldAccountID)
+}
+
+// SetSubjectID sets the "subject_id" field.
+func (m *ExamProtocolMutation) SetSubjectID(s string) {
+	m.subject_id = &s
+}
+
+// SubjectID returns the value of the "subject_id" field in the mutation.
+func (m *ExamProtocolMutation) SubjectID() (r string, exists bool) {
+	v := m.subject_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubjectID returns the old "subject_id" field's value of the ExamProtocol entity.
+// If the ExamProtocol object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamProtocolMutation) OldSubjectID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubjectID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubjectID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubjectID: %w", err)
+	}
+	return oldValue.SubjectID, nil
+}
+
+// ResetSubjectID resets all changes to the "subject_id" field.
+func (m *ExamProtocolMutation) ResetSubjectID() {
+	m.subject_id = nil
+}
+
+// SetExaminer sets the "examiner" field.
+func (m *ExamProtocolMutation) SetExaminer(s string) {
+	m.examiner = &s
+}
+
+// Examiner returns the value of the "examiner" field in the mutation.
+func (m *ExamProtocolMutation) Examiner() (r string, exists bool) {
+	v := m.examiner
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExaminer returns the old "examiner" field's value of the ExamProtocol entity.
+// If the ExamProtocol object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamProtocolMutation) OldExaminer(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExaminer is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExaminer requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExaminer: %w", err)
+	}
+	return oldValue.Examiner, nil
+}
+
+// ResetExaminer resets all changes to the "examiner" field.
+func (m *ExamProtocolMutation) ResetExaminer() {
+	m.examiner = nil
+}
+
+// SetAnswers sets the "answers" field.
+func (m *ExamProtocolMutation) SetAnswers(ma map[string]schema.ExamAnswer) {
+	m.answers = &ma
+}
+
+// Answers returns the value of the "answers" field in the mutation.
+func (m *ExamProtocolMutation) Answers() (r map[string]schema.ExamAnswer, exists bool) {
+	v := m.answers
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAnswers returns the old "answers" field's value of the ExamProtocol entity.
+// If the ExamProtocol object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamProtocolMutation) OldAnswers(ctx context.Context) (v map[string]schema.ExamAnswer, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAnswers is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAnswers requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAnswers: %w", err)
+	}
+	return oldValue.Answers, nil
+}
+
+// ClearAnswers clears the value of the "answers" field.
+func (m *ExamProtocolMutation) ClearAnswers() {
+	m.answers = nil
+	m.clearedFields[examprotocol.FieldAnswers] = struct{}{}
+}
+
+// AnswersCleared returns if the "answers" field was cleared in this mutation.
+func (m *ExamProtocolMutation) AnswersCleared() bool {
+	_, ok := m.clearedFields[examprotocol.FieldAnswers]
+	return ok
+}
+
+// ResetAnswers resets all changes to the "answers" field.
+func (m *ExamProtocolMutation) ResetAnswers() {
+	m.answers = nil
+	delete(m.clearedFields, examprotocol.FieldAnswers)
+}
+
+// SetGrade sets the "grade" field.
+func (m *ExamProtocolMutation) SetGrade(i int) {
+	m.grade = &i
+	m.addgrade = nil
+}
+
+// Grade returns the value of the "grade" field in the mutation.
+func (m *ExamProtocolMutation) Grade() (r int, exists bool) {
+	v := m.grade
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGrade returns the old "grade" field's value of the ExamProtocol entity.
+// If the ExamProtocol object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamProtocolMutation) OldGrade(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGrade is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGrade requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGrade: %w", err)
+	}
+	return oldValue.Grade, nil
+}
+
+// AddGrade adds i to the "grade" field.
+func (m *ExamProtocolMutation) AddGrade(i int) {
+	if m.addgrade != nil {
+		*m.addgrade += i
+	} else {
+		m.addgrade = &i
+	}
+}
+
+// AddedGrade returns the value that was added to the "grade" field in this mutation.
+func (m *ExamProtocolMutation) AddedGrade() (r int, exists bool) {
+	v := m.addgrade
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearGrade clears the value of the "grade" field.
+func (m *ExamProtocolMutation) ClearGrade() {
+	m.grade = nil
+	m.addgrade = nil
+	m.clearedFields[examprotocol.FieldGrade] = struct{}{}
+}
+
+// GradeCleared returns if the "grade" field was cleared in this mutation.
+func (m *ExamProtocolMutation) GradeCleared() bool {
+	_, ok := m.clearedFields[examprotocol.FieldGrade]
+	return ok
+}
+
+// ResetGrade resets all changes to the "grade" field.
+func (m *ExamProtocolMutation) ResetGrade() {
+	m.grade = nil
+	m.addgrade = nil
+	delete(m.clearedFields, examprotocol.FieldGrade)
+}
+
+// SetSubmittedAt sets the "submitted_at" field.
+func (m *ExamProtocolMutation) SetSubmittedAt(t time.Time) {
+	m.submitted_at = &t
+}
+
+// SubmittedAt returns the value of the "submitted_at" field in the mutation.
+func (m *ExamProtocolMutation) SubmittedAt() (r time.Time, exists bool) {
+	v := m.submitted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubmittedAt returns the old "submitted_at" field's value of the ExamProtocol entity.
+// If the ExamProtocol object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamProtocolMutation) OldSubmittedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubmittedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubmittedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubmittedAt: %w", err)
+	}
+	return oldValue.SubmittedAt, nil
+}
+
+// ClearSubmittedAt clears the value of the "submitted_at" field.
+func (m *ExamProtocolMutation) ClearSubmittedAt() {
+	m.submitted_at = nil
+	m.clearedFields[examprotocol.FieldSubmittedAt] = struct{}{}
+}
+
+// SubmittedAtCleared returns if the "submitted_at" field was cleared in this mutation.
+func (m *ExamProtocolMutation) SubmittedAtCleared() bool {
+	_, ok := m.clearedFields[examprotocol.FieldSubmittedAt]
+	return ok
+}
+
+// ResetSubmittedAt resets all changes to the "submitted_at" field.
+func (m *ExamProtocolMutation) ResetSubmittedAt() {
+	m.submitted_at = nil
+	delete(m.clearedFields, examprotocol.FieldSubmittedAt)
+}
+
+// SetRevision sets the "revision" field.
+func (m *ExamProtocolMutation) SetRevision(i int) {
+	m.revision = &i
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *ExamProtocolMutation) Revision() (r int, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the ExamProtocol entity.
+// If the ExamProtocol object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamProtocolMutation) OldRevision(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds i to the "revision" field.
+func (m *ExamProtocolMutation) AddRevision(i int) {
+	if m.addrevision != nil {
+		*m.addrevision += i
+	} else {
+		m.addrevision = &i
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *ExamProtocolMutation) AddedRevision() (r int, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *ExamProtocolMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// ClearSurvey clears the "survey" edge to the ExamSurvey entity.
+func (m *ExamProtocolMutation) ClearSurvey() {
+	m.clearedsurvey = true
+	m.clearedFields[examprotocol.FieldSurveyID] = struct{}{}
+}
+
+// SurveyCleared reports if the "survey" edge to the ExamSurvey entity was cleared.
+func (m *ExamProtocolMutation) SurveyCleared() bool {
+	return m.clearedsurvey
+}
+
+// SurveyIDs returns the "survey" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// SurveyID instead. It exists only for internal usage by the builders.
+func (m *ExamProtocolMutation) SurveyIDs() (ids []xid.ID) {
+	if id := m.survey; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetSurvey resets all changes to the "survey" edge.
+func (m *ExamProtocolMutation) ResetSurvey() {
+	m.survey = nil
+	m.clearedsurvey = false
+}
+
+// SetAuthorID sets the "author" edge to the Account entity by id.
+func (m *ExamProtocolMutation) SetAuthorID(id xid.ID) {
+	m.author = &id
+}
+
+// ClearAuthor clears the "author" edge to the Account entity.
+func (m *ExamProtocolMutation) ClearAuthor() {
+	m.clearedauthor = true
+	m.clearedFields[examprotocol.FieldAccountID] = struct{}{}
+}
+
+// AuthorCleared reports if the "author" edge to the Account entity was cleared.
+func (m *ExamProtocolMutation) AuthorCleared() bool {
+	return m.AccountIDCleared() || m.clearedauthor
+}
+
+// AuthorID returns the "author" edge ID in the mutation.
+func (m *ExamProtocolMutation) AuthorID() (id xid.ID, exists bool) {
+	if m.author != nil {
+		return *m.author, true
+	}
+	return
+}
+
+// AuthorIDs returns the "author" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AuthorID instead. It exists only for internal usage by the builders.
+func (m *ExamProtocolMutation) AuthorIDs() (ids []xid.ID) {
+	if id := m.author; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAuthor resets all changes to the "author" edge.
+func (m *ExamProtocolMutation) ResetAuthor() {
+	m.author = nil
+	m.clearedauthor = false
+}
+
+// Where appends a list predicates to the ExamProtocolMutation builder.
+func (m *ExamProtocolMutation) Where(ps ...predicate.ExamProtocol) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ExamProtocolMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ExamProtocolMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ExamProtocol, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ExamProtocolMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ExamProtocolMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ExamProtocol).
+func (m *ExamProtocolMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ExamProtocolMutation) Fields() []string {
+	fields := make([]string, 0, 10)
+	if m.created_at != nil {
+		fields = append(fields, examprotocol.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, examprotocol.FieldUpdatedAt)
+	}
+	if m.survey != nil {
+		fields = append(fields, examprotocol.FieldSurveyID)
+	}
+	if m.author != nil {
+		fields = append(fields, examprotocol.FieldAccountID)
+	}
+	if m.subject_id != nil {
+		fields = append(fields, examprotocol.FieldSubjectID)
+	}
+	if m.examiner != nil {
+		fields = append(fields, examprotocol.FieldExaminer)
+	}
+	if m.answers != nil {
+		fields = append(fields, examprotocol.FieldAnswers)
+	}
+	if m.grade != nil {
+		fields = append(fields, examprotocol.FieldGrade)
+	}
+	if m.submitted_at != nil {
+		fields = append(fields, examprotocol.FieldSubmittedAt)
+	}
+	if m.revision != nil {
+		fields = append(fields, examprotocol.FieldRevision)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ExamProtocolMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case examprotocol.FieldCreatedAt:
+		return m.CreatedAt()
+	case examprotocol.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case examprotocol.FieldSurveyID:
+		return m.SurveyID()
+	case examprotocol.FieldAccountID:
+		return m.AccountID()
+	case examprotocol.FieldSubjectID:
+		return m.SubjectID()
+	case examprotocol.FieldExaminer:
+		return m.Examiner()
+	case examprotocol.FieldAnswers:
+		return m.Answers()
+	case examprotocol.FieldGrade:
+		return m.Grade()
+	case examprotocol.FieldSubmittedAt:
+		return m.SubmittedAt()
+	case examprotocol.FieldRevision:
+		return m.Revision()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ExamProtocolMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case examprotocol.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case examprotocol.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case examprotocol.FieldSurveyID:
+		return m.OldSurveyID(ctx)
+	case examprotocol.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case examprotocol.FieldSubjectID:
+		return m.OldSubjectID(ctx)
+	case examprotocol.FieldExaminer:
+		return m.OldExaminer(ctx)
+	case examprotocol.FieldAnswers:
+		return m.OldAnswers(ctx)
+	case examprotocol.FieldGrade:
+		return m.OldGrade(ctx)
+	case examprotocol.FieldSubmittedAt:
+		return m.OldSubmittedAt(ctx)
+	case examprotocol.FieldRevision:
+		return m.OldRevision(ctx)
+	}
+	return nil, fmt.Errorf("unknown ExamProtocol field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ExamProtocolMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case examprotocol.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case examprotocol.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case examprotocol.FieldSurveyID:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSurveyID(v)
+		return nil
+	case examprotocol.FieldAccountID:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case examprotocol.FieldSubjectID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubjectID(v)
+		return nil
+	case examprotocol.FieldExaminer:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExaminer(v)
+		return nil
+	case examprotocol.FieldAnswers:
+		v, ok := value.(map[string]schema.ExamAnswer)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAnswers(v)
+		return nil
+	case examprotocol.FieldGrade:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGrade(v)
+		return nil
+	case examprotocol.FieldSubmittedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubmittedAt(v)
+		return nil
+	case examprotocol.FieldRevision:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ExamProtocol field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ExamProtocolMutation) AddedFields() []string {
+	var fields []string
+	if m.addgrade != nil {
+		fields = append(fields, examprotocol.FieldGrade)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, examprotocol.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ExamProtocolMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case examprotocol.FieldGrade:
+		return m.AddedGrade()
+	case examprotocol.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ExamProtocolMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case examprotocol.FieldGrade:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddGrade(v)
+		return nil
+	case examprotocol.FieldRevision:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ExamProtocol numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ExamProtocolMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(examprotocol.FieldAccountID) {
+		fields = append(fields, examprotocol.FieldAccountID)
+	}
+	if m.FieldCleared(examprotocol.FieldAnswers) {
+		fields = append(fields, examprotocol.FieldAnswers)
+	}
+	if m.FieldCleared(examprotocol.FieldGrade) {
+		fields = append(fields, examprotocol.FieldGrade)
+	}
+	if m.FieldCleared(examprotocol.FieldSubmittedAt) {
+		fields = append(fields, examprotocol.FieldSubmittedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ExamProtocolMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ExamProtocolMutation) ClearField(name string) error {
+	switch name {
+	case examprotocol.FieldAccountID:
+		m.ClearAccountID()
+		return nil
+	case examprotocol.FieldAnswers:
+		m.ClearAnswers()
+		return nil
+	case examprotocol.FieldGrade:
+		m.ClearGrade()
+		return nil
+	case examprotocol.FieldSubmittedAt:
+		m.ClearSubmittedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ExamProtocol nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ExamProtocolMutation) ResetField(name string) error {
+	switch name {
+	case examprotocol.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case examprotocol.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case examprotocol.FieldSurveyID:
+		m.ResetSurveyID()
+		return nil
+	case examprotocol.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case examprotocol.FieldSubjectID:
+		m.ResetSubjectID()
+		return nil
+	case examprotocol.FieldExaminer:
+		m.ResetExaminer()
+		return nil
+	case examprotocol.FieldAnswers:
+		m.ResetAnswers()
+		return nil
+	case examprotocol.FieldGrade:
+		m.ResetGrade()
+		return nil
+	case examprotocol.FieldSubmittedAt:
+		m.ResetSubmittedAt()
+		return nil
+	case examprotocol.FieldRevision:
+		m.ResetRevision()
+		return nil
+	}
+	return fmt.Errorf("unknown ExamProtocol field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ExamProtocolMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.survey != nil {
+		edges = append(edges, examprotocol.EdgeSurvey)
+	}
+	if m.author != nil {
+		edges = append(edges, examprotocol.EdgeAuthor)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ExamProtocolMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case examprotocol.EdgeSurvey:
+		if id := m.survey; id != nil {
+			return []ent.Value{*id}
+		}
+	case examprotocol.EdgeAuthor:
+		if id := m.author; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ExamProtocolMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ExamProtocolMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ExamProtocolMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedsurvey {
+		edges = append(edges, examprotocol.EdgeSurvey)
+	}
+	if m.clearedauthor {
+		edges = append(edges, examprotocol.EdgeAuthor)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ExamProtocolMutation) EdgeCleared(name string) bool {
+	switch name {
+	case examprotocol.EdgeSurvey:
+		return m.clearedsurvey
+	case examprotocol.EdgeAuthor:
+		return m.clearedauthor
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ExamProtocolMutation) ClearEdge(name string) error {
+	switch name {
+	case examprotocol.EdgeSurvey:
+		m.ClearSurvey()
+		return nil
+	case examprotocol.EdgeAuthor:
+		m.ClearAuthor()
+		return nil
+	}
+	return fmt.Errorf("unknown ExamProtocol unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ExamProtocolMutation) ResetEdge(name string) error {
+	switch name {
+	case examprotocol.EdgeSurvey:
+		m.ResetSurvey()
+		return nil
+	case examprotocol.EdgeAuthor:
+		m.ResetAuthor()
+		return nil
+	}
+	return fmt.Errorf("unknown ExamProtocol edge %s", name)
+}
+
+// ExamSurveyMutation represents an operation that mutates the ExamSurvey nodes in the graph.
+type ExamSurveyMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *xid.ID
+	created_at       *time.Time
+	updated_at       *time.Time
+	title            *string
+	footer           *string
+	subjects         *[]schema.ExamSubject
+	appendsubjects   []schema.ExamSubject
+	category_id      *xid.ID
+	created_by       *xid.ID
+	closed_at        *time.Time
+	closed_by        *xid.ID
+	last_reminded_at *time.Time
+	clearedFields    map[string]struct{}
+	thread           *xid.ID
+	clearedthread    bool
+	protocols        map[xid.ID]struct{}
+	removedprotocols map[xid.ID]struct{}
+	clearedprotocols bool
+	members          map[xid.ID]struct{}
+	removedmembers   map[xid.ID]struct{}
+	clearedmembers   bool
+	done             bool
+	oldValue         func(context.Context) (*ExamSurvey, error)
+	predicates       []predicate.ExamSurvey
+}
+
+var _ ent.Mutation = (*ExamSurveyMutation)(nil)
+
+// examsurveyOption allows management of the mutation configuration using functional options.
+type examsurveyOption func(*ExamSurveyMutation)
+
+// newExamSurveyMutation creates new mutation for the ExamSurvey entity.
+func newExamSurveyMutation(c config, op Op, opts ...examsurveyOption) *ExamSurveyMutation {
+	m := &ExamSurveyMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeExamSurvey,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withExamSurveyID sets the ID field of the mutation.
+func withExamSurveyID(id xid.ID) examsurveyOption {
+	return func(m *ExamSurveyMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ExamSurvey
+		)
+		m.oldValue = func(ctx context.Context) (*ExamSurvey, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ExamSurvey.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withExamSurvey sets the old ExamSurvey of the mutation.
+func withExamSurvey(node *ExamSurvey) examsurveyOption {
+	return func(m *ExamSurveyMutation) {
+		m.oldValue = func(context.Context) (*ExamSurvey, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ExamSurveyMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ExamSurveyMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ExamSurvey entities.
+func (m *ExamSurveyMutation) SetID(id xid.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ExamSurveyMutation) ID() (id xid.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ExamSurveyMutation) IDs(ctx context.Context) ([]xid.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []xid.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ExamSurvey.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ExamSurveyMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ExamSurveyMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ExamSurvey entity.
+// If the ExamSurvey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ExamSurveyMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ExamSurveyMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ExamSurveyMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ExamSurvey entity.
+// If the ExamSurvey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ExamSurveyMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetTitle sets the "title" field.
+func (m *ExamSurveyMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *ExamSurveyMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the ExamSurvey entity.
+// If the ExamSurvey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *ExamSurveyMutation) ResetTitle() {
+	m.title = nil
+}
+
+// SetFooter sets the "footer" field.
+func (m *ExamSurveyMutation) SetFooter(s string) {
+	m.footer = &s
+}
+
+// Footer returns the value of the "footer" field in the mutation.
+func (m *ExamSurveyMutation) Footer() (r string, exists bool) {
+	v := m.footer
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFooter returns the old "footer" field's value of the ExamSurvey entity.
+// If the ExamSurvey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMutation) OldFooter(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFooter is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFooter requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFooter: %w", err)
+	}
+	return oldValue.Footer, nil
+}
+
+// ResetFooter resets all changes to the "footer" field.
+func (m *ExamSurveyMutation) ResetFooter() {
+	m.footer = nil
+}
+
+// SetSubjects sets the "subjects" field.
+func (m *ExamSurveyMutation) SetSubjects(ss []schema.ExamSubject) {
+	m.subjects = &ss
+	m.appendsubjects = nil
+}
+
+// Subjects returns the value of the "subjects" field in the mutation.
+func (m *ExamSurveyMutation) Subjects() (r []schema.ExamSubject, exists bool) {
+	v := m.subjects
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubjects returns the old "subjects" field's value of the ExamSurvey entity.
+// If the ExamSurvey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMutation) OldSubjects(ctx context.Context) (v []schema.ExamSubject, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubjects is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubjects requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubjects: %w", err)
+	}
+	return oldValue.Subjects, nil
+}
+
+// AppendSubjects adds ss to the "subjects" field.
+func (m *ExamSurveyMutation) AppendSubjects(ss []schema.ExamSubject) {
+	m.appendsubjects = append(m.appendsubjects, ss...)
+}
+
+// AppendedSubjects returns the list of values that were appended to the "subjects" field in this mutation.
+func (m *ExamSurveyMutation) AppendedSubjects() ([]schema.ExamSubject, bool) {
+	if len(m.appendsubjects) == 0 {
+		return nil, false
+	}
+	return m.appendsubjects, true
+}
+
+// ResetSubjects resets all changes to the "subjects" field.
+func (m *ExamSurveyMutation) ResetSubjects() {
+	m.subjects = nil
+	m.appendsubjects = nil
+}
+
+// SetCategoryID sets the "category_id" field.
+func (m *ExamSurveyMutation) SetCategoryID(x xid.ID) {
+	m.category_id = &x
+}
+
+// CategoryID returns the value of the "category_id" field in the mutation.
+func (m *ExamSurveyMutation) CategoryID() (r xid.ID, exists bool) {
+	v := m.category_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCategoryID returns the old "category_id" field's value of the ExamSurvey entity.
+// If the ExamSurvey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMutation) OldCategoryID(ctx context.Context) (v xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCategoryID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCategoryID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCategoryID: %w", err)
+	}
+	return oldValue.CategoryID, nil
+}
+
+// ResetCategoryID resets all changes to the "category_id" field.
+func (m *ExamSurveyMutation) ResetCategoryID() {
+	m.category_id = nil
+}
+
+// SetThreadID sets the "thread_id" field.
+func (m *ExamSurveyMutation) SetThreadID(x xid.ID) {
+	m.thread = &x
+}
+
+// ThreadID returns the value of the "thread_id" field in the mutation.
+func (m *ExamSurveyMutation) ThreadID() (r xid.ID, exists bool) {
+	v := m.thread
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldThreadID returns the old "thread_id" field's value of the ExamSurvey entity.
+// If the ExamSurvey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMutation) OldThreadID(ctx context.Context) (v *xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldThreadID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldThreadID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldThreadID: %w", err)
+	}
+	return oldValue.ThreadID, nil
+}
+
+// ClearThreadID clears the value of the "thread_id" field.
+func (m *ExamSurveyMutation) ClearThreadID() {
+	m.thread = nil
+	m.clearedFields[examsurvey.FieldThreadID] = struct{}{}
+}
+
+// ThreadIDCleared returns if the "thread_id" field was cleared in this mutation.
+func (m *ExamSurveyMutation) ThreadIDCleared() bool {
+	_, ok := m.clearedFields[examsurvey.FieldThreadID]
+	return ok
+}
+
+// ResetThreadID resets all changes to the "thread_id" field.
+func (m *ExamSurveyMutation) ResetThreadID() {
+	m.thread = nil
+	delete(m.clearedFields, examsurvey.FieldThreadID)
+}
+
+// SetCreatedBy sets the "created_by" field.
+func (m *ExamSurveyMutation) SetCreatedBy(x xid.ID) {
+	m.created_by = &x
+}
+
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *ExamSurveyMutation) CreatedBy() (r xid.ID, exists bool) {
+	v := m.created_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the ExamSurvey entity.
+// If the ExamSurvey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMutation) OldCreatedBy(ctx context.Context) (v xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *ExamSurveyMutation) ResetCreatedBy() {
+	m.created_by = nil
+}
+
+// SetClosedAt sets the "closed_at" field.
+func (m *ExamSurveyMutation) SetClosedAt(t time.Time) {
+	m.closed_at = &t
+}
+
+// ClosedAt returns the value of the "closed_at" field in the mutation.
+func (m *ExamSurveyMutation) ClosedAt() (r time.Time, exists bool) {
+	v := m.closed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClosedAt returns the old "closed_at" field's value of the ExamSurvey entity.
+// If the ExamSurvey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMutation) OldClosedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClosedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClosedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClosedAt: %w", err)
+	}
+	return oldValue.ClosedAt, nil
+}
+
+// ClearClosedAt clears the value of the "closed_at" field.
+func (m *ExamSurveyMutation) ClearClosedAt() {
+	m.closed_at = nil
+	m.clearedFields[examsurvey.FieldClosedAt] = struct{}{}
+}
+
+// ClosedAtCleared returns if the "closed_at" field was cleared in this mutation.
+func (m *ExamSurveyMutation) ClosedAtCleared() bool {
+	_, ok := m.clearedFields[examsurvey.FieldClosedAt]
+	return ok
+}
+
+// ResetClosedAt resets all changes to the "closed_at" field.
+func (m *ExamSurveyMutation) ResetClosedAt() {
+	m.closed_at = nil
+	delete(m.clearedFields, examsurvey.FieldClosedAt)
+}
+
+// SetClosedBy sets the "closed_by" field.
+func (m *ExamSurveyMutation) SetClosedBy(x xid.ID) {
+	m.closed_by = &x
+}
+
+// ClosedBy returns the value of the "closed_by" field in the mutation.
+func (m *ExamSurveyMutation) ClosedBy() (r xid.ID, exists bool) {
+	v := m.closed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClosedBy returns the old "closed_by" field's value of the ExamSurvey entity.
+// If the ExamSurvey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMutation) OldClosedBy(ctx context.Context) (v *xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClosedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClosedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClosedBy: %w", err)
+	}
+	return oldValue.ClosedBy, nil
+}
+
+// ClearClosedBy clears the value of the "closed_by" field.
+func (m *ExamSurveyMutation) ClearClosedBy() {
+	m.closed_by = nil
+	m.clearedFields[examsurvey.FieldClosedBy] = struct{}{}
+}
+
+// ClosedByCleared returns if the "closed_by" field was cleared in this mutation.
+func (m *ExamSurveyMutation) ClosedByCleared() bool {
+	_, ok := m.clearedFields[examsurvey.FieldClosedBy]
+	return ok
+}
+
+// ResetClosedBy resets all changes to the "closed_by" field.
+func (m *ExamSurveyMutation) ResetClosedBy() {
+	m.closed_by = nil
+	delete(m.clearedFields, examsurvey.FieldClosedBy)
+}
+
+// SetLastRemindedAt sets the "last_reminded_at" field.
+func (m *ExamSurveyMutation) SetLastRemindedAt(t time.Time) {
+	m.last_reminded_at = &t
+}
+
+// LastRemindedAt returns the value of the "last_reminded_at" field in the mutation.
+func (m *ExamSurveyMutation) LastRemindedAt() (r time.Time, exists bool) {
+	v := m.last_reminded_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastRemindedAt returns the old "last_reminded_at" field's value of the ExamSurvey entity.
+// If the ExamSurvey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMutation) OldLastRemindedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastRemindedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastRemindedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastRemindedAt: %w", err)
+	}
+	return oldValue.LastRemindedAt, nil
+}
+
+// ClearLastRemindedAt clears the value of the "last_reminded_at" field.
+func (m *ExamSurveyMutation) ClearLastRemindedAt() {
+	m.last_reminded_at = nil
+	m.clearedFields[examsurvey.FieldLastRemindedAt] = struct{}{}
+}
+
+// LastRemindedAtCleared returns if the "last_reminded_at" field was cleared in this mutation.
+func (m *ExamSurveyMutation) LastRemindedAtCleared() bool {
+	_, ok := m.clearedFields[examsurvey.FieldLastRemindedAt]
+	return ok
+}
+
+// ResetLastRemindedAt resets all changes to the "last_reminded_at" field.
+func (m *ExamSurveyMutation) ResetLastRemindedAt() {
+	m.last_reminded_at = nil
+	delete(m.clearedFields, examsurvey.FieldLastRemindedAt)
+}
+
+// ClearThread clears the "thread" edge to the Post entity.
+func (m *ExamSurveyMutation) ClearThread() {
+	m.clearedthread = true
+	m.clearedFields[examsurvey.FieldThreadID] = struct{}{}
+}
+
+// ThreadCleared reports if the "thread" edge to the Post entity was cleared.
+func (m *ExamSurveyMutation) ThreadCleared() bool {
+	return m.ThreadIDCleared() || m.clearedthread
+}
+
+// ThreadIDs returns the "thread" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ThreadID instead. It exists only for internal usage by the builders.
+func (m *ExamSurveyMutation) ThreadIDs() (ids []xid.ID) {
+	if id := m.thread; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetThread resets all changes to the "thread" edge.
+func (m *ExamSurveyMutation) ResetThread() {
+	m.thread = nil
+	m.clearedthread = false
+}
+
+// AddProtocolIDs adds the "protocols" edge to the ExamProtocol entity by ids.
+func (m *ExamSurveyMutation) AddProtocolIDs(ids ...xid.ID) {
+	if m.protocols == nil {
+		m.protocols = make(map[xid.ID]struct{})
+	}
+	for i := range ids {
+		m.protocols[ids[i]] = struct{}{}
+	}
+}
+
+// ClearProtocols clears the "protocols" edge to the ExamProtocol entity.
+func (m *ExamSurveyMutation) ClearProtocols() {
+	m.clearedprotocols = true
+}
+
+// ProtocolsCleared reports if the "protocols" edge to the ExamProtocol entity was cleared.
+func (m *ExamSurveyMutation) ProtocolsCleared() bool {
+	return m.clearedprotocols
+}
+
+// RemoveProtocolIDs removes the "protocols" edge to the ExamProtocol entity by IDs.
+func (m *ExamSurveyMutation) RemoveProtocolIDs(ids ...xid.ID) {
+	if m.removedprotocols == nil {
+		m.removedprotocols = make(map[xid.ID]struct{})
+	}
+	for i := range ids {
+		delete(m.protocols, ids[i])
+		m.removedprotocols[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedProtocols returns the removed IDs of the "protocols" edge to the ExamProtocol entity.
+func (m *ExamSurveyMutation) RemovedProtocolsIDs() (ids []xid.ID) {
+	for id := range m.removedprotocols {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ProtocolsIDs returns the "protocols" edge IDs in the mutation.
+func (m *ExamSurveyMutation) ProtocolsIDs() (ids []xid.ID) {
+	for id := range m.protocols {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetProtocols resets all changes to the "protocols" edge.
+func (m *ExamSurveyMutation) ResetProtocols() {
+	m.protocols = nil
+	m.clearedprotocols = false
+	m.removedprotocols = nil
+}
+
+// AddMemberIDs adds the "members" edge to the ExamSurveyMember entity by ids.
+func (m *ExamSurveyMutation) AddMemberIDs(ids ...xid.ID) {
+	if m.members == nil {
+		m.members = make(map[xid.ID]struct{})
+	}
+	for i := range ids {
+		m.members[ids[i]] = struct{}{}
+	}
+}
+
+// ClearMembers clears the "members" edge to the ExamSurveyMember entity.
+func (m *ExamSurveyMutation) ClearMembers() {
+	m.clearedmembers = true
+}
+
+// MembersCleared reports if the "members" edge to the ExamSurveyMember entity was cleared.
+func (m *ExamSurveyMutation) MembersCleared() bool {
+	return m.clearedmembers
+}
+
+// RemoveMemberIDs removes the "members" edge to the ExamSurveyMember entity by IDs.
+func (m *ExamSurveyMutation) RemoveMemberIDs(ids ...xid.ID) {
+	if m.removedmembers == nil {
+		m.removedmembers = make(map[xid.ID]struct{})
+	}
+	for i := range ids {
+		delete(m.members, ids[i])
+		m.removedmembers[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedMembers returns the removed IDs of the "members" edge to the ExamSurveyMember entity.
+func (m *ExamSurveyMutation) RemovedMembersIDs() (ids []xid.ID) {
+	for id := range m.removedmembers {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// MembersIDs returns the "members" edge IDs in the mutation.
+func (m *ExamSurveyMutation) MembersIDs() (ids []xid.ID) {
+	for id := range m.members {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetMembers resets all changes to the "members" edge.
+func (m *ExamSurveyMutation) ResetMembers() {
+	m.members = nil
+	m.clearedmembers = false
+	m.removedmembers = nil
+}
+
+// Where appends a list predicates to the ExamSurveyMutation builder.
+func (m *ExamSurveyMutation) Where(ps ...predicate.ExamSurvey) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ExamSurveyMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ExamSurveyMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ExamSurvey, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ExamSurveyMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ExamSurveyMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ExamSurvey).
+func (m *ExamSurveyMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ExamSurveyMutation) Fields() []string {
+	fields := make([]string, 0, 11)
+	if m.created_at != nil {
+		fields = append(fields, examsurvey.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, examsurvey.FieldUpdatedAt)
+	}
+	if m.title != nil {
+		fields = append(fields, examsurvey.FieldTitle)
+	}
+	if m.footer != nil {
+		fields = append(fields, examsurvey.FieldFooter)
+	}
+	if m.subjects != nil {
+		fields = append(fields, examsurvey.FieldSubjects)
+	}
+	if m.category_id != nil {
+		fields = append(fields, examsurvey.FieldCategoryID)
+	}
+	if m.thread != nil {
+		fields = append(fields, examsurvey.FieldThreadID)
+	}
+	if m.created_by != nil {
+		fields = append(fields, examsurvey.FieldCreatedBy)
+	}
+	if m.closed_at != nil {
+		fields = append(fields, examsurvey.FieldClosedAt)
+	}
+	if m.closed_by != nil {
+		fields = append(fields, examsurvey.FieldClosedBy)
+	}
+	if m.last_reminded_at != nil {
+		fields = append(fields, examsurvey.FieldLastRemindedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ExamSurveyMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case examsurvey.FieldCreatedAt:
+		return m.CreatedAt()
+	case examsurvey.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case examsurvey.FieldTitle:
+		return m.Title()
+	case examsurvey.FieldFooter:
+		return m.Footer()
+	case examsurvey.FieldSubjects:
+		return m.Subjects()
+	case examsurvey.FieldCategoryID:
+		return m.CategoryID()
+	case examsurvey.FieldThreadID:
+		return m.ThreadID()
+	case examsurvey.FieldCreatedBy:
+		return m.CreatedBy()
+	case examsurvey.FieldClosedAt:
+		return m.ClosedAt()
+	case examsurvey.FieldClosedBy:
+		return m.ClosedBy()
+	case examsurvey.FieldLastRemindedAt:
+		return m.LastRemindedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ExamSurveyMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case examsurvey.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case examsurvey.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case examsurvey.FieldTitle:
+		return m.OldTitle(ctx)
+	case examsurvey.FieldFooter:
+		return m.OldFooter(ctx)
+	case examsurvey.FieldSubjects:
+		return m.OldSubjects(ctx)
+	case examsurvey.FieldCategoryID:
+		return m.OldCategoryID(ctx)
+	case examsurvey.FieldThreadID:
+		return m.OldThreadID(ctx)
+	case examsurvey.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case examsurvey.FieldClosedAt:
+		return m.OldClosedAt(ctx)
+	case examsurvey.FieldClosedBy:
+		return m.OldClosedBy(ctx)
+	case examsurvey.FieldLastRemindedAt:
+		return m.OldLastRemindedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ExamSurvey field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ExamSurveyMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case examsurvey.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case examsurvey.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case examsurvey.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
+		return nil
+	case examsurvey.FieldFooter:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFooter(v)
+		return nil
+	case examsurvey.FieldSubjects:
+		v, ok := value.([]schema.ExamSubject)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubjects(v)
+		return nil
+	case examsurvey.FieldCategoryID:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCategoryID(v)
+		return nil
+	case examsurvey.FieldThreadID:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetThreadID(v)
+		return nil
+	case examsurvey.FieldCreatedBy:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedBy(v)
+		return nil
+	case examsurvey.FieldClosedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClosedAt(v)
+		return nil
+	case examsurvey.FieldClosedBy:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClosedBy(v)
+		return nil
+	case examsurvey.FieldLastRemindedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastRemindedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ExamSurvey field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ExamSurveyMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ExamSurveyMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ExamSurveyMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown ExamSurvey numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ExamSurveyMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(examsurvey.FieldThreadID) {
+		fields = append(fields, examsurvey.FieldThreadID)
+	}
+	if m.FieldCleared(examsurvey.FieldClosedAt) {
+		fields = append(fields, examsurvey.FieldClosedAt)
+	}
+	if m.FieldCleared(examsurvey.FieldClosedBy) {
+		fields = append(fields, examsurvey.FieldClosedBy)
+	}
+	if m.FieldCleared(examsurvey.FieldLastRemindedAt) {
+		fields = append(fields, examsurvey.FieldLastRemindedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ExamSurveyMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ExamSurveyMutation) ClearField(name string) error {
+	switch name {
+	case examsurvey.FieldThreadID:
+		m.ClearThreadID()
+		return nil
+	case examsurvey.FieldClosedAt:
+		m.ClearClosedAt()
+		return nil
+	case examsurvey.FieldClosedBy:
+		m.ClearClosedBy()
+		return nil
+	case examsurvey.FieldLastRemindedAt:
+		m.ClearLastRemindedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ExamSurvey nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ExamSurveyMutation) ResetField(name string) error {
+	switch name {
+	case examsurvey.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case examsurvey.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case examsurvey.FieldTitle:
+		m.ResetTitle()
+		return nil
+	case examsurvey.FieldFooter:
+		m.ResetFooter()
+		return nil
+	case examsurvey.FieldSubjects:
+		m.ResetSubjects()
+		return nil
+	case examsurvey.FieldCategoryID:
+		m.ResetCategoryID()
+		return nil
+	case examsurvey.FieldThreadID:
+		m.ResetThreadID()
+		return nil
+	case examsurvey.FieldCreatedBy:
+		m.ResetCreatedBy()
+		return nil
+	case examsurvey.FieldClosedAt:
+		m.ResetClosedAt()
+		return nil
+	case examsurvey.FieldClosedBy:
+		m.ResetClosedBy()
+		return nil
+	case examsurvey.FieldLastRemindedAt:
+		m.ResetLastRemindedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ExamSurvey field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ExamSurveyMutation) AddedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.thread != nil {
+		edges = append(edges, examsurvey.EdgeThread)
+	}
+	if m.protocols != nil {
+		edges = append(edges, examsurvey.EdgeProtocols)
+	}
+	if m.members != nil {
+		edges = append(edges, examsurvey.EdgeMembers)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ExamSurveyMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case examsurvey.EdgeThread:
+		if id := m.thread; id != nil {
+			return []ent.Value{*id}
+		}
+	case examsurvey.EdgeProtocols:
+		ids := make([]ent.Value, 0, len(m.protocols))
+		for id := range m.protocols {
+			ids = append(ids, id)
+		}
+		return ids
+	case examsurvey.EdgeMembers:
+		ids := make([]ent.Value, 0, len(m.members))
+		for id := range m.members {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ExamSurveyMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.removedprotocols != nil {
+		edges = append(edges, examsurvey.EdgeProtocols)
+	}
+	if m.removedmembers != nil {
+		edges = append(edges, examsurvey.EdgeMembers)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ExamSurveyMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case examsurvey.EdgeProtocols:
+		ids := make([]ent.Value, 0, len(m.removedprotocols))
+		for id := range m.removedprotocols {
+			ids = append(ids, id)
+		}
+		return ids
+	case examsurvey.EdgeMembers:
+		ids := make([]ent.Value, 0, len(m.removedmembers))
+		for id := range m.removedmembers {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ExamSurveyMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.clearedthread {
+		edges = append(edges, examsurvey.EdgeThread)
+	}
+	if m.clearedprotocols {
+		edges = append(edges, examsurvey.EdgeProtocols)
+	}
+	if m.clearedmembers {
+		edges = append(edges, examsurvey.EdgeMembers)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ExamSurveyMutation) EdgeCleared(name string) bool {
+	switch name {
+	case examsurvey.EdgeThread:
+		return m.clearedthread
+	case examsurvey.EdgeProtocols:
+		return m.clearedprotocols
+	case examsurvey.EdgeMembers:
+		return m.clearedmembers
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ExamSurveyMutation) ClearEdge(name string) error {
+	switch name {
+	case examsurvey.EdgeThread:
+		m.ClearThread()
+		return nil
+	}
+	return fmt.Errorf("unknown ExamSurvey unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ExamSurveyMutation) ResetEdge(name string) error {
+	switch name {
+	case examsurvey.EdgeThread:
+		m.ResetThread()
+		return nil
+	case examsurvey.EdgeProtocols:
+		m.ResetProtocols()
+		return nil
+	case examsurvey.EdgeMembers:
+		m.ResetMembers()
+		return nil
+	}
+	return fmt.Errorf("unknown ExamSurvey edge %s", name)
+}
+
+// ExamSurveyMemberMutation represents an operation that mutates the ExamSurveyMember nodes in the graph.
+type ExamSurveyMemberMutation struct {
+	config
+	op                    Op
+	typ                   string
+	id                    *xid.ID
+	created_at            *time.Time
+	updated_at            *time.Time
+	inclusion             *examsurveymember.Inclusion
+	frozen                *bool
+	exempt_subjects       *[]string
+	appendexempt_subjects []string
+	deposit_refunded_at   *time.Time
+	deposit_refunded_by   *xid.ID
+	clearedFields         map[string]struct{}
+	survey                *xid.ID
+	clearedsurvey         bool
+	account               *xid.ID
+	clearedaccount        bool
+	done                  bool
+	oldValue              func(context.Context) (*ExamSurveyMember, error)
+	predicates            []predicate.ExamSurveyMember
+}
+
+var _ ent.Mutation = (*ExamSurveyMemberMutation)(nil)
+
+// examsurveymemberOption allows management of the mutation configuration using functional options.
+type examsurveymemberOption func(*ExamSurveyMemberMutation)
+
+// newExamSurveyMemberMutation creates new mutation for the ExamSurveyMember entity.
+func newExamSurveyMemberMutation(c config, op Op, opts ...examsurveymemberOption) *ExamSurveyMemberMutation {
+	m := &ExamSurveyMemberMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeExamSurveyMember,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withExamSurveyMemberID sets the ID field of the mutation.
+func withExamSurveyMemberID(id xid.ID) examsurveymemberOption {
+	return func(m *ExamSurveyMemberMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ExamSurveyMember
+		)
+		m.oldValue = func(ctx context.Context) (*ExamSurveyMember, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ExamSurveyMember.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withExamSurveyMember sets the old ExamSurveyMember of the mutation.
+func withExamSurveyMember(node *ExamSurveyMember) examsurveymemberOption {
+	return func(m *ExamSurveyMemberMutation) {
+		m.oldValue = func(context.Context) (*ExamSurveyMember, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ExamSurveyMemberMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ExamSurveyMemberMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ExamSurveyMember entities.
+func (m *ExamSurveyMemberMutation) SetID(id xid.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ExamSurveyMemberMutation) ID() (id xid.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ExamSurveyMemberMutation) IDs(ctx context.Context) ([]xid.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []xid.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ExamSurveyMember.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ExamSurveyMemberMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ExamSurveyMemberMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ExamSurveyMember entity.
+// If the ExamSurveyMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMemberMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ExamSurveyMemberMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ExamSurveyMemberMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ExamSurveyMemberMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ExamSurveyMember entity.
+// If the ExamSurveyMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMemberMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ExamSurveyMemberMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetSurveyID sets the "survey_id" field.
+func (m *ExamSurveyMemberMutation) SetSurveyID(x xid.ID) {
+	m.survey = &x
+}
+
+// SurveyID returns the value of the "survey_id" field in the mutation.
+func (m *ExamSurveyMemberMutation) SurveyID() (r xid.ID, exists bool) {
+	v := m.survey
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSurveyID returns the old "survey_id" field's value of the ExamSurveyMember entity.
+// If the ExamSurveyMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMemberMutation) OldSurveyID(ctx context.Context) (v xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSurveyID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSurveyID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSurveyID: %w", err)
+	}
+	return oldValue.SurveyID, nil
+}
+
+// ResetSurveyID resets all changes to the "survey_id" field.
+func (m *ExamSurveyMemberMutation) ResetSurveyID() {
+	m.survey = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *ExamSurveyMemberMutation) SetAccountID(x xid.ID) {
+	m.account = &x
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *ExamSurveyMemberMutation) AccountID() (r xid.ID, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the ExamSurveyMember entity.
+// If the ExamSurveyMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMemberMutation) OldAccountID(ctx context.Context) (v xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *ExamSurveyMemberMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetInclusion sets the "inclusion" field.
+func (m *ExamSurveyMemberMutation) SetInclusion(e examsurveymember.Inclusion) {
+	m.inclusion = &e
+}
+
+// Inclusion returns the value of the "inclusion" field in the mutation.
+func (m *ExamSurveyMemberMutation) Inclusion() (r examsurveymember.Inclusion, exists bool) {
+	v := m.inclusion
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInclusion returns the old "inclusion" field's value of the ExamSurveyMember entity.
+// If the ExamSurveyMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMemberMutation) OldInclusion(ctx context.Context) (v examsurveymember.Inclusion, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInclusion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInclusion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInclusion: %w", err)
+	}
+	return oldValue.Inclusion, nil
+}
+
+// ResetInclusion resets all changes to the "inclusion" field.
+func (m *ExamSurveyMemberMutation) ResetInclusion() {
+	m.inclusion = nil
+}
+
+// SetFrozen sets the "frozen" field.
+func (m *ExamSurveyMemberMutation) SetFrozen(b bool) {
+	m.frozen = &b
+}
+
+// Frozen returns the value of the "frozen" field in the mutation.
+func (m *ExamSurveyMemberMutation) Frozen() (r bool, exists bool) {
+	v := m.frozen
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFrozen returns the old "frozen" field's value of the ExamSurveyMember entity.
+// If the ExamSurveyMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMemberMutation) OldFrozen(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFrozen is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFrozen requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFrozen: %w", err)
+	}
+	return oldValue.Frozen, nil
+}
+
+// ResetFrozen resets all changes to the "frozen" field.
+func (m *ExamSurveyMemberMutation) ResetFrozen() {
+	m.frozen = nil
+}
+
+// SetExemptSubjects sets the "exempt_subjects" field.
+func (m *ExamSurveyMemberMutation) SetExemptSubjects(s []string) {
+	m.exempt_subjects = &s
+	m.appendexempt_subjects = nil
+}
+
+// ExemptSubjects returns the value of the "exempt_subjects" field in the mutation.
+func (m *ExamSurveyMemberMutation) ExemptSubjects() (r []string, exists bool) {
+	v := m.exempt_subjects
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExemptSubjects returns the old "exempt_subjects" field's value of the ExamSurveyMember entity.
+// If the ExamSurveyMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMemberMutation) OldExemptSubjects(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExemptSubjects is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExemptSubjects requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExemptSubjects: %w", err)
+	}
+	return oldValue.ExemptSubjects, nil
+}
+
+// AppendExemptSubjects adds s to the "exempt_subjects" field.
+func (m *ExamSurveyMemberMutation) AppendExemptSubjects(s []string) {
+	m.appendexempt_subjects = append(m.appendexempt_subjects, s...)
+}
+
+// AppendedExemptSubjects returns the list of values that were appended to the "exempt_subjects" field in this mutation.
+func (m *ExamSurveyMemberMutation) AppendedExemptSubjects() ([]string, bool) {
+	if len(m.appendexempt_subjects) == 0 {
+		return nil, false
+	}
+	return m.appendexempt_subjects, true
+}
+
+// ClearExemptSubjects clears the value of the "exempt_subjects" field.
+func (m *ExamSurveyMemberMutation) ClearExemptSubjects() {
+	m.exempt_subjects = nil
+	m.appendexempt_subjects = nil
+	m.clearedFields[examsurveymember.FieldExemptSubjects] = struct{}{}
+}
+
+// ExemptSubjectsCleared returns if the "exempt_subjects" field was cleared in this mutation.
+func (m *ExamSurveyMemberMutation) ExemptSubjectsCleared() bool {
+	_, ok := m.clearedFields[examsurveymember.FieldExemptSubjects]
+	return ok
+}
+
+// ResetExemptSubjects resets all changes to the "exempt_subjects" field.
+func (m *ExamSurveyMemberMutation) ResetExemptSubjects() {
+	m.exempt_subjects = nil
+	m.appendexempt_subjects = nil
+	delete(m.clearedFields, examsurveymember.FieldExemptSubjects)
+}
+
+// SetDepositRefundedAt sets the "deposit_refunded_at" field.
+func (m *ExamSurveyMemberMutation) SetDepositRefundedAt(t time.Time) {
+	m.deposit_refunded_at = &t
+}
+
+// DepositRefundedAt returns the value of the "deposit_refunded_at" field in the mutation.
+func (m *ExamSurveyMemberMutation) DepositRefundedAt() (r time.Time, exists bool) {
+	v := m.deposit_refunded_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDepositRefundedAt returns the old "deposit_refunded_at" field's value of the ExamSurveyMember entity.
+// If the ExamSurveyMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMemberMutation) OldDepositRefundedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDepositRefundedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDepositRefundedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDepositRefundedAt: %w", err)
+	}
+	return oldValue.DepositRefundedAt, nil
+}
+
+// ClearDepositRefundedAt clears the value of the "deposit_refunded_at" field.
+func (m *ExamSurveyMemberMutation) ClearDepositRefundedAt() {
+	m.deposit_refunded_at = nil
+	m.clearedFields[examsurveymember.FieldDepositRefundedAt] = struct{}{}
+}
+
+// DepositRefundedAtCleared returns if the "deposit_refunded_at" field was cleared in this mutation.
+func (m *ExamSurveyMemberMutation) DepositRefundedAtCleared() bool {
+	_, ok := m.clearedFields[examsurveymember.FieldDepositRefundedAt]
+	return ok
+}
+
+// ResetDepositRefundedAt resets all changes to the "deposit_refunded_at" field.
+func (m *ExamSurveyMemberMutation) ResetDepositRefundedAt() {
+	m.deposit_refunded_at = nil
+	delete(m.clearedFields, examsurveymember.FieldDepositRefundedAt)
+}
+
+// SetDepositRefundedBy sets the "deposit_refunded_by" field.
+func (m *ExamSurveyMemberMutation) SetDepositRefundedBy(x xid.ID) {
+	m.deposit_refunded_by = &x
+}
+
+// DepositRefundedBy returns the value of the "deposit_refunded_by" field in the mutation.
+func (m *ExamSurveyMemberMutation) DepositRefundedBy() (r xid.ID, exists bool) {
+	v := m.deposit_refunded_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDepositRefundedBy returns the old "deposit_refunded_by" field's value of the ExamSurveyMember entity.
+// If the ExamSurveyMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMemberMutation) OldDepositRefundedBy(ctx context.Context) (v *xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDepositRefundedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDepositRefundedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDepositRefundedBy: %w", err)
+	}
+	return oldValue.DepositRefundedBy, nil
+}
+
+// ClearDepositRefundedBy clears the value of the "deposit_refunded_by" field.
+func (m *ExamSurveyMemberMutation) ClearDepositRefundedBy() {
+	m.deposit_refunded_by = nil
+	m.clearedFields[examsurveymember.FieldDepositRefundedBy] = struct{}{}
+}
+
+// DepositRefundedByCleared returns if the "deposit_refunded_by" field was cleared in this mutation.
+func (m *ExamSurveyMemberMutation) DepositRefundedByCleared() bool {
+	_, ok := m.clearedFields[examsurveymember.FieldDepositRefundedBy]
+	return ok
+}
+
+// ResetDepositRefundedBy resets all changes to the "deposit_refunded_by" field.
+func (m *ExamSurveyMemberMutation) ResetDepositRefundedBy() {
+	m.deposit_refunded_by = nil
+	delete(m.clearedFields, examsurveymember.FieldDepositRefundedBy)
+}
+
+// ClearSurvey clears the "survey" edge to the ExamSurvey entity.
+func (m *ExamSurveyMemberMutation) ClearSurvey() {
+	m.clearedsurvey = true
+	m.clearedFields[examsurveymember.FieldSurveyID] = struct{}{}
+}
+
+// SurveyCleared reports if the "survey" edge to the ExamSurvey entity was cleared.
+func (m *ExamSurveyMemberMutation) SurveyCleared() bool {
+	return m.clearedsurvey
+}
+
+// SurveyIDs returns the "survey" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// SurveyID instead. It exists only for internal usage by the builders.
+func (m *ExamSurveyMemberMutation) SurveyIDs() (ids []xid.ID) {
+	if id := m.survey; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetSurvey resets all changes to the "survey" edge.
+func (m *ExamSurveyMemberMutation) ResetSurvey() {
+	m.survey = nil
+	m.clearedsurvey = false
+}
+
+// ClearAccount clears the "account" edge to the Account entity.
+func (m *ExamSurveyMemberMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[examsurveymember.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the Account entity was cleared.
+func (m *ExamSurveyMemberMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *ExamSurveyMemberMutation) AccountIDs() (ids []xid.ID) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *ExamSurveyMemberMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the ExamSurveyMemberMutation builder.
+func (m *ExamSurveyMemberMutation) Where(ps ...predicate.ExamSurveyMember) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ExamSurveyMemberMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ExamSurveyMemberMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ExamSurveyMember, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ExamSurveyMemberMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ExamSurveyMemberMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ExamSurveyMember).
+func (m *ExamSurveyMemberMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ExamSurveyMemberMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.created_at != nil {
+		fields = append(fields, examsurveymember.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, examsurveymember.FieldUpdatedAt)
+	}
+	if m.survey != nil {
+		fields = append(fields, examsurveymember.FieldSurveyID)
+	}
+	if m.account != nil {
+		fields = append(fields, examsurveymember.FieldAccountID)
+	}
+	if m.inclusion != nil {
+		fields = append(fields, examsurveymember.FieldInclusion)
+	}
+	if m.frozen != nil {
+		fields = append(fields, examsurveymember.FieldFrozen)
+	}
+	if m.exempt_subjects != nil {
+		fields = append(fields, examsurveymember.FieldExemptSubjects)
+	}
+	if m.deposit_refunded_at != nil {
+		fields = append(fields, examsurveymember.FieldDepositRefundedAt)
+	}
+	if m.deposit_refunded_by != nil {
+		fields = append(fields, examsurveymember.FieldDepositRefundedBy)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ExamSurveyMemberMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case examsurveymember.FieldCreatedAt:
+		return m.CreatedAt()
+	case examsurveymember.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case examsurveymember.FieldSurveyID:
+		return m.SurveyID()
+	case examsurveymember.FieldAccountID:
+		return m.AccountID()
+	case examsurveymember.FieldInclusion:
+		return m.Inclusion()
+	case examsurveymember.FieldFrozen:
+		return m.Frozen()
+	case examsurveymember.FieldExemptSubjects:
+		return m.ExemptSubjects()
+	case examsurveymember.FieldDepositRefundedAt:
+		return m.DepositRefundedAt()
+	case examsurveymember.FieldDepositRefundedBy:
+		return m.DepositRefundedBy()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ExamSurveyMemberMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case examsurveymember.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case examsurveymember.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case examsurveymember.FieldSurveyID:
+		return m.OldSurveyID(ctx)
+	case examsurveymember.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case examsurveymember.FieldInclusion:
+		return m.OldInclusion(ctx)
+	case examsurveymember.FieldFrozen:
+		return m.OldFrozen(ctx)
+	case examsurveymember.FieldExemptSubjects:
+		return m.OldExemptSubjects(ctx)
+	case examsurveymember.FieldDepositRefundedAt:
+		return m.OldDepositRefundedAt(ctx)
+	case examsurveymember.FieldDepositRefundedBy:
+		return m.OldDepositRefundedBy(ctx)
+	}
+	return nil, fmt.Errorf("unknown ExamSurveyMember field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ExamSurveyMemberMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case examsurveymember.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case examsurveymember.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case examsurveymember.FieldSurveyID:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSurveyID(v)
+		return nil
+	case examsurveymember.FieldAccountID:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case examsurveymember.FieldInclusion:
+		v, ok := value.(examsurveymember.Inclusion)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInclusion(v)
+		return nil
+	case examsurveymember.FieldFrozen:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFrozen(v)
+		return nil
+	case examsurveymember.FieldExemptSubjects:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExemptSubjects(v)
+		return nil
+	case examsurveymember.FieldDepositRefundedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDepositRefundedAt(v)
+		return nil
+	case examsurveymember.FieldDepositRefundedBy:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDepositRefundedBy(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ExamSurveyMember field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ExamSurveyMemberMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ExamSurveyMemberMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ExamSurveyMemberMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown ExamSurveyMember numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ExamSurveyMemberMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(examsurveymember.FieldExemptSubjects) {
+		fields = append(fields, examsurveymember.FieldExemptSubjects)
+	}
+	if m.FieldCleared(examsurveymember.FieldDepositRefundedAt) {
+		fields = append(fields, examsurveymember.FieldDepositRefundedAt)
+	}
+	if m.FieldCleared(examsurveymember.FieldDepositRefundedBy) {
+		fields = append(fields, examsurveymember.FieldDepositRefundedBy)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ExamSurveyMemberMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ExamSurveyMemberMutation) ClearField(name string) error {
+	switch name {
+	case examsurveymember.FieldExemptSubjects:
+		m.ClearExemptSubjects()
+		return nil
+	case examsurveymember.FieldDepositRefundedAt:
+		m.ClearDepositRefundedAt()
+		return nil
+	case examsurveymember.FieldDepositRefundedBy:
+		m.ClearDepositRefundedBy()
+		return nil
+	}
+	return fmt.Errorf("unknown ExamSurveyMember nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ExamSurveyMemberMutation) ResetField(name string) error {
+	switch name {
+	case examsurveymember.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case examsurveymember.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case examsurveymember.FieldSurveyID:
+		m.ResetSurveyID()
+		return nil
+	case examsurveymember.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case examsurveymember.FieldInclusion:
+		m.ResetInclusion()
+		return nil
+	case examsurveymember.FieldFrozen:
+		m.ResetFrozen()
+		return nil
+	case examsurveymember.FieldExemptSubjects:
+		m.ResetExemptSubjects()
+		return nil
+	case examsurveymember.FieldDepositRefundedAt:
+		m.ResetDepositRefundedAt()
+		return nil
+	case examsurveymember.FieldDepositRefundedBy:
+		m.ResetDepositRefundedBy()
+		return nil
+	}
+	return fmt.Errorf("unknown ExamSurveyMember field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ExamSurveyMemberMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.survey != nil {
+		edges = append(edges, examsurveymember.EdgeSurvey)
+	}
+	if m.account != nil {
+		edges = append(edges, examsurveymember.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ExamSurveyMemberMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case examsurveymember.EdgeSurvey:
+		if id := m.survey; id != nil {
+			return []ent.Value{*id}
+		}
+	case examsurveymember.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ExamSurveyMemberMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ExamSurveyMemberMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ExamSurveyMemberMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedsurvey {
+		edges = append(edges, examsurveymember.EdgeSurvey)
+	}
+	if m.clearedaccount {
+		edges = append(edges, examsurveymember.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ExamSurveyMemberMutation) EdgeCleared(name string) bool {
+	switch name {
+	case examsurveymember.EdgeSurvey:
+		return m.clearedsurvey
+	case examsurveymember.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ExamSurveyMemberMutation) ClearEdge(name string) error {
+	switch name {
+	case examsurveymember.EdgeSurvey:
+		m.ClearSurvey()
+		return nil
+	case examsurveymember.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown ExamSurveyMember unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ExamSurveyMemberMutation) ResetEdge(name string) error {
+	switch name {
+	case examsurveymember.EdgeSurvey:
+		m.ResetSurvey()
+		return nil
+	case examsurveymember.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown ExamSurveyMember edge %s", name)
 }
 
 // InvitationMutation represents an operation that mutates the Invitation nodes in the graph.
@@ -44821,6 +48203,8 @@ type PostMutation struct {
 	event                map[xid.ID]struct{}
 	removedevent         map[xid.ID]struct{}
 	clearedevent         bool
+	exam_survey          *xid.ID
+	clearedexam_survey   bool
 	post_reads           map[xid.ID]struct{}
 	removedpost_reads    map[xid.ID]struct{}
 	clearedpost_reads    bool
@@ -46543,6 +49927,45 @@ func (m *PostMutation) ResetEvent() {
 	m.removedevent = nil
 }
 
+// SetExamSurveyID sets the "exam_survey" edge to the ExamSurvey entity by id.
+func (m *PostMutation) SetExamSurveyID(id xid.ID) {
+	m.exam_survey = &id
+}
+
+// ClearExamSurvey clears the "exam_survey" edge to the ExamSurvey entity.
+func (m *PostMutation) ClearExamSurvey() {
+	m.clearedexam_survey = true
+}
+
+// ExamSurveyCleared reports if the "exam_survey" edge to the ExamSurvey entity was cleared.
+func (m *PostMutation) ExamSurveyCleared() bool {
+	return m.clearedexam_survey
+}
+
+// ExamSurveyID returns the "exam_survey" edge ID in the mutation.
+func (m *PostMutation) ExamSurveyID() (id xid.ID, exists bool) {
+	if m.exam_survey != nil {
+		return *m.exam_survey, true
+	}
+	return
+}
+
+// ExamSurveyIDs returns the "exam_survey" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ExamSurveyID instead. It exists only for internal usage by the builders.
+func (m *PostMutation) ExamSurveyIDs() (ids []xid.ID) {
+	if id := m.exam_survey; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetExamSurvey resets all changes to the "exam_survey" edge.
+func (m *PostMutation) ResetExamSurvey() {
+	m.exam_survey = nil
+	m.clearedexam_survey = false
+}
+
 // AddPostReadIDs adds the "post_reads" edge to the PostRead entity by ids.
 func (m *PostMutation) AddPostReadIDs(ids ...xid.ID) {
 	if m.post_reads == nil {
@@ -47143,7 +50566,7 @@ func (m *PostMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PostMutation) AddedEdges() []string {
-	edges := make([]string, 0, 16)
+	edges := make([]string, 0, 17)
 	if m.author != nil {
 		edges = append(edges, post.EdgeAuthor)
 	}
@@ -47188,6 +50611,9 @@ func (m *PostMutation) AddedEdges() []string {
 	}
 	if m.event != nil {
 		edges = append(edges, post.EdgeEvent)
+	}
+	if m.exam_survey != nil {
+		edges = append(edges, post.EdgeExamSurvey)
 	}
 	if m.post_reads != nil {
 		edges = append(edges, post.EdgePostReads)
@@ -47279,6 +50705,10 @@ func (m *PostMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case post.EdgeExamSurvey:
+		if id := m.exam_survey; id != nil {
+			return []ent.Value{*id}
+		}
 	case post.EdgePostReads:
 		ids := make([]ent.Value, 0, len(m.post_reads))
 		for id := range m.post_reads {
@@ -47291,7 +50721,7 @@ func (m *PostMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PostMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 16)
+	edges := make([]string, 0, 17)
 	if m.removedtags != nil {
 		edges = append(edges, post.EdgeTags)
 	}
@@ -47404,7 +50834,7 @@ func (m *PostMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PostMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 16)
+	edges := make([]string, 0, 17)
 	if m.clearedauthor {
 		edges = append(edges, post.EdgeAuthor)
 	}
@@ -47450,6 +50880,9 @@ func (m *PostMutation) ClearedEdges() []string {
 	if m.clearedevent {
 		edges = append(edges, post.EdgeEvent)
 	}
+	if m.clearedexam_survey {
+		edges = append(edges, post.EdgeExamSurvey)
+	}
 	if m.clearedpost_reads {
 		edges = append(edges, post.EdgePostReads)
 	}
@@ -47490,6 +50923,8 @@ func (m *PostMutation) EdgeCleared(name string) bool {
 		return m.clearedcontent_links
 	case post.EdgeEvent:
 		return m.clearedevent
+	case post.EdgeExamSurvey:
+		return m.clearedexam_survey
 	case post.EdgePostReads:
 		return m.clearedpost_reads
 	}
@@ -47514,6 +50949,9 @@ func (m *PostMutation) ClearEdge(name string) error {
 		return nil
 	case post.EdgeLink:
 		m.ClearLink()
+		return nil
+	case post.EdgeExamSurvey:
+		m.ClearExamSurvey()
 		return nil
 	}
 	return fmt.Errorf("unknown Post unique edge %s", name)
@@ -47567,6 +51005,9 @@ func (m *PostMutation) ResetEdge(name string) error {
 		return nil
 	case post.EdgeEvent:
 		m.ResetEvent()
+		return nil
+	case post.EdgeExamSurvey:
+		m.ResetExamSurvey()
 		return nil
 	case post.EdgePostReads:
 		m.ResetPostReads()

@@ -59,6 +59,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/like/like_writer"
 	"github.com/Southclaws/storyden/app/resources/link/link_querier"
 	"github.com/Southclaws/storyden/app/resources/link/link_writer"
+	"github.com/Southclaws/storyden/app/resources/exam_protocol/exam_protocol_repo"
 	"github.com/Southclaws/storyden/app/resources/listing/listing_repo"
 	"github.com/Southclaws/storyden/app/resources/oauth/oauth_querier"
 	"github.com/Southclaws/storyden/app/resources/oauth/oauth_writer"
@@ -192,6 +193,7 @@ func Build() fx.Option {
 			llm_provider.New,
 			account_phone.New,
 			listing_repo.New,
+			exam_protocol_repo.New,
 		),
 		token.Build(),
 		password_reset_token.Build(),

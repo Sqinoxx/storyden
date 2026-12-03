@@ -21,6 +21,10 @@ import {
   MarketplaceAnchor,
   useMarketplaceVisible,
 } from "../Anchors/Marketplace";
+import {
+  ExamProtocolsAnchor,
+  useExamProtocolsVisible,
+} from "../Anchors/ExamProtocols";
 import { MembersAnchor } from "../Anchors/Members";
 import { RolesAnchor } from "../Anchors/Roles";
 import { TagManagementAnchor, TagsAnchor } from "../Anchors/Tags";
@@ -43,6 +47,7 @@ export function ContentNavigationList(props: Props) {
   const hasDriveFolders = useHasDriveFolders();
   const hasAccessPasses = useHasAccessPasses();
   const marketplaceVisible = useMarketplaceVisible();
+  const examProtocolsVisible = useExamProtocolsVisible();
 
   return (
     <styled.nav
@@ -97,6 +102,7 @@ export function ContentNavigationList(props: Props) {
         {session && <TagsAnchor />}
         {hasDriveFolders && <DriveAnchor />}
         {hasAccessPasses && <AccessAnchor />}
+        {examProtocolsVisible && <ExamProtocolsAnchor />}
         {isAdmin && <LinksAnchor />}
         {isStaff && (
           <>

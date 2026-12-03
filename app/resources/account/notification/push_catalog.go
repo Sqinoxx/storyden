@@ -15,6 +15,7 @@ const (
 	PushGroupModeration   PushGroup = "moderation"
 	PushGroupAdmin        PushGroup = "admin"
 	PushGroupAccount      PushGroup = "account"
+	PushGroupExamProtocol PushGroup = "exam_protocols"
 )
 
 type PushCatalogEntry struct {
@@ -65,6 +66,8 @@ var PushCatalog = []PushCatalogEntry{
 	{Event: EventBugReportSubmitted, Group: PushGroupAdmin, Default: true, Requires: administrators},
 
 	{Event: EventWarningIssued, Group: PushGroupAccount, Default: true, Locked: true},
+
+	{Event: EventExamProtocolReminder, Group: PushGroupExamProtocol, Default: true},
 }
 
 var PushExcluded = []Event{

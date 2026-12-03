@@ -21,6 +21,7 @@ import { BugReportSettingsScreen } from "./BugReportSettingsScreen/BugReportSett
 import { ContentSettingsScreen } from "./ContentSettingsScreen";
 import { DriveSettingsScreen } from "./DriveSettingsScreen";
 import { EmailLogSettingsScreen } from "./EmailLogSettingsScreen/EmailLogSettingsScreen";
+import { ExamProtocolSettingsScreen } from "./ExamProtocolSettingsScreen";
 import { InterfaceSettingsScreen } from "./InterfaceSettingsScreen";
 import { MarketSettingsScreen } from "./MarketSettingsScreen";
 import { ModerationSettingsScreen } from "./ModerationSettingsScreen";
@@ -122,6 +123,7 @@ export function AdminScreen() {
           <Tabs.Trigger value="content">Content</Tabs.Trigger>
           <Tabs.Trigger value="uploads">Uploads</Tabs.Trigger>
           <Tabs.Trigger value="market">Flohmarkt</Tabs.Trigger>
+          <Tabs.Trigger value="exam_protocols">Gedankenprotokolle</Tabs.Trigger>
           <Tabs.Trigger value="ai">KI</Tabs.Trigger>
           <Tabs.Trigger value="moderation">Moderation</Tabs.Trigger>
           <Tabs.Trigger value="system">System</Tabs.Trigger>
@@ -164,6 +166,10 @@ export function AdminScreen() {
 
         <Tabs.Content value="market">
           {tab === "market" && <MarketSettingsScreen />}
+        </Tabs.Content>
+
+        <Tabs.Content value="exam_protocols">
+          {tab === "exam_protocols" && <ExamProtocolSettingsScreen />}
         </Tabs.Content>
 
         <Tabs.Content value="ai">

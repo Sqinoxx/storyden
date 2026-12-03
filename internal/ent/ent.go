@@ -30,6 +30,9 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/emailqueue"
 	"github.com/Southclaws/storyden/internal/ent/event"
 	"github.com/Southclaws/storyden/internal/ent/eventparticipant"
+	"github.com/Southclaws/storyden/internal/ent/examprotocol"
+	"github.com/Southclaws/storyden/internal/ent/examsurvey"
+	"github.com/Southclaws/storyden/internal/ent/examsurveymember"
 	"github.com/Southclaws/storyden/internal/ent/invitation"
 	"github.com/Southclaws/storyden/internal/ent/likepost"
 	"github.com/Southclaws/storyden/internal/ent/link"
@@ -149,6 +152,9 @@ func checkColumn(t, c string) error {
 			emailqueue.Table:                   emailqueue.ValidColumn,
 			event.Table:                        event.ValidColumn,
 			eventparticipant.Table:             eventparticipant.ValidColumn,
+			examprotocol.Table:                 examprotocol.ValidColumn,
+			examsurvey.Table:                   examsurvey.ValidColumn,
+			examsurveymember.Table:             examsurveymember.ValidColumn,
 			invitation.Table:                   invitation.ValidColumn,
 			likepost.Table:                     likepost.ValidColumn,
 			link.Table:                         link.ValidColumn,

@@ -86,6 +86,8 @@ const (
 	EdgeContentLinks = "content_links"
 	// EdgeEvent holds the string denoting the event edge name in mutations.
 	EdgeEvent = "event"
+	// EdgeExamSurvey holds the string denoting the exam_survey edge name in mutations.
+	EdgeExamSurvey = "exam_survey"
 	// EdgePostReads holds the string denoting the post_reads edge name in mutations.
 	EdgePostReads = "post_reads"
 	// Table holds the table name of the post in the database.
@@ -175,6 +177,13 @@ const (
 	EventInverseTable = "events"
 	// EventColumn is the table column denoting the event relation/edge.
 	EventColumn = "post_event"
+	// ExamSurveyTable is the table that holds the exam_survey relation/edge.
+	ExamSurveyTable = "exam_surveys"
+	// ExamSurveyInverseTable is the table name for the ExamSurvey entity.
+	// It exists in this package in order to avoid circular dependency with the "examsurvey" package.
+	ExamSurveyInverseTable = "exam_surveys"
+	// ExamSurveyColumn is the table column denoting the exam_survey relation/edge.
+	ExamSurveyColumn = "thread_id"
 	// PostReadsTable is the table that holds the post_reads relation/edge.
 	PostReadsTable = "post_reads"
 	// PostReadsInverseTable is the table name for the PostRead entity.
@@ -551,6 +560,13 @@ func ByEvent(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByExamSurveyField orders the results by exam_survey field.
+func ByExamSurveyField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newExamSurveyStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByPostReadsCount orders the results by post_reads count.
 func ByPostReadsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -667,6 +683,13 @@ func newEventStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(EventInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, EventTable, EventColumn),
+	)
+}
+func newExamSurveyStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ExamSurveyInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, ExamSurveyTable, ExamSurveyColumn),
 	)
 }
 func newPostReadsStep() *sqlgraph.Step {

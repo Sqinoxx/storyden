@@ -24,6 +24,8 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/drivefolder"
 	"github.com/Southclaws/storyden/internal/ent/email"
 	"github.com/Southclaws/storyden/internal/ent/eventparticipant"
+	"github.com/Southclaws/storyden/internal/ent/examprotocol"
+	"github.com/Southclaws/storyden/internal/ent/examsurveymember"
 	"github.com/Southclaws/storyden/internal/ent/invitation"
 	"github.com/Southclaws/storyden/internal/ent/likepost"
 	"github.com/Southclaws/storyden/internal/ent/listing"
@@ -855,6 +857,36 @@ func (_c *AccountCreate) AddAccessGrants(v ...*AccessGrant) *AccountCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddAccessGrantIDs(ids...)
+}
+
+// AddExamProtocolIDs adds the "exam_protocols" edge to the ExamProtocol entity by IDs.
+func (_c *AccountCreate) AddExamProtocolIDs(ids ...xid.ID) *AccountCreate {
+	_c.mutation.AddExamProtocolIDs(ids...)
+	return _c
+}
+
+// AddExamProtocols adds the "exam_protocols" edges to the ExamProtocol entity.
+func (_c *AccountCreate) AddExamProtocols(v ...*ExamProtocol) *AccountCreate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddExamProtocolIDs(ids...)
+}
+
+// AddExamSurveyMembershipIDs adds the "exam_survey_memberships" edge to the ExamSurveyMember entity by IDs.
+func (_c *AccountCreate) AddExamSurveyMembershipIDs(ids ...xid.ID) *AccountCreate {
+	_c.mutation.AddExamSurveyMembershipIDs(ids...)
+	return _c
+}
+
+// AddExamSurveyMemberships adds the "exam_survey_memberships" edges to the ExamSurveyMember entity.
+func (_c *AccountCreate) AddExamSurveyMemberships(v ...*ExamSurveyMember) *AccountCreate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddExamSurveyMembershipIDs(ids...)
 }
 
 // AddAuthoredWarningIDs adds the "authored_warnings" edge to the Warning entity by IDs.
@@ -1868,6 +1900,38 @@ func (_c *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ExamProtocolsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ExamProtocolsTable,
+			Columns: []string{account.ExamProtocolsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examprotocol.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ExamSurveyMembershipsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ExamSurveyMembershipsTable,
+			Columns: []string{account.ExamSurveyMembershipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examsurveymember.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

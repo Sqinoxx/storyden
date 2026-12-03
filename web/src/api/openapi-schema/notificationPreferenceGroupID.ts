@@ -21,4 +21,5 @@ export const NotificationPreferenceGroupID = {
   moderation: "moderation",
   admin: "admin",
   account: "account",
+  exam_protocols: "exam_protocols",
 } as const;

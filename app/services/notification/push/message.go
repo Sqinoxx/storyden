@@ -49,6 +49,7 @@ var copies = map[notification.Event]eventCopy{
 	notification.EventAccessRejected:        {"Anfrage abgelehnt", "hat deine Zugangsanfrage abgelehnt"},
 	notification.EventAccessRevoked:         {"Zugang entzogen", "hat dir einen Zugang entzogen"},
 	notification.EventAccessExpiring:        {"Zugang läuft ab", "dein Zugang läuft bald ab"},
+	notification.EventExamProtocolReminder:  {"Gedankenprotokolle", "erinnert dich an deine offenen Gedankenprotokolle"},
 }
 
 func BuildMessage(n *notification.Notification) Message {
@@ -166,6 +167,9 @@ func urlFor(n *notification.Notification) string {
 		notification.EventAccessRevoked,
 		notification.EventAccessExpiring:
 		return "/access"
+
+	case notification.EventExamProtocolReminder:
+		return "/gedankenprotokolle"
 	}
 
 	return "/notifications"

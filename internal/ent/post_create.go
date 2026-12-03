@@ -17,6 +17,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/category"
 	"github.com/Southclaws/storyden/internal/ent/collection"
 	"github.com/Southclaws/storyden/internal/ent/event"
+	"github.com/Southclaws/storyden/internal/ent/examsurvey"
 	"github.com/Southclaws/storyden/internal/ent/likepost"
 	"github.com/Southclaws/storyden/internal/ent/link"
 	"github.com/Southclaws/storyden/internal/ent/mentionprofile"
@@ -490,6 +491,25 @@ func (_c *PostCreate) AddEvent(v ...*Event) *PostCreate {
 	return _c.AddEventIDs(ids...)
 }
 
+// SetExamSurveyID sets the "exam_survey" edge to the ExamSurvey entity by ID.
+func (_c *PostCreate) SetExamSurveyID(id xid.ID) *PostCreate {
+	_c.mutation.SetExamSurveyID(id)
+	return _c
+}
+
+// SetNillableExamSurveyID sets the "exam_survey" edge to the ExamSurvey entity by ID if the given value is not nil.
+func (_c *PostCreate) SetNillableExamSurveyID(id *xid.ID) *PostCreate {
+	if id != nil {
+		_c = _c.SetExamSurveyID(*id)
+	}
+	return _c
+}
+
+// SetExamSurvey sets the "exam_survey" edge to the ExamSurvey entity.
+func (_c *PostCreate) SetExamSurvey(v *ExamSurvey) *PostCreate {
+	return _c.SetExamSurveyID(v.ID)
+}
+
 // AddPostReadIDs adds the "post_reads" edge to the PostRead entity by IDs.
 func (_c *PostCreate) AddPostReadIDs(ids ...xid.ID) *PostCreate {
 	_c.mutation.AddPostReadIDs(ids...)
@@ -931,6 +951,22 @@ func (_c *PostCreate) createSpec() (*Post, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(event.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ExamSurveyIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   post.ExamSurveyTable,
+			Columns: []string{post.ExamSurveyColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(examsurvey.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

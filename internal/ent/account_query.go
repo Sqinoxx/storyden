@@ -24,6 +24,8 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/drivefolder"
 	"github.com/Southclaws/storyden/internal/ent/email"
 	"github.com/Southclaws/storyden/internal/ent/eventparticipant"
+	"github.com/Southclaws/storyden/internal/ent/examprotocol"
+	"github.com/Southclaws/storyden/internal/ent/examsurveymember"
 	"github.com/Southclaws/storyden/internal/ent/invitation"
 	"github.com/Southclaws/storyden/internal/ent/likepost"
 	"github.com/Southclaws/storyden/internal/ent/listing"
@@ -108,6 +110,8 @@ type AccountQuery struct {
 	withAuthoredModerationNotes           *ModerationNoteQuery
 	withWarnings                          *WarningQuery
 	withAccessGrants                      *AccessGrantQuery
+	withExamProtocols                     *ExamProtocolQuery
+	withExamSurveyMemberships             *ExamSurveyMemberQuery
 	withAuthoredWarnings                  *WarningQuery
 	withRobots                            *RobotQuery
 	withRobotWorkspaces                   *RobotWorkspaceQuery
@@ -1036,6 +1040,50 @@ func (_q *AccountQuery) QueryAccessGrants() *AccessGrantQuery {
 	return query
 }
 
+// QueryExamProtocols chains the current query on the "exam_protocols" edge.
+func (_q *AccountQuery) QueryExamProtocols() *ExamProtocolQuery {
+	query := (&ExamProtocolClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, selector),
+			sqlgraph.To(examprotocol.Table, examprotocol.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.ExamProtocolsTable, account.ExamProtocolsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryExamSurveyMemberships chains the current query on the "exam_survey_memberships" edge.
+func (_q *AccountQuery) QueryExamSurveyMemberships() *ExamSurveyMemberQuery {
+	query := (&ExamSurveyMemberClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, selector),
+			sqlgraph.To(examsurveymember.Table, examsurveymember.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.ExamSurveyMembershipsTable, account.ExamSurveyMembershipsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryAuthoredWarnings chains the current query on the "authored_warnings" edge.
 func (_q *AccountQuery) QueryAuthoredWarnings() *WarningQuery {
 	query := (&WarningClient{config: _q.config}).Query()
@@ -1510,6 +1558,8 @@ func (_q *AccountQuery) Clone() *AccountQuery {
 		withAuthoredModerationNotes:           _q.withAuthoredModerationNotes.Clone(),
 		withWarnings:                          _q.withWarnings.Clone(),
 		withAccessGrants:                      _q.withAccessGrants.Clone(),
+		withExamProtocols:                     _q.withExamProtocols.Clone(),
+		withExamSurveyMemberships:             _q.withExamSurveyMemberships.Clone(),
 		withAuthoredWarnings:                  _q.withAuthoredWarnings.Clone(),
 		withRobots:                            _q.withRobots.Clone(),
 		withRobotWorkspaces:                   _q.withRobotWorkspaces.Clone(),
@@ -1968,6 +2018,28 @@ func (_q *AccountQuery) WithAccessGrants(opts ...func(*AccessGrantQuery)) *Accou
 	return _q
 }
 
+// WithExamProtocols tells the query-builder to eager-load the nodes that are connected to
+// the "exam_protocols" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithExamProtocols(opts ...func(*ExamProtocolQuery)) *AccountQuery {
+	query := (&ExamProtocolClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withExamProtocols = query
+	return _q
+}
+
+// WithExamSurveyMemberships tells the query-builder to eager-load the nodes that are connected to
+// the "exam_survey_memberships" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithExamSurveyMemberships(opts ...func(*ExamSurveyMemberQuery)) *AccountQuery {
+	query := (&ExamSurveyMemberClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withExamSurveyMemberships = query
+	return _q
+}
+
 // WithAuthoredWarnings tells the query-builder to eager-load the nodes that are connected to
 // the "authored_warnings" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *AccountQuery) WithAuthoredWarnings(opts ...func(*WarningQuery)) *AccountQuery {
@@ -2167,7 +2239,7 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 	var (
 		nodes       = []*Account{}
 		_spec       = _q.querySpec()
-		loadedTypes = [51]bool{
+		loadedTypes = [53]bool{
 			_q.withSessions != nil,
 			_q.withPushSubscriptions != nil,
 			_q.withPlugins != nil,
@@ -2208,6 +2280,8 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			_q.withAuthoredModerationNotes != nil,
 			_q.withWarnings != nil,
 			_q.withAccessGrants != nil,
+			_q.withExamProtocols != nil,
+			_q.withExamSurveyMemberships != nil,
 			_q.withAuthoredWarnings != nil,
 			_q.withRobots != nil,
 			_q.withRobotWorkspaces != nil,
@@ -2538,6 +2612,22 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 		if err := _q.loadAccessGrants(ctx, query, nodes,
 			func(n *Account) { n.Edges.AccessGrants = []*AccessGrant{} },
 			func(n *Account, e *AccessGrant) { n.Edges.AccessGrants = append(n.Edges.AccessGrants, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withExamProtocols; query != nil {
+		if err := _q.loadExamProtocols(ctx, query, nodes,
+			func(n *Account) { n.Edges.ExamProtocols = []*ExamProtocol{} },
+			func(n *Account, e *ExamProtocol) { n.Edges.ExamProtocols = append(n.Edges.ExamProtocols, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withExamSurveyMemberships; query != nil {
+		if err := _q.loadExamSurveyMemberships(ctx, query, nodes,
+			func(n *Account) { n.Edges.ExamSurveyMemberships = []*ExamSurveyMember{} },
+			func(n *Account, e *ExamSurveyMember) {
+				n.Edges.ExamSurveyMemberships = append(n.Edges.ExamSurveyMemberships, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -3902,6 +3992,69 @@ func (_q *AccountQuery) loadAccessGrants(ctx context.Context, query *AccessGrant
 	}
 	query.Where(predicate.AccessGrant(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(account.AccessGrantsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AccountQuery) loadExamProtocols(ctx context.Context, query *ExamProtocolQuery, nodes []*Account, init func(*Account), assign func(*Account, *ExamProtocol)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[xid.ID]*Account)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(examprotocol.FieldAccountID)
+	}
+	query.Where(predicate.ExamProtocol(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.ExamProtocolsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "account_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AccountQuery) loadExamSurveyMemberships(ctx context.Context, query *ExamSurveyMemberQuery, nodes []*Account, init func(*Account), assign func(*Account, *ExamSurveyMember)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[xid.ID]*Account)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(examsurveymember.FieldAccountID)
+	}
+	query.Where(predicate.ExamSurveyMember(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.ExamSurveyMembershipsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

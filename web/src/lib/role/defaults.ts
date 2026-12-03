@@ -73,6 +73,7 @@ export const writePermissions = [
   Permission.UPLOAD_ASSET,
   Permission.MANAGE_EVENTS,
   Permission.MANAGE_LISTINGS,
+  Permission.MANAGE_EXAM_PROTOCOLS,
   Permission.CREATE_COLLECTION,
   Permission.MANAGE_COLLECTIONS,
   Permission.COLLECTION_SUBMIT,

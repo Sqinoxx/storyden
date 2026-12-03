@@ -277,6 +277,22 @@ type OperationPermissions interface {
 	EventDelete() (bool, *rbac.Permission)
 	EventParticipantUpdate() (bool, *rbac.Permission)
 	EventParticipantRemove() (bool, *rbac.Permission)
+	ExamProtocolConfigGet() (bool, *rbac.Permission)
+	ExamSurveyList() (bool, *rbac.Permission)
+	ExamSurveyCreate() (bool, *rbac.Permission)
+	ExamSurveyGet() (bool, *rbac.Permission)
+	ExamSurveyUpdate() (bool, *rbac.Permission)
+	ExamProtocolListSelf() (bool, *rbac.Permission)
+	ExamProtocolSaveSelf() (bool, *rbac.Permission)
+	ExamProtocolSubmitSelf() (bool, *rbac.Permission)
+	ExamSurveyExaminerList() (bool, *rbac.Permission)
+	ExamSurveyParticipantList() (bool, *rbac.Permission)
+	ExamSurveyParticipantAdd() (bool, *rbac.Permission)
+	ExamSurveyParticipantGet() (bool, *rbac.Permission)
+	ExamSurveyParticipantUpdate() (bool, *rbac.Permission)
+	ExamSurveyParticipantRemove() (bool, *rbac.Permission)
+	ExamSurveyRemind() (bool, *rbac.Permission)
+	ExamSurveyExport() (bool, *rbac.Permission)
 	ListingList() (bool, *rbac.Permission)
 	ListingCreate() (bool, *rbac.Permission)
 	ListingGet() (bool, *rbac.Permission)
@@ -869,6 +885,38 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.EventParticipantUpdate()
 	case "EventParticipantRemove":
 		return optable.EventParticipantRemove()
+	case "ExamProtocolConfigGet":
+		return optable.ExamProtocolConfigGet()
+	case "ExamSurveyList":
+		return optable.ExamSurveyList()
+	case "ExamSurveyCreate":
+		return optable.ExamSurveyCreate()
+	case "ExamSurveyGet":
+		return optable.ExamSurveyGet()
+	case "ExamSurveyUpdate":
+		return optable.ExamSurveyUpdate()
+	case "ExamProtocolListSelf":
+		return optable.ExamProtocolListSelf()
+	case "ExamProtocolSaveSelf":
+		return optable.ExamProtocolSaveSelf()
+	case "ExamProtocolSubmitSelf":
+		return optable.ExamProtocolSubmitSelf()
+	case "ExamSurveyExaminerList":
+		return optable.ExamSurveyExaminerList()
+	case "ExamSurveyParticipantList":
+		return optable.ExamSurveyParticipantList()
+	case "ExamSurveyParticipantAdd":
+		return optable.ExamSurveyParticipantAdd()
+	case "ExamSurveyParticipantGet":
+		return optable.ExamSurveyParticipantGet()
+	case "ExamSurveyParticipantUpdate":
+		return optable.ExamSurveyParticipantUpdate()
+	case "ExamSurveyParticipantRemove":
+		return optable.ExamSurveyParticipantRemove()
+	case "ExamSurveyRemind":
+		return optable.ExamSurveyRemind()
+	case "ExamSurveyExport":
+		return optable.ExamSurveyExport()
 	case "ListingList":
 		return optable.ListingList()
 	case "ListingCreate":

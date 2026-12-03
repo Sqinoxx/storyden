@@ -1281,3 +1281,67 @@ func (m *Mapping) ThreadAttachmentSummaryGet() (bool, *rbac.Permission) {
 func (m *Mapping) ThreadAttachmentSummaryStream() (bool, *rbac.Permission) {
 	return false, &rbac.PermissionReadPublishedThreads
 }
+
+func (m *Mapping) ExamProtocolConfigGet() (bool, *rbac.Permission) {
+	return true, nil
+}
+
+func (m *Mapping) ExamSurveyList() (bool, *rbac.Permission) {
+	return true, nil
+}
+
+func (m *Mapping) ExamSurveyCreate() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionManageExamProtocols
+}
+
+func (m *Mapping) ExamSurveyGet() (bool, *rbac.Permission) {
+	return true, nil
+}
+
+func (m *Mapping) ExamSurveyUpdate() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionManageExamProtocols
+}
+
+func (m *Mapping) ExamProtocolListSelf() (bool, *rbac.Permission) {
+	return true, nil
+}
+
+func (m *Mapping) ExamProtocolSaveSelf() (bool, *rbac.Permission) {
+	return true, nil
+}
+
+func (m *Mapping) ExamProtocolSubmitSelf() (bool, *rbac.Permission) {
+	return true, nil
+}
+
+func (m *Mapping) ExamSurveyExaminerList() (bool, *rbac.Permission) {
+	return true, nil
+}
+
+func (m *Mapping) ExamSurveyParticipantList() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionManageExamProtocols
+}
+
+func (m *Mapping) ExamSurveyParticipantAdd() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionManageExamProtocols
+}
+
+func (m *Mapping) ExamSurveyParticipantGet() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionManageExamProtocols
+}
+
+func (m *Mapping) ExamSurveyParticipantUpdate() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionManageExamProtocols
+}
+
+func (m *Mapping) ExamSurveyParticipantRemove() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionManageExamProtocols
+}
+
+func (m *Mapping) ExamSurveyRemind() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionManageExamProtocols
+}
+
+func (m *Mapping) ExamSurveyExport() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionManageExamProtocols
+}

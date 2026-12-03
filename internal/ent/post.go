@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/Southclaws/storyden/internal/ent/account"
 	"github.com/Southclaws/storyden/internal/ent/category"
+	"github.com/Southclaws/storyden/internal/ent/examsurvey"
 	"github.com/Southclaws/storyden/internal/ent/link"
 	"github.com/Southclaws/storyden/internal/ent/post"
 	"github.com/rs/xid"
@@ -100,11 +101,13 @@ type PostEdges struct {
 	ContentLinks []*Link `json:"content_links,omitempty"`
 	// Event holds the value of the event edge.
 	Event []*Event `json:"event,omitempty"`
+	// ExamSurvey holds the value of the exam_survey edge.
+	ExamSurvey *ExamSurvey `json:"exam_survey,omitempty"`
 	// PostReads holds the value of the post_reads edge.
 	PostReads []*PostRead `json:"post_reads,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [16]bool
+	loadedTypes [17]bool
 }
 
 // AuthorOrErr returns the Author value or an error if the edge
@@ -252,10 +255,21 @@ func (e PostEdges) EventOrErr() ([]*Event, error) {
 	return nil, &NotLoadedError{edge: "event"}
 }
 
+// ExamSurveyOrErr returns the ExamSurvey value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e PostEdges) ExamSurveyOrErr() (*ExamSurvey, error) {
+	if e.ExamSurvey != nil {
+		return e.ExamSurvey, nil
+	} else if e.loadedTypes[15] {
+		return nil, &NotFoundError{label: examsurvey.Label}
+	}
+	return nil, &NotLoadedError{edge: "exam_survey"}
+}
+
 // PostReadsOrErr returns the PostReads value or an error if the edge
 // was not loaded in eager-loading.
 func (e PostEdges) PostReadsOrErr() ([]*PostRead, error) {
-	if e.loadedTypes[15] {
+	if e.loadedTypes[16] {
 		return e.PostReads, nil
 	}
 	return nil, &NotLoadedError{edge: "post_reads"}
@@ -514,6 +528,11 @@ func (_m *Post) QueryContentLinks() *LinkQuery {
 // QueryEvent queries the "event" edge of the Post entity.
 func (_m *Post) QueryEvent() *EventQuery {
 	return NewPostClient(_m.config).QueryEvent(_m)
+}
+
+// QueryExamSurvey queries the "exam_survey" edge of the Post entity.
+func (_m *Post) QueryExamSurvey() *ExamSurveyQuery {
+	return NewPostClient(_m.config).QueryExamSurvey(_m)
 }
 
 // QueryPostReads queries the "post_reads" edge of the Post entity.

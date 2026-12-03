@@ -24,6 +24,9 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/emailqueue"
 	"github.com/Southclaws/storyden/internal/ent/event"
 	"github.com/Southclaws/storyden/internal/ent/eventparticipant"
+	"github.com/Southclaws/storyden/internal/ent/examprotocol"
+	"github.com/Southclaws/storyden/internal/ent/examsurvey"
+	"github.com/Southclaws/storyden/internal/ent/examsurveymember"
 	"github.com/Southclaws/storyden/internal/ent/invitation"
 	"github.com/Southclaws/storyden/internal/ent/likepost"
 	"github.com/Southclaws/storyden/internal/ent/link"
@@ -904,6 +907,147 @@ func init() {
 	// eventparticipant.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	eventparticipant.IDValidator = func() func(string) error {
 		validators := eventparticipantDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	examprotocolMixin := schema.ExamProtocol{}.Mixin()
+	examprotocolMixinFields0 := examprotocolMixin[0].Fields()
+	_ = examprotocolMixinFields0
+	examprotocolMixinFields1 := examprotocolMixin[1].Fields()
+	_ = examprotocolMixinFields1
+	examprotocolMixinFields2 := examprotocolMixin[2].Fields()
+	_ = examprotocolMixinFields2
+	examprotocolFields := schema.ExamProtocol{}.Fields()
+	_ = examprotocolFields
+	// examprotocolDescCreatedAt is the schema descriptor for created_at field.
+	examprotocolDescCreatedAt := examprotocolMixinFields1[0].Descriptor()
+	// examprotocol.DefaultCreatedAt holds the default value on creation for the created_at field.
+	examprotocol.DefaultCreatedAt = examprotocolDescCreatedAt.Default.(func() time.Time)
+	// examprotocolDescUpdatedAt is the schema descriptor for updated_at field.
+	examprotocolDescUpdatedAt := examprotocolMixinFields2[0].Descriptor()
+	// examprotocol.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	examprotocol.DefaultUpdatedAt = examprotocolDescUpdatedAt.Default.(func() time.Time)
+	// examprotocol.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	examprotocol.UpdateDefaultUpdatedAt = examprotocolDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// examprotocolDescSubjectID is the schema descriptor for subject_id field.
+	examprotocolDescSubjectID := examprotocolFields[2].Descriptor()
+	// examprotocol.SubjectIDValidator is a validator for the "subject_id" field. It is called by the builders before save.
+	examprotocol.SubjectIDValidator = examprotocolDescSubjectID.Validators[0].(func(string) error)
+	// examprotocolDescExaminer is the schema descriptor for examiner field.
+	examprotocolDescExaminer := examprotocolFields[3].Descriptor()
+	// examprotocol.DefaultExaminer holds the default value on creation for the examiner field.
+	examprotocol.DefaultExaminer = examprotocolDescExaminer.Default.(string)
+	// examprotocolDescRevision is the schema descriptor for revision field.
+	examprotocolDescRevision := examprotocolFields[7].Descriptor()
+	// examprotocol.DefaultRevision holds the default value on creation for the revision field.
+	examprotocol.DefaultRevision = examprotocolDescRevision.Default.(int)
+	// examprotocolDescID is the schema descriptor for id field.
+	examprotocolDescID := examprotocolMixinFields0[0].Descriptor()
+	// examprotocol.DefaultID holds the default value on creation for the id field.
+	examprotocol.DefaultID = examprotocolDescID.Default.(func() xid.ID)
+	// examprotocol.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	examprotocol.IDValidator = func() func(string) error {
+		validators := examprotocolDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	examsurveyMixin := schema.ExamSurvey{}.Mixin()
+	examsurveyMixinFields0 := examsurveyMixin[0].Fields()
+	_ = examsurveyMixinFields0
+	examsurveyMixinFields1 := examsurveyMixin[1].Fields()
+	_ = examsurveyMixinFields1
+	examsurveyMixinFields2 := examsurveyMixin[2].Fields()
+	_ = examsurveyMixinFields2
+	examsurveyFields := schema.ExamSurvey{}.Fields()
+	_ = examsurveyFields
+	// examsurveyDescCreatedAt is the schema descriptor for created_at field.
+	examsurveyDescCreatedAt := examsurveyMixinFields1[0].Descriptor()
+	// examsurvey.DefaultCreatedAt holds the default value on creation for the created_at field.
+	examsurvey.DefaultCreatedAt = examsurveyDescCreatedAt.Default.(func() time.Time)
+	// examsurveyDescUpdatedAt is the schema descriptor for updated_at field.
+	examsurveyDescUpdatedAt := examsurveyMixinFields2[0].Descriptor()
+	// examsurvey.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	examsurvey.DefaultUpdatedAt = examsurveyDescUpdatedAt.Default.(func() time.Time)
+	// examsurvey.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	examsurvey.UpdateDefaultUpdatedAt = examsurveyDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// examsurveyDescTitle is the schema descriptor for title field.
+	examsurveyDescTitle := examsurveyFields[0].Descriptor()
+	// examsurvey.TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	examsurvey.TitleValidator = examsurveyDescTitle.Validators[0].(func(string) error)
+	// examsurveyDescFooter is the schema descriptor for footer field.
+	examsurveyDescFooter := examsurveyFields[1].Descriptor()
+	// examsurvey.DefaultFooter holds the default value on creation for the footer field.
+	examsurvey.DefaultFooter = examsurveyDescFooter.Default.(string)
+	// examsurveyDescID is the schema descriptor for id field.
+	examsurveyDescID := examsurveyMixinFields0[0].Descriptor()
+	// examsurvey.DefaultID holds the default value on creation for the id field.
+	examsurvey.DefaultID = examsurveyDescID.Default.(func() xid.ID)
+	// examsurvey.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	examsurvey.IDValidator = func() func(string) error {
+		validators := examsurveyDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	examsurveymemberMixin := schema.ExamSurveyMember{}.Mixin()
+	examsurveymemberMixinFields0 := examsurveymemberMixin[0].Fields()
+	_ = examsurveymemberMixinFields0
+	examsurveymemberMixinFields1 := examsurveymemberMixin[1].Fields()
+	_ = examsurveymemberMixinFields1
+	examsurveymemberMixinFields2 := examsurveymemberMixin[2].Fields()
+	_ = examsurveymemberMixinFields2
+	examsurveymemberFields := schema.ExamSurveyMember{}.Fields()
+	_ = examsurveymemberFields
+	// examsurveymemberDescCreatedAt is the schema descriptor for created_at field.
+	examsurveymemberDescCreatedAt := examsurveymemberMixinFields1[0].Descriptor()
+	// examsurveymember.DefaultCreatedAt holds the default value on creation for the created_at field.
+	examsurveymember.DefaultCreatedAt = examsurveymemberDescCreatedAt.Default.(func() time.Time)
+	// examsurveymemberDescUpdatedAt is the schema descriptor for updated_at field.
+	examsurveymemberDescUpdatedAt := examsurveymemberMixinFields2[0].Descriptor()
+	// examsurveymember.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	examsurveymember.DefaultUpdatedAt = examsurveymemberDescUpdatedAt.Default.(func() time.Time)
+	// examsurveymember.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	examsurveymember.UpdateDefaultUpdatedAt = examsurveymemberDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// examsurveymemberDescFrozen is the schema descriptor for frozen field.
+	examsurveymemberDescFrozen := examsurveymemberFields[3].Descriptor()
+	// examsurveymember.DefaultFrozen holds the default value on creation for the frozen field.
+	examsurveymember.DefaultFrozen = examsurveymemberDescFrozen.Default.(bool)
+	// examsurveymemberDescID is the schema descriptor for id field.
+	examsurveymemberDescID := examsurveymemberMixinFields0[0].Descriptor()
+	// examsurveymember.DefaultID holds the default value on creation for the id field.
+	examsurveymember.DefaultID = examsurveymemberDescID.Default.(func() xid.ID)
+	// examsurveymember.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	examsurveymember.IDValidator = func() func(string) error {
+		validators := examsurveymemberDescID.Validators
 		fns := [...]func(string) error{
 			validators[0].(func(string) error),
 			validators[1].(func(string) error),

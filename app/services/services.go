@@ -34,6 +34,7 @@ import (
 	"github.com/Southclaws/storyden/app/services/library"
 	"github.com/Southclaws/storyden/app/services/like/post_liker"
 	"github.com/Southclaws/storyden/app/services/link"
+	"github.com/Southclaws/storyden/app/services/exam_survey"
 	"github.com/Southclaws/storyden/app/services/listing"
 	"github.com/Southclaws/storyden/app/services/mention/mention_job"
 	"github.com/Southclaws/storyden/app/services/moderation"
@@ -114,6 +115,7 @@ func Build() fx.Option {
 		pdf_summary.Build(),
 		event.Build(),
 		listing.Build(),
+		fx.Provide(exam_survey.New),
 		moderation.Build(),
 		action_dispatcher.Build(),
 		warning_manager.Build(),

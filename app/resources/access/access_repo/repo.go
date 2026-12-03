@@ -471,6 +471,40 @@ func (r *Repository) HeldPassIDs(ctx context.Context, accountID account.AccountI
 	return held, nil
 }
 
+func (r *Repository) EffectiveHolders(ctx context.Context, passIDs []access.PassID, now time.Time) (map[account.AccountID]struct{}, error) {
+	holders := map[account.AccountID]struct{}{}
+	if len(passIDs) == 0 {
+		return holders, nil
+	}
+
+	ids := make([]xid.ID, len(passIDs))
+	for i, id := range passIDs {
+		ids[i] = xid.ID(id)
+	}
+
+	gs, err := r.db.AccessGrant.Query().
+		Where(
+			accessgrant.PassIDIn(ids...),
+			accessgrant.StatusEQ(accessgrant.StatusActive),
+			accessgrant.Or(
+				accessgrant.ExpiresAtIsNil(),
+				accessgrant.ExpiresAtGT(now),
+			),
+			accessgrant.HasAccountWith(ent_account.DeletedAtIsNil()),
+		).
+		Select(accessgrant.FieldAccountID).
+		All(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	for _, g := range gs {
+		holders[account.AccountID(g.AccountID)] = struct{}{}
+	}
+
+	return holders, nil
+}
+
 // CategoryLocks maps every category covered by at least one pass, directly or
 // through an ancestor, to the passes that unlock it. An installation without
 // passes costs a single query that returns nothing.

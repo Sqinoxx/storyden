@@ -1726,6 +1726,52 @@ func HasAccessGrantsWith(preds ...predicate.AccessGrant) predicate.Account {
 	})
 }
 
+// HasExamProtocols applies the HasEdge predicate on the "exam_protocols" edge.
+func HasExamProtocols() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ExamProtocolsTable, ExamProtocolsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasExamProtocolsWith applies the HasEdge predicate on the "exam_protocols" edge with a given conditions (other predicates).
+func HasExamProtocolsWith(preds ...predicate.ExamProtocol) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newExamProtocolsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasExamSurveyMemberships applies the HasEdge predicate on the "exam_survey_memberships" edge.
+func HasExamSurveyMemberships() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ExamSurveyMembershipsTable, ExamSurveyMembershipsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasExamSurveyMembershipsWith applies the HasEdge predicate on the "exam_survey_memberships" edge with a given conditions (other predicates).
+func HasExamSurveyMembershipsWith(preds ...predicate.ExamSurveyMember) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newExamSurveyMembershipsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasAuthoredWarnings applies the HasEdge predicate on the "authored_warnings" edge.
 func HasAuthoredWarnings() predicate.Account {
 	return predicate.Account(func(s *sql.Selector) {

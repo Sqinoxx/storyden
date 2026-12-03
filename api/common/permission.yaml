@@ -22,6 +22,7 @@ oneOf:
   - $ref: "#/$defs/UPLOAD_ASSET"
   - $ref: "#/$defs/MANAGE_EVENTS"
   - $ref: "#/$defs/MANAGE_LISTINGS"
+  - $ref: "#/$defs/MANAGE_EXAM_PROTOCOLS"
   - $ref: "#/$defs/LIST_PROFILES"
   - $ref: "#/$defs/READ_PROFILE"
   - $ref: "#/$defs/CREATE_COLLECTION"
@@ -147,6 +148,12 @@ $defs:
     const: MANAGE_LISTINGS
     title: Manage Flohmarkt listings
     description: Renew and remove any member's Flohmarkt listings, view their offers and browse expired listings.
+
+  MANAGE_EXAM_PROTOCOLS:
+    type: string
+    const: MANAGE_EXAM_PROTOCOLS
+    title: Manage exam protocols
+    description: Start Gedankenprotokoll surveys in access-restricted categories, manage participants and deposits and export the collected protocols.
 
   LIST_PROFILES:
     type: string

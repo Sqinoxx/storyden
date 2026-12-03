@@ -173,6 +173,7 @@ func serialiseInfo(info *instance_info.Info) openapi.Info {
 		RegistrationMode:               openapi.RegistrationMode(info.Settings.RegistrationMode.Or(settings.RegistrationModePublic).String()),
 		Capabilities:                   serialiseCapabilitiesList(info.Capabilities),
 		MarketplaceEnabled:             opt.New(info.Settings.MarketEnabled()).Ptr(),
+		ExamProtocolsEnabled:           opt.New(info.Settings.ExamEnabled()).Ptr(),
 		MarketplaceCategories:          opt.New(serialiseMarketCategories(info.Settings.MarketCategories())).Ptr(),
 		MarketplaceListingDurationDays: opt.New(int(info.Settings.ListingDuration().Hours() / 24)).Ptr(),
 		AiFeatures:                     serialiseAIFeatures(info),

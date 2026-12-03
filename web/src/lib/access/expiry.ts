@@ -9,13 +9,13 @@ function termAt(ordinal: number): Term {
   return { year: Math.floor(ordinal / 2), winter: ordinal % 2 === 1 };
 }
 
-// Last moment of a term in local time: winter ends 31 March of the following
-// year, summer ends 30 September.
+// Access runs a month past the term so it covers the Staatsexamen in the
+// break: winter access ends 30 April of the following year, summer 31 October.
 export function termEnd(term: Term): Date {
   if (term.winter) {
-    return new Date(term.year + 1, 2, 31, 23, 59, 59);
+    return new Date(term.year + 1, 3, 30, 23, 59, 59);
   }
-  return new Date(term.year, 8, 30, 23, 59, 59);
+  return new Date(term.year, 9, 31, 23, 59, 59);
 }
 
 export type ExpiryPreset = {

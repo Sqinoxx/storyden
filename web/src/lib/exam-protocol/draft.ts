@@ -67,3 +67,25 @@ export function formatAnswer(f: ExamField, p: ExamProtocol) {
   }
   return [...(a.values ?? []), a.other?.trim()].filter(Boolean).join(", ");
 }
+
+function canonical(d: Draft) {
+  const answers = Object.keys(d.answers)
+    .sort()
+    .flatMap((id) => {
+      const a = d.answers[id];
+      if (!isAnswerFilled(a)) return [];
+      return [
+        [
+          id,
+          [...(a?.values ?? [])].sort(),
+          a?.other?.trim() ?? "",
+          a?.text?.trim() ?? "",
+        ],
+      ];
+    });
+  return JSON.stringify([d.examiner.trim(), d.grade ?? null, answers]);
+}
+
+export function isSameDraft(a: Draft, b: Draft) {
+  return canonical(a) === canonical(b);
+}

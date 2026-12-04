@@ -13,6 +13,7 @@ import {
   FIELD_GRADE,
   isFieldFilled,
 } from "@/lib/exam-protocol/draft";
+import { fill } from "@/lib/exam-protocol/format";
 import { useTranslation } from "@/lib/i18n";
 import { HStack, LStack, Wrap, styled } from "@/styled-system/jsx";
 
@@ -128,18 +129,26 @@ export function ExamProtocolForm({
                 onChange={(update) => setAnswer(f.id, update)}
               />
             ) : (
-              <styled.textarea
-                id={inputID}
-                css={textareaStyle}
-                minHeight={f.id === "questions" ? "64" : "24"}
-                readOnly={readOnly}
-                maxLength={f.max_length}
-                value={draft.answers[f.id]?.text ?? ""}
-                onChange={(e) => {
-                  const text = e.target.value;
-                  setAnswer(f.id, (a) => ({ ...a, text }));
-                }}
-              />
+              <>
+                <styled.textarea
+                  id={inputID}
+                  css={textareaStyle}
+                  minHeight={f.id === "questions" ? "64" : "24"}
+                  readOnly={readOnly}
+                  maxLength={f.max_length}
+                  value={draft.answers[f.id]?.text ?? ""}
+                  onChange={(e) => {
+                    const text = e.target.value;
+                    setAnswer(f.id, (a) => ({ ...a, text }));
+                  }}
+                />
+                {!readOnly && (
+                  <CharacterCount
+                    count={draft.answers[f.id]?.text?.length ?? 0}
+                    max={f.max_length}
+                  />
+                )}
+              </>
             )}
           </LStack>
         );
@@ -257,5 +266,25 @@ function ExaminerInput({
         ))}
       </datalist>
     </>
+  );
+}
+
+const COUNT_THRESHOLD = 0.8;
+
+function CharacterCount({ count, max }: { count: number; max?: number }) {
+  const t = useTranslation();
+  if (!max || count < max * COUNT_THRESHOLD) return null;
+  return (
+    <styled.span
+      alignSelf="end"
+      fontSize="xs"
+      color={count >= max ? "fg.error" : "fg.subtle"}
+      aria-live="polite"
+    >
+      {fill(t.examProtocols.characters, {
+        count: count.toLocaleString("de-DE"),
+        max: max.toLocaleString("de-DE"),
+      })}
+    </styled.span>
   );
 }

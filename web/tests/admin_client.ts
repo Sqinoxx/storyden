@@ -6,6 +6,7 @@ import {
 import { getAccountAddRoleMutationKey } from "../src/api/openapi-client/accounts";
 import { getAdminSettingsUpdateMutationKey } from "../src/api/openapi-client/admin";
 import { getCategoryCreateMutationKey } from "../src/api/openapi-client/categories";
+import { getExamSurveyCreateMutationKey } from "../src/api/openapi-client/exam-protocols";
 import { getNodeCreateMutationKey } from "../src/api/openapi-client/nodes";
 import { getReplyCreateMutationKey } from "../src/api/openapi-client/replies";
 import {
@@ -24,6 +25,8 @@ import {
   AdminSettingsUpdateOKResponse,
   CategoryCreateBody,
   CategoryCreateOKResponse,
+  ExamSurveyCreateBody,
+  ExamSurveyGetOKResponse,
   NodeCreateBody,
   NodeCreateOKResponse,
   ReplyCreateBody,
@@ -56,6 +59,9 @@ export type AccessKeyClient = {
   categoryCreate: (
     categoryCreateBody: CategoryCreateBody,
   ) => Promise<CategoryCreateOKResponse>;
+  examSurveyCreate: (
+    examSurveyCreateBody: ExamSurveyCreateBody,
+  ) => Promise<ExamSurveyGetOKResponse>;
   threadCreate: (
     threadCreateBody: ThreadCreateBody,
   ) => Promise<ThreadCreateOKResponse>;
@@ -63,9 +69,7 @@ export type AccessKeyClient = {
     threadSlug: string,
     replyCreateBody: ReplyCreateBody,
   ) => Promise<ReplyCreateOKResponse>;
-  nodeCreate: (
-    nodeCreateBody: NodeCreateBody,
-  ) => Promise<NodeCreateOKResponse>;
+  nodeCreate: (nodeCreateBody: NodeCreateBody) => Promise<NodeCreateOKResponse>;
   robotCreate: (
     robotCreateBody: RobotCreateBody,
   ) => Promise<RobotCreateOKResponse>;
@@ -115,6 +119,14 @@ export function createAccessKeyClient(accessKey: string): AccessKeyClient {
         key: getCategoryCreateMutationKey(),
         method: "POST",
         data: categoryCreateBody,
+      });
+    },
+    examSurveyCreate: async (examSurveyCreateBody) => {
+      return await requestWithAccessKey<ExamSurveyGetOKResponse>({
+        accessKey,
+        key: getExamSurveyCreateMutationKey(),
+        method: "POST",
+        data: examSurveyCreateBody,
       });
     },
     threadCreate: async (threadCreateBody) => {

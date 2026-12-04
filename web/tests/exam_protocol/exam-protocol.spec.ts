@@ -59,18 +59,8 @@ async function pdfText(bytes: Buffer) {
   return pages;
 }
 
-test("exam protocol survey from start to export", async ({ page, browser }) => {
-  test.setTimeout(180_000);
-  const seed = unique("gp");
-  const title = `Physikum ${seed}`;
-  const examiner = `Dr. Koch ${seed}`;
-  const memberHandle = unique("pruefling");
-
-  const memberContext = await browser.newContext();
-  const member = await memberContext.newPage();
-  await registerUser(member, memberHandle);
-
-  const { category } = await withAdminAccessKey(
+async function createLockedCategory(seed: string, memberHandle: string) {
+  return withAdminAccessKey(
     async ({
       categoryCreate,
       accessPassCreate,
@@ -90,9 +80,44 @@ test("exam protocol survey from start to export", async ({ page, browser }) => {
         category_ids: [category.id],
       });
       await accessGrantSet(pass.id, memberHandle, {});
-      return { category };
+      return category;
     },
   );
+}
+
+async function fillRemainingFields(page: Page) {
+  for (const id of MULTI_FIELDS) {
+    await page.locator(`[data-field="${id}"] label`).nth(1).click();
+  }
+  await page
+    .locator('[data-field="examiner_quirks"] textarea')
+    .fill("Unterbricht nie");
+  await page
+    .locator('[data-field="general_advice"] textarea')
+    .fill("Fachsprache");
+  await page.locator('[data-field="study_tips"] textarea').fill("Skript Z1");
+  await page.locator('[data-field="grade"] select').selectOption("2");
+  await page
+    .locator('[data-field="questions"] textarea')
+    .fill("1) Schultergelenk\n2) Plexus brachialis");
+}
+
+function saveIndicator(page: Page) {
+  return page.getByTestId("exam-save-indicator").first();
+}
+
+test("exam protocol survey from start to export", async ({ page, browser }) => {
+  test.setTimeout(180_000);
+  const seed = unique("gp");
+  const title = `Physikum ${seed}`;
+  const examiner = `Dr. Koch ${seed}`;
+  const memberHandle = unique("pruefling");
+
+  const memberContext = await browser.newContext();
+  const member = await memberContext.newPage();
+  await registerUser(member, memberHandle);
+
+  const category = await createLockedCategory(seed, memberHandle);
 
   const adminHandle = unique("fachschaft");
   await createAdmin(page.context(), adminHandle, PASSWORD);
@@ -132,9 +157,9 @@ test("exam protocol survey from start to export", async ({ page, browser }) => {
   await member.waitForURL(`**${surveyURL}/anatomie`);
 
   await member.locator('[data-field="examiner"] input').fill(examiner);
-  await expect(
-    member.getByTestId("exam-save-indicator").first(),
-  ).toHaveAttribute("data-state", "saved", { timeout: 15000 });
+  await expect(saveIndicator(member)).toHaveAttribute("data-state", "saved", {
+    timeout: 15000,
+  });
 
   await member.reload();
   await expect(member.locator('[data-field="examiner"] input')).toHaveValue(
@@ -144,20 +169,7 @@ test("exam protocol survey from start to export", async ({ page, browser }) => {
   await member.getByRole("button", { name: "Submit" }).click();
   await expect(member.getByText(/Still missing:/).first()).toBeVisible();
 
-  for (const id of MULTI_FIELDS) {
-    await member.locator(`[data-field="${id}"] label`).nth(1).click();
-  }
-  await member
-    .locator('[data-field="examiner_quirks"] textarea')
-    .fill("Unterbricht nie");
-  await member
-    .locator('[data-field="general_advice"] textarea')
-    .fill("Fachsprache");
-  await member.locator('[data-field="study_tips"] textarea').fill("Skript Z1");
-  await member.locator('[data-field="grade"] select').selectOption("2");
-  await member
-    .locator('[data-field="questions"] textarea')
-    .fill("1) Schultergelenk\n2) Plexus brachialis");
+  await fillRemainingFields(member);
 
   await member.getByRole("button", { name: "Submit" }).click();
   await expect(member.locator('[data-status="submitted"]')).toBeVisible({
@@ -210,4 +222,91 @@ test("exam protocol survey from start to export", async ({ page, browser }) => {
   expect(xml).not.toContain(memberHandle);
 
   await memberContext.close();
+});
+
+test("exam protocol editor keeps unsaved text, resolves conflicts and moves on", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const seed = unique("gpe");
+  const memberHandle = unique("pruefling");
+  const context = page.context();
+  const saves = "**/api/exam-surveys/*/protocols/self/*";
+
+  await registerUser(page, memberHandle);
+  await dismissOnboarding(page);
+  const category = await createLockedCategory(seed, memberHandle);
+  const survey = await withAdminAccessKey(({ examSurveyCreate }) =>
+    examSurveyCreate({
+      title: `Physikum ${seed}`,
+      category_id: category.id,
+      subjects: [
+        { id: "anatomie", name: "Anatomie" },
+        { id: "physiologie", name: "Physiologie" },
+      ],
+    }),
+  );
+  const editorURL = (subject: string) =>
+    `/gedankenprotokolle/${survey.id}/${subject}`;
+
+  await page.goto(editorURL("anatomie"));
+  const examiner = page.locator('[data-field="examiner"] input');
+  await expect(examiner).toBeEditable();
+
+  await context.route(saves, (route) => route.abort());
+  await examiner.fill("Dr. Offline");
+  await expect(saveIndicator(page)).toHaveAttribute("data-state", "error", {
+    timeout: 15000,
+  });
+  await page.close();
+  await context.unroute(saves);
+
+  const editor = await context.newPage();
+  await editor.goto(editorURL("anatomie"));
+  await expect(
+    editor.getByText("Unsaved changes from this device were restored."),
+  ).toBeVisible();
+  await expect(editor.locator('[data-field="examiner"] input')).toHaveValue(
+    "Dr. Offline",
+  );
+  await expect(saveIndicator(editor)).toHaveAttribute("data-state", "saved", {
+    timeout: 15000,
+  });
+
+  await fillRemainingFields(editor);
+  await editor.getByRole("button", { name: "Submit" }).click();
+  await expect(editor.locator('[data-status="submitted"]')).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(
+    editor
+      .getByTestId("exam-subject-nav")
+      .getByRole("link", { name: /Anatomie/ }),
+  ).toHaveAttribute("data-subject-status", "submitted");
+
+  await editor.getByRole("link", { name: "Next: Physiologie" }).click();
+  await editor.waitForURL(`**${editorURL("physiologie")}`);
+
+  const other = await context.newPage();
+  await other.goto(editorURL("physiologie"));
+  await expect(other.locator('[data-field="examiner"] input')).toBeEditable();
+
+  await editor.locator('[data-field="examiner"] input').fill("Dr. Erster");
+  await expect(saveIndicator(editor)).toHaveAttribute("data-state", "saved", {
+    timeout: 15000,
+  });
+
+  await other.locator('[data-field="examiner"] input').fill("Dr. Zweiter");
+  await expect(saveIndicator(other)).toHaveAttribute("data-state", "conflict", {
+    timeout: 15000,
+  });
+  await other.getByRole("button", { name: "Keep my version" }).click();
+  await expect(saveIndicator(other)).toHaveAttribute("data-state", "saved", {
+    timeout: 15000,
+  });
+
+  await editor.reload();
+  await expect(editor.locator('[data-field="examiner"] input')).toHaveValue(
+    "Dr. Zweiter",
+  );
 });

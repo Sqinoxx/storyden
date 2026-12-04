@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -16,9 +17,13 @@ import {
   ExamSurvey,
   ExamSurveyStatus,
 } from "@/api/openapi-schema";
+import { useSession } from "@/auth";
 import { ExamProtocolForm } from "@/components/exam-protocol/ExamProtocolForm";
 import { SaveIndicator } from "@/components/exam-protocol/SaveIndicator";
-import { SubjectStatusBadge } from "@/components/exam-protocol/SubjectStatusBadge";
+import {
+  SubjectStatusBadge,
+  SubjectStatusDot,
+} from "@/components/exam-protocol/SubjectStatusBadge";
 import { useProtocolAutosave } from "@/components/exam-protocol/useProtocolAutosave";
 import { Unready } from "@/components/site/Unready";
 import * as Alert from "@/components/ui/alert";
@@ -28,9 +33,17 @@ import { ArrowLeftIcon } from "@/components/ui/icons/Arrow";
 import { WarningIcon } from "@/components/ui/icons/Warning";
 import { LinkButton } from "@/components/ui/link-button";
 import { fieldLabel, missingFields } from "@/lib/exam-protocol/draft";
-import { fill } from "@/lib/exam-protocol/format";
+import { fill, formatDateTime } from "@/lib/exam-protocol/format";
+import { nextPendingSubject } from "@/lib/exam-protocol/navigation";
 import { useTranslation } from "@/lib/i18n";
-import { CardBox, HStack, LStack, WStack, styled } from "@/styled-system/jsx";
+import {
+  CardBox,
+  HStack,
+  LStack,
+  WStack,
+  Wrap,
+  styled,
+} from "@/styled-system/jsx";
 
 type Props = {
   surveyID: string;
@@ -39,6 +52,7 @@ type Props = {
 
 export function ExamProtocolEditorScreen({ surveyID, subjectID }: Props) {
   const t = useTranslation();
+  const session = useSession();
   const {
     data: survey,
     error,
@@ -81,6 +95,7 @@ export function ExamProtocolEditorScreen({ surveyID, subjectID }: Props) {
   return (
     <Editor
       key={subjectID}
+      accountID={session?.id}
       survey={survey}
       subject={subject}
       fields={config.fields}
@@ -92,6 +107,7 @@ export function ExamProtocolEditorScreen({ surveyID, subjectID }: Props) {
 }
 
 function Editor({
+  accountID,
   survey,
   subject,
   fields,
@@ -99,6 +115,7 @@ function Editor({
   onSaved,
   onSubmitted,
 }: {
+  accountID?: string;
   survey: ExamSurvey;
   subject: ExamSubject;
   fields: ExamField[];
@@ -108,22 +125,43 @@ function Editor({
 }) {
   const t = useTranslation();
   const e = t.examProtocols;
+  const router = useRouter();
   const closed = survey.status === ExamSurveyStatus.closed;
   const readOnly = closed || !survey.viewer.participant;
   const [showMissing, setShowMissing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const { draft, setDraft, protocol, state, submit } = useProtocolAutosave({
+  const {
+    draft,
+    setDraft,
+    protocol,
+    state,
+    submit,
+    keepMine,
+    pendingBackup,
+    restoreBackup,
+    discardBackup,
+  } = useProtocolAutosave({
+    accountID,
     surveyID: survey.id,
     subjectID: subject.id,
     initial,
     readOnly,
     onSaved,
+    onRestored: () => toast.info(e.restored),
   });
 
   const missing = missingFields(draft, fields);
   const status = protocol?.status ?? "open";
   const submitted = status === "submitted";
+  const statuses = new Map(
+    survey.viewer.statuses.map((s) => [s.subject_id, s.status]),
+  );
+  if (protocol) statuses.set(subject.id, protocol.status);
+  const next = readOnly
+    ? undefined
+    : nextPendingSubject(survey.subjects, statuses, subject.id);
+  const nextHref = next && `/gedankenprotokolle/${survey.id}/${next.id}`;
 
   async function onSubmit() {
     setShowMissing(true);
@@ -141,7 +179,17 @@ function Editor({
     await handle(
       async () => {
         await submit();
-        toast.success(e.submitted);
+        toast.success(
+          e.submitted,
+          next && nextHref
+            ? {
+                action: {
+                  label: fill(e.nextSubject, { subject: next.name }),
+                  onClick: () => router.push(nextHref),
+                },
+              }
+            : undefined,
+        );
         onSubmitted();
       },
       { cleanup: async () => setSubmitting(false) },
@@ -168,8 +216,25 @@ function Editor({
             <SubjectStatusBadge status={status} />
           </HStack>
         </LStack>
-        <SaveIndicator state={state} />
       </WStack>
+
+      {survey.subjects.length > 1 && (
+        <Wrap gap="2" data-testid="exam-subject-nav">
+          {survey.subjects.map((s) => (
+            <LinkButton
+              key={s.id}
+              size="xs"
+              variant={s.id === subject.id ? "solid" : "outline"}
+              href={`/gedankenprotokolle/${survey.id}/${s.id}`}
+              aria-current={s.id === subject.id ? "page" : undefined}
+              data-subject-status={statuses.get(s.id) ?? "open"}
+            >
+              {s.name}
+              <SubjectStatusDot status={statuses.get(s.id) ?? "open"} />
+            </LinkButton>
+          ))}
+        </Wrap>
+      )}
 
       {closed && (
         <Alert.Root>
@@ -187,9 +252,43 @@ function Editor({
           <Alert.Content>
             <Alert.Description>{e.conflict}</Alert.Description>
           </Alert.Content>
-          <Button size="xs" variant="outline" onClick={() => location.reload()}>
-            {e.reload}
-          </Button>
+          <HStack gap="2" flexWrap="wrap">
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => void handle(keepMine)}
+            >
+              {e.keepMine}
+            </Button>
+            <Button size="xs" variant="ghost" onClick={() => location.reload()}>
+              {e.reload}
+            </Button>
+          </HStack>
+        </Alert.Root>
+      )}
+
+      {pendingBackup && (
+        <Alert.Root colorPalette="orange" data-testid="exam-backup-prompt">
+          <Alert.Icon asChild>
+            <WarningIcon />
+          </Alert.Icon>
+          <Alert.Content>
+            <Alert.Description>
+              {fill(e.backupFound, {
+                date: formatDateTime(
+                  new Date(pendingBackup.savedAt).toISOString(),
+                ),
+              })}
+            </Alert.Description>
+          </Alert.Content>
+          <HStack gap="2" flexWrap="wrap">
+            <Button size="xs" variant="outline" onClick={restoreBackup}>
+              {e.restore}
+            </Button>
+            <Button size="xs" variant="ghost" onClick={discardBackup}>
+              {e.discard}
+            </Button>
+          </HStack>
         </Alert.Root>
       )}
 
@@ -200,7 +299,7 @@ function Editor({
           fields={fields}
           draft={draft}
           setDraft={setDraft}
-          readOnly={readOnly}
+          readOnly={readOnly || state === "conflict"}
           showMissing={showMissing}
         />
       </CardBox>
@@ -226,8 +325,13 @@ function Editor({
                 ? e.submittedHint
                 : ""}
           </styled.p>
-          <HStack gap="2">
+          <HStack gap="2" flexWrap="wrap">
             <SaveIndicator state={state} />
+            {submitted && nextHref && next && (
+              <LinkButton size="sm" variant="outline" href={nextHref}>
+                {fill(e.nextSubject, { subject: next.name })}
+              </LinkButton>
+            )}
             <Button
               onClick={onSubmit}
               loading={submitting}

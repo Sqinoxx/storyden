@@ -1,6 +1,7 @@
 import { ExamSubjectStatus } from "@/api/openapi-schema";
 import { Badge } from "@/components/ui/badge";
 import { useTranslation } from "@/lib/i18n";
+import { styled } from "@/styled-system/jsx";
 
 const palette = {
   open: "gray",
@@ -20,5 +21,27 @@ export function SubjectStatusBadge({ status }: { status: ExamSubjectStatus }) {
     >
       {t.examProtocols.status[status]}
     </Badge>
+  );
+}
+
+const dot = {
+  open: "fg.subtle",
+  draft: "fg.warning",
+  submitted: "fg.success",
+  exempt: "fg.info",
+} as const satisfies Record<ExamSubjectStatus, string>;
+
+export function SubjectStatusDot({ status }: { status: ExamSubjectStatus }) {
+  const t = useTranslation();
+  return (
+    <styled.span
+      bg={dot[status]}
+      w="2"
+      h="2"
+      borderRadius="full"
+      flexShrink="0"
+      title={t.examProtocols.status[status]}
+      aria-label={t.examProtocols.status[status]}
+    />
   );
 }

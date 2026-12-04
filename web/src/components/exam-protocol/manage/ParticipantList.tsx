@@ -18,12 +18,17 @@ import { MemberPicker } from "@/components/access/manage/MemberPicker";
 import { MemberBadge } from "@/components/member/MemberBadge/MemberBadge";
 import { ModalDrawer } from "@/components/site/Modaldrawer/Modaldrawer";
 import { Unready } from "@/components/site/Unready";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AddIcon } from "@/components/ui/icons/Add";
+import {
+  MemberRemoveIcon,
+  MemberRestoreIcon,
+} from "@/components/ui/icons/Members";
 import { Input } from "@/components/ui/input";
 import { fill, formatDateTime } from "@/lib/exam-protocol/format";
 import { useTranslation } from "@/lib/i18n";
-import { HStack, LStack, WStack, styled } from "@/styled-system/jsx";
+import { Box, HStack, LStack, WStack, styled } from "@/styled-system/jsx";
 import { useDisclosure } from "@/utils/useDisclosure";
 
 import { ParticipantRow } from "./ParticipantRow";
@@ -151,18 +156,52 @@ export function ParticipantList({ survey, onChange }: Props) {
       )}
 
       {data.excluded.length > 0 && (
-        <LStack gap="2" w="full" pt="4">
-          <styled.h3 fontSize="sm" fontWeight="semibold" color="fg.muted">
-            {p.excluded}
-          </styled.h3>
+        <LStack
+          gap="2"
+          w="full"
+          mt="4"
+          p="3"
+          borderWidth="thin"
+          borderStyle="dashed"
+          borderColor="border.default"
+          borderRadius="l2"
+          bg="bg.muted"
+          data-testid="exam-excluded"
+        >
+          <HStack gap="2">
+            <MemberRemoveIcon w="4" h="4" color="fg.muted" />
+            <styled.h3 fontSize="sm" fontWeight="semibold" color="fg.muted">
+              {p.excluded}
+            </styled.h3>
+            <Badge size="sm" variant="subtle">
+              {data.excluded.length}
+            </Badge>
+          </HStack>
           {data.excluded.map((profile) => (
-            <WStack key={profile.id} gap="2">
-              <MemberBadge profile={profile} size="sm" name="full-horizontal" />
+            <WStack
+              key={profile.id}
+              gap="2"
+              w="full"
+              px="3"
+              py="2"
+              bg="bg.default"
+              borderRadius="l2"
+              flexWrap="wrap"
+            >
+              <Box minW="0" opacity="7">
+                <MemberBadge
+                  profile={profile}
+                  size="sm"
+                  name="full-horizontal"
+                />
+              </Box>
               <Button
                 size="xs"
-                variant="ghost"
+                variant="subtle"
+                colorPalette="green"
                 onClick={() => onRestore(profile)}
               >
+                <MemberRestoreIcon />
                 {p.restore}
               </Button>
             </WStack>

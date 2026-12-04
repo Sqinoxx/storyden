@@ -170,6 +170,10 @@ test("exam protocol survey from start to export", async ({ page, browser }) => {
   );
 
   await row.getByRole("button", { expanded: false }).click();
+  const anatomySection = row.locator('[data-subject="anatomie"]');
+  await expect(anatomySection).toBeVisible({ timeout: 15000 });
+  await expect(row.getByText(examiner)).toBeHidden();
+  await anatomySection.getByRole("button", { expanded: false }).click();
   await expect(row.getByText(examiner)).toBeVisible();
   await expect(
     row.getByText("Plexus brachialis", { exact: false }),

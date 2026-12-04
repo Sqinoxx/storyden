@@ -10,7 +10,11 @@ import {
   useExamSurveyParticipantGet,
 } from "@/api/openapi-client/exam-protocols";
 import {
+  ExamField,
   ExamParticipant,
+  ExamProtocol,
+  ExamSubject,
+  ExamSubjectStatus,
   ExamSurvey,
   ExamSurveyStatus,
 } from "@/api/openapi-schema";
@@ -21,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CheckCircleIcon } from "@/components/ui/icons/CheckCircle";
 import { ChevronDownIcon, ChevronUpIcon } from "@/components/ui/icons/Chevron";
+import { MemberRemoveIcon } from "@/components/ui/icons/Members";
 import { Switch } from "@/components/ui/switch";
 import { formatAnswer } from "@/lib/exam-protocol/draft";
 import { fill, formatDateTime } from "@/lib/exam-protocol/format";
@@ -193,74 +198,32 @@ function ParticipantDetail({ survey, participant, onChange }: Props) {
         )}
       </HStack>
 
-      {survey.subjects.map((subject) => {
-        const protocol = protocols.get(subject.id);
-        const exempt = data.exempt_subjects.includes(subject.id);
-        return (
-          <LStack
+      <LStack gap="2" w="full">
+        {survey.subjects.map((subject) => (
+          <SubjectSection
             key={subject.id}
-            gap="2"
-            w="full"
-            data-subject={subject.id}
-            borderLeftWidth="medium"
-            borderColor="border.subtle"
-            pl="3"
-          >
-            <WStack gap="2" flexWrap="wrap">
-              <HStack gap="2">
-                <styled.span fontWeight="semibold">{subject.name}</styled.span>
-                <SubjectStatusBadge
-                  status={statuses.get(subject.id) ?? "open"}
-                />
-              </HStack>
-              <Switch
-                size="sm"
-                disabled={busy}
-                checked={exempt}
-                title={p.exemptHelp}
-                onCheckedChange={({ checked }) =>
-                  void toggleExempt(subject.id, checked)
-                }
-              >
-                {p.exempt}
-              </Switch>
-            </WStack>
-
-            {protocol ? (
-              <styled.dl
-                display="grid"
-                gridTemplateColumns={{ base: "1fr", md: "auto 1fr" }}
-                columnGap="3"
-                rowGap="1"
-                fontSize="sm"
-              >
-                {config.fields.map((f) => {
-                  const value = formatAnswer(f, protocol);
-                  if (!value) return null;
-                  return (
-                    <Box key={f.id} display="contents">
-                      <styled.dt fontWeight="semibold">{f.label}</styled.dt>
-                      <styled.dd whiteSpace="pre-wrap" fontStyle="italic">
-                        {value}
-                      </styled.dd>
-                    </Box>
-                  );
-                })}
-              </styled.dl>
-            ) : (
-              <styled.p fontSize="sm" color="fg.subtle">
-                {p.noProtocol}
-              </styled.p>
-            )}
-          </LStack>
-        );
-      })}
+            subject={subject}
+            status={statuses.get(subject.id) ?? "open"}
+            protocol={protocols.get(subject.id)}
+            fields={config.fields}
+            exempt={data.exempt_subjects.includes(subject.id)}
+            busy={busy}
+            onExempt={(checked) => void toggleExempt(subject.id, checked)}
+          />
+        ))}
+      </LStack>
 
       {!closed && (
-        <HStack justify="end">
+        <HStack
+          justify="end"
+          w="full"
+          pt="3"
+          borderTopWidth="thin"
+          borderColor="border.subtle"
+        >
           <Button
             size="xs"
-            variant="ghost"
+            variant="subtle"
             colorPalette="red"
             disabled={busy}
             onClick={() =>
@@ -272,9 +235,124 @@ function ParticipantDetail({ survey, participant, onChange }: Props) {
               )
             }
           >
+            <MemberRemoveIcon />
             {p.remove}
           </Button>
         </HStack>
+      )}
+    </LStack>
+  );
+}
+
+const statusBorder = {
+  open: "border.subtle",
+  draft: "border.warning",
+  submitted: "border.success",
+  exempt: "border.info",
+} as const satisfies Record<ExamSubjectStatus, string>;
+
+type SubjectSectionProps = {
+  subject: ExamSubject;
+  status: ExamSubjectStatus;
+  protocol: ExamProtocol | undefined;
+  fields: ExamField[];
+  exempt: boolean;
+  busy: boolean;
+  onExempt: (exempt: boolean) => void;
+};
+
+function SubjectSection({
+  subject,
+  status,
+  protocol,
+  fields,
+  exempt,
+  busy,
+  onExempt,
+}: SubjectSectionProps) {
+  const t = useTranslation();
+  const p = t.examProtocols.participants;
+  const [open, setOpen] = useState(false);
+
+  return (
+    <LStack
+      gap="0"
+      w="full"
+      data-subject={subject.id}
+      borderWidth="thin"
+      borderLeftWidth="thick"
+      borderColor="border.subtle"
+      borderLeftColor={statusBorder[status]}
+      borderRadius="l2"
+      overflow="hidden"
+    >
+      <WStack gap="2" px="3" py="2" flexWrap="wrap" bg="bg.subtle">
+        <styled.button
+          type="button"
+          display="flex"
+          alignItems="center"
+          gap="2"
+          flexGrow="1"
+          minW="0"
+          cursor="pointer"
+          textAlign="left"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {open ? (
+            <ChevronUpIcon w="4" h="4" flexShrink="0" />
+          ) : (
+            <ChevronDownIcon w="4" h="4" flexShrink="0" />
+          )}
+          <styled.span fontWeight="semibold">{subject.name}</styled.span>
+          <SubjectStatusBadge status={status} />
+        </styled.button>
+        <Switch
+          size="sm"
+          disabled={busy}
+          checked={exempt}
+          title={p.exemptHelp}
+          onCheckedChange={({ checked }) => onExempt(checked)}
+        >
+          {p.exempt}
+        </Switch>
+      </WStack>
+
+      {open && (
+        <Box
+          w="full"
+          px="3"
+          py="2"
+          borderTopWidth="thin"
+          borderColor="border.subtle"
+        >
+          {protocol ? (
+            <styled.dl
+              display="grid"
+              gridTemplateColumns={{ base: "1fr", md: "auto 1fr" }}
+              columnGap="3"
+              rowGap="1"
+              fontSize="sm"
+            >
+              {fields.map((f) => {
+                const value = formatAnswer(f, protocol);
+                if (!value) return null;
+                return (
+                  <Box key={f.id} display="contents">
+                    <styled.dt fontWeight="semibold">{f.label}</styled.dt>
+                    <styled.dd whiteSpace="pre-wrap" fontStyle="italic">
+                      {value}
+                    </styled.dd>
+                  </Box>
+                );
+              })}
+            </styled.dl>
+          ) : (
+            <styled.p fontSize="sm" color="fg.subtle">
+              {p.noProtocol}
+            </styled.p>
+          )}
+        </Box>
       )}
     </LStack>
   );

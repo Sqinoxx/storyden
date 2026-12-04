@@ -36,6 +36,7 @@ export function SubjectStatusDot({ status }: { status: ExamSubjectStatus }) {
   return (
     <styled.span
       bg={dot[status]}
+      data-subject-status={status}
       w="2"
       h="2"
       borderRadius="full"

@@ -226,8 +226,6 @@ function Editor({
               size="xs"
               variant={s.id === subject.id ? "solid" : "outline"}
               href={`/gedankenprotokolle/${survey.id}/${s.id}`}
-              aria-current={s.id === subject.id ? "page" : undefined}
-              data-subject-status={statuses.get(s.id) ?? "open"}
             >
               {s.name}
               <SubjectStatusDot status={statuses.get(s.id) ?? "open"} />

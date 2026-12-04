@@ -231,7 +231,6 @@ test("exam protocol editor keeps unsaved text, resolves conflicts and moves on",
   const seed = unique("gpe");
   const memberHandle = unique("pruefling");
   const context = page.context();
-  const saves = "**/api/exam-surveys/*/protocols/self/*";
 
   await registerUser(page, memberHandle);
   await dismissOnboarding(page);
@@ -253,13 +252,13 @@ test("exam protocol editor keeps unsaved text, resolves conflicts and moves on",
   const examiner = page.locator('[data-field="examiner"] input');
   await expect(examiner).toBeEditable();
 
-  await context.route(saves, (route) => route.abort());
+  await context.setOffline(true);
   await examiner.fill("Dr. Offline");
   await expect(saveIndicator(page)).toHaveAttribute("data-state", "error", {
     timeout: 15000,
   });
   await page.close();
-  await context.unroute(saves);
+  await context.setOffline(false);
 
   const editor = await context.newPage();
   await editor.goto(editorURL("anatomie"));
@@ -281,7 +280,8 @@ test("exam protocol editor keeps unsaved text, resolves conflicts and moves on",
   await expect(
     editor
       .getByTestId("exam-subject-nav")
-      .getByRole("link", { name: /Anatomie/ }),
+      .getByRole("link", { name: /Anatomie/ })
+      .locator("[data-subject-status]"),
   ).toHaveAttribute("data-subject-status", "submitted");
 
   await editor.getByRole("link", { name: "Next: Physiologie" }).click();

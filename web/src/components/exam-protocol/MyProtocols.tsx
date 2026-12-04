@@ -26,13 +26,14 @@ export function MyProtocols({ survey }: { survey: ExamSurvey }) {
 
         return (
           <CardBox key={subject.id} w="full" data-subject={subject.id}>
-            <WStack gap="2">
-              <LStack gap="1">
+            <WStack gap="3" alignItems="center">
+              <LStack gap="1" minW="0">
                 <styled.span fontWeight="semibold">{subject.name}</styled.span>
                 <SubjectStatusBadge status={status} />
               </LStack>
               <LinkButton
                 size="sm"
+                flexShrink="0"
                 variant={status === "open" && !closed ? "solid" : "outline"}
                 href={`/gedankenprotokolle/${survey.id}/${subject.id}`}
               >

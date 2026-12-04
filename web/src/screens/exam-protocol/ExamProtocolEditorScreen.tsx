@@ -31,6 +31,7 @@ import * as Alert from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { ArrowLeftIcon } from "@/components/ui/icons/Arrow";
+import { SendIcon } from "@/components/ui/icons/Send";
 import { WarningIcon } from "@/components/ui/icons/Warning";
 import { LinkButton } from "@/components/ui/link-button";
 import { fieldLabel, missingFields } from "@/lib/exam-protocol/draft";
@@ -135,10 +136,10 @@ function Editor({
   const lastStatus = useRef(initial?.status);
 
   function labels(ids: string[]) {
-    return fields
-      .filter((f) => ids.includes(f.id))
-      .map(fieldLabel)
-      .join(", ");
+    return summarise(
+      fields.filter((f) => ids.includes(f.id)).map(fieldLabel),
+      e.moreFields,
+    );
   }
 
   function handleSaved(p: ExamProtocol) {
@@ -190,7 +191,9 @@ function Editor({
     setShowMissing(true);
     if (missing.length > 0) {
       toast.error(
-        fill(e.missing, { fields: missing.map(fieldLabel).join(", ") }),
+        fill(e.missing, {
+          fields: summarise(missing.map(fieldLabel), e.moreFields),
+        }),
       );
       document
         .querySelector(`[data-field="${missing[0]?.id}"]`)
@@ -322,35 +325,37 @@ function Editor({
           position="sticky"
           bottom={{
             base: "[calc(var(--spacing-32) + var(--spacing-safe-bottom))]",
-            md: "0",
+            md: "4",
           }}
-          mb={{ base: "8", md: "0" }}
+          mb={{ base: "8", md: "4" }}
           zIndex="docked"
           direction={{ base: "column", md: "row" }}
           alignItems={{ base: "stretch", md: "center" }}
-          justifyContent="space-between"
-          gap="2"
+          gap={{ base: "2", md: "4" }}
           w="full"
-          py={{ base: "2", md: "3" }}
-          px={{ base: "3", md: "0" }}
+          py="3"
+          px={{ base: "3", md: "4" }}
           bg="bg.default"
-          borderColor="border.subtle"
-          borderTopWidth="thin"
-          borderXWidth={{ base: "thin", md: "none" }}
-          borderBottomWidth={{ base: "thin", md: "none" }}
-          borderRadius={{ base: "lg", md: "none" }}
-          boxShadow={{ base: "md", md: "[none]" }}
+          borderColor="border.default"
+          borderWidth="thin"
+          borderRadius="lg"
+          boxShadow="lg"
           data-testid="exam-submit-bar"
         >
           <SubmitHint
-            missing={missing.map(fieldLabel).join(", ")}
+            missing={summarise(missing.map(fieldLabel), e.moreFields)}
             submitted={submitted}
             withdrawn={withdrawn}
             showMissing={showMissing}
           />
-          <HStack gap="2" justify="space-between" flexShrink="0">
+          <HStack
+            gap="3"
+            justify={{ base: "space-between", md: "end" }}
+            flexShrink="0"
+            ml={{ md: "auto" }}
+          >
             <SaveIndicator state={state} />
-            <HStack gap="2" flexWrap="wrap" justify="end">
+            <HStack gap="2" flexWrap="wrap" justify="end" ml="auto">
               {submitted && nextHref && next && (
                 <LinkButton size="sm" variant="outline" href={nextHref}>
                   {fill(e.nextSubject, { subject: next.name })}
@@ -361,6 +366,7 @@ function Editor({
                 loading={submitting}
                 disabled={state === "conflict"}
               >
+                <SendIcon />
                 {submitted || withdrawn ? e.resubmit : e.submit}
               </Button>
             </HStack>
@@ -369,6 +375,15 @@ function Editor({
       )}
     </LStack>
   );
+}
+
+const SUMMARY_LIMIT = 3;
+
+function summarise(names: string[], more: string) {
+  if (names.length <= SUMMARY_LIMIT + 1) return names.join(", ");
+  return `${names.slice(0, SUMMARY_LIMIT).join(", ")} ${fill(more, {
+    count: names.length - SUMMARY_LIMIT,
+  })}`;
 }
 
 function SubmitHint({
@@ -410,7 +425,7 @@ function SubmitHint({
   return (
     <styled.p
       fontSize={{ base: "xs", md: "sm" }}
-      lineClamp={{ base: "3", md: "none" }}
+      lineClamp={{ base: "3", md: "2" }}
       color={color}
       fontWeight={color === "fg.warning" ? "medium" : undefined}
       data-testid="exam-submit-hint"

@@ -9,7 +9,6 @@ type AccountSet map[account.AccountID]struct{}
 type ParticipationInput struct {
 	Closed  bool
 	Live    AccountSet
-	Authors AccountSet
 	Members map[account.AccountID]Member
 }
 
@@ -25,11 +24,6 @@ func ResolveParticipants(in ParticipationInput) map[account.AccountID]Source {
 	} else {
 		for id := range in.Live {
 			out[id] = SourceAccess
-		}
-		for id := range in.Authors {
-			if _, ok := out[id]; !ok {
-				out[id] = SourceAuthor
-			}
 		}
 	}
 

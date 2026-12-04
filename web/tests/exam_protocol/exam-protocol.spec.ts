@@ -114,7 +114,7 @@ test("exam protocol survey from start to export", async ({ page, browser }) => {
     .filter({ hasText: title });
   await expect(threadCard).toBeVisible({ timeout: 15000 });
   await expect(threadCard).toContainText("0 of 4 subjects done");
-  await threadCard.getByRole("link", { name: "Take part now" }).click();
+  await threadCard.getByRole("link", { name: "Start now" }).click();
   await member.waitForURL(`**${surveyURL}?tab=mine`);
 
   await member.goto("/gedankenprotokolle");

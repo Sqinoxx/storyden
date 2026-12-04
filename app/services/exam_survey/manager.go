@@ -153,12 +153,7 @@ func (m *Manager) participants(ctx context.Context, s *exam_protocol.Survey) (*p
 			return nil, err
 		}
 
-		in.Live, err = m.access.EffectiveHolders(ctx, passes, time.Now())
-		if err != nil {
-			return nil, fault.Wrap(err, fctx.With(ctx))
-		}
-
-		in.Authors, err = m.repo.AuthorIDs(ctx, s.ID)
+		in.Live, err = m.access.EffectiveHolders(ctx, passes, accessCutoff(time.Now()))
 		if err != nil {
 			return nil, fault.Wrap(err, fctx.With(ctx))
 		}
@@ -193,20 +188,12 @@ func (m *Manager) isParticipant(ctx context.Context, s *exam_protocol.Survey, ac
 		return member.Frozen, nil
 	}
 
-	own, err := m.repo.ListOwnProtocols(ctx, s.ID, accountID)
-	if err != nil {
-		return false, fault.Wrap(err, fctx.With(ctx))
-	}
-	if len(own) > 0 {
-		return true, nil
-	}
-
 	passes, err := m.lockPasses(ctx, s.CategoryID)
 	if err != nil {
 		return false, err
 	}
 
-	held, err := m.access.HeldPassIDs(ctx, accountID, time.Now())
+	held, err := m.access.HeldPassIDs(ctx, accountID, accessCutoff(time.Now()))
 	if err != nil {
 		return false, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -218,6 +205,12 @@ func (m *Manager) isParticipant(ctx context.Context, s *exam_protocol.Survey, ac
 	}
 
 	return false, nil
+}
+
+const accessGraceMonths = 6
+
+func accessCutoff(now time.Time) time.Time {
+	return now.AddDate(0, -accessGraceMonths, 0)
 }
 
 type viewer struct {

@@ -23,11 +23,10 @@ func set(ids ...account.AccountID) AccountSet {
 }
 
 func TestResolveParticipantsOpen(t *testing.T) {
-	live, author, included, excluded, liveExcluded := acc(), acc(), acc(), acc(), acc()
+	live, included, excluded, liveExcluded := acc(), acc(), acc(), acc()
 
 	got := ResolveParticipants(ParticipationInput{
-		Live:    set(live, liveExcluded),
-		Authors: set(author, live),
+		Live: set(live, liveExcluded),
 		Members: map[account.AccountID]Member{
 			included:     {AccountID: included, Inclusion: InclusionIncluded},
 			excluded:     {AccountID: excluded, Inclusion: InclusionExcluded},
@@ -37,7 +36,6 @@ func TestResolveParticipantsOpen(t *testing.T) {
 
 	assert.Equal(t, map[account.AccountID]Source{
 		live:     SourceAccess,
-		author:   SourceAuthor,
 		included: SourceIncluded,
 	}, got)
 }

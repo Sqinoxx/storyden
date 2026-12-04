@@ -1,6 +1,7 @@
 import { ExamSubjectStatus } from "@/api/openapi-schema";
 import { Badge } from "@/components/ui/badge";
 import { useTranslation } from "@/lib/i18n";
+import { css } from "@/styled-system/css";
 import { styled } from "@/styled-system/jsx";
 
 const palette = {
@@ -25,17 +26,17 @@ export function SubjectStatusBadge({ status }: { status: ExamSubjectStatus }) {
 }
 
 const dot = {
-  open: "fg.subtle",
-  draft: "fg.warning",
-  submitted: "fg.success",
-  exempt: "fg.info",
+  open: css({ bg: "fg.subtle" }),
+  draft: css({ bg: "fg.warning" }),
+  submitted: css({ bg: "fg.success" }),
+  exempt: css({ bg: "fg.info" }),
 } as const satisfies Record<ExamSubjectStatus, string>;
 
 export function SubjectStatusDot({ status }: { status: ExamSubjectStatus }) {
   const t = useTranslation();
   return (
     <styled.span
-      bg={dot[status]}
+      className={dot[status]}
       data-subject-status={status}
       w="2"
       h="2"

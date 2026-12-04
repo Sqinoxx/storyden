@@ -19,6 +19,7 @@ import { LinkButton } from "@/components/ui/link-button";
 import { ProgressHorizontal } from "@/components/ui/progress";
 import { fill } from "@/lib/exam-protocol/format";
 import { useTranslation } from "@/lib/i18n";
+import { css } from "@/styled-system/css";
 import { Box, HStack, LStack, styled } from "@/styled-system/jsx";
 import { linkOverlay } from "@/styled-system/patterns";
 
@@ -31,11 +32,11 @@ export function threadExamSurveyID(thread: { meta?: Record<string, unknown> }) {
   return typeof id === "string" ? id : undefined;
 }
 
-const segmentColour = {
-  open: "border.info",
-  draft: "fg.warning",
-  submitted: "fg.success",
-  exempt: "fg.success",
+const segmentStyle = {
+  open: css({ bg: "border.default" }),
+  draft: css({ bg: "fg.warning" }),
+  submitted: css({ bg: "fg.success" }),
+  exempt: css({ bg: "fg.success" }),
 } as const satisfies Record<ExamSubjectStatus, string>;
 
 type Props = {
@@ -260,6 +261,9 @@ function SurveyStatus({ survey }: { survey: ExamSurvey }) {
       <HStack gap="1" w="full" alignItems="start">
         {survey.subjects.map((subject) => {
           const status = statusOf(subject.id);
+          const done =
+            status === ExamSubjectStatus.submitted ||
+            status === ExamSubjectStatus.exempt;
           return (
             <LStack
               key={subject.id}
@@ -273,17 +277,27 @@ function SurveyStatus({ survey }: { survey: ExamSurvey }) {
                 h="1.5"
                 w="full"
                 borderRadius="full"
-                bg={segmentColour[status]}
+                className={segmentStyle[status]}
               />
-              <styled.span
-                fontSize="xs"
-                color={status === ExamSubjectStatus.open ? "fg.muted" : "fg.default"}
+              <HStack
+                gap="1"
                 w="full"
-                truncate
+                minW="0"
+                fontSize="xs"
+                color={done ? "fg.default" : "fg.muted"}
+                fontWeight={done ? "medium" : "normal"}
                 _containerSmall={{ display: "none" }}
               >
-                {subject.name}
-              </styled.span>
+                {done && (
+                  <CheckCircleIcon
+                    w="3"
+                    h="3"
+                    flexShrink="0"
+                    color="fg.success"
+                  />
+                )}
+                <styled.span truncate>{subject.name}</styled.span>
+              </HStack>
             </LStack>
           );
         })}

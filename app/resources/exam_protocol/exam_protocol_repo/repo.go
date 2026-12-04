@@ -335,27 +335,6 @@ func (r *Repository) GetOwnProtocol(ctx context.Context, id exam_protocol.Survey
 	return opt.New(*exam_protocol.MapProtocol(p)), nil
 }
 
-func (r *Repository) AuthorIDs(ctx context.Context, id exam_protocol.SurveyID) (exam_protocol.AccountSet, error) {
-	ps, err := r.db.ExamProtocol.Query().
-		Where(
-			examprotocol.SurveyID(xid.ID(id)),
-			examprotocol.AccountIDNotNil(),
-		).
-		Select(examprotocol.FieldAccountID).
-		All(ctx)
-	if err != nil {
-		return nil, fault.Wrap(err, fctx.With(ctx))
-	}
-
-	out := exam_protocol.AccountSet{}
-	for _, p := range ps {
-		if p.AccountID != nil {
-			out[account.AccountID(*p.AccountID)] = struct{}{}
-		}
-	}
-	return out, nil
-}
-
 func (r *Repository) HasProtocols(ctx context.Context, id exam_protocol.SurveyID, subjectID string) (bool, error) {
 	ok, err := r.db.ExamProtocol.Query().
 		Where(

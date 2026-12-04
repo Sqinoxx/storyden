@@ -121,7 +121,7 @@ func TestExamProtocols(t *testing.T) {
 			grant(member, access.GrantStatusActive, opt.NewEmpty[time.Time]())
 			grant(other, access.GrantStatusActive, opt.New(time.Now().Add(time.Hour)))
 			grant(deleted, access.GrantStatusActive, opt.NewEmpty[time.Time]())
-			grant(expired, access.GrantStatusActive, opt.New(time.Now().Add(-time.Hour)))
+			grant(expired, access.GrantStatusActive, opt.New(time.Now().AddDate(0, -7, 0)))
 			grant(revoked, access.GrantStatusRevoked, opt.NewEmpty[time.Time]())
 
 			start := openapi.ExamSurveyInitialProps{
@@ -587,8 +587,16 @@ func TestExamProtocols(t *testing.T) {
 				}, managerSession))(t, http.StatusOK).JSON200
 				r.Equal(openapi.ExamSurveyStatusOpen, reopened.Status)
 
-				again := tests.AssertRequest(cl.ExamSurveyGetWithResponse(root, sid, memberSession))(t, http.StatusOK).JSON200
-				r.Nil(again.Viewer.FirstName)
+				tests.AssertRequest(cl.ExamSurveyGetWithResponse(root, sid, memberSession))(t, http.StatusNotFound)
+				tests.AssertRequest(cl.ExamProtocolSaveSelfWithResponse(root, sid, "biochemie", fullProtocol("Griesenbeck", 0), memberSession))(t, http.StatusNotFound)
+				tests.AssertRequest(cl.ExamSurveyGetWithResponse(root, sid, expiredSession))(t, http.StatusNotFound)
+
+				grant(expired, access.GrantStatusActive, opt.New(time.Now().AddDate(0, -5, 0)))
+				grace := tests.AssertRequest(cl.ExamSurveyGetWithResponse(root, sid, expiredSession))(t, http.StatusOK).JSON200
+				r.True(grace.Viewer.Participant)
+				tests.AssertRequest(cl.ExamProtocolSaveSelfWithResponse(root, sid, "anatomie", fullProtocol("Koch", 0), expiredSession))(t, http.StatusOK)
+
+				grant(expired, access.GrantStatusActive, opt.New(time.Now().AddDate(0, -7, 0)))
 				tests.AssertRequest(cl.ExamSurveyGetWithResponse(root, sid, expiredSession))(t, http.StatusNotFound)
 			})
 		}))

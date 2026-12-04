@@ -164,6 +164,15 @@ test("exam protocol survey from start to export", async ({ page, browser }) => {
   const surveyURL = new URL(page.url()).pathname;
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 
+  await member.goto(`/d/${category.slug}`);
+  const threadCard = member
+    .getByTestId("exam-survey-thread-card")
+    .filter({ hasText: title });
+  await expect(threadCard).toBeVisible({ timeout: 15000 });
+  await expect(threadCard).toContainText("0 of 4 subjects done");
+  await threadCard.getByRole("link", { name: "Take part now" }).click();
+  await member.waitForURL(`**${surveyURL}?tab=mine`);
+
   await member.goto("/gedankenprotokolle");
   await member
     .getByTestId("exam-survey-item")
@@ -194,6 +203,17 @@ test("exam protocol survey from start to export", async ({ page, browser }) => {
   await expect(member.locator('[data-status="submitted"]')).toBeVisible({
     timeout: 15000,
   });
+
+  await member.goto(`/d/${category.slug}`);
+  await expect(threadCard).toContainText("1 of 4 subjects done", {
+    timeout: 15000,
+  });
+  await expect(
+    threadCard.locator('[data-subject-status="submitted"]'),
+  ).toHaveCount(1);
+  await expect(
+    threadCard.getByRole("link", { name: "Continue writing" }),
+  ).toBeVisible();
 
   await page.goto(`${surveyURL}?tab=participants`);
   const row = page.locator(

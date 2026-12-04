@@ -1738,6 +1738,12 @@ export const de: Translations = {
       title: "Gedankenprotokolle",
       cta: "Protokolle schreiben",
       manage: "Verwalten",
+      kicker: "Umfrage · Gedankenprotokoll",
+      start: "Jetzt mitmachen",
+      continue: "Weiterschreiben",
+      review: "Meine Protokolle",
+      subjectsDone: "{done} von {total} Fächern erledigt",
+      discussion: "Diskussion",
     },
     admin: {
       title: "Gedankenprotokolle",

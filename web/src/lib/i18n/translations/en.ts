@@ -1736,6 +1736,12 @@ export const en = {
       title: "Exam protocols",
       cta: "Write protocols",
       manage: "Manage",
+      kicker: "Survey · Exam protocol",
+      start: "Take part now",
+      continue: "Continue writing",
+      review: "My protocols",
+      subjectsDone: "{done} of {total} subjects done",
+      discussion: "Discussion",
     },
     admin: {
       title: "Exam protocols",

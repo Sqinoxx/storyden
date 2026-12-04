@@ -13,6 +13,10 @@ import {
 import { useSession } from "@/auth";
 import { Byline } from "@/components/content/Byline";
 import { CollectionMenu } from "@/components/content/CollectionMenu/CollectionMenu";
+import {
+  ExamSurveyThreadCard,
+  threadExamSurveyID,
+} from "@/components/exam-protocol/ExamSurveyThreadCard";
 import { LinkPreviewCard } from "@/components/library/links/LinkPreviewCard";
 import { TagBadgeList } from "@/components/tag/TagBadgeList";
 
@@ -320,7 +324,23 @@ type Props = {
   hideCategoryBadge?: boolean;
 };
 
-export const ThreadReferenceCard = memo(
+export const ThreadReferenceCard = memo((props: Props) => {
+  const surveyID = threadExamSurveyID(props.thread);
+  if (surveyID) {
+    return (
+      <ExamSurveyThreadCard
+        thread={props.thread}
+        surveyID={surveyID}
+        fallback={<DefaultThreadReferenceCard {...props} />}
+      />
+    );
+  }
+  return <DefaultThreadReferenceCard {...props} />;
+});
+
+ThreadReferenceCard.displayName = "ThreadReferenceCard";
+
+const DefaultThreadReferenceCard = memo(
   ({ thread, hideCategoryBadge = false }: Props) => {
     const session = useSession();
     const isDraft = thread.visibility === Visibility.draft;
@@ -597,6 +617,6 @@ export const ThreadReferenceCard = memo(
   },
 );
 
-ThreadReferenceCard.displayName = "ThreadReferenceCard";
+DefaultThreadReferenceCard.displayName = "DefaultThreadReferenceCard";
 
 

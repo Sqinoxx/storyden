@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { handle } from "@/api/client";
@@ -101,7 +101,7 @@ export function ExamProtocolEditorScreen({ surveyID, subjectID }: Props) {
       fields={config.fields}
       initial={protocol}
       onSaved={onSaved}
-      onSubmitted={() => void mutateSurvey()}
+      onStatusChange={() => void mutateSurvey()}
     />
   );
 }
@@ -113,7 +113,7 @@ function Editor({
   fields,
   initial,
   onSaved,
-  onSubmitted,
+  onStatusChange,
 }: {
   accountID?: string;
   survey: ExamSurvey;
@@ -121,7 +121,7 @@ function Editor({
   fields: ExamField[];
   initial?: ExamProtocol;
   onSaved: (p: ExamProtocol) => void;
-  onSubmitted: () => void;
+  onStatusChange: () => void;
 }) {
   const t = useTranslation();
   const e = t.examProtocols;
@@ -130,6 +130,28 @@ function Editor({
   const readOnly = closed || !survey.viewer.participant;
   const [showMissing, setShowMissing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [withdrawn, setWithdrawn] = useState(false);
+  const lastStatus = useRef(initial?.status);
+
+  function labels(ids: string[]) {
+    return fields
+      .filter((f) => ids.includes(f.id))
+      .map(fieldLabel)
+      .join(", ");
+  }
+
+  function handleSaved(p: ExamProtocol) {
+    const before = lastStatus.current;
+    lastStatus.current = p.status;
+    if (before === "submitted" && p.status !== "submitted") {
+      setWithdrawn(true);
+      toast.warning(fill(e.withdrawn, { fields: labels(p.missing) }));
+    } else if (p.status === "submitted") {
+      setWithdrawn(false);
+    }
+    if (before !== p.status) onStatusChange();
+    onSaved(p);
+  }
 
   const {
     draft,
@@ -147,7 +169,7 @@ function Editor({
     subjectID: subject.id,
     initial,
     readOnly,
-    onSaved,
+    onSaved: handleSaved,
     onRestored: () => toast.info(e.restored),
   });
 
@@ -190,7 +212,6 @@ function Editor({
               }
             : undefined,
         );
-        onSubmitted();
       },
       { cleanup: async () => setSubmitting(false) },
     );
@@ -313,16 +334,12 @@ function Editor({
           flexWrap="wrap"
           gap="2"
         >
-          <styled.p
-            fontSize="sm"
-            color={showMissing && missing.length > 0 ? "fg.error" : "fg.muted"}
-          >
-            {missing.length > 0
-              ? fill(e.missing, { fields: missing.map(fieldLabel).join(", ") })
-              : submitted
-                ? e.submittedHint
-                : ""}
-          </styled.p>
+          <SubmitHint
+            missing={missing.map(fieldLabel).join(", ")}
+            submitted={submitted}
+            withdrawn={withdrawn}
+            showMissing={showMissing}
+          />
           <HStack gap="2" flexWrap="wrap">
             <SaveIndicator state={state} />
             {submitted && nextHref && next && (
@@ -335,11 +352,58 @@ function Editor({
               loading={submitting}
               disabled={state === "conflict"}
             >
-              {submitted ? e.resubmit : e.submit}
+              {submitted || withdrawn ? e.resubmit : e.submit}
             </Button>
           </HStack>
         </WStack>
       )}
     </LStack>
+  );
+}
+
+function SubmitHint({
+  missing,
+  submitted,
+  withdrawn,
+  showMissing,
+}: {
+  missing: string;
+  submitted: boolean;
+  withdrawn: boolean;
+  showMissing: boolean;
+}) {
+  const t = useTranslation();
+  const e = t.examProtocols;
+
+  const [kind, text] = !missing
+    ? submitted
+      ? (["submitted", e.submittedHint] as const)
+      : (["none", ""] as const)
+    : submitted
+      ? ([
+          "withdraw-warning",
+          fill(e.withdrawWarning, { fields: missing }),
+        ] as const)
+      : withdrawn
+        ? (["withdrawn", fill(e.withdrawn, { fields: missing })] as const)
+        : (["missing", fill(e.missing, { fields: missing })] as const);
+
+  const color =
+    kind === "withdraw-warning" || kind === "withdrawn"
+      ? "fg.warning"
+      : kind === "missing" && showMissing
+        ? "fg.error"
+        : "fg.muted";
+
+  return (
+    <styled.p
+      fontSize="sm"
+      color={color}
+      fontWeight={color === "fg.warning" ? "medium" : undefined}
+      data-testid="exam-submit-hint"
+      data-kind={kind}
+    >
+      {text}
+    </styled.p>
   );
 }

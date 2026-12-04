@@ -1666,6 +1666,8 @@ export const en = {
     submitted: "Submitted",
     submittedHint: "You can still edit the protocol until the survey is closed. Changes are submitted automatically as long as all required fields are filled.",
     missing: "Still missing: {fields}",
+    withdrawWarning: "Heads up: this subject is submitted. If {fields} stays empty, the submission is withdrawn when saving.",
+    withdrawn: "Submission withdrawn – still missing: {fields}. Fill them in and submit again.",
     required: "required",
     optional: "optional",
     other: "Other",

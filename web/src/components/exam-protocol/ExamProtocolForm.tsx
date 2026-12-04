@@ -17,6 +17,8 @@ import { fill } from "@/lib/exam-protocol/format";
 import { useTranslation } from "@/lib/i18n";
 import { HStack, LStack, Wrap, styled } from "@/styled-system/jsx";
 
+import { AutoTextarea } from "./AutoTextarea";
+
 type Props = {
   surveyID: string;
   subjectID: string;
@@ -36,7 +38,6 @@ const textareaStyle = {
   bg: "bg.default",
   padding: "2",
   fontSize: "sm",
-  resize: "vertical",
 } as const;
 
 export function ExamProtocolForm({
@@ -130,7 +131,7 @@ export function ExamProtocolForm({
               />
             ) : (
               <>
-                <styled.textarea
+                <AutoTextarea
                   id={inputID}
                   css={textareaStyle}
                   minHeight={f.id === "questions" ? "64" : "24"}

@@ -1668,6 +1668,8 @@ export const de: Translations = {
     submitted: "Abgegeben",
     submittedHint: "Du kannst das Protokoll bearbeiten, bis die Umfrage geschlossen wird. Änderungen bleiben abgegeben, solange alle Pflichtfelder ausgefüllt sind.",
     missing: "Es fehlt noch: {fields}",
+    withdrawWarning: "Achtung: Dieses Fach ist abgegeben. Bleibt {fields} leer, wird die Abgabe beim Speichern zurückgezogen.",
+    withdrawn: "Abgabe zurückgezogen – es fehlt: {fields}. Fülle die Felder aus und gib erneut ab.",
     required: "Pflicht",
     optional: "optional",
     other: "Sonstiges",

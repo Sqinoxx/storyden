@@ -307,6 +307,33 @@ test("exam protocol editor keeps unsaved text, resolves conflicts and moves on",
       .locator("[data-subject-status]"),
   ).toHaveAttribute("data-subject-status", "submitted");
 
+  const questions = editor.locator('[data-field="questions"] textarea');
+  await questions.fill(
+    Array.from({ length: 40 }, (_, i) => `${i + 1}) Frage`).join("\n"),
+  );
+  expect(
+    await questions.evaluate((el) => el.scrollHeight - el.clientHeight),
+  ).toBeLessThanOrEqual(1);
+  await expect(saveIndicator(editor)).toHaveAttribute("data-state", "saved", {
+    timeout: 15000,
+  });
+
+  const hint = editor.getByTestId("exam-submit-hint");
+  await questions.fill("");
+  await expect(hint).toHaveAttribute("data-kind", "withdraw-warning");
+  await expect(editor.locator('[data-status="draft"]')).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(hint).toHaveAttribute("data-kind", "withdrawn");
+  await expect(hint).toContainText("Submission withdrawn");
+
+  await questions.fill("1) Schultergelenk");
+  await editor.getByRole("button", { name: "Submit again" }).click();
+  await expect(editor.locator('[data-status="submitted"]')).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(hint).toHaveAttribute("data-kind", "submitted");
+
   await editor.getByRole("link", { name: "Next: Physiologie" }).click();
   await editor.waitForURL(`**${editorURL("physiologie")}`);
 

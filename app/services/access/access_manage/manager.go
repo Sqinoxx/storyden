@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/Southclaws/fault"
 	"github.com/Southclaws/fault/fctx"
@@ -122,10 +123,29 @@ func (m *Manager) withMembership(ctx context.Context, passID access.PassID, acco
 	return &PassWithMembership{Pass: p, Membership: opt.NewPtr(g)}, nil
 }
 
-func (m *Manager) Request(ctx context.Context, passID access.PassID) (*PassWithMembership, error) {
+const FirstNameMaxLength = 50
+
+func normaliseFirstName(ctx context.Context, in opt.Optional[string]) (opt.Optional[string], error) {
+	name := strings.Join(strings.Fields(in.OrZero()), " ")
+	if name == "" {
+		return opt.NewEmpty[string](), nil
+	}
+	if utf8.RuneCountInString(name) > FirstNameMaxLength {
+		return opt.NewEmpty[string](), fault.New("first name too long", fctx.With(ctx), ftag.With(ftag.InvalidArgument),
+			fmsg.WithDesc("first name too long", "Der Vorname ist zu lang."))
+	}
+	return opt.New(name), nil
+}
+
+func (m *Manager) Request(ctx context.Context, passID access.PassID, firstName opt.Optional[string]) (*PassWithMembership, error) {
 	accountID, err := session.GetAccountID(ctx)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	firstName, err = normaliseFirstName(ctx, firstName)
+	if err != nil {
+		return nil, err
 	}
 
 	current, err := m.withMembership(ctx, passID, accountID)
@@ -144,7 +164,7 @@ func (m *Manager) Request(ctx context.Context, passID access.PassID) (*PassWithM
 			fmsg.WithDesc("not requestable", "This pass cannot be requested here, please contact the student council directly."))
 	}
 
-	if _, err := m.repo.SetGrant(ctx, accountID, passID, access.GrantStatusRequested, access_repo.GrantOptions{}); err != nil {
+	if _, err := m.repo.SetGrant(ctx, accountID, passID, access.GrantStatusRequested, access_repo.GrantOptions{FirstName: firstName}); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 

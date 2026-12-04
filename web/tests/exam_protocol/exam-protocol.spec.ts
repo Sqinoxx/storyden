@@ -235,7 +235,6 @@ test("exam protocol editor keeps unsaved text, resolves conflicts and moves on",
     `/gedankenprotokolle/${survey.id}/${subject}`;
 
   await page.goto(editorURL("anatomie"));
-  await enterFirstName(page, "Ben");
   const examiner = page.locator('[data-field="examiner"] input');
   await expect(examiner).toBeEditable();
 

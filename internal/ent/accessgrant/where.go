@@ -116,6 +116,11 @@ func ExpiryNotifiedAt(v time.Time) predicate.AccessGrant {
 	return predicate.AccessGrant(sql.FieldEQ(FieldExpiryNotifiedAt, v))
 }
 
+// FirstName applies equality check predicate on the "first_name" field. It's identical to FirstNameEQ.
+func FirstName(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldEQ(FieldFirstName, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.AccessGrant {
 	return predicate.AccessGrant(sql.FieldEQ(FieldCreatedAt, v))
@@ -829,6 +834,81 @@ func ExpiryNotifiedAtIsNil() predicate.AccessGrant {
 // ExpiryNotifiedAtNotNil applies the NotNil predicate on the "expiry_notified_at" field.
 func ExpiryNotifiedAtNotNil() predicate.AccessGrant {
 	return predicate.AccessGrant(sql.FieldNotNull(FieldExpiryNotifiedAt))
+}
+
+// FirstNameEQ applies the EQ predicate on the "first_name" field.
+func FirstNameEQ(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldEQ(FieldFirstName, v))
+}
+
+// FirstNameNEQ applies the NEQ predicate on the "first_name" field.
+func FirstNameNEQ(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldNEQ(FieldFirstName, v))
+}
+
+// FirstNameIn applies the In predicate on the "first_name" field.
+func FirstNameIn(vs ...string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldIn(FieldFirstName, vs...))
+}
+
+// FirstNameNotIn applies the NotIn predicate on the "first_name" field.
+func FirstNameNotIn(vs ...string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldNotIn(FieldFirstName, vs...))
+}
+
+// FirstNameGT applies the GT predicate on the "first_name" field.
+func FirstNameGT(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldGT(FieldFirstName, v))
+}
+
+// FirstNameGTE applies the GTE predicate on the "first_name" field.
+func FirstNameGTE(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldGTE(FieldFirstName, v))
+}
+
+// FirstNameLT applies the LT predicate on the "first_name" field.
+func FirstNameLT(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldLT(FieldFirstName, v))
+}
+
+// FirstNameLTE applies the LTE predicate on the "first_name" field.
+func FirstNameLTE(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldLTE(FieldFirstName, v))
+}
+
+// FirstNameContains applies the Contains predicate on the "first_name" field.
+func FirstNameContains(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldContains(FieldFirstName, v))
+}
+
+// FirstNameHasPrefix applies the HasPrefix predicate on the "first_name" field.
+func FirstNameHasPrefix(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldHasPrefix(FieldFirstName, v))
+}
+
+// FirstNameHasSuffix applies the HasSuffix predicate on the "first_name" field.
+func FirstNameHasSuffix(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldHasSuffix(FieldFirstName, v))
+}
+
+// FirstNameIsNil applies the IsNil predicate on the "first_name" field.
+func FirstNameIsNil() predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldIsNull(FieldFirstName))
+}
+
+// FirstNameNotNil applies the NotNil predicate on the "first_name" field.
+func FirstNameNotNil() predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldNotNull(FieldFirstName))
+}
+
+// FirstNameEqualFold applies the EqualFold predicate on the "first_name" field.
+func FirstNameEqualFold(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldEqualFold(FieldFirstName, v))
+}
+
+// FirstNameContainsFold applies the ContainsFold predicate on the "first_name" field.
+func FirstNameContainsFold(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldContainsFold(FieldFirstName, v))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

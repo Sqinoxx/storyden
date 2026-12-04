@@ -103,7 +103,9 @@ func (m *Manager) Participants(ctx context.Context, id exam_protocol.SurveyID) (
 		if !ok {
 			continue
 		}
-		out.Participants = append(out.Participants, buildParticipant(s, pr, source, state.members[aid], byAccount[aid], profiles))
+		p := buildParticipant(s, pr, source, state.members[aid], byAccount[aid], profiles)
+		p.FirstName = state.firstName(aid)
+		out.Participants = append(out.Participants, p)
 	}
 	for aid, mem := range state.members {
 		if mem.Inclusion != exam_protocol.InclusionExcluded {
@@ -146,7 +148,6 @@ func buildParticipant(
 		Completion:        exam_protocol.ComputeCompletion(s.Subjects, protocols, member),
 		ExemptSubjects:    append([]string{}, member.ExemptSubjects...),
 		DepositRefundedAt: member.DepositRefundedAt,
-		FirstName:         member.FirstName,
 	}
 	if by, ok := member.DepositRefundedBy.Get(); ok {
 		if ref, ok := profiles[by]; ok {
@@ -214,6 +215,12 @@ func (m *Manager) participant(ctx context.Context, s *exam_protocol.Survey, acco
 	}
 
 	p := buildParticipant(s, pr, source, member, protocols, profiles)
+
+	names, err := m.accessNames(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	p.FirstName = firstNameOf(accountID, member, names)
 
 	required, err := m.requiredFn(ctx)
 	if err != nil {

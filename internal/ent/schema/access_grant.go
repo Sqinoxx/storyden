@@ -29,6 +29,7 @@ func (AccessGrant) Fields() []ent.Field {
 		field.String("note").Default(""),
 		field.String("reason").Default(""),
 		field.Time("expiry_notified_at").Optional().Nillable(),
+		field.String("first_name").Optional().Nillable(),
 	}
 }
 

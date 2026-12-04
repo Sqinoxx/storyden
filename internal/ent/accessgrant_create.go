@@ -176,6 +176,20 @@ func (_c *AccessGrantCreate) SetNillableExpiryNotifiedAt(v *time.Time) *AccessGr
 	return _c
 }
 
+// SetFirstName sets the "first_name" field.
+func (_c *AccessGrantCreate) SetFirstName(v string) *AccessGrantCreate {
+	_c.mutation.SetFirstName(v)
+	return _c
+}
+
+// SetNillableFirstName sets the "first_name" field if the given value is not nil.
+func (_c *AccessGrantCreate) SetNillableFirstName(v *string) *AccessGrantCreate {
+	if v != nil {
+		_c.SetFirstName(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *AccessGrantCreate) SetID(v xid.ID) *AccessGrantCreate {
 	_c.mutation.SetID(v)
@@ -383,6 +397,10 @@ func (_c *AccessGrantCreate) createSpec() (*AccessGrant, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ExpiryNotifiedAt(); ok {
 		_spec.SetField(accessgrant.FieldExpiryNotifiedAt, field.TypeTime, value)
 		_node.ExpiryNotifiedAt = &value
+	}
+	if value, ok := _c.mutation.FirstName(); ok {
+		_spec.SetField(accessgrant.FieldFirstName, field.TypeString, value)
+		_node.FirstName = &value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -644,6 +662,24 @@ func (u *AccessGrantUpsert) ClearExpiryNotifiedAt() *AccessGrantUpsert {
 	return u
 }
 
+// SetFirstName sets the "first_name" field.
+func (u *AccessGrantUpsert) SetFirstName(v string) *AccessGrantUpsert {
+	u.Set(accessgrant.FieldFirstName, v)
+	return u
+}
+
+// UpdateFirstName sets the "first_name" field to the value that was provided on create.
+func (u *AccessGrantUpsert) UpdateFirstName() *AccessGrantUpsert {
+	u.SetExcluded(accessgrant.FieldFirstName)
+	return u
+}
+
+// ClearFirstName clears the value of the "first_name" field.
+func (u *AccessGrantUpsert) ClearFirstName() *AccessGrantUpsert {
+	u.SetNull(accessgrant.FieldFirstName)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -895,6 +931,27 @@ func (u *AccessGrantUpsertOne) UpdateExpiryNotifiedAt() *AccessGrantUpsertOne {
 func (u *AccessGrantUpsertOne) ClearExpiryNotifiedAt() *AccessGrantUpsertOne {
 	return u.Update(func(s *AccessGrantUpsert) {
 		s.ClearExpiryNotifiedAt()
+	})
+}
+
+// SetFirstName sets the "first_name" field.
+func (u *AccessGrantUpsertOne) SetFirstName(v string) *AccessGrantUpsertOne {
+	return u.Update(func(s *AccessGrantUpsert) {
+		s.SetFirstName(v)
+	})
+}
+
+// UpdateFirstName sets the "first_name" field to the value that was provided on create.
+func (u *AccessGrantUpsertOne) UpdateFirstName() *AccessGrantUpsertOne {
+	return u.Update(func(s *AccessGrantUpsert) {
+		s.UpdateFirstName()
+	})
+}
+
+// ClearFirstName clears the value of the "first_name" field.
+func (u *AccessGrantUpsertOne) ClearFirstName() *AccessGrantUpsertOne {
+	return u.Update(func(s *AccessGrantUpsert) {
+		s.ClearFirstName()
 	})
 }
 
@@ -1316,6 +1373,27 @@ func (u *AccessGrantUpsertBulk) UpdateExpiryNotifiedAt() *AccessGrantUpsertBulk 
 func (u *AccessGrantUpsertBulk) ClearExpiryNotifiedAt() *AccessGrantUpsertBulk {
 	return u.Update(func(s *AccessGrantUpsert) {
 		s.ClearExpiryNotifiedAt()
+	})
+}
+
+// SetFirstName sets the "first_name" field.
+func (u *AccessGrantUpsertBulk) SetFirstName(v string) *AccessGrantUpsertBulk {
+	return u.Update(func(s *AccessGrantUpsert) {
+		s.SetFirstName(v)
+	})
+}
+
+// UpdateFirstName sets the "first_name" field to the value that was provided on create.
+func (u *AccessGrantUpsertBulk) UpdateFirstName() *AccessGrantUpsertBulk {
+	return u.Update(func(s *AccessGrantUpsert) {
+		s.UpdateFirstName()
+	})
+}
+
+// ClearFirstName clears the value of the "first_name" field.
+func (u *AccessGrantUpsertBulk) ClearFirstName() *AccessGrantUpsertBulk {
+	return u.Update(func(s *AccessGrantUpsert) {
+		s.ClearFirstName()
 	})
 }
 

@@ -169,6 +169,7 @@ type AccessGrantMutation struct {
 	note               *string
 	reason             *string
 	expiry_notified_at *time.Time
+	first_name         *string
 	clearedFields      map[string]struct{}
 	account            *xid.ID
 	clearedaccount     bool
@@ -816,6 +817,55 @@ func (m *AccessGrantMutation) ResetExpiryNotifiedAt() {
 	delete(m.clearedFields, accessgrant.FieldExpiryNotifiedAt)
 }
 
+// SetFirstName sets the "first_name" field.
+func (m *AccessGrantMutation) SetFirstName(s string) {
+	m.first_name = &s
+}
+
+// FirstName returns the value of the "first_name" field in the mutation.
+func (m *AccessGrantMutation) FirstName() (r string, exists bool) {
+	v := m.first_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFirstName returns the old "first_name" field's value of the AccessGrant entity.
+// If the AccessGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantMutation) OldFirstName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFirstName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFirstName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFirstName: %w", err)
+	}
+	return oldValue.FirstName, nil
+}
+
+// ClearFirstName clears the value of the "first_name" field.
+func (m *AccessGrantMutation) ClearFirstName() {
+	m.first_name = nil
+	m.clearedFields[accessgrant.FieldFirstName] = struct{}{}
+}
+
+// FirstNameCleared returns if the "first_name" field was cleared in this mutation.
+func (m *AccessGrantMutation) FirstNameCleared() bool {
+	_, ok := m.clearedFields[accessgrant.FieldFirstName]
+	return ok
+}
+
+// ResetFirstName resets all changes to the "first_name" field.
+func (m *AccessGrantMutation) ResetFirstName() {
+	m.first_name = nil
+	delete(m.clearedFields, accessgrant.FieldFirstName)
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *AccessGrantMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -904,7 +954,7 @@ func (m *AccessGrantMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AccessGrantMutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, accessgrant.FieldCreatedAt)
 	}
@@ -944,6 +994,9 @@ func (m *AccessGrantMutation) Fields() []string {
 	if m.expiry_notified_at != nil {
 		fields = append(fields, accessgrant.FieldExpiryNotifiedAt)
 	}
+	if m.first_name != nil {
+		fields = append(fields, accessgrant.FieldFirstName)
+	}
 	return fields
 }
 
@@ -978,6 +1031,8 @@ func (m *AccessGrantMutation) Field(name string) (ent.Value, bool) {
 		return m.Reason()
 	case accessgrant.FieldExpiryNotifiedAt:
 		return m.ExpiryNotifiedAt()
+	case accessgrant.FieldFirstName:
+		return m.FirstName()
 	}
 	return nil, false
 }
@@ -1013,6 +1068,8 @@ func (m *AccessGrantMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldReason(ctx)
 	case accessgrant.FieldExpiryNotifiedAt:
 		return m.OldExpiryNotifiedAt(ctx)
+	case accessgrant.FieldFirstName:
+		return m.OldFirstName(ctx)
 	}
 	return nil, fmt.Errorf("unknown AccessGrant field %s", name)
 }
@@ -1113,6 +1170,13 @@ func (m *AccessGrantMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetExpiryNotifiedAt(v)
 		return nil
+	case accessgrant.FieldFirstName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFirstName(v)
+		return nil
 	}
 	return fmt.Errorf("unknown AccessGrant field %s", name)
 }
@@ -1158,6 +1222,9 @@ func (m *AccessGrantMutation) ClearedFields() []string {
 	if m.FieldCleared(accessgrant.FieldExpiryNotifiedAt) {
 		fields = append(fields, accessgrant.FieldExpiryNotifiedAt)
 	}
+	if m.FieldCleared(accessgrant.FieldFirstName) {
+		fields = append(fields, accessgrant.FieldFirstName)
+	}
 	return fields
 }
 
@@ -1186,6 +1253,9 @@ func (m *AccessGrantMutation) ClearField(name string) error {
 		return nil
 	case accessgrant.FieldExpiryNotifiedAt:
 		m.ClearExpiryNotifiedAt()
+		return nil
+	case accessgrant.FieldFirstName:
+		m.ClearFirstName()
 		return nil
 	}
 	return fmt.Errorf("unknown AccessGrant nullable field %s", name)
@@ -1233,6 +1303,9 @@ func (m *AccessGrantMutation) ResetField(name string) error {
 		return nil
 	case accessgrant.FieldExpiryNotifiedAt:
 		m.ResetExpiryNotifiedAt()
+		return nil
+	case accessgrant.FieldFirstName:
+		m.ResetFirstName()
 		return nil
 	}
 	return fmt.Errorf("unknown AccessGrant field %s", name)

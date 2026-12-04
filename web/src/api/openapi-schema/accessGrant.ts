@@ -18,6 +18,10 @@ export interface AccessGrant {
   decided_at?: string;
   decided_by?: ProfileReference;
   expires_at?: string;
+  /** First name the member optionally gave with their request. Cleared
+when the request is rejected or access is revoked.
+ */
+  first_name?: string;
   id: Identifier;
   /** Internal note for whoever manages access. */
   note: string;

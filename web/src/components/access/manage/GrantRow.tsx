@@ -92,6 +92,16 @@ export function GrantRow({
               >
                 @{grant.account.handle}
               </styled.span>
+              {grant.first_name && (
+                <styled.span
+                  color="fg.muted"
+                  fontSize={{ base: "sm", sm: "md" }}
+                  data-testid="access-grant-first-name"
+                >
+                  {" "}
+                  ({grant.first_name})
+                </styled.span>
+              )}
             </Link>
             {showStatus && (
               <Badge size="sm" variant="subtle">

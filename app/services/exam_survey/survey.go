@@ -94,7 +94,7 @@ func (m *Manager) view(ctx context.Context, s *exam_protocol.Survey, v *viewer) 
 			Participant: v.participant,
 			CanManage:   v.canManage,
 			Completion:  exam_protocol.ComputeCompletion(s.Subjects, byAccount[v.accountID.String()], state.members[v.accountID]),
-			FirstName:   state.members[v.accountID].FirstName,
+			FirstName:   state.firstName(v.accountID),
 		},
 	}, nil
 }

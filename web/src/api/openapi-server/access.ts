@@ -18,6 +18,7 @@ import type {
   AccessPassCreateBody,
   AccessPassGetOKResponse,
   AccessPassListOKResponse,
+  AccessPassRequestBody,
   AccessPassUpdateBody,
 } from "../openapi-schema";
 import { fetcher } from "../server";
@@ -126,7 +127,8 @@ export const accessPassDelete = async (
 /**
  * Ask for access to a pass. The member receives a reference code to put
 on their offline payment, and everyone who manages access is notified.
-Requesting a pass already held changes nothing.
+Requesting a pass already held changes nothing. The first name is
+optional and only shown to whoever manages access.
 
  */
 export type accessPassRequestResponse = {
@@ -140,6 +142,7 @@ export const getAccessPassRequestUrl = (accessPassId: string) => {
 
 export const accessPassRequest = async (
   accessPassId: string,
+  accessPassRequestBody?: AccessPassRequestBody,
   options?: RequestInit,
 ): Promise<accessPassRequestResponse> => {
   return fetcher<Promise<accessPassRequestResponse>>(
@@ -147,6 +150,8 @@ export const accessPassRequest = async (
     {
       ...options,
       method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(accessPassRequestBody),
     },
   );
 };

@@ -222,6 +222,26 @@ func (_u *AccessGrantUpdate) ClearExpiryNotifiedAt() *AccessGrantUpdate {
 	return _u
 }
 
+// SetFirstName sets the "first_name" field.
+func (_u *AccessGrantUpdate) SetFirstName(v string) *AccessGrantUpdate {
+	_u.mutation.SetFirstName(v)
+	return _u
+}
+
+// SetNillableFirstName sets the "first_name" field if the given value is not nil.
+func (_u *AccessGrantUpdate) SetNillableFirstName(v *string) *AccessGrantUpdate {
+	if v != nil {
+		_u.SetFirstName(*v)
+	}
+	return _u
+}
+
+// ClearFirstName clears the value of the "first_name" field.
+func (_u *AccessGrantUpdate) ClearFirstName() *AccessGrantUpdate {
+	_u.mutation.ClearFirstName()
+	return _u
+}
+
 // SetAccount sets the "account" edge to the Account entity.
 func (_u *AccessGrantUpdate) SetAccount(v *Account) *AccessGrantUpdate {
 	return _u.SetAccountID(v.ID)
@@ -368,6 +388,12 @@ func (_u *AccessGrantUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if _u.mutation.ExpiryNotifiedAtCleared() {
 		_spec.ClearField(accessgrant.FieldExpiryNotifiedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.FirstName(); ok {
+		_spec.SetField(accessgrant.FieldFirstName, field.TypeString, value)
+	}
+	if _u.mutation.FirstNameCleared() {
+		_spec.ClearField(accessgrant.FieldFirstName, field.TypeString)
 	}
 	if _u.mutation.AccountCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -639,6 +665,26 @@ func (_u *AccessGrantUpdateOne) ClearExpiryNotifiedAt() *AccessGrantUpdateOne {
 	return _u
 }
 
+// SetFirstName sets the "first_name" field.
+func (_u *AccessGrantUpdateOne) SetFirstName(v string) *AccessGrantUpdateOne {
+	_u.mutation.SetFirstName(v)
+	return _u
+}
+
+// SetNillableFirstName sets the "first_name" field if the given value is not nil.
+func (_u *AccessGrantUpdateOne) SetNillableFirstName(v *string) *AccessGrantUpdateOne {
+	if v != nil {
+		_u.SetFirstName(*v)
+	}
+	return _u
+}
+
+// ClearFirstName clears the value of the "first_name" field.
+func (_u *AccessGrantUpdateOne) ClearFirstName() *AccessGrantUpdateOne {
+	_u.mutation.ClearFirstName()
+	return _u
+}
+
 // SetAccount sets the "account" edge to the Account entity.
 func (_u *AccessGrantUpdateOne) SetAccount(v *Account) *AccessGrantUpdateOne {
 	return _u.SetAccountID(v.ID)
@@ -815,6 +861,12 @@ func (_u *AccessGrantUpdateOne) sqlSave(ctx context.Context) (_node *AccessGrant
 	}
 	if _u.mutation.ExpiryNotifiedAtCleared() {
 		_spec.ClearField(accessgrant.FieldExpiryNotifiedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.FirstName(); ok {
+		_spec.SetField(accessgrant.FieldFirstName, field.TypeString, value)
+	}
+	if _u.mutation.FirstNameCleared() {
+		_spec.ClearField(accessgrant.FieldFirstName, field.TypeString)
 	}
 	if _u.mutation.AccountCleared() {
 		edge := &sqlgraph.EdgeSpec{

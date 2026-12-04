@@ -1,14 +1,10 @@
 "use client";
 
-import { FormEvent, ReactNode, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useState } from "react";
 
 import { handle } from "@/api/client";
-import {
-  examSurveyViewerUpdate,
-  useExamSurveyGet,
-} from "@/api/openapi-client/exam-protocols";
+import { examSurveyViewerUpdate } from "@/api/openapi-client/exam-protocols";
 import { ExamSurvey, ExamSurveyStatus } from "@/api/openapi-schema";
-import { Unready } from "@/components/site/Unready";
 import { Button } from "@/components/ui/button";
 import { FormControl } from "@/components/ui/FormControl";
 import { FormLabel } from "@/components/ui/FormLabel";
@@ -20,21 +16,44 @@ import { CardBox, HStack, LStack, styled } from "@/styled-system/jsx";
 
 const MAX_LENGTH = 50;
 
-export function needsFirstName(survey: ExamSurvey) {
-  return (
-    survey.viewer.participant &&
-    survey.status === ExamSurveyStatus.open &&
-    !survey.viewer.first_name
-  );
+function skipKey(surveyID: string) {
+  return `exam-first-name-skipped:${surveyID}`;
+}
+
+function useSkipped(surveyID: string) {
+  const [skipped, setSkipped] = useState(true);
+
+  useEffect(() => {
+    try {
+      setSkipped(localStorage.getItem(skipKey(surveyID)) === "1");
+    } catch {
+      setSkipped(false);
+    }
+  }, [surveyID]);
+
+  function skip() {
+    setSkipped(true);
+    try {
+      localStorage.setItem(skipKey(surveyID), "1");
+    } catch {}
+  }
+
+  return [skipped, skip] as const;
 }
 
 type FormProps = {
   survey: ExamSurvey;
   onSaved: (survey: ExamSurvey) => void;
-  onCancel?: () => void;
+  onCancel: () => void;
+  cancelLabel: string;
 };
 
-export function ExamFirstNameForm({ survey, onSaved, onCancel }: FormProps) {
+function ExamFirstNameForm({
+  survey,
+  onSaved,
+  onCancel,
+  cancelLabel,
+}: FormProps) {
   const t = useTranslation();
   const f = t.examProtocols.firstName;
   const [name, setName] = useState(survey.viewer.first_name ?? "");
@@ -56,10 +75,10 @@ export function ExamFirstNameForm({ survey, onSaved, onCancel }: FormProps) {
   }
 
   return (
-    <CardBox w="full" maxW="breakpoint-sm" data-testid="exam-first-name">
-      <styled.form display="flex" flexDir="column" gap="4" onSubmit={onSubmit}>
+    <CardBox w="full" data-testid="exam-first-name">
+      <styled.form display="flex" flexDir="column" gap="3" onSubmit={onSubmit}>
         <LStack gap="2">
-          <Heading size="md">{f.title}</Heading>
+          <Heading size="sm">{f.title}</Heading>
           <styled.p fontSize="sm">{f.why}</styled.p>
           <styled.p fontSize="sm" color="fg.muted">
             {f.privacy}
@@ -71,7 +90,6 @@ export function ExamFirstNameForm({ survey, onSaved, onCancel }: FormProps) {
           <Input
             name="first_name"
             autoComplete="given-name"
-            autoFocus
             maxLength={MAX_LENGTH}
             placeholder={f.placeholder}
             value={name}
@@ -80,11 +98,9 @@ export function ExamFirstNameForm({ survey, onSaved, onCancel }: FormProps) {
         </FormControl>
 
         <HStack gap="2" justify="end">
-          {onCancel && (
-            <Button type="button" variant="ghost" onClick={onCancel}>
-              {t.common.cancel}
-            </Button>
-          )}
+          <Button type="button" variant="ghost" onClick={onCancel}>
+            {cancelLabel}
+          </Button>
           <Button type="submit" loading={saving} disabled={!valid}>
             {f.submit}
           </Button>
@@ -94,77 +110,48 @@ export function ExamFirstNameForm({ survey, onSaved, onCancel }: FormProps) {
   );
 }
 
-type GateProps = {
+type Props = {
   survey: ExamSurvey;
   onSaved: (survey: ExamSurvey) => void;
-  showCurrent?: boolean;
   children: ReactNode;
 };
 
-export function ExamFirstNameGate({
-  survey,
-  onSaved,
-  showCurrent,
-  children,
-}: GateProps) {
+export function ExamFirstNamePrompt({ survey, onSaved, children }: Props) {
   const t = useTranslation();
   const f = t.examProtocols.firstName;
   const [editing, setEditing] = useState(false);
-
-  if (needsFirstName(survey)) {
-    return <ExamFirstNameForm survey={survey} onSaved={onSaved} />;
-  }
-
-  if (editing) {
-    return (
-      <ExamFirstNameForm
-        survey={survey}
-        onSaved={(s) => {
-          setEditing(false);
-          onSaved(s);
-        }}
-        onCancel={() => setEditing(false)}
-      />
-    );
-  }
+  const [skipped, skip] = useSkipped(survey.id);
 
   const current = survey.viewer.first_name;
-  const open = survey.status === ExamSurveyStatus.open;
+  const relevant =
+    survey.viewer.participant && survey.status === ExamSurveyStatus.open;
+  const asking = relevant && !current && !skipped;
 
   return (
-    <LStack gap="2" w="full">
-      {showCurrent && current && open && (
-        <HStack gap="2" fontSize="sm" color="fg.muted" flexWrap="wrap">
-          <styled.span>{fill(f.current, { name: current })}</styled.span>
-          <Button size="xs" variant="ghost" onClick={() => setEditing(true)}>
-            {f.change}
-          </Button>
-        </HStack>
+    <LStack gap="3" w="full">
+      {relevant && (asking || editing) ? (
+        <ExamFirstNameForm
+          survey={survey}
+          onSaved={(s) => {
+            setEditing(false);
+            onSaved(s);
+          }}
+          onCancel={() => (editing ? setEditing(false) : skip())}
+          cancelLabel={editing ? t.common.cancel : f.skip}
+        />
+      ) : (
+        relevant && (
+          <HStack gap="2" fontSize="sm" color="fg.muted" flexWrap="wrap">
+            {current && (
+              <styled.span>{fill(f.current, { name: current })}</styled.span>
+            )}
+            <Button size="xs" variant="ghost" onClick={() => setEditing(true)}>
+              {current ? f.change : f.add}
+            </Button>
+          </HStack>
+        )
       )}
       {children}
-    </LStack>
-  );
-}
-
-export function ExamFirstNameRouteGate({
-  surveyID,
-  children,
-}: {
-  surveyID: string;
-  children: ReactNode;
-}) {
-  const { data: survey, error, mutate } = useExamSurveyGet(surveyID);
-
-  if (!survey) return <Unready error={error} />;
-
-  if (!needsFirstName(survey)) return <>{children}</>;
-
-  return (
-    <LStack w="full" alignItems="center">
-      <ExamFirstNameForm
-        survey={survey}
-        onSaved={(s) => void mutate(s, { revalidate: false })}
-      />
     </LStack>
   );
 }

@@ -3,6 +3,7 @@ package access_test
 import (
 	"context"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -82,14 +83,17 @@ func TestAccessRequestFlow(t *testing.T) {
 
 			t.Run("request", func(t *testing.T) {
 				r := require.New(t)
-				res := tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, memberSession))(t, http.StatusOK).JSON200
+				tooLong := strings.Repeat("a", 51)
+				tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, openapi.AccessPassRequestProps{FirstName: &tooLong}, memberSession))(t, http.StatusBadRequest)
+
+				res := tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, openapi.AccessPassRequestProps{FirstName: opt.New("  Anna   Lena ").Ptr()}, memberSession))(t, http.StatusOK).JSON200
 				r.NotNil(res.Membership)
 				r.Equal(openapi.AccessGrantStatusRequested, res.Membership.Status)
 				r.Regexp(`^Z1-[A-Z2-9]{4}$`, res.Membership.ReferenceCode)
 				r.NotNil(res.Membership.RequestedAt)
 				referenceCode = res.Membership.ReferenceCode
 
-				again := tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, memberSession))(t, http.StatusOK).JSON200
+				again := tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, openapi.AccessPassRequestProps{}, memberSession))(t, http.StatusOK).JSON200
 				r.Equal(referenceCode, again.Membership.ReferenceCode, "requesting twice keeps the same code")
 
 				list := tests.AssertRequest(cl.AccessPassListWithResponse(root, memberSession))(t, http.StatusOK).JSON200
@@ -112,7 +116,7 @@ func TestAccessRequestFlow(t *testing.T) {
 			})
 
 			t.Run("request_not_requestable", func(t *testing.T) {
-				tests.AssertRequest(cl.AccessPassRequestWithResponse(root, closed.Id, memberSession))(t, http.StatusBadRequest)
+				tests.AssertRequest(cl.AccessPassRequestWithResponse(root, closed.Id, openapi.AccessPassRequestProps{}, memberSession))(t, http.StatusBadRequest)
 			})
 
 			t.Run("withdraw_and_rerequest", func(t *testing.T) {
@@ -120,11 +124,11 @@ func TestAccessRequestFlow(t *testing.T) {
 				res := tests.AssertRequest(cl.AccessPassRequestWithdrawWithResponse(root, pass.Id, otherSession))(t, http.StatusBadRequest)
 				r.Nil(res.JSON200)
 
-				tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, otherSession))(t, http.StatusOK)
+				tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, openapi.AccessPassRequestProps{}, otherSession))(t, http.StatusOK)
 				withdrawn := tests.AssertRequest(cl.AccessPassRequestWithdrawWithResponse(root, pass.Id, otherSession))(t, http.StatusOK).JSON200
 				r.Nil(withdrawn.Membership)
 
-				tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, otherSession))(t, http.StatusOK)
+				tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, openapi.AccessPassRequestProps{}, otherSession))(t, http.StatusOK)
 			})
 
 			t.Run("members_cannot_manage_grants", func(t *testing.T) {
@@ -142,6 +146,9 @@ func TestAccessRequestFlow(t *testing.T) {
 				for _, g := range list.Grants {
 					r.Equal("Z1-Protokolle", g.Pass.Name)
 				}
+				r.NotNil(list.Grants[0].FirstName, "the first name is optional but kept for managers")
+				r.Equal("Anna Lena", *list.Grants[0].FirstName)
+				r.Nil(list.Grants[1].FirstName, "requesting without a first name is fine")
 			})
 
 			t.Run("grant_after_payment", func(t *testing.T) {
@@ -159,6 +166,8 @@ func TestAccessRequestFlow(t *testing.T) {
 				r.Equal(openapi.AccessGrantStatusActive, g.Status)
 				r.Equal(referenceCode, g.ReferenceCode)
 				r.Equal("10 € bar", g.Note)
+				r.NotNil(g.FirstName, "granting keeps the first name")
+				r.Equal("Anna Lena", *g.FirstName)
 				r.NotNil(g.DecidedBy)
 				r.Equal(admin.ID.String(), g.DecidedBy.Id)
 				r.NotNil(g.ExpiresAt)
@@ -244,7 +253,7 @@ func TestAccessRequestFlow(t *testing.T) {
 				r.NotNil(mine.Reason, "the member sees why")
 				r.Equal(reason, *mine.Reason)
 
-				again := tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, otherSession))(t, http.StatusOK).JSON200
+				again := tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, openapi.AccessPassRequestProps{}, otherSession))(t, http.StatusOK).JSON200
 				r.Equal(openapi.AccessGrantStatusRequested, again.Membership.Status, "rejected members may ask again")
 				r.Nil(again.Membership.Reason, "a new request clears the old reason")
 			})
@@ -258,6 +267,7 @@ func TestAccessRequestFlow(t *testing.T) {
 				}, adminSession))(t, http.StatusOK).JSON200
 				r.Equal(openapi.AccessGrantStatusRevoked, g.Status)
 				r.Equal(reason, *g.Reason)
+				r.Nil(g.FirstName, "revoking forgets the first name")
 
 				r.Eventually(func() bool {
 					n, err := cl.NotificationListWithResponse(root, &openapi.NotificationListParams{}, memberSession)

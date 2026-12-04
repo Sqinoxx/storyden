@@ -1,5 +1,4 @@
 import { getServerSession } from "@/auth/server-session";
-import { ExamFirstNameRouteGate } from "@/components/exam-protocol/ExamFirstName";
 import {
   UnauthenticatedBanner,
   UnreadyBanner,
@@ -24,11 +23,7 @@ export default async function Page(props: Props) {
       return <UnauthenticatedBanner initialSettings={settings} />;
     }
 
-    return (
-      <ExamFirstNameRouteGate surveyID={id}>
-        <ExamProtocolEditorScreen surveyID={id} subjectID={subject} />
-      </ExamFirstNameRouteGate>
-    );
+    return <ExamProtocolEditorScreen surveyID={id} subjectID={subject} />;
   } catch (e) {
     return <UnreadyBanner error={e} />;
   }

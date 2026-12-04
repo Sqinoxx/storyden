@@ -172,6 +172,7 @@ type GrantOptions struct {
 	DecidedBy opt.Optional[account.AccountID]
 	Note      opt.Optional[string]
 	Reason    string
+	FirstName opt.Optional[string]
 }
 
 // SetGrant moves the account's single grant row for a pass to the given
@@ -242,6 +243,11 @@ func applyGrantTransition(m *ent.AccessGrantMutation, status access.GrantStatus,
 		m.ClearDecidedBy()
 		m.ClearExpiresAt()
 		m.SetReason("")
+		if name, ok := opts.FirstName.Get(); ok {
+			m.SetFirstName(name)
+		} else {
+			m.ClearFirstName()
+		}
 
 	case access.GrantStatusActive:
 		m.SetDecidedAt(now)
@@ -256,6 +262,7 @@ func applyGrantTransition(m *ent.AccessGrantMutation, status access.GrantStatus,
 	default:
 		m.SetDecidedAt(now)
 		m.SetReason(opts.Reason)
+		m.ClearFirstName()
 	}
 
 	if by, ok := opts.DecidedBy.Get(); ok {
@@ -503,6 +510,42 @@ func (r *Repository) EffectiveHolders(ctx context.Context, passIDs []access.Pass
 	}
 
 	return holders, nil
+}
+
+// FirstNames returns the first name members gave when requesting one of the
+// passes, for requests still pending and grants still active.
+func (r *Repository) FirstNames(ctx context.Context, passIDs []access.PassID) (map[account.AccountID]string, error) {
+	names := map[account.AccountID]string{}
+	if len(passIDs) == 0 {
+		return names, nil
+	}
+
+	ids := make([]xid.ID, len(passIDs))
+	for i, id := range passIDs {
+		ids[i] = xid.ID(id)
+	}
+
+	gs, err := r.db.AccessGrant.Query().
+		Where(
+			accessgrant.PassIDIn(ids...),
+			accessgrant.StatusIn(accessgrant.StatusRequested, accessgrant.StatusActive),
+			accessgrant.FirstNameNotNil(),
+			accessgrant.FirstNameNEQ(""),
+		).
+		Order(ent.Asc(accessgrant.FieldUpdatedAt)).
+		Select(accessgrant.FieldAccountID, accessgrant.FieldFirstName).
+		All(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	for _, g := range gs {
+		if g.FirstName != nil {
+			names[account.AccountID(g.AccountID)] = *g.FirstName
+		}
+	}
+
+	return names, nil
 }
 
 // CategoryLocks maps every category covered by at least one pass, directly or

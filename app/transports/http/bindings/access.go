@@ -40,7 +40,12 @@ func (h *Access) AccessPassList(ctx context.Context, request openapi.AccessPassL
 }
 
 func (h *Access) AccessPassRequest(ctx context.Context, request openapi.AccessPassRequestRequestObject) (openapi.AccessPassRequestResponseObject, error) {
-	p, err := h.manager.Request(ctx, access.PassID(openapi.ParseID(request.AccessPassId)))
+	firstName := opt.NewEmpty[string]()
+	if request.Body != nil {
+		firstName = opt.NewPtr(request.Body.FirstName)
+	}
+
+	p, err := h.manager.Request(ctx, access.PassID(openapi.ParseID(request.AccessPassId)), firstName)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -272,6 +277,7 @@ func serialiseAccessGrant(in *access.Grant) openapi.AccessGrant {
 		DecidedBy:     opt.Map(in.DecidedByMember, serialiseProfileReference).Ptr(),
 		Note:          in.Note,
 		Reason:        opt.NewSafe(in.Reason, in.Reason != "").Ptr(),
+		FirstName:     in.FirstName.Ptr(),
 		CreatedAt:     in.CreatedAt,
 		UpdatedAt:     in.UpdatedAt,
 	}

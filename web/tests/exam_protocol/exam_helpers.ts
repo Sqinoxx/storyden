@@ -61,6 +61,6 @@ export async function enterFirstName(page: Page, name: string) {
   const form = page.getByTestId("exam-first-name");
   await expect(form).toContainText("deleted automatically");
   await form.locator('input[name="first_name"]').fill(name);
-  await form.getByRole("button", { name: "Continue" }).click();
+  await form.getByRole("button", { name: "Save" }).click();
   await expect(form).toBeHidden({ timeout: 15000 });
 }

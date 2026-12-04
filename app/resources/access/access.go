@@ -65,6 +65,7 @@ type Grant struct {
 	DecidedAt     opt.Optional[time.Time]
 	Note          string
 	Reason        string
+	FirstName     opt.Optional[string]
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
 
@@ -160,6 +161,7 @@ func MapGrant(in *ent.AccessGrant) (*Grant, error) {
 		DecidedAt:     opt.NewPtr(in.DecidedAt),
 		Note:          in.Note,
 		Reason:        in.Reason,
+		FirstName:     opt.NewPtr(in.FirstName),
 		CreatedAt:     in.CreatedAt,
 		UpdatedAt:     in.UpdatedAt,
 	}, nil

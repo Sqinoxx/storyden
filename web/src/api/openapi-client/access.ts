@@ -24,6 +24,7 @@ import type {
   AccessPassCreateBody,
   AccessPassGetOKResponse,
   AccessPassListOKResponse,
+  AccessPassRequestBody,
   AccessPassUpdateBody,
   BadRequestResponse,
   ForbiddenResponse,
@@ -267,19 +268,28 @@ export const useAccessPassDelete = <
 /**
  * Ask for access to a pass. The member receives a reference code to put
 on their offline payment, and everyone who manages access is notified.
-Requesting a pass already held changes nothing.
+Requesting a pass already held changes nothing. The first name is
+optional and only shown to whoever manages access.
 
  */
-export const accessPassRequest = (accessPassId: string) => {
+export const accessPassRequest = (
+  accessPassId: string,
+  accessPassRequestBody?: AccessPassRequestBody,
+) => {
   return fetcher<AccessPassGetOKResponse>({
     url: `/access/passes/${accessPassId}/request`,
     method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: accessPassRequestBody,
   });
 };
 
 export const getAccessPassRequestMutationFetcher = (accessPassId: string) => {
-  return (_: Key, __: { arg: Arguments }): Promise<AccessPassGetOKResponse> => {
-    return accessPassRequest(accessPassId);
+  return (
+    _: Key,
+    { arg }: { arg: AccessPassRequestBody },
+  ): Promise<AccessPassGetOKResponse> => {
+    return accessPassRequest(accessPassId, arg);
   };
 };
 export const getAccessPassRequestMutationKey = (accessPassId: string) =>
@@ -307,7 +317,7 @@ export const useAccessPassRequest = <
       Awaited<ReturnType<typeof accessPassRequest>>,
       TError,
       Key,
-      Arguments,
+      AccessPassRequestBody,
       Awaited<ReturnType<typeof accessPassRequest>>
     > & { swrKey?: string };
   },

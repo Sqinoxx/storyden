@@ -9,6 +9,7 @@ import (
 	"github.com/Southclaws/fault/fctx"
 	"github.com/Southclaws/fault/fmsg"
 	"github.com/Southclaws/fault/ftag"
+	"github.com/Southclaws/opt"
 	"github.com/rs/xid"
 
 	"github.com/Southclaws/storyden/app/resources/access"
@@ -104,8 +105,35 @@ func (m *Manager) lockPasses(ctx context.Context, categoryID xid.ID) ([]access.P
 }
 
 type participantState struct {
-	sources map[account.AccountID]exam_protocol.Source
-	members map[account.AccountID]exam_protocol.Member
+	sources     map[account.AccountID]exam_protocol.Source
+	members     map[account.AccountID]exam_protocol.Member
+	accessNames map[account.AccountID]string
+}
+
+func (st *participantState) firstName(id account.AccountID) opt.Optional[string] {
+	return firstNameOf(id, st.members[id], st.accessNames)
+}
+
+func firstNameOf(id account.AccountID, member exam_protocol.Member, accessNames map[account.AccountID]string) opt.Optional[string] {
+	if n, ok := member.FirstName.Get(); ok {
+		return opt.New(n)
+	}
+	if n, ok := accessNames[id]; ok {
+		return opt.New(n)
+	}
+	return opt.NewEmpty[string]()
+}
+
+func (m *Manager) accessNames(ctx context.Context, s *exam_protocol.Survey) (map[account.AccountID]string, error) {
+	passes, err := m.lockPasses(ctx, s.CategoryID)
+	if err != nil {
+		return nil, err
+	}
+	names, err := m.access.FirstNames(ctx, passes)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+	return names, nil
 }
 
 func (m *Manager) participants(ctx context.Context, s *exam_protocol.Survey) (*participantState, error) {
@@ -136,9 +164,15 @@ func (m *Manager) participants(ctx context.Context, s *exam_protocol.Survey) (*p
 		}
 	}
 
+	names, err := m.accessNames(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+
 	return &participantState{
-		sources: exam_protocol.ResolveParticipants(in),
-		members: members,
+		sources:     exam_protocol.ResolveParticipants(in),
+		members:     members,
+		accessNames: names,
 	}, nil
 }
 

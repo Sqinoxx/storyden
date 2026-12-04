@@ -46,6 +46,8 @@ type AccessGrant struct {
 	Reason string `json:"reason,omitempty"`
 	// ExpiryNotifiedAt holds the value of the "expiry_notified_at" field.
 	ExpiryNotifiedAt *time.Time `json:"expiry_notified_at,omitempty"`
+	// FirstName holds the value of the "first_name" field.
+	FirstName *string `json:"first_name,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the AccessGrantQuery when eager-loading is set.
 	Edges        AccessGrantEdges `json:"edges"`
@@ -92,7 +94,7 @@ func (*AccessGrant) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case accessgrant.FieldDecidedBy:
 			values[i] = &sql.NullScanner{S: new(xid.ID)}
-		case accessgrant.FieldStatus, accessgrant.FieldReferenceCode, accessgrant.FieldNote, accessgrant.FieldReason:
+		case accessgrant.FieldStatus, accessgrant.FieldReferenceCode, accessgrant.FieldNote, accessgrant.FieldReason, accessgrant.FieldFirstName:
 			values[i] = new(sql.NullString)
 		case accessgrant.FieldCreatedAt, accessgrant.FieldUpdatedAt, accessgrant.FieldExpiresAt, accessgrant.FieldRequestedAt, accessgrant.FieldDecidedAt, accessgrant.FieldExpiryNotifiedAt:
 			values[i] = new(sql.NullTime)
@@ -202,6 +204,13 @@ func (_m *AccessGrant) assignValues(columns []string, values []any) error {
 				_m.ExpiryNotifiedAt = new(time.Time)
 				*_m.ExpiryNotifiedAt = value.Time
 			}
+		case accessgrant.FieldFirstName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field first_name", values[i])
+			} else if value.Valid {
+				_m.FirstName = new(string)
+				*_m.FirstName = value.String
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -295,6 +304,11 @@ func (_m *AccessGrant) String() string {
 	if v := _m.ExpiryNotifiedAt; v != nil {
 		builder.WriteString("expiry_notified_at=")
 		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.FirstName; v != nil {
+		builder.WriteString("first_name=")
+		builder.WriteString(*v)
 	}
 	builder.WriteByte(')')
 	return builder.String()

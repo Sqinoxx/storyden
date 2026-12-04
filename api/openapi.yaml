@@ -1719,9 +1719,11 @@ paths:
       description: |
         Ask for access to a pass. The member receives a reference code to put
         on their offline payment, and everyone who manages access is notified.
-        Requesting a pass already held changes nothing.
+        Requesting a pass already held changes nothing. The first name is
+        optional and only shown to whoever manages access.
       tags: [access]
       parameters: [{ $ref: "#/components/parameters/AccessPassIDParam" }]
+      requestBody: { $ref: "#/components/requestBodies/AccessPassRequest" }
       responses:
         default: { $ref: "#/components/responses/InternalServerError" }
         "400": { $ref: "#/components/responses/BadRequest" }
@@ -7490,6 +7492,12 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ExamSurveyMutableProps" }
 
+    AccessPassRequest:
+      required: false
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/AccessPassRequestProps" }
+
     ExamSurveyViewerUpdate:
       content:
         application/json:
@@ -11344,8 +11352,18 @@ components:
         reason:
           type: string
           description: Why a request was rejected or access was revoked, shown to the member.
+        first_name:
+          type: string
+          description: |
+            First name the member optionally gave with their request. Cleared
+            when the request is rejected or access is revoked.
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+
+    AccessPassRequestProps:
+      type: object
+      properties:
+        first_name: { type: string, maxLength: 50 }
 
     AccessGrantList:
       type: array

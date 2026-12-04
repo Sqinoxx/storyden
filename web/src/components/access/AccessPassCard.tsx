@@ -23,6 +23,7 @@ import { usePushPrompt } from "@/components/notifications/PushPrompt/PushPromptP
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
+import { Input } from "@/components/ui/input";
 import { LinkButton } from "@/components/ui/link-button";
 import { membershipAction } from "@/lib/access/access";
 import { useAccessPasses } from "@/lib/access/useAccess";
@@ -57,6 +58,7 @@ export function AccessPassCard({ pass, categoryNames }: Props) {
   const { mutate } = useAccessPasses();
   const pushPrompt = usePushPrompt();
   const [busy, setBusy] = useState(false);
+  const [firstName, setFirstName] = useState("");
 
   const membership = pass.membership;
   const status = membership?.status;
@@ -69,7 +71,8 @@ export function AccessPassCard({ pass, categoryNames }: Props) {
     setBusy(true);
     await handle(
       async () => {
-        await accessPassRequest(pass.id);
+        const name = firstName.trim();
+        await accessPassRequest(pass.id, name ? { first_name: name } : {});
         await mutate();
         toast.success(t.access.requestSent);
         pushPrompt.offer("access_request");
@@ -319,6 +322,30 @@ export function AccessPassCard({ pass, categoryNames }: Props) {
                 <KeyRound />
                 {t.access.loginToRequest}
               </LinkButton>
+            )}
+            {action === "request" && (
+              <LStack gap="1" w="full" maxW="sm">
+                <styled.label
+                  htmlFor={`access-first-name-${pass.id}`}
+                  fontSize="sm"
+                  fontWeight="medium"
+                >
+                  {t.access.firstNameLabel}
+                </styled.label>
+                <Input
+                  id={`access-first-name-${pass.id}`}
+                  name="first_name"
+                  size="sm"
+                  autoComplete="given-name"
+                  maxLength={50}
+                  placeholder={t.access.firstNamePlaceholder}
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                />
+                <styled.p fontSize="xs" color="fg.muted">
+                  {t.access.firstNameHelp}
+                </styled.p>
+              </LStack>
             )}
             {action === "request" && (
               <Button

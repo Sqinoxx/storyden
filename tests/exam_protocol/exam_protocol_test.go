@@ -232,6 +232,15 @@ func TestExamProtocols(t *testing.T) {
 				got := tests.AssertRequest(cl.ExamSurveyGetWithResponse(root, sid, memberSession))(t, http.StatusOK).JSON200
 				r.Nil(got.Viewer.FirstName)
 
+				otherExpiry := time.Now().Add(time.Hour)
+				_, err := repo.SetGrant(root, other.ID, passID, access.GrantStatusRequested, access_repo.GrantOptions{FirstName: opt.New("Olaf")})
+				r.NoError(err)
+				grant(other, access.GrantStatusActive, opt.New(otherExpiry))
+
+				fromAccess := tests.AssertRequest(cl.ExamSurveyGetWithResponse(root, sid, otherSession))(t, http.StatusOK).JSON200
+				r.NotNil(fromAccess.Viewer.FirstName, "the first name from the access request is reused")
+				r.Equal("Olaf", *fromAccess.Viewer.FirstName)
+
 				tests.AssertRequest(cl.ExamSurveyViewerUpdateWithResponse(root, sid, openapi.ExamSurveyViewerMutableProps{FirstName: "   "}, memberSession))(t, http.StatusBadRequest)
 				tests.AssertRequest(cl.ExamSurveyViewerUpdateWithResponse(root, sid, openapi.ExamSurveyViewerMutableProps{FirstName: "Anna"}, managerSession))(t, http.StatusForbidden)
 				tests.AssertRequest(cl.ExamSurveyViewerUpdateWithResponse(root, sid, openapi.ExamSurveyViewerMutableProps{FirstName: "Hel"}, outsiderSession))(t, http.StatusNotFound)
@@ -243,10 +252,14 @@ func TestExamProtocols(t *testing.T) {
 
 				list := tests.AssertRequest(cl.ExamSurveyParticipantListWithResponse(root, sid, managerSession))(t, http.StatusOK).JSON200
 				for _, p := range list.Participants {
-					if p.Profile.Handle == member.Handle {
+					switch p.Profile.Handle {
+					case member.Handle:
 						r.NotNil(p.FirstName)
 						r.Equal("Anna Lena", *p.FirstName)
-					} else {
+					case other.Handle:
+						r.NotNil(p.FirstName)
+						r.Equal("Olaf", *p.FirstName)
+					default:
 						r.Nil(p.FirstName)
 					}
 				}

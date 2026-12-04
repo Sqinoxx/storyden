@@ -42,6 +42,8 @@ const (
 	FieldReason = "reason"
 	// FieldExpiryNotifiedAt holds the string denoting the expiry_notified_at field in the database.
 	FieldExpiryNotifiedAt = "expiry_notified_at"
+	// FieldFirstName holds the string denoting the first_name field in the database.
+	FieldFirstName = "first_name"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// EdgePass holds the string denoting the pass edge name in mutations.
@@ -80,6 +82,7 @@ var Columns = []string{
 	FieldNote,
 	FieldReason,
 	FieldExpiryNotifiedAt,
+	FieldFirstName,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -207,6 +210,11 @@ func ByReason(opts ...sql.OrderTermOption) OrderOption {
 // ByExpiryNotifiedAt orders the results by the expiry_notified_at field.
 func ByExpiryNotifiedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExpiryNotifiedAt, opts...).ToFunc()
+}
+
+// ByFirstName orders the results by the first_name field.
+func ByFirstName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldFirstName, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

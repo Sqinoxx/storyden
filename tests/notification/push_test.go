@@ -289,7 +289,7 @@ func TestPushNotifications(t *testing.T) {
 				t.Run("access_request_push_is_opt_in_for_managers", func(t *testing.T) {
 					r := require.New(t)
 
-					tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, buyerSession))(t, http.StatusOK)
+					tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, openapi.AccessPassRequestProps{}, buyerSession))(t, http.StatusOK)
 					r.Eventually(func() bool {
 						list := tests.AssertRequest(cl.NotificationListWithResponse(root, &openapi.NotificationListParams{}, managerSession))(t, http.StatusOK).JSON200
 						return len(list.Notifications) == 1
@@ -302,7 +302,7 @@ func TestPushNotifications(t *testing.T) {
 					}, managerSession))(t, http.StatusOK).JSON200
 					r.True(findPref(prefs, openapi.AccessRequested).Enabled)
 
-					tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, sellerSession))(t, http.StatusOK)
+					tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, openapi.AccessPassRequestProps{}, sellerSession))(t, http.StatusOK)
 					r.Eventually(func() bool { return len(fake.to(managerDevice)) == 1 }, 5*time.Second, 50*time.Millisecond)
 
 					body := string(fake.to(managerDevice)[0].Payload)
@@ -319,7 +319,7 @@ func TestPushNotifications(t *testing.T) {
 					r.NotContains(groupIDs(prefs), openapi.NotificationPreferenceGroupIDAccessManage)
 
 					tests.AssertRequest(cl.AccessPassRequestWithdrawWithResponse(root, pass.Id, buyerSession))(t, http.StatusOK)
-					tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, buyerSession))(t, http.StatusOK)
+					tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, openapi.AccessPassRequestProps{}, buyerSession))(t, http.StatusOK)
 
 					time.Sleep(settle * 2)
 					r.Len(fake.to(managerDevice), 1)

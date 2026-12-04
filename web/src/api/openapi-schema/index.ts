@@ -50,6 +50,8 @@ export * from "./accessPassListResult";
 export * from "./accessPassMembership";
 export * from "./accessPassMutableProps";
 export * from "./accessPassReference";
+export * from "./accessPassRequestBody";
+export * from "./accessPassRequestProps";
 export * from "./accessPassUpdateBody";
 export * from "./account";
 export * from "./accountAuthMethod";

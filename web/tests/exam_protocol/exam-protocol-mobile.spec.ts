@@ -3,11 +3,7 @@ import { Locator, Page, expect, test } from "@playwright/test";
 import { withAdminAccessKey } from "../access_key_admin_assignment";
 import { dismissOnboarding, registerUser, unique } from "../helpers";
 
-import {
-  createLockedCategory,
-  enterFirstName,
-  fillRemainingFields,
-} from "./exam_helpers";
+import { createLockedCategory, fillRemainingFields } from "./exam_helpers";
 
 test.use({
   viewport: { width: 375, height: 812 },
@@ -55,7 +51,6 @@ test("exam protocol editor is usable on a phone", async ({ page }) => {
     `/gedankenprotokolle/${survey.id}/${subject}`;
 
   await page.goto(editorURL("anatomie"));
-  await enterFirstName(page, "Mia");
 
   const examiner = page.locator('[data-field="examiner"] input');
   await expect(examiner).toBeEditable();

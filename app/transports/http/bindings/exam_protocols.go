@@ -127,6 +127,17 @@ func (h *ExamProtocols) ExamSurveyUpdate(ctx context.Context, request openapi.Ex
 	}, nil
 }
 
+func (h *ExamProtocols) ExamSurveyViewerUpdate(ctx context.Context, request openapi.ExamSurveyViewerUpdateRequestObject) (openapi.ExamSurveyViewerUpdateResponseObject, error) {
+	s, err := h.manager.SetFirstName(ctx, examSurveyID(request.ExamSurveyId), request.Body.FirstName)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return openapi.ExamSurveyViewerUpdate200JSONResponse{
+		ExamSurveyGetOKJSONResponse: openapi.ExamSurveyGetOKJSONResponse(serialiseExamSurvey(s)),
+	}, nil
+}
+
 func (h *ExamProtocols) ExamProtocolListSelf(ctx context.Context, request openapi.ExamProtocolListSelfRequestObject) (openapi.ExamProtocolListSelfResponseObject, error) {
 	list, err := h.manager.ListOwn(ctx, examSurveyID(request.ExamSurveyId))
 	if err != nil {
@@ -320,6 +331,7 @@ func serialiseExamSurvey(s *exam_survey.SurveyView) openapi.ExamSurvey {
 			Statuses:    serialiseSubjectStatuses(s.Subjects, s.Viewer.Completion),
 			Done:        s.Viewer.Completion.Done,
 			Total:       s.Viewer.Completion.Total,
+			FirstName:   s.Viewer.FirstName.Ptr(),
 		},
 	}
 	if s.CategoryName != "" {
@@ -388,6 +400,7 @@ func serialiseExamParticipant(p *exam_survey.Participant) openapi.ExamParticipan
 		ExemptSubjects:    p.ExemptSubjects,
 		DepositRefundedAt: p.DepositRefundedAt.Ptr(),
 		DepositRefundedBy: opt.Map(p.DepositRefundedBy, serialiseProfileReference).Ptr(),
+		FirstName:         p.FirstName.Ptr(),
 	}
 }
 
@@ -403,6 +416,7 @@ func serialiseExamParticipantDetail(p *exam_survey.Participant) openapi.ExamPart
 		ExemptSubjects:    base.ExemptSubjects,
 		DepositRefundedAt: base.DepositRefundedAt,
 		DepositRefundedBy: base.DepositRefundedBy,
+		FirstName:         base.FirstName,
 		Protocols:         dt.Map(p.Protocols, serialiseExamProtocol),
 	}
 }

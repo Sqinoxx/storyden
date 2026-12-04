@@ -1302,6 +1302,10 @@ func (m *Mapping) ExamSurveyUpdate() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionManageExamProtocols
 }
 
+func (m *Mapping) ExamSurveyViewerUpdate() (bool, *rbac.Permission) {
+	return true, nil
+}
+
 func (m *Mapping) ExamProtocolListSelf() (bool, *rbac.Permission) {
 	return true, nil
 }

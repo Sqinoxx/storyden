@@ -128,6 +128,20 @@ func (_c *ExamSurveyMemberCreate) SetNillableDepositRefundedBy(v *xid.ID) *ExamS
 	return _c
 }
 
+// SetFirstName sets the "first_name" field.
+func (_c *ExamSurveyMemberCreate) SetFirstName(v string) *ExamSurveyMemberCreate {
+	_c.mutation.SetFirstName(v)
+	return _c
+}
+
+// SetNillableFirstName sets the "first_name" field if the given value is not nil.
+func (_c *ExamSurveyMemberCreate) SetNillableFirstName(v *string) *ExamSurveyMemberCreate {
+	if v != nil {
+		_c.SetFirstName(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *ExamSurveyMemberCreate) SetID(v xid.ID) *ExamSurveyMemberCreate {
 	_c.mutation.SetID(v)
@@ -308,6 +322,10 @@ func (_c *ExamSurveyMemberCreate) createSpec() (*ExamSurveyMember, *sqlgraph.Cre
 	if value, ok := _c.mutation.DepositRefundedBy(); ok {
 		_spec.SetField(examsurveymember.FieldDepositRefundedBy, field.TypeString, value)
 		_node.DepositRefundedBy = &value
+	}
+	if value, ok := _c.mutation.FirstName(); ok {
+		_spec.SetField(examsurveymember.FieldFirstName, field.TypeString, value)
+		_node.FirstName = &value
 	}
 	if nodes := _c.mutation.SurveyIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -509,6 +527,24 @@ func (u *ExamSurveyMemberUpsert) ClearDepositRefundedBy() *ExamSurveyMemberUpser
 	return u
 }
 
+// SetFirstName sets the "first_name" field.
+func (u *ExamSurveyMemberUpsert) SetFirstName(v string) *ExamSurveyMemberUpsert {
+	u.Set(examsurveymember.FieldFirstName, v)
+	return u
+}
+
+// UpdateFirstName sets the "first_name" field to the value that was provided on create.
+func (u *ExamSurveyMemberUpsert) UpdateFirstName() *ExamSurveyMemberUpsert {
+	u.SetExcluded(examsurveymember.FieldFirstName)
+	return u
+}
+
+// ClearFirstName clears the value of the "first_name" field.
+func (u *ExamSurveyMemberUpsert) ClearFirstName() *ExamSurveyMemberUpsert {
+	u.SetNull(examsurveymember.FieldFirstName)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -690,6 +726,27 @@ func (u *ExamSurveyMemberUpsertOne) UpdateDepositRefundedBy() *ExamSurveyMemberU
 func (u *ExamSurveyMemberUpsertOne) ClearDepositRefundedBy() *ExamSurveyMemberUpsertOne {
 	return u.Update(func(s *ExamSurveyMemberUpsert) {
 		s.ClearDepositRefundedBy()
+	})
+}
+
+// SetFirstName sets the "first_name" field.
+func (u *ExamSurveyMemberUpsertOne) SetFirstName(v string) *ExamSurveyMemberUpsertOne {
+	return u.Update(func(s *ExamSurveyMemberUpsert) {
+		s.SetFirstName(v)
+	})
+}
+
+// UpdateFirstName sets the "first_name" field to the value that was provided on create.
+func (u *ExamSurveyMemberUpsertOne) UpdateFirstName() *ExamSurveyMemberUpsertOne {
+	return u.Update(func(s *ExamSurveyMemberUpsert) {
+		s.UpdateFirstName()
+	})
+}
+
+// ClearFirstName clears the value of the "first_name" field.
+func (u *ExamSurveyMemberUpsertOne) ClearFirstName() *ExamSurveyMemberUpsertOne {
+	return u.Update(func(s *ExamSurveyMemberUpsert) {
+		s.ClearFirstName()
 	})
 }
 
@@ -1041,6 +1098,27 @@ func (u *ExamSurveyMemberUpsertBulk) UpdateDepositRefundedBy() *ExamSurveyMember
 func (u *ExamSurveyMemberUpsertBulk) ClearDepositRefundedBy() *ExamSurveyMemberUpsertBulk {
 	return u.Update(func(s *ExamSurveyMemberUpsert) {
 		s.ClearDepositRefundedBy()
+	})
+}
+
+// SetFirstName sets the "first_name" field.
+func (u *ExamSurveyMemberUpsertBulk) SetFirstName(v string) *ExamSurveyMemberUpsertBulk {
+	return u.Update(func(s *ExamSurveyMemberUpsert) {
+		s.SetFirstName(v)
+	})
+}
+
+// UpdateFirstName sets the "first_name" field to the value that was provided on create.
+func (u *ExamSurveyMemberUpsertBulk) UpdateFirstName() *ExamSurveyMemberUpsertBulk {
+	return u.Update(func(s *ExamSurveyMemberUpsert) {
+		s.UpdateFirstName()
+	})
+}
+
+// ClearFirstName clears the value of the "first_name" field.
+func (u *ExamSurveyMemberUpsertBulk) ClearFirstName() *ExamSurveyMemberUpsertBulk {
+	return u.Update(func(s *ExamSurveyMemberUpsert) {
+		s.ClearFirstName()
 	})
 }
 

@@ -1675,6 +1675,16 @@ export const de: Translations = {
     examinerPlaceholder: "Name des Prüfers / der Prüferin",
     gradePlaceholder: "Note wählen",
     surveyClosed: "Diese Umfrage ist geschlossen. Protokolle können nicht mehr geändert werden.",
+    firstName: {
+      title: "Wie heißt du mit Vornamen?",
+      label: "Vorname",
+      placeholder: "z. B. Anna",
+      why: "Viele Benutzernamen lassen nicht erkennen, wer dahintersteckt. Damit die Verwaltung weiß, wer schon abgegeben hat, und das Pfand der richtigen Person zurückgeben kann, brauchen wir kurz deinen Vornamen.",
+      privacy: "Deinen Vornamen sehen nur die Verwalter dieser Umfrage – in Klammern hinter deinem Benutzernamen. Er wird nicht dauerhaft gespeichert: Sobald die Umfrage geschlossen wird, wird er automatisch gelöscht. In den Protokollen und im Export taucht er nie auf.",
+      submit: "Weiter",
+      change: "Vorname ändern",
+      current: "Für die Verwaltung angegeben: {name}",
+    },
     participants: {
       title: "Teilnehmer",
       empty: "Noch keine Teilnehmer.",

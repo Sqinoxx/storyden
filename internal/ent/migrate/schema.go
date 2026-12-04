@@ -762,6 +762,7 @@ var (
 		{Name: "exempt_subjects", Type: field.TypeJSON, Nullable: true},
 		{Name: "deposit_refunded_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deposit_refunded_by", Type: field.TypeString, Nullable: true},
+		{Name: "first_name", Type: field.TypeString, Nullable: true},
 		{Name: "account_id", Type: field.TypeString, Size: 20},
 		{Name: "survey_id", Type: field.TypeString, Size: 20},
 	}
@@ -773,13 +774,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "exam_survey_members_accounts_exam_survey_memberships",
-				Columns:    []*schema.Column{ExamSurveyMembersColumns[8]},
+				Columns:    []*schema.Column{ExamSurveyMembersColumns[9]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "exam_survey_members_exam_surveys_members",
-				Columns:    []*schema.Column{ExamSurveyMembersColumns[9]},
+				Columns:    []*schema.Column{ExamSurveyMembersColumns[10]},
 				RefColumns: []*schema.Column{ExamSurveysColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -788,7 +789,7 @@ var (
 			{
 				Name:    "unique_exam_survey_member",
 				Unique:  true,
-				Columns: []*schema.Column{ExamSurveyMembersColumns[9], ExamSurveyMembersColumns[8]},
+				Columns: []*schema.Column{ExamSurveyMembersColumns[10], ExamSurveyMembersColumns[9]},
 			},
 		},
 	}

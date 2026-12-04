@@ -29,6 +29,7 @@ type Participant struct {
 	ExemptSubjects    []string
 	DepositRefundedAt opt.Optional[time.Time]
 	DepositRefundedBy opt.Optional[profile.Ref]
+	FirstName         opt.Optional[string]
 	Protocols         []*ProtocolView
 }
 
@@ -145,6 +146,7 @@ func buildParticipant(
 		Completion:        exam_protocol.ComputeCompletion(s.Subjects, protocols, member),
 		ExemptSubjects:    append([]string{}, member.ExemptSubjects...),
 		DepositRefundedAt: member.DepositRefundedAt,
+		FirstName:         member.FirstName,
 	}
 	if by, ok := member.DepositRefundedBy.Get(); ok {
 		if ref, ok := profiles[by]; ok {

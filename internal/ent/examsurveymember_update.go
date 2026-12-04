@@ -153,6 +153,26 @@ func (_u *ExamSurveyMemberUpdate) ClearDepositRefundedBy() *ExamSurveyMemberUpda
 	return _u
 }
 
+// SetFirstName sets the "first_name" field.
+func (_u *ExamSurveyMemberUpdate) SetFirstName(v string) *ExamSurveyMemberUpdate {
+	_u.mutation.SetFirstName(v)
+	return _u
+}
+
+// SetNillableFirstName sets the "first_name" field if the given value is not nil.
+func (_u *ExamSurveyMemberUpdate) SetNillableFirstName(v *string) *ExamSurveyMemberUpdate {
+	if v != nil {
+		_u.SetFirstName(*v)
+	}
+	return _u
+}
+
+// ClearFirstName clears the value of the "first_name" field.
+func (_u *ExamSurveyMemberUpdate) ClearFirstName() *ExamSurveyMemberUpdate {
+	_u.mutation.ClearFirstName()
+	return _u
+}
+
 // SetSurvey sets the "survey" edge to the ExamSurvey entity.
 func (_u *ExamSurveyMemberUpdate) SetSurvey(v *ExamSurvey) *ExamSurveyMemberUpdate {
 	return _u.SetSurveyID(v.ID)
@@ -281,6 +301,12 @@ func (_u *ExamSurveyMemberUpdate) sqlSave(ctx context.Context) (_node int, err e
 	}
 	if _u.mutation.DepositRefundedByCleared() {
 		_spec.ClearField(examsurveymember.FieldDepositRefundedBy, field.TypeString)
+	}
+	if value, ok := _u.mutation.FirstName(); ok {
+		_spec.SetField(examsurveymember.FieldFirstName, field.TypeString, value)
+	}
+	if _u.mutation.FirstNameCleared() {
+		_spec.ClearField(examsurveymember.FieldFirstName, field.TypeString)
 	}
 	if _u.mutation.SurveyCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -482,6 +508,26 @@ func (_u *ExamSurveyMemberUpdateOne) ClearDepositRefundedBy() *ExamSurveyMemberU
 	return _u
 }
 
+// SetFirstName sets the "first_name" field.
+func (_u *ExamSurveyMemberUpdateOne) SetFirstName(v string) *ExamSurveyMemberUpdateOne {
+	_u.mutation.SetFirstName(v)
+	return _u
+}
+
+// SetNillableFirstName sets the "first_name" field if the given value is not nil.
+func (_u *ExamSurveyMemberUpdateOne) SetNillableFirstName(v *string) *ExamSurveyMemberUpdateOne {
+	if v != nil {
+		_u.SetFirstName(*v)
+	}
+	return _u
+}
+
+// ClearFirstName clears the value of the "first_name" field.
+func (_u *ExamSurveyMemberUpdateOne) ClearFirstName() *ExamSurveyMemberUpdateOne {
+	_u.mutation.ClearFirstName()
+	return _u
+}
+
 // SetSurvey sets the "survey" edge to the ExamSurvey entity.
 func (_u *ExamSurveyMemberUpdateOne) SetSurvey(v *ExamSurvey) *ExamSurveyMemberUpdateOne {
 	return _u.SetSurveyID(v.ID)
@@ -640,6 +686,12 @@ func (_u *ExamSurveyMemberUpdateOne) sqlSave(ctx context.Context) (_node *ExamSu
 	}
 	if _u.mutation.DepositRefundedByCleared() {
 		_spec.ClearField(examsurveymember.FieldDepositRefundedBy, field.TypeString)
+	}
+	if value, ok := _u.mutation.FirstName(); ok {
+		_spec.SetField(examsurveymember.FieldFirstName, field.TypeString, value)
+	}
+	if _u.mutation.FirstNameCleared() {
+		_spec.ClearField(examsurveymember.FieldFirstName, field.TypeString)
 	}
 	if _u.mutation.SurveyCleared() {
 		edge := &sqlgraph.EdgeSpec{

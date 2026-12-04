@@ -116,6 +116,7 @@ type Member struct {
 	ExemptSubjects    []string
 	DepositRefundedAt opt.Optional[time.Time]
 	DepositRefundedBy opt.Optional[account.AccountID]
+	FirstName         opt.Optional[string]
 }
 
 func (m Member) IsExempt(subjectID string) bool {
@@ -196,5 +197,6 @@ func MapMember(in *ent.ExamSurveyMember) (Member, error) {
 		ExemptSubjects:    in.ExemptSubjects,
 		DepositRefundedAt: opt.NewPtr(in.DepositRefundedAt),
 		DepositRefundedBy: opt.Map(opt.NewPtr(in.DepositRefundedBy), func(id xid.ID) account.AccountID { return account.AccountID(id) }),
+		FirstName:         opt.NewPtr(in.FirstName),
 	}, nil
 }

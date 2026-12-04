@@ -17,6 +17,8 @@ export interface ExamParticipant {
   deposit_refunded_by?: ProfileReference;
   done: number;
   exempt_subjects: string[];
+  /** First name the participant entered while the survey is open. */
+  first_name?: string;
   profile: ProfileReference;
   source: ExamParticipantSource;
   statuses: ExamSubjectStatusList;

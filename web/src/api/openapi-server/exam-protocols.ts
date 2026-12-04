@@ -24,6 +24,7 @@ import type {
   ExamSurveyGetOKResponse,
   ExamSurveyListOKResponse,
   ExamSurveyUpdateBody,
+  ExamSurveyViewerUpdateBody,
 } from "../openapi-schema";
 import { fetcher } from "../server";
 
@@ -154,6 +155,37 @@ export const examSurveyUpdate = async (
       method: "PATCH",
       headers: { "Content-Type": "application/json", ...options?.headers },
       body: JSON.stringify(examSurveyUpdateBody),
+    },
+  );
+};
+
+/**
+ * Set the first name the authenticated participant is known by to the
+survey's managers. Kept only while the survey is open and cleared when
+it is closed.
+
+ */
+export type examSurveyViewerUpdateResponse = {
+  data: ExamSurveyGetOKResponse;
+  status: number;
+};
+
+export const getExamSurveyViewerUpdateUrl = (examSurveyId: string) => {
+  return `/exam-surveys/${examSurveyId}/viewer`;
+};
+
+export const examSurveyViewerUpdate = async (
+  examSurveyId: string,
+  examSurveyViewerUpdateBody: ExamSurveyViewerUpdateBody,
+  options?: RequestInit,
+): Promise<examSurveyViewerUpdateResponse> => {
+  return fetcher<Promise<examSurveyViewerUpdateResponse>>(
+    getExamSurveyViewerUpdateUrl(examSurveyId),
+    {
+      ...options,
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(examSurveyViewerUpdateBody),
     },
   );
 };

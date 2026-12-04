@@ -92,7 +92,19 @@ export function ParticipantRow({ survey, participant, onChange }: Props) {
           ) : (
             <ChevronDownIcon w="4" h="4" />
           )}
-          <MemberIdent profile={x.profile} size="sm" name="full-horizontal" />
+          <Box minW="0" flexShrink="1">
+            <MemberIdent profile={x.profile} size="sm" name="full-horizontal" />
+          </Box>
+          {x.first_name && (
+            <styled.span
+              color="fg.muted"
+              fontSize="sm"
+              flexShrink="0"
+              data-testid="exam-participant-first-name"
+            >
+              ({x.first_name})
+            </styled.span>
+          )}
           <Badge
             size="sm"
             variant="subtle"

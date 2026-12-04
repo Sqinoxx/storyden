@@ -52,7 +52,8 @@ export function ParticipantList({ survey, onChange }: Props) {
       if (!q) return true;
       return (
         x.profile.name.toLowerCase().includes(q) ||
-        x.profile.handle.toLowerCase().includes(q)
+        x.profile.handle.toLowerCase().includes(q) ||
+        !!x.first_name?.toLowerCase().includes(q)
       );
     });
   }, [data, query, filter]);

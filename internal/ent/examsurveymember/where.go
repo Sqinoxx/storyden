@@ -91,6 +91,11 @@ func DepositRefundedBy(v xid.ID) predicate.ExamSurveyMember {
 	return predicate.ExamSurveyMember(sql.FieldEQ(FieldDepositRefundedBy, v))
 }
 
+// FirstName applies equality check predicate on the "first_name" field. It's identical to FirstNameEQ.
+func FirstName(v string) predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldEQ(FieldFirstName, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.ExamSurveyMember {
 	return predicate.ExamSurveyMember(sql.FieldEQ(FieldCreatedAt, v))
@@ -479,6 +484,81 @@ func DepositRefundedByEqualFold(v xid.ID) predicate.ExamSurveyMember {
 func DepositRefundedByContainsFold(v xid.ID) predicate.ExamSurveyMember {
 	vc := v.String()
 	return predicate.ExamSurveyMember(sql.FieldContainsFold(FieldDepositRefundedBy, vc))
+}
+
+// FirstNameEQ applies the EQ predicate on the "first_name" field.
+func FirstNameEQ(v string) predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldEQ(FieldFirstName, v))
+}
+
+// FirstNameNEQ applies the NEQ predicate on the "first_name" field.
+func FirstNameNEQ(v string) predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldNEQ(FieldFirstName, v))
+}
+
+// FirstNameIn applies the In predicate on the "first_name" field.
+func FirstNameIn(vs ...string) predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldIn(FieldFirstName, vs...))
+}
+
+// FirstNameNotIn applies the NotIn predicate on the "first_name" field.
+func FirstNameNotIn(vs ...string) predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldNotIn(FieldFirstName, vs...))
+}
+
+// FirstNameGT applies the GT predicate on the "first_name" field.
+func FirstNameGT(v string) predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldGT(FieldFirstName, v))
+}
+
+// FirstNameGTE applies the GTE predicate on the "first_name" field.
+func FirstNameGTE(v string) predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldGTE(FieldFirstName, v))
+}
+
+// FirstNameLT applies the LT predicate on the "first_name" field.
+func FirstNameLT(v string) predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldLT(FieldFirstName, v))
+}
+
+// FirstNameLTE applies the LTE predicate on the "first_name" field.
+func FirstNameLTE(v string) predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldLTE(FieldFirstName, v))
+}
+
+// FirstNameContains applies the Contains predicate on the "first_name" field.
+func FirstNameContains(v string) predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldContains(FieldFirstName, v))
+}
+
+// FirstNameHasPrefix applies the HasPrefix predicate on the "first_name" field.
+func FirstNameHasPrefix(v string) predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldHasPrefix(FieldFirstName, v))
+}
+
+// FirstNameHasSuffix applies the HasSuffix predicate on the "first_name" field.
+func FirstNameHasSuffix(v string) predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldHasSuffix(FieldFirstName, v))
+}
+
+// FirstNameIsNil applies the IsNil predicate on the "first_name" field.
+func FirstNameIsNil() predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldIsNull(FieldFirstName))
+}
+
+// FirstNameNotNil applies the NotNil predicate on the "first_name" field.
+func FirstNameNotNil() predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldNotNull(FieldFirstName))
+}
+
+// FirstNameEqualFold applies the EqualFold predicate on the "first_name" field.
+func FirstNameEqualFold(v string) predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldEqualFold(FieldFirstName, v))
+}
+
+// FirstNameContainsFold applies the ContainsFold predicate on the "first_name" field.
+func FirstNameContainsFold(v string) predicate.ExamSurveyMember {
+	return predicate.ExamSurveyMember(sql.FieldContainsFold(FieldFirstName, v))
 }
 
 // HasSurvey applies the HasEdge predicate on the "survey" edge.

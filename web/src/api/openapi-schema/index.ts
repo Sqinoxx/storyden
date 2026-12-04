@@ -495,6 +495,8 @@ export * from "./examSurveyProgress";
 export * from "./examSurveyStatus";
 export * from "./examSurveyUpdateBody";
 export * from "./examSurveyViewer";
+export * from "./examSurveyViewerMutableProps";
+export * from "./examSurveyViewerUpdateBody";
 export * from "./examType";
 export * from "./examTypeList";
 export * from "./filePart";

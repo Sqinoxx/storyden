@@ -4,6 +4,7 @@ import { useQueryState } from "nuqs";
 
 import { useExamSurveyGet } from "@/api/openapi-client/exam-protocols";
 import { ExamExportPanel } from "@/components/exam-protocol/ExamExportPanel";
+import { ExamFirstNameGate } from "@/components/exam-protocol/ExamFirstName";
 import {
   ExamSurveyProgress,
   SurveyStatusBadge,
@@ -80,7 +81,13 @@ export function ExamSurveyScreen({ surveyID }: { surveyID: string }) {
           </Tabs.List>
 
           <Tabs.Content value="mine">
-            <MyProtocols survey={survey} />
+            <ExamFirstNameGate
+              survey={survey}
+              showCurrent
+              onSaved={(s) => void mutate(s, { revalidate: false })}
+            >
+              <MyProtocols survey={survey} />
+            </ExamFirstNameGate>
           </Tabs.Content>
           <Tabs.Content value="participants">
             <ParticipantList survey={survey} onChange={() => void mutate()} />

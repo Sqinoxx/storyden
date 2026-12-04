@@ -25200,6 +25200,7 @@ type ExamSurveyMemberMutation struct {
 	appendexempt_subjects []string
 	deposit_refunded_at   *time.Time
 	deposit_refunded_by   *xid.ID
+	first_name            *string
 	clearedFields         map[string]struct{}
 	survey                *xid.ID
 	clearedsurvey         bool
@@ -25693,6 +25694,55 @@ func (m *ExamSurveyMemberMutation) ResetDepositRefundedBy() {
 	delete(m.clearedFields, examsurveymember.FieldDepositRefundedBy)
 }
 
+// SetFirstName sets the "first_name" field.
+func (m *ExamSurveyMemberMutation) SetFirstName(s string) {
+	m.first_name = &s
+}
+
+// FirstName returns the value of the "first_name" field in the mutation.
+func (m *ExamSurveyMemberMutation) FirstName() (r string, exists bool) {
+	v := m.first_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFirstName returns the old "first_name" field's value of the ExamSurveyMember entity.
+// If the ExamSurveyMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ExamSurveyMemberMutation) OldFirstName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFirstName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFirstName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFirstName: %w", err)
+	}
+	return oldValue.FirstName, nil
+}
+
+// ClearFirstName clears the value of the "first_name" field.
+func (m *ExamSurveyMemberMutation) ClearFirstName() {
+	m.first_name = nil
+	m.clearedFields[examsurveymember.FieldFirstName] = struct{}{}
+}
+
+// FirstNameCleared returns if the "first_name" field was cleared in this mutation.
+func (m *ExamSurveyMemberMutation) FirstNameCleared() bool {
+	_, ok := m.clearedFields[examsurveymember.FieldFirstName]
+	return ok
+}
+
+// ResetFirstName resets all changes to the "first_name" field.
+func (m *ExamSurveyMemberMutation) ResetFirstName() {
+	m.first_name = nil
+	delete(m.clearedFields, examsurveymember.FieldFirstName)
+}
+
 // ClearSurvey clears the "survey" edge to the ExamSurvey entity.
 func (m *ExamSurveyMemberMutation) ClearSurvey() {
 	m.clearedsurvey = true
@@ -25781,7 +25831,7 @@ func (m *ExamSurveyMemberMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ExamSurveyMemberMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
 		fields = append(fields, examsurveymember.FieldCreatedAt)
 	}
@@ -25809,6 +25859,9 @@ func (m *ExamSurveyMemberMutation) Fields() []string {
 	if m.deposit_refunded_by != nil {
 		fields = append(fields, examsurveymember.FieldDepositRefundedBy)
 	}
+	if m.first_name != nil {
+		fields = append(fields, examsurveymember.FieldFirstName)
+	}
 	return fields
 }
 
@@ -25835,6 +25888,8 @@ func (m *ExamSurveyMemberMutation) Field(name string) (ent.Value, bool) {
 		return m.DepositRefundedAt()
 	case examsurveymember.FieldDepositRefundedBy:
 		return m.DepositRefundedBy()
+	case examsurveymember.FieldFirstName:
+		return m.FirstName()
 	}
 	return nil, false
 }
@@ -25862,6 +25917,8 @@ func (m *ExamSurveyMemberMutation) OldField(ctx context.Context, name string) (e
 		return m.OldDepositRefundedAt(ctx)
 	case examsurveymember.FieldDepositRefundedBy:
 		return m.OldDepositRefundedBy(ctx)
+	case examsurveymember.FieldFirstName:
+		return m.OldFirstName(ctx)
 	}
 	return nil, fmt.Errorf("unknown ExamSurveyMember field %s", name)
 }
@@ -25934,6 +25991,13 @@ func (m *ExamSurveyMemberMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetDepositRefundedBy(v)
 		return nil
+	case examsurveymember.FieldFirstName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFirstName(v)
+		return nil
 	}
 	return fmt.Errorf("unknown ExamSurveyMember field %s", name)
 }
@@ -25973,6 +26037,9 @@ func (m *ExamSurveyMemberMutation) ClearedFields() []string {
 	if m.FieldCleared(examsurveymember.FieldDepositRefundedBy) {
 		fields = append(fields, examsurveymember.FieldDepositRefundedBy)
 	}
+	if m.FieldCleared(examsurveymember.FieldFirstName) {
+		fields = append(fields, examsurveymember.FieldFirstName)
+	}
 	return fields
 }
 
@@ -25995,6 +26062,9 @@ func (m *ExamSurveyMemberMutation) ClearField(name string) error {
 		return nil
 	case examsurveymember.FieldDepositRefundedBy:
 		m.ClearDepositRefundedBy()
+		return nil
+	case examsurveymember.FieldFirstName:
+		m.ClearFirstName()
 		return nil
 	}
 	return fmt.Errorf("unknown ExamSurveyMember nullable field %s", name)
@@ -26030,6 +26100,9 @@ func (m *ExamSurveyMemberMutation) ResetField(name string) error {
 		return nil
 	case examsurveymember.FieldDepositRefundedBy:
 		m.ResetDepositRefundedBy()
+		return nil
+	case examsurveymember.FieldFirstName:
+		m.ResetFirstName()
 		return nil
 	}
 	return fmt.Errorf("unknown ExamSurveyMember field %s", name)

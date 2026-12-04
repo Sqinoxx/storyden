@@ -126,6 +126,7 @@ func (ExamSurveyMember) Fields() []ent.Field {
 		field.JSON("exempt_subjects", []string{}).Optional(),
 		field.Time("deposit_refunded_at").Optional().Nillable(),
 		field.String("deposit_refunded_by").GoType(xid.ID{}).Optional().Nillable(),
+		field.String("first_name").Optional().Nillable(),
 	}
 }
 

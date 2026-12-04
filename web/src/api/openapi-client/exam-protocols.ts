@@ -31,6 +31,7 @@ import type {
   ExamSurveyGetOKResponse,
   ExamSurveyListOKResponse,
   ExamSurveyUpdateBody,
+  ExamSurveyViewerUpdateBody,
   ForbiddenResponse,
   InternalServerErrorResponse,
   NotFoundResponse,
@@ -312,6 +313,79 @@ export const useExamSurveyUpdate = <
   const swrKey =
     swrOptions?.swrKey ?? getExamSurveyUpdateMutationKey(examSurveyId);
   const swrFn = getExamSurveyUpdateMutationFetcher(examSurveyId);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Set the first name the authenticated participant is known by to the
+survey's managers. Kept only while the survey is open and cleared when
+it is closed.
+
+ */
+export const examSurveyViewerUpdate = (
+  examSurveyId: string,
+  examSurveyViewerUpdateBody: ExamSurveyViewerUpdateBody,
+) => {
+  return fetcher<ExamSurveyGetOKResponse>({
+    url: `/exam-surveys/${examSurveyId}/viewer`,
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    data: examSurveyViewerUpdateBody,
+  });
+};
+
+export const getExamSurveyViewerUpdateMutationFetcher = (
+  examSurveyId: string,
+) => {
+  return (
+    _: Key,
+    { arg }: { arg: ExamSurveyViewerUpdateBody },
+  ): Promise<ExamSurveyGetOKResponse> => {
+    return examSurveyViewerUpdate(examSurveyId, arg);
+  };
+};
+export const getExamSurveyViewerUpdateMutationKey = (examSurveyId: string) =>
+  [`/exam-surveys/${examSurveyId}/viewer`] as const;
+
+export type ExamSurveyViewerUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof examSurveyViewerUpdate>>
+>;
+export type ExamSurveyViewerUpdateMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useExamSurveyViewerUpdate = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  examSurveyId: string,
+  options?: {
+    swr?: SWRMutationConfiguration<
+      Awaited<ReturnType<typeof examSurveyViewerUpdate>>,
+      TError,
+      Key,
+      ExamSurveyViewerUpdateBody,
+      Awaited<ReturnType<typeof examSurveyViewerUpdate>>
+    > & { swrKey?: string };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getExamSurveyViewerUpdateMutationKey(examSurveyId);
+  const swrFn = getExamSurveyViewerUpdateMutationFetcher(examSurveyId);
 
   const query = useSWRMutation(swrKey, swrFn, swrOptions);
 

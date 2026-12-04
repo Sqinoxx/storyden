@@ -12,6 +12,10 @@ import type { ExamSubjectStatusList } from "./examSubjectStatusList";
 export interface ExamSurveyViewer {
   can_manage: boolean;
   done: number;
+  /** The first name the viewer entered for this survey. Absent until
+entered and again once the survey is closed.
+ */
+  first_name?: string;
   participant: boolean;
   statuses: ExamSubjectStatusList;
   total: number;

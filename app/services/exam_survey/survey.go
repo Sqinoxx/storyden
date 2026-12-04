@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/Southclaws/fault"
 	"github.com/Southclaws/fault/fctx"
@@ -31,6 +32,7 @@ type Viewer struct {
 	Participant bool
 	CanManage   bool
 	Completion  exam_protocol.Completion
+	FirstName   opt.Optional[string]
 }
 
 type SurveyView struct {
@@ -92,6 +94,7 @@ func (m *Manager) view(ctx context.Context, s *exam_protocol.Survey, v *viewer) 
 			Participant: v.participant,
 			CanManage:   v.canManage,
 			Completion:  exam_protocol.ComputeCompletion(s.Subjects, byAccount[v.accountID.String()], state.members[v.accountID]),
+			FirstName:   state.members[v.accountID].FirstName,
 		},
 	}, nil
 }
@@ -101,6 +104,37 @@ func (m *Manager) Get(ctx context.Context, id exam_protocol.SurveyID) (*SurveyVi
 	if err != nil {
 		return nil, err
 	}
+	return m.view(ctx, s, v)
+}
+
+const FirstNameMaxLength = 50
+
+func (m *Manager) SetFirstName(ctx context.Context, id exam_protocol.SurveyID, name string) (*SurveyView, error) {
+	s, v, err := m.authorise(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	if !v.participant {
+		return nil, fault.Wrap(ErrForbidden, fctx.With(ctx),
+			fmsg.WithDesc("not a participant", "Du nimmst an dieser Umfrage nicht teil."))
+	}
+
+	if s.IsClosed() {
+		return nil, fault.Wrap(ErrClosed, fctx.With(ctx),
+			fmsg.WithDesc("closed", "Diese Umfrage ist geschlossen."))
+	}
+
+	name = strings.Join(strings.Fields(name), " ")
+	if name == "" || utf8.RuneCountInString(name) > FirstNameMaxLength {
+		return nil, fault.Wrap(fault.New("invalid first name"), fctx.With(ctx), ftag.With(ftag.InvalidArgument),
+			fmsg.WithDesc("invalid first name", "Bitte gib deinen Vornamen ein."))
+	}
+
+	if _, err := m.repo.UpsertMember(ctx, s.ID, v.accountID, exam_protocol_repo.WithFirstName(name)); err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
 	return m.view(ctx, s, v)
 }
 

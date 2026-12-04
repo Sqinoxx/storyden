@@ -34,6 +34,8 @@ const (
 	FieldDepositRefundedAt = "deposit_refunded_at"
 	// FieldDepositRefundedBy holds the string denoting the deposit_refunded_by field in the database.
 	FieldDepositRefundedBy = "deposit_refunded_by"
+	// FieldFirstName holds the string denoting the first_name field in the database.
+	FieldFirstName = "first_name"
 	// EdgeSurvey holds the string denoting the survey edge name in mutations.
 	EdgeSurvey = "survey"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
@@ -68,6 +70,7 @@ var Columns = []string{
 	FieldExemptSubjects,
 	FieldDepositRefundedAt,
 	FieldDepositRefundedBy,
+	FieldFirstName,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -168,6 +171,11 @@ func ByDepositRefundedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByDepositRefundedBy orders the results by the deposit_refunded_by field.
 func ByDepositRefundedBy(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDepositRefundedBy, opts...).ToFunc()
+}
+
+// ByFirstName orders the results by the first_name field.
+func ByFirstName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldFirstName, opts...).ToFunc()
 }
 
 // BySurveyField orders the results by survey field.

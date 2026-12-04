@@ -226,6 +226,36 @@ func TestExamProtocols(t *testing.T) {
 				r.Empty(none.Surveys)
 			})
 
+			t.Run("first_name", func(t *testing.T) {
+				r := require.New(t)
+
+				got := tests.AssertRequest(cl.ExamSurveyGetWithResponse(root, sid, memberSession))(t, http.StatusOK).JSON200
+				r.Nil(got.Viewer.FirstName)
+
+				tests.AssertRequest(cl.ExamSurveyViewerUpdateWithResponse(root, sid, openapi.ExamSurveyViewerMutableProps{FirstName: "   "}, memberSession))(t, http.StatusBadRequest)
+				tests.AssertRequest(cl.ExamSurveyViewerUpdateWithResponse(root, sid, openapi.ExamSurveyViewerMutableProps{FirstName: "Anna"}, managerSession))(t, http.StatusForbidden)
+				tests.AssertRequest(cl.ExamSurveyViewerUpdateWithResponse(root, sid, openapi.ExamSurveyViewerMutableProps{FirstName: "Hel"}, outsiderSession))(t, http.StatusNotFound)
+
+				set := tests.AssertRequest(cl.ExamSurveyViewerUpdateWithResponse(root, sid, openapi.ExamSurveyViewerMutableProps{FirstName: "  Anna   Lena "}, memberSession))(t, http.StatusOK).JSON200
+				r.NotNil(set.Viewer.FirstName)
+				r.Equal("Anna Lena", *set.Viewer.FirstName)
+				r.True(set.Viewer.Participant)
+
+				list := tests.AssertRequest(cl.ExamSurveyParticipantListWithResponse(root, sid, managerSession))(t, http.StatusOK).JSON200
+				for _, p := range list.Participants {
+					if p.Profile.Handle == member.Handle {
+						r.NotNil(p.FirstName)
+						r.Equal("Anna Lena", *p.FirstName)
+					} else {
+						r.Nil(p.FirstName)
+					}
+				}
+
+				detail := tests.AssertRequest(cl.ExamSurveyParticipantGetWithResponse(root, sid, member.Handle, managerSession))(t, http.StatusOK).JSON200
+				r.NotNil(detail.FirstName)
+				r.Equal("Anna Lena", *detail.FirstName)
+			})
+
 			t.Run("save_and_submit", func(t *testing.T) {
 				r := require.New(t)
 
@@ -532,6 +562,9 @@ func TestExamProtocols(t *testing.T) {
 				i := slices.IndexFunc(list.Participants, func(p openapi.ExamParticipant) bool { return p.Profile.Handle == member.Handle })
 				r.GreaterOrEqual(i, 0)
 				r.Equal(openapi.ExamParticipantSourceFrozen, list.Participants[i].Source)
+				r.Nil(list.Participants[i].FirstName)
+
+				tests.AssertRequest(cl.ExamSurveyViewerUpdateWithResponse(root, sid, openapi.ExamSurveyViewerMutableProps{FirstName: "Anna"}, memberSession))(t, http.StatusConflict)
 
 				tests.AssertRequest(cl.ExamSurveyParticipantUpdateWithResponse(root, sid, member.Handle, openapi.ExamParticipantMutableProps{DepositRefunded: ptr(false)}, managerSession))(t, http.StatusOK)
 				tests.AssertRequest(cl.ExamSurveyRemindWithResponse(root, sid, managerSession))(t, http.StatusConflict)
@@ -541,7 +574,8 @@ func TestExamProtocols(t *testing.T) {
 				}, managerSession))(t, http.StatusOK).JSON200
 				r.Equal(openapi.ExamSurveyStatusOpen, reopened.Status)
 
-				tests.AssertRequest(cl.ExamSurveyGetWithResponse(root, sid, memberSession))(t, http.StatusOK)
+				again := tests.AssertRequest(cl.ExamSurveyGetWithResponse(root, sid, memberSession))(t, http.StatusOK).JSON200
+				r.Nil(again.Viewer.FirstName)
 				tests.AssertRequest(cl.ExamSurveyGetWithResponse(root, sid, expiredSession))(t, http.StatusNotFound)
 			})
 		}))

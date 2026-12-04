@@ -1673,6 +1673,16 @@ export const en = {
     examinerPlaceholder: "Name of the examiner",
     gradePlaceholder: "Pick a grade",
     surveyClosed: "This survey is closed. Protocols can no longer be changed.",
+    firstName: {
+      title: "What's your first name?",
+      label: "First name",
+      placeholder: "e.g. Anna",
+      why: "Many usernames don't reveal who is behind them. So the managers know who has already submitted and can refund the deposit to the right person, we briefly need your first name.",
+      privacy: "Only the managers of this survey see your first name – in brackets after your username. It is not kept permanently: it is deleted automatically as soon as the survey is closed. It never appears in the protocols or the export.",
+      submit: "Continue",
+      change: "Change first name",
+      current: "Given to the managers: {name}",
+    },
     participants: {
       title: "Participants",
       empty: "No participants yet.",

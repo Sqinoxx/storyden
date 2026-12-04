@@ -39,6 +39,8 @@ type ExamSurveyMember struct {
 	DepositRefundedAt *time.Time `json:"deposit_refunded_at,omitempty"`
 	// DepositRefundedBy holds the value of the "deposit_refunded_by" field.
 	DepositRefundedBy *xid.ID `json:"deposit_refunded_by,omitempty"`
+	// FirstName holds the value of the "first_name" field.
+	FirstName *string `json:"first_name,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ExamSurveyMemberQuery when eager-loading is set.
 	Edges        ExamSurveyMemberEdges `json:"edges"`
@@ -89,7 +91,7 @@ func (*ExamSurveyMember) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case examsurveymember.FieldFrozen:
 			values[i] = new(sql.NullBool)
-		case examsurveymember.FieldInclusion:
+		case examsurveymember.FieldInclusion, examsurveymember.FieldFirstName:
 			values[i] = new(sql.NullString)
 		case examsurveymember.FieldCreatedAt, examsurveymember.FieldUpdatedAt, examsurveymember.FieldDepositRefundedAt:
 			values[i] = new(sql.NullTime)
@@ -174,6 +176,13 @@ func (_m *ExamSurveyMember) assignValues(columns []string, values []any) error {
 				_m.DepositRefundedBy = new(xid.ID)
 				*_m.DepositRefundedBy = *value.S.(*xid.ID)
 			}
+		case examsurveymember.FieldFirstName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field first_name", values[i])
+			} else if value.Valid {
+				_m.FirstName = new(string)
+				*_m.FirstName = value.String
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -249,6 +258,11 @@ func (_m *ExamSurveyMember) String() string {
 	if v := _m.DepositRefundedBy; v != nil {
 		builder.WriteString("deposit_refunded_by=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.FirstName; v != nil {
+		builder.WriteString("first_name=")
+		builder.WriteString(*v)
 	}
 	builder.WriteByte(')')
 	return builder.String()

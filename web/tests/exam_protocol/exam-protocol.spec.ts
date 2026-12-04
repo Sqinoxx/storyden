@@ -115,6 +115,14 @@ function saveIndicator(page: Page) {
   return page.getByTestId("exam-save-indicator").first();
 }
 
+async function enterFirstName(page: Page, name: string) {
+  const form = page.getByTestId("exam-first-name");
+  await expect(form).toContainText("deleted automatically");
+  await form.locator('input[name="first_name"]').fill(name);
+  await form.getByRole("button", { name: "Continue" }).click();
+  await expect(form).toBeHidden({ timeout: 15000 });
+}
+
 test("exam protocol survey from start to export", async ({ page, browser }) => {
   test.setTimeout(180_000);
   const seed = unique("gp");
@@ -162,6 +170,7 @@ test("exam protocol survey from start to export", async ({ page, browser }) => {
     .filter({ hasText: title })
     .click();
   await member.waitForURL(`**${surveyURL}**`);
+  await enterFirstName(member, "Anna");
   const anatomy = member.locator('[data-subject="anatomie"]');
   await anatomy.getByRole("link", { name: "Write" }).click();
   await member.waitForURL(`**${surveyURL}/anatomie`);
@@ -192,6 +201,9 @@ test("exam protocol survey from start to export", async ({ page, browser }) => {
   );
   await expect(row).toBeVisible({ timeout: 15000 });
   await expect(row).toContainText("1/4");
+  await expect(row.getByTestId("exam-participant-first-name")).toHaveText(
+    "(Anna)",
+  );
 
   await row.getByRole("button", { expanded: false }).click();
   await expect(row.getByText(examiner)).toBeVisible();
@@ -259,6 +271,7 @@ test("exam protocol editor keeps unsaved text, resolves conflicts and moves on",
     `/gedankenprotokolle/${survey.id}/${subject}`;
 
   await page.goto(editorURL("anatomie"));
+  await enterFirstName(page, "Ben");
   const examiner = page.locator('[data-field="examiner"] input');
   await expect(examiner).toBeEditable();
 

@@ -5118,6 +5118,24 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "200": { $ref: "#/components/responses/ExamSurveyGetOK" }
 
+  /exam-surveys/{exam_survey_id}/viewer:
+    put:
+      operationId: ExamSurveyViewerUpdate
+      description: |
+        Set the first name the authenticated participant is known by to the
+        survey's managers. Kept only while the survey is open and cleared when
+        it is closed.
+      tags: [exam-protocols]
+      parameters: [$ref: "#/components/parameters/ExamSurveyIDParam"]
+      requestBody: { $ref: "#/components/requestBodies/ExamSurveyViewerUpdate" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/ExamSurveyGetOK" }
+
   /exam-surveys/{exam_survey_id}/protocols/self:
     get:
       operationId: ExamProtocolListSelf
@@ -7471,6 +7489,11 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/ExamSurveyMutableProps" }
+
+    ExamSurveyViewerUpdate:
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ExamSurveyViewerMutableProps" }
 
     ExamProtocolSave:
       content:
@@ -15635,6 +15658,17 @@ components:
         statuses: { $ref: "#/components/schemas/ExamSubjectStatusList" }
         done: { type: integer }
         total: { type: integer }
+        first_name:
+          type: string
+          description: |
+            The first name the viewer entered for this survey. Absent until
+            entered and again once the survey is closed.
+
+    ExamSurveyViewerMutableProps:
+      type: object
+      required: [first_name]
+      properties:
+        first_name: { type: string, minLength: 1, maxLength: 50 }
 
     ExamSurvey:
       type: object
@@ -15771,6 +15805,9 @@ components:
           items: { type: string }
         deposit_refunded_at: { type: string, format: date-time }
         deposit_refunded_by: { $ref: "#/components/schemas/ProfileReference" }
+        first_name:
+          type: string
+          description: First name the participant entered while the survey is open.
 
     ExamParticipantDetail:
       allOf:

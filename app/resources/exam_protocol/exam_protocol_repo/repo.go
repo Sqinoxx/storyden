@@ -135,6 +135,7 @@ func (r *Repository) Close(ctx context.Context, id exam_protocol.SurveyID, by ac
 	if _, err := tx.ExamSurveyMember.Update().
 		Where(examsurveymember.SurveyID(xid.ID(id))).
 		SetFrozen(false).
+		ClearFirstName().
 		Save(ctx); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -240,6 +241,10 @@ func WithDepositRefunded(at opt.Optional[time.Time], by opt.Optional[account.Acc
 			m.ClearDepositRefundedBy()
 		}
 	}
+}
+
+func WithFirstName(v string) MemberOption {
+	return func(m *ent.ExamSurveyMemberMutation) { m.SetFirstName(v) }
 }
 
 func (r *Repository) UpsertMember(ctx context.Context, id exam_protocol.SurveyID, accountID account.AccountID, opts ...MemberOption) (exam_protocol.Member, error) {

@@ -1118,6 +1118,8 @@ export const de: Translations = {
     revoked: "Dein Zugang wurde entzogen.",
     reason: "Grund: {reason}",
     manage: {
+      sectionPasses: "Zugänge & Pakete",
+      sectionManage: "Zugänge verwalten",
       tabMine: "Meine Zugänge",
       tabRequests: "Offene Anfragen",
       tabGrants: "Freigeschaltet",

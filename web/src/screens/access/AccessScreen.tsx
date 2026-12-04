@@ -31,7 +31,18 @@ type Props = {
   initialPasses: AccessPassListResult;
 };
 
-const TABS = ["mine", "requests", "grants", "passes"] as const;
+const SECTIONS = {
+  passes: ["mine", "passes"],
+  manage: ["requests", "grants"],
+} as const;
+
+type Section = keyof typeof SECTIONS;
+
+function sectionOf(tab: string): Section | undefined {
+  return (Object.keys(SECTIONS) as Section[]).find((s) =>
+    (SECTIONS[s] as readonly string[]).includes(tab),
+  );
+}
 
 export function AccessScreen({ initialPasses }: Props) {
   const t = useTranslation();
@@ -63,48 +74,78 @@ function ManagerTabs({ passes }: { passes: AccessPass[] }) {
   const m = t.access.manage;
   const { data: requests } = useOpenRequests();
   const [tab, setTab] = useQueryState("tab", { defaultValue: "requests" });
-  const current = (TABS as readonly string[]).includes(tab) ? tab : "requests";
+  const section = sectionOf(tab) ?? "manage";
+  const current = sectionOf(tab) ? tab : "requests";
   const openCount = requests?.grants.length ?? 0;
+
+  const badge =
+    openCount > 0 ? (
+      <Badge size="sm" variant="solid" ml="1">
+        {openCount}
+      </Badge>
+    ) : null;
 
   return (
     <Tabs.Root
       width="full"
-      variant="enclosed"
-      value={current}
-      onValueChange={({ value }) => setTab(value)}
+      value={section}
+      onValueChange={({ value }) => setTab(SECTIONS[value as Section][0])}
       lazyMount
     >
-      <Tabs.List
-        display={{ base: "grid!", sm: "flex!" }}
-        gridTemplateColumns="repeat(2, minmax(0, 1fr))"
-        height="auto!"
-        gap="1"
-        py="1"
-      >
-        <Tabs.Trigger value="requests">
-          {m.tabRequests}
-          {openCount > 0 && (
-            <Badge size="sm" variant="solid" ml="1">
-              {openCount}
-            </Badge>
-          )}
+      <Tabs.List>
+        <Tabs.Trigger value="passes">{m.sectionPasses}</Tabs.Trigger>
+        <Tabs.Trigger value="manage">
+          {m.sectionManage}
+          {badge}
         </Tabs.Trigger>
-        <Tabs.Trigger value="grants">{m.tabGrants}</Tabs.Trigger>
-        <Tabs.Trigger value="passes">{m.tabPasses}</Tabs.Trigger>
-        <Tabs.Trigger value="mine">{m.tabMine}</Tabs.Trigger>
         <Tabs.Indicator />
       </Tabs.List>
-      <Tabs.Content value="requests" pt="3">
-        <RequestsTab passes={passes} />
-      </Tabs.Content>
-      <Tabs.Content value="grants" pt="3">
-        <GrantsTab passes={passes} />
-      </Tabs.Content>
+
       <Tabs.Content value="passes" pt="3">
-        <PassesTab passes={passes} />
+        <Tabs.Root
+          width="full"
+          variant="enclosed"
+          value={current}
+          onValueChange={({ value }) => setTab(value)}
+          lazyMount
+        >
+          <Tabs.List>
+            <Tabs.Trigger value="mine">{m.tabMine}</Tabs.Trigger>
+            <Tabs.Trigger value="passes">{m.tabPasses}</Tabs.Trigger>
+            <Tabs.Indicator />
+          </Tabs.List>
+          <Tabs.Content value="mine" pt="3">
+            <MyPasses passes={passes} />
+          </Tabs.Content>
+          <Tabs.Content value="passes" pt="3">
+            <PassesTab passes={passes} />
+          </Tabs.Content>
+        </Tabs.Root>
       </Tabs.Content>
-      <Tabs.Content value="mine" pt="3">
-        <MyPasses passes={passes} />
+
+      <Tabs.Content value="manage" pt="3">
+        <Tabs.Root
+          width="full"
+          variant="enclosed"
+          value={current}
+          onValueChange={({ value }) => setTab(value)}
+          lazyMount
+        >
+          <Tabs.List>
+            <Tabs.Trigger value="requests">
+              {m.tabRequests}
+              {badge}
+            </Tabs.Trigger>
+            <Tabs.Trigger value="grants">{m.tabGrants}</Tabs.Trigger>
+            <Tabs.Indicator />
+          </Tabs.List>
+          <Tabs.Content value="requests" pt="3">
+            <RequestsTab passes={passes} />
+          </Tabs.Content>
+          <Tabs.Content value="grants" pt="3">
+            <GrantsTab passes={passes} />
+          </Tabs.Content>
+        </Tabs.Root>
       </Tabs.Content>
     </Tabs.Root>
   );

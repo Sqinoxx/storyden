@@ -261,7 +261,8 @@ test("managers search, bulk unlock and review history", async ({
   await expect(entries.last()).toContainText("Requested");
   await page.keyboard.press("Escape");
 
-  await page.getByRole("tab", { name: "Passes" }).click();
+  await page.getByRole("tab", { name: "Access & passes" }).click();
+  await page.getByRole("tab", { name: "Passes", exact: true }).click();
   const passCard = page.locator(`[aria-label="${pass.name}"]`);
   await passCard.getByRole("button", { name: "2 active" }).click();
   await expect(page).toHaveURL(/tab=grants/);

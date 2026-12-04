@@ -1115,6 +1115,8 @@ export const en = {
     revoked: "Your access was revoked.",
     reason: "Reason: {reason}",
     manage: {
+      sectionPasses: "Access & passes",
+      sectionManage: "Manage access",
       tabMine: "My access",
       tabRequests: "Open requests",
       tabGrants: "Unlocked",

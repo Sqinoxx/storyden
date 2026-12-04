@@ -54,6 +54,8 @@ func (Post) Indexes() []ent.Index {
 		// - last_reply_at always used for ordering (denormalized, always populated)
 		index.Fields("root_post_id", "deleted_at", "visibility", "pinned_rank", "last_reply_at"),
 		index.Fields("root_post_id", "deleted_at", "visibility", "category_id", "pinned_rank", "last_reply_at"),
+		index.Fields("root_post_id", "deleted_at", "visibility", "pinned_rank", "created_at"),
+		index.Fields("account_posts"),
 
 		// Reply queries:
 		// - root post + soft delete always used for filtering

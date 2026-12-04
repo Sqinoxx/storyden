@@ -35,7 +35,7 @@ func New() (*LocalCache, error) {
 	maxCost := int64(vm.Available / 4)
 
 	cache, err := ristretto.NewCache(&ristretto.Config[string, []byte]{
-		NumCounters:            1e7,
+		NumCounters:            1e6,
 		MaxCost:                maxCost,
 		BufferItems:            64,
 		TtlTickerDurationInSec: 30,

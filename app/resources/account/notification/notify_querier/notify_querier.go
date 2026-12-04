@@ -7,6 +7,7 @@ import (
 	"github.com/Southclaws/dt"
 	"github.com/Southclaws/fault"
 	"github.com/Southclaws/fault/fctx"
+	"github.com/Southclaws/opt"
 	"github.com/rs/xid"
 	"github.com/samber/lo"
 
@@ -23,7 +24,6 @@ import (
 	"github.com/Southclaws/storyden/app/resources/profile"
 	"github.com/Southclaws/storyden/app/resources/profile/profile_querier"
 	"github.com/Southclaws/storyden/internal/ent"
-	entaccount "github.com/Southclaws/storyden/internal/ent/account"
 	entnotification "github.com/Southclaws/storyden/internal/ent/notification"
 )
 
@@ -57,9 +57,15 @@ func New(
 	}
 }
 
-func (n *Querier) ListNotifications(ctx context.Context, accountID account.AccountID) (notification.Notifications, error) {
-	r, err := n.db.Notification.Query().
-		Where(entnotification.HasOwnerWith(entaccount.ID(xid.ID(accountID)))).
+func (n *Querier) ListNotifications(ctx context.Context, accountID account.AccountID, read opt.Optional[bool]) (notification.Notifications, error) {
+	q := n.db.Notification.Query().
+		Where(entnotification.OwnerAccountID(xid.ID(accountID)))
+
+	if r, ok := read.Get(); ok {
+		q.Where(entnotification.Read(r))
+	}
+
+	r, err := q.
 		Order(ent.Desc(entnotification.FieldCreatedAt)).
 		WithSource().
 		All(ctx)

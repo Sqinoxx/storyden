@@ -38,7 +38,7 @@ func NewAssets(uploader *asset_upload.Uploader, downloader *asset_download.Downl
 // member's response to another. Content is still immutable per URL (the
 // filename embeds the ID of the row that created it, so replacing content
 // means a new URL), so a browser's own cache may keep it for a while.
-const assetCacheControl = "private, max-age=3600"
+const assetCacheControl = "private, max-age=86400"
 
 func (i *Assets) AssetGet(ctx context.Context, request openapi.AssetGetRequestObject) (openapi.AssetGetResponseObject, error) {
 	filename := asset.NewFilepathFilename(request.AssetFilename)

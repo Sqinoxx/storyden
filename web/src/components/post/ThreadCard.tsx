@@ -529,7 +529,7 @@ const DefaultThreadReferenceCard = memo(
                   }}
                   style={{ transition: "all 0.15s ease" }}
                 >
-                  <styled.img
+                  <styled.img loading="lazy" decoding="async"
                     src={imgUrl}
                     alt=""
                     w="14"

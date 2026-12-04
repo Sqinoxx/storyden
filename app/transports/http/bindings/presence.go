@@ -58,7 +58,7 @@ func (h *Presence) PresenceMemberList(ctx context.Context, request openapi.Prese
 
 	members := []openapi.ProfileReference{}
 	if len(ids) > 0 {
-		profiles, err := h.profileQuery.GetMany(ctx, ids...)
+		profiles, err := h.profileQuery.GetManyWithoutCounts(ctx, ids...)
 		if err != nil {
 			return nil, fault.Wrap(err, fctx.With(ctx))
 		}

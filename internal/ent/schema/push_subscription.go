@@ -4,6 +4,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 	"github.com/rs/xid"
 )
 
@@ -50,5 +51,11 @@ func (PushSubscription) Edges() []ent.Edge {
 			Field("account_id").
 			Required().
 			Unique(),
+	}
+}
+
+func (PushSubscription) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("account_id"),
 	}
 }

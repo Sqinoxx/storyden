@@ -64,6 +64,20 @@ func New(ins spanner.Builder, requests *server_metrics.Requests) *Middleware {
 
 var unmeteredPaths = []string{"/api/admin/server/metrics", "/sse/"}
 
+var quietPaths = []string{"/_next/static/", "/api/assets/", "/api/info/icon", "/api/info/banner"}
+
+func quiet(path string, status int) bool {
+	if status >= http.StatusBadRequest {
+		return false
+	}
+	for _, p := range quietPaths {
+		if strings.HasPrefix(path, p) {
+			return true
+		}
+	}
+	return false
+}
+
 func metered(path string) bool {
 	for _, p := range unmeteredPaths {
 		if strings.HasPrefix(path, p) {
@@ -129,7 +143,11 @@ func (m *Middleware) WithLogger() func(http.Handler) http.Handler {
 
 				logger := span.Logger()
 
-				logger.Info(title)
+				if quiet(r.URL.Path, wr.statusCode) {
+					logger.Debug(title)
+				} else {
+					logger.Info(title)
+				}
 
 				if recovery := recover(); recovery != nil {
 					err := func(v any) error {

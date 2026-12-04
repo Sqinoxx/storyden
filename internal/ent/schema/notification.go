@@ -4,6 +4,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 	"github.com/rs/xid"
 )
 
@@ -53,5 +54,11 @@ func (Notification) Edges() []ent.Edge {
 			Field("source_account_id").
 			Ref("triggered_notifications").
 			Unique(),
+	}
+}
+
+func (Notification) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("owner_account_id", "read", "created_at"),
 	}
 }

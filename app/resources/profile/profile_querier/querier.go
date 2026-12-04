@@ -126,6 +126,16 @@ func (d *Querier) LookupByHandle(ctx context.Context, handle string) (*profile.P
 }
 
 func (d *Querier) GetMany(ctx context.Context, ids ...account.AccountID) ([]*profile.Public, error) {
+	return d.getMany(ctx, true, ids...)
+}
+
+// GetManyWithoutCounts skips the per-account follower, following and like
+// counts, for callers that only render profile references.
+func (d *Querier) GetManyWithoutCounts(ctx context.Context, ids ...account.AccountID) ([]*profile.Public, error) {
+	return d.getMany(ctx, false, ids...)
+}
+
+func (d *Querier) getMany(ctx context.Context, withCounts bool, ids ...account.AccountID) ([]*profile.Public, error) {
 	xids := dt.Map(ids, func(id account.AccountID) xid.ID { return xid.ID(id) })
 
 	accounts, err := d.db.Account.
@@ -155,9 +165,11 @@ func (d *Querier) GetMany(ctx context.Context, ids ...account.AccountID) ([]*pro
 			return nil, fault.Wrap(err, fctx.With(ctx))
 		}
 
-		acc, err = hydrateEdgeAggregations(ctx, a, acc)
-		if err != nil {
-			return nil, fault.Wrap(err, fctx.With(ctx))
+		if withCounts {
+			acc, err = hydrateEdgeAggregations(ctx, a, acc)
+			if err != nil {
+				return nil, fault.Wrap(err, fctx.With(ctx))
+			}
 		}
 
 		profiles = append(profiles, acc)

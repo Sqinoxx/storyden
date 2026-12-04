@@ -1,4 +1,4 @@
-import { threadGet } from "@/api/openapi-server/threads";
+import { threadGetCached } from "@/lib/thread/server-thread-get";
 import { ThreadScreenContextPane } from "@/screens/thread/ThreadScreen/ThreadScreenContextPane";
 
 export default async function Page(props: {
@@ -7,7 +7,7 @@ export default async function Page(props: {
   const { slug } = await props.params;
 
   try {
-    const { data } = await threadGet(slug);
+    const { data } = await threadGetCached(slug);
 
     return <ThreadScreenContextPane slug={slug} thread={data} />;
   } catch (e) {

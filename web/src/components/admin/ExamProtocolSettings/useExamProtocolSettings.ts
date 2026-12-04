@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 import { handle } from "@/api/client";
@@ -30,7 +31,7 @@ const ExamSchema = z.object({
 export const FormSchema = z.object({
   enabled: z.boolean(),
   exams: z.array(ExamSchema).min(1),
-  required: z.record(z.string(), z.boolean()),
+  required: z.record(z.string(), z.boolean().optional()),
 });
 export type Form = z.infer<typeof FormSchema>;
 export type ExamForm = z.infer<typeof ExamSchema>;
@@ -73,30 +74,35 @@ export function useExamProtocolSettings({ settings }: Props) {
     keyName: "key",
   });
 
-  const onSubmit = form.handleSubmit(async (data) => {
-    await handle(
-      async () => {
-        await updateSettings({
-          services: {
-            exam: {
-              enabled: data.enabled,
-              exams: withIDs(data.exams),
-              required_fields: data.required,
+  const onSubmit = form.handleSubmit(
+    async (data) => {
+      await handle(
+        async () => {
+          await updateSettings({
+            services: {
+              exam: {
+                enabled: data.enabled,
+                exams: withIDs(data.exams),
+                required_fields: definedOnly(data.required),
+              },
             },
+          });
+        },
+        {
+          promiseToast: {
+            loading: t.toasts.savingSettings,
+            success: t.toasts.settingsSaved,
           },
-        });
-      },
-      {
-        promiseToast: {
-          loading: t.toasts.savingSettings,
-          success: t.toasts.settingsSaved,
+          cleanup: async () => {
+            await revalidate();
+          },
         },
-        cleanup: async () => {
-          await revalidate();
-        },
-      },
-    );
-  });
+      );
+    },
+    () => {
+      toast.error(t.examProtocols.admin.invalid);
+    },
+  );
 
   async function saveLogo(logo: string) {
     await updateSettings({ services: { exam: { logo_asset: logo } } });
@@ -162,4 +168,12 @@ function withIDs(exams: Form["exams"]): ExamType[] {
       })),
     };
   });
+}
+
+function definedOnly(required: Form["required"]): Record<string, boolean> {
+  return Object.fromEntries(
+    Object.entries(required).filter(
+      (entry): entry is [string, boolean] => entry[1] !== undefined,
+    ),
+  );
 }

@@ -1753,6 +1753,7 @@ export const de: Translations = {
       logoHelp: "Wird im PDF- und Word-Export oben rechts angezeigt.",
       logoUpload: "Logo hochladen",
       logoReset: "Standard-Logo verwenden",
+      invalid: "Bitte prüfe die markierten Felder.",
     },
   },
   easterEgg: {

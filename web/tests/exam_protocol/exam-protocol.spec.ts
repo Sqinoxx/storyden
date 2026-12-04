@@ -320,3 +320,38 @@ test("exam protocol editor keeps unsaved text, resolves conflicts and moves on",
     "Dr. Zweiter",
   );
 });
+
+test("exam protocol admin settings save with untouched required fields", async ({
+  page,
+}) => {
+  const adminHandle = unique("fachschaft");
+  await createAdmin(page.context(), adminHandle, PASSWORD);
+  await login(page, adminHandle, PASSWORD);
+
+  async function save() {
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.url().endsWith("/api/admin") && r.request().method() === "PATCH",
+      ),
+      page.getByRole("button", { name: "Save", exact: true }).click(),
+    ]);
+    expect(response.status()).toBe(200);
+    return JSON.parse(response.request().postData() ?? "{}");
+  }
+
+  await page.goto("/admin?tab=exam_protocols");
+  await clearOverlays(page);
+  const body = await save();
+  expect(body.services.exam.required_fields).not.toHaveProperty("grade");
+
+  const grade = page.getByRole("checkbox", { name: "Note", exact: true });
+  await grade.click({ force: true });
+  await expect(grade).not.toBeChecked();
+  expect((await save()).services.exam.required_fields.grade).toBe(false);
+
+  await page.reload();
+  await expect(grade).not.toBeChecked();
+  await grade.click({ force: true });
+  expect((await save()).services.exam.required_fields.grade).toBe(true);
+});

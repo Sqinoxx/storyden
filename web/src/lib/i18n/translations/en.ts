@@ -1751,6 +1751,7 @@ export const en = {
       logoHelp: "Shown top right in the PDF and Word export.",
       logoUpload: "Upload logo",
       logoReset: "Use default logo",
+      invalid: "Please check the highlighted fields.",
     },
   },
   easterEgg: {

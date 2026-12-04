@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { handle } from "@/api/client";
@@ -14,6 +14,7 @@ import {
   ExamField,
   ExamProtocol,
   ExamSubject,
+  ExamSubjectStatus,
   ExamSurvey,
   ExamSurveyStatus,
 } from "@/api/openapi-schema";
@@ -38,10 +39,10 @@ import { nextPendingSubject } from "@/lib/exam-protocol/navigation";
 import { useTranslation } from "@/lib/i18n";
 import {
   CardBox,
+  Flex,
   HStack,
   LStack,
   WStack,
-  Wrap,
   styled,
 } from "@/styled-system/jsx";
 
@@ -240,19 +241,12 @@ function Editor({
       </WStack>
 
       {survey.subjects.length > 1 && (
-        <Wrap gap="2" data-testid="exam-subject-nav">
-          {survey.subjects.map((s) => (
-            <LinkButton
-              key={s.id}
-              size="xs"
-              variant={s.id === subject.id ? "solid" : "outline"}
-              href={`/gedankenprotokolle/${survey.id}/${s.id}`}
-            >
-              {s.name}
-              <SubjectStatusDot status={statuses.get(s.id) ?? "open"} />
-            </LinkButton>
-          ))}
-        </Wrap>
+        <SubjectNav
+          surveyID={survey.id}
+          subjects={survey.subjects}
+          currentID={subject.id}
+          statuses={statuses}
+        />
       )}
 
       {closed && (
@@ -311,7 +305,7 @@ function Editor({
         </Alert.Root>
       )}
 
-      <CardBox w="full">
+      <CardBox w="full" p={{ base: "3", md: "4" }}>
         <ExamProtocolForm
           surveyID={survey.id}
           subjectID={subject.id}
@@ -324,15 +318,29 @@ function Editor({
       </CardBox>
 
       {!readOnly && (
-        <WStack
+        <Flex
           position="sticky"
-          bottom="0"
-          py="3"
-          bg="bg.default"
-          borderTopWidth="thin"
-          borderColor="border.subtle"
-          flexWrap="wrap"
+          bottom={{
+            base: "[calc(var(--spacing-32) + var(--spacing-safe-bottom))]",
+            md: "0",
+          }}
+          mb={{ base: "8", md: "0" }}
+          zIndex="docked"
+          direction={{ base: "column", md: "row" }}
+          alignItems={{ base: "stretch", md: "center" }}
+          justifyContent="space-between"
           gap="2"
+          w="full"
+          py={{ base: "2", md: "3" }}
+          px={{ base: "3", md: "0" }}
+          bg="bg.default"
+          borderColor="border.subtle"
+          borderTopWidth="thin"
+          borderXWidth={{ base: "thin", md: "none" }}
+          borderBottomWidth={{ base: "thin", md: "none" }}
+          borderRadius={{ base: "lg", md: "none" }}
+          boxShadow={{ base: "md", md: "[none]" }}
+          data-testid="exam-submit-bar"
         >
           <SubmitHint
             missing={missing.map(fieldLabel).join(", ")}
@@ -340,22 +348,24 @@ function Editor({
             withdrawn={withdrawn}
             showMissing={showMissing}
           />
-          <HStack gap="2" flexWrap="wrap">
+          <HStack gap="2" justify="space-between" flexShrink="0">
             <SaveIndicator state={state} />
-            {submitted && nextHref && next && (
-              <LinkButton size="sm" variant="outline" href={nextHref}>
-                {fill(e.nextSubject, { subject: next.name })}
-              </LinkButton>
-            )}
-            <Button
-              onClick={onSubmit}
-              loading={submitting}
-              disabled={state === "conflict"}
-            >
-              {submitted || withdrawn ? e.resubmit : e.submit}
-            </Button>
+            <HStack gap="2" flexWrap="wrap" justify="end">
+              {submitted && nextHref && next && (
+                <LinkButton size="sm" variant="outline" href={nextHref}>
+                  {fill(e.nextSubject, { subject: next.name })}
+                </LinkButton>
+              )}
+              <Button
+                onClick={onSubmit}
+                loading={submitting}
+                disabled={state === "conflict"}
+              >
+                {submitted || withdrawn ? e.resubmit : e.submit}
+              </Button>
+            </HStack>
           </HStack>
-        </WStack>
+        </Flex>
       )}
     </LStack>
   );
@@ -395,9 +405,12 @@ function SubmitHint({
         ? "fg.error"
         : "fg.muted";
 
+  if (!text) return null;
+
   return (
     <styled.p
-      fontSize="sm"
+      fontSize={{ base: "xs", md: "sm" }}
+      lineClamp={{ base: "3", md: "none" }}
       color={color}
       fontWeight={color === "fg.warning" ? "medium" : undefined}
       data-testid="exam-submit-hint"
@@ -405,5 +418,55 @@ function SubmitHint({
     >
       {text}
     </styled.p>
+  );
+}
+
+function SubjectNav({
+  surveyID,
+  subjects,
+  currentID,
+  statuses,
+}: {
+  surveyID: string;
+  subjects: ExamSubject[];
+  currentID: string;
+  statuses: Map<string, ExamSubjectStatus>;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const index = subjects.findIndex((s) => s.id === currentID);
+
+  useEffect(() => {
+    const nav = ref.current;
+    const active = nav?.children[index];
+    if (!nav || !(active instanceof HTMLElement)) return;
+    nav.scrollLeft =
+      active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+  }, [index]);
+
+  return (
+    <HStack
+      ref={ref}
+      gap="2"
+      w="full"
+      position="relative"
+      flexWrap={{ base: "nowrap", md: "wrap" }}
+      overflowX={{ base: "auto", md: "visible" }}
+      scrollbar="hidden"
+      data-testid="exam-subject-nav"
+    >
+      {subjects.map((s) => (
+        <LinkButton
+          key={s.id}
+          size="sm"
+          flexShrink="0"
+          variant={s.id === currentID ? "solid" : "outline"}
+          href={`/gedankenprotokolle/${surveyID}/${s.id}`}
+        >
+          {s.name}
+          <SubjectStatusDot status={statuses.get(s.id) ?? "open"} />
+        </LinkButton>
+      ))}
+    </HStack>
   );
 }

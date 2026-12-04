@@ -15,7 +15,7 @@ import {
 } from "@/lib/exam-protocol/draft";
 import { fill } from "@/lib/exam-protocol/format";
 import { useTranslation } from "@/lib/i18n";
-import { HStack, LStack, Wrap, styled } from "@/styled-system/jsx";
+import { Flex, HStack, LStack, styled } from "@/styled-system/jsx";
 
 import { AutoTextarea } from "./AutoTextarea";
 
@@ -36,8 +36,8 @@ const textareaStyle = {
   borderRadius: "l2",
   borderColor: "border.default",
   bg: "bg.default",
-  padding: "2",
-  fontSize: "sm",
+  padding: "3",
+  fontSize: { base: "md", md: "sm" },
 } as const;
 
 export function ExamProtocolForm({
@@ -104,6 +104,8 @@ export function ExamProtocolForm({
               <NativeSelect
                 id={inputID}
                 maxW="48"
+                h={{ base: "10", md: "9" }}
+                fontSize={{ base: "md", md: "sm" }}
                 disabled={readOnly}
                 value={draft.grade?.toString() ?? ""}
                 onChange={(e) => {
@@ -189,11 +191,18 @@ function MultiField({
 
   return (
     <LStack gap="2" w="full">
-      <Wrap gap="3">
+      <Flex
+        direction={{ base: "column", md: "row" }}
+        flexWrap="wrap"
+        columnGap="4"
+        rowGap={{ base: "0", md: "2" }}
+        w="full"
+      >
         {field.options.map((option) => (
           <Checkbox
             key={option}
-            size="sm"
+            size={{ base: "md", md: "sm" }}
+            py={{ base: "2", md: "0" }}
             disabled={readOnly}
             checked={values.includes(option)}
             onCheckedChange={({ checked }) => toggle(option, checked === true)}
@@ -201,7 +210,7 @@ function MultiField({
             {option}
           </Checkbox>
         ))}
-      </Wrap>
+      </Flex>
       <HStack gap="2" w="full">
         <styled.span fontSize="sm" color="fg.muted" flexShrink="0">
           {t.examProtocols.other}:
@@ -209,6 +218,8 @@ function MultiField({
         <Input
           id={id}
           size="sm"
+          h={{ base: "10", md: "8" }}
+          fontSize={{ base: "md", md: "sm" }}
           readOnly={readOnly}
           maxLength={field.max_length}
           placeholder={t.examProtocols.otherPlaceholder}
@@ -253,8 +264,12 @@ function ExaminerInput({
       <Input
         id={id}
         size="sm"
+        h={{ base: "10", md: "8" }}
+        fontSize={{ base: "md", md: "sm" }}
         list={listID}
         autoComplete="off"
+        autoCapitalize="words"
+        enterKeyHint="next"
         readOnly={readOnly}
         maxLength={200}
         placeholder={t.examProtocols.examinerPlaceholder}

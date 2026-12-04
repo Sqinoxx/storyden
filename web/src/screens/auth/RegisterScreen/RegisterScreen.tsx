@@ -1,7 +1,7 @@
 import { AuthMode, RegistrationMode } from "@/api/openapi-schema";
 import { authProviderList } from "@/api/openapi-server/auth";
 import * as Alert from "@/components/ui/alert";
-import { WarningIcon } from "@/components/ui/icons/Warning";
+import { InfoIcon } from "@/components/ui/icons/Info";
 import { Trans } from "@/lib/i18n";
 import { VStack, styled } from "@/styled-system/jsx";
 
@@ -67,14 +67,14 @@ export async function RegisterScreen({
     <VStack w="full" gap="4">
       <Alert.Root>
         <Alert.Icon asChild>
-          <WarningIcon />
+          <InfoIcon />
         </Alert.Icon>
         <Alert.Content>
-          <Alert.Title>Bleib anonym</Alert.Title>
+          <Alert.Title>Kurzer Hinweis</Alert.Title>
           <Alert.Description>
-            Verwende bitte keinen Klarnamen und keine Uni-E-Mail-Adresse als
-            Benutzername oder Kontakt. Wähle nichts, das auf deine echte
-            Identität schließen lässt.
+            Nutze für die Anmeldung am besten eine private E-Mail-Adresse statt
+            deiner Uni-Adresse. Als Benutzername passt ein Spitzname besser als
+            dein echter Name.
           </Alert.Description>
         </Alert.Content>
       </Alert.Root>

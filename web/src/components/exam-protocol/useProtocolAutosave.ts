@@ -71,9 +71,11 @@ export function useProtocolAutosave({
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const stopped = useRef(false);
   const onSavedRef = useRef(onSaved);
-  onSavedRef.current = onSaved;
   const onRestoredRef = useRef(onRestored);
-  onRestoredRef.current = onRestored;
+  useEffect(() => {
+    onSavedRef.current = onSaved;
+    onRestoredRef.current = onRestored;
+  });
 
   const setState = useCallback((s: SaveState) => {
     stateRef.current = s;
@@ -108,14 +110,12 @@ export function useProtocolAutosave({
     [setState],
   );
 
+  const flushRef = useRef<() => Promise<void>>(async () => {});
   const flush = useCallback(async (): Promise<void> => {
     clearTimeout(timer.current);
-    if (stopped.current) return;
-    if (inflight.current) {
-      await inflight.current;
-      return flush();
-    }
-    if (!unsaved()) return;
+    while (inflight.current) await inflight.current;
+    clearTimeout(timer.current);
+    if (stopped.current || !unsaved()) return;
 
     const snapshot = version.current;
     let failed = false;
@@ -142,11 +142,14 @@ export function useProtocolAutosave({
     if (!stopped.current && unsaved()) {
       clearTimeout(timer.current);
       timer.current = setTimeout(
-        () => void flush(),
+        () => void flushRef.current(),
         failed ? RETRY_MS : DEBOUNCE_MS,
       );
     }
   }, [surveyID, subjectID, accept, fail, setState, unsaved]);
+  useEffect(() => {
+    flushRef.current = flush;
+  }, [flush]);
 
   const change = useCallback(
     (next: Draft) => {

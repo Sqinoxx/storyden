@@ -7,7 +7,13 @@ import {
   login,
   withAdminAccessKey,
 } from "../access_key_admin_assignment";
-import { PASSWORD, dismissOnboarding, registerUser, unique } from "../helpers";
+import {
+  PASSWORD,
+  clearOverlays,
+  dismissOnboarding,
+  registerUser,
+  unique,
+} from "../helpers";
 
 const MULTI_FIELDS = [
   "question_sharing",
@@ -52,9 +58,12 @@ async function pdfText(bytes: Buffer) {
   const pages: string[] = [];
   for (let i = 1; i <= doc.numPages; i++) {
     const content = await (await doc.getPage(i)).getTextContent();
-    pages.push(
-      content.items.map((item) => ("str" in item ? item.str : "")).join(" "),
-    );
+    const text = content.items
+      .map((item) =>
+        "str" in item ? item.str + (item.hasEOL ? "\n" : "") : "",
+      )
+      .join("");
+    pages.push(text.replace(/[ \t]+/g, " "));
   }
   return pages;
 }
@@ -125,6 +134,7 @@ test("exam protocol survey from start to export", async ({ page, browser }) => {
   await dismissOnboarding(page);
 
   await page.goto("/gedankenprotokolle");
+  await clearOverlays(page);
   await page.getByRole("button", { name: "Start survey" }).click();
   const dialog = page.getByRole("dialog");
   const examSelect = dialog.getByRole("combobox", { name: "Exam" });

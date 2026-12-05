@@ -283,7 +283,7 @@ func (m *Mapping) AccessPassList() (bool, *rbac.Permission) {
 }
 
 func (m *Mapping) AccessPassCreate() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManageAccess
+	return true, nil
 }
 
 func (m *Mapping) AccessPassUpdate() (bool, *rbac.Permission) {

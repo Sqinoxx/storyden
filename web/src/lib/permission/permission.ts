@@ -213,6 +213,12 @@ export const PermissionDetails: Record<Permission, PermissionDetail> = {
     description:
       "Create access passes and grant or revoke members' access to paid categories.",
   },
+  [Permission.CREATE_ACCESS_PASS]: {
+    value: Permission.CREATE_ACCESS_PASS,
+    name: "Pakete anlegen",
+    description:
+      "Neue Zugangspakete anlegen, ohne bestehende Pakete bearbeiten oder Teilnehmer freischalten zu können.",
+  },
   [Permission.USE_ROBOTS]: {
     value: Permission.USE_ROBOTS,
     name: "Use robots",

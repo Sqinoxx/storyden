@@ -11635,6 +11635,7 @@ components:
         - "VIEW_MODERATION_NOTES"
         - "MANAGE_MODERATION_NOTES"
         - "MANAGE_ACCESS"
+        - "CREATE_ACCESS_PASS"
         # Robots
         - "USE_ROBOTS"
         - "MANAGE_ROBOTS"

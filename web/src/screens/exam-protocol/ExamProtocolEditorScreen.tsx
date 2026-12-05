@@ -30,6 +30,7 @@ import { Unready } from "@/components/site/Unready";
 import * as Alert from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
+import { AccessIcon } from "@/components/ui/icons/Access";
 import { ArrowLeftIcon } from "@/components/ui/icons/Arrow";
 import { SendIcon } from "@/components/ui/icons/Send";
 import { WarningIcon } from "@/components/ui/icons/Warning";
@@ -243,6 +244,18 @@ function Editor({
         </LStack>
       </WStack>
 
+      {closed && (
+        <Alert.Root colorPalette="orange" data-testid="exam-closed-notice">
+          <Alert.Icon asChild>
+            <AccessIcon />
+          </Alert.Icon>
+          <Alert.Content>
+            <Alert.Title>{e.surveyClosedTitle}</Alert.Title>
+            <Alert.Description>{e.surveyClosed}</Alert.Description>
+          </Alert.Content>
+        </Alert.Root>
+      )}
+
       {survey.subjects.length > 1 && (
         <SubjectNav
           surveyID={survey.id}
@@ -250,14 +263,6 @@ function Editor({
           currentID={subject.id}
           statuses={statuses}
         />
-      )}
-
-      {closed && (
-        <Alert.Root>
-          <Alert.Content>
-            <Alert.Description>{e.surveyClosed}</Alert.Description>
-          </Alert.Content>
-        </Alert.Root>
       )}
 
       {state === "conflict" && (

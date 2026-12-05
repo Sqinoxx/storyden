@@ -29,6 +29,13 @@ type Props = {
   showMissing: boolean;
 };
 
+const readOnlyStyle = {
+  bg: "bg.muted",
+  color: "fg.muted",
+  borderStyle: "dashed",
+  cursor: "default",
+} as const;
+
 const textareaStyle = {
   width: "full",
   minHeight: "24",
@@ -38,6 +45,7 @@ const textareaStyle = {
   bg: "bg.default",
   padding: "3",
   fontSize: { base: "md", md: "sm" },
+  _readOnly: readOnlyStyle,
 } as const;
 
 export function ExamProtocolForm({
@@ -107,6 +115,7 @@ export function ExamProtocolForm({
                 h={{ base: "10", md: "9" }}
                 fontSize={{ base: "md", md: "sm" }}
                 disabled={readOnly}
+                _disabled={readOnlyStyle}
                 value={draft.grade?.toString() ?? ""}
                 onChange={(e) => {
                   const v = e.target.value;
@@ -221,6 +230,7 @@ function MultiField({
           h={{ base: "10", md: "8" }}
           fontSize={{ base: "md", md: "sm" }}
           readOnly={readOnly}
+          _readOnly={readOnlyStyle}
           maxLength={field.max_length}
           placeholder={t.examProtocols.otherPlaceholder}
           value={answer?.other ?? ""}
@@ -271,6 +281,7 @@ function ExaminerInput({
         autoCapitalize="words"
         enterKeyHint="next"
         readOnly={readOnly}
+        _readOnly={readOnlyStyle}
         maxLength={200}
         placeholder={t.examProtocols.examinerPlaceholder}
         value={value}

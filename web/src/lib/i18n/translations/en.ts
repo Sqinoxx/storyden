@@ -1680,7 +1680,8 @@ export const en = {
     otherPlaceholder: "Other…",
     examinerPlaceholder: "Name of the examiner",
     gradePlaceholder: "Pick a grade",
-    surveyClosed: "This survey is closed. Protocols can no longer be changed.",
+    surveyClosedTitle: "Survey closed",
+    surveyClosed: "Protocols can no longer be changed. You can only view them.",
     firstName: {
       title: "Would you like to add your first name?",
       label: "First name (optional)",

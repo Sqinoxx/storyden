@@ -1682,7 +1682,8 @@ export const de: Translations = {
     otherPlaceholder: "Sonstiges…",
     examinerPlaceholder: "Name des Prüfers / der Prüferin",
     gradePlaceholder: "Note wählen",
-    surveyClosed: "Diese Umfrage ist geschlossen. Protokolle können nicht mehr geändert werden.",
+    surveyClosedTitle: "Umfrage geschlossen",
+    surveyClosed: "Protokolle können nicht mehr geändert werden. Du kannst sie nur noch ansehen.",
     firstName: {
       title: "Magst du deinen Vornamen angeben?",
       label: "Vorname (freiwillig)",

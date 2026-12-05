@@ -24,7 +24,7 @@ import {
   eurosToCents,
   formatCents,
 } from "@/lib/marketplace/marketplace";
-import { CardBox, HStack, LStack, styled } from "@/styled-system/jsx";
+import { Box, CardBox, HStack, LStack, styled } from "@/styled-system/jsx";
 
 import { ContactButtons } from "./ContactButtons";
 import { PhoneRequiredNotice } from "./PhoneRequiredNotice";
@@ -38,9 +38,14 @@ type Form = z.infer<typeof FormSchema>;
 type Props = {
   listing: Listing;
   onOffered: () => Promise<unknown>;
+  mode?: "full" | "contact" | "form";
 };
 
-export function ListingOfferPanel({ listing, onOffered }: Props) {
+export function ListingOfferPanel({
+  listing,
+  onOffered,
+  mode = "full",
+}: Props) {
   const t = useTranslation();
   const pushPrompt = usePushPrompt();
   const phone = useAccountPhoneGet();
@@ -108,9 +113,13 @@ export function ListingOfferPanel({ listing, onOffered }: Props) {
       ? t.marketplace.offer.update
       : t.marketplace.offer.submit;
 
+  const showContact = mode !== "form";
+  const showForm = mode !== "contact";
+  const Frame = mode === "form" ? Bare : CardBox;
+
   return (
     <LStack gap="4" w="full">
-      {listing.has_offered && savedOffer && contact.data && (
+      {showContact && listing.has_offered && savedOffer && contact.data && (
         <CardBox
           w="full"
           bg="bg.success"
@@ -127,27 +136,29 @@ export function ListingOfferPanel({ listing, onOffered }: Props) {
         </CardBox>
       )}
 
-      {unavailable ? (
-        <CardBox w="full">
+      {!showForm ? null : unavailable ? (
+        <Frame w="full">
           <styled.p color="fg.muted" textAlign="center">
             {t.marketplace.offer.unavailable}
           </styled.p>
-        </CardBox>
+        </Frame>
       ) : phone.data && !phone.data.phone ? (
         <PhoneRequiredNotice />
       ) : (
-        <CardBox w="full">
+        <Frame w="full">
           <styled.form
             display="flex"
             flexDir="column"
             gap="3"
             onSubmit={onSubmit}
           >
-            <Heading size="sm">
-              {isFree
-                ? t.marketplace.offer.interestTitle
-                : t.marketplace.offer.title}
-            </Heading>
+            {mode !== "form" && (
+              <Heading size="sm">
+                {isFree
+                  ? t.marketplace.offer.interestTitle
+                  : t.marketplace.offer.title}
+              </Heading>
+            )}
             <styled.p fontSize="sm" color="fg.muted">
               {isFree
                 ? t.marketplace.offer.interestDescription
@@ -175,6 +186,7 @@ export function ListingOfferPanel({ listing, onOffered }: Props) {
                     min={0}
                     step="0.01"
                     flex="1"
+                    fontSize={{ base: "md", md: "sm" }}
                     borderTopLeftRadius="none"
                     borderBottomLeftRadius="none"
                     {...form.register("amount")}
@@ -188,6 +200,7 @@ export function ListingOfferPanel({ listing, onOffered }: Props) {
             <FormControl>
               <FormLabel>{t.marketplace.offer.message}</FormLabel>
               <Input
+                fontSize={{ base: "md", md: "sm" }}
                 placeholder={t.marketplace.offer.messagePlaceholder}
                 {...form.register("message")}
               />
@@ -200,8 +213,10 @@ export function ListingOfferPanel({ listing, onOffered }: Props) {
               {submitLabel}
             </Button>
           </styled.form>
-        </CardBox>
+        </Frame>
       )}
     </LStack>
   );
 }
+
+const Bare = Box;

@@ -23,8 +23,8 @@ import { useTranslation } from "@/lib/i18n";
 import { formatCents, formatDate } from "@/lib/marketplace/marketplace";
 import { CardBox, HStack, LStack, styled } from "@/styled-system/jsx";
 
+import { ChoiceChips } from "./ChoiceChips";
 import { ContactButtons } from "./ContactButtons";
-import { NativeSelect } from "./NativeSelect";
 import { statusOptions } from "./options";
 
 const RENEW_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
@@ -102,6 +102,84 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
 
   return (
     <LStack gap="4" w="full">
+      {listing.is_own && (
+        <CardBox w="full">
+          <FormControl>
+            <FormLabel>{t.marketplace.owner.setStatus}</FormLabel>
+            <ChoiceChips
+              label={t.marketplace.owner.setStatus}
+              name="listing-status"
+              value={listing.status}
+              onChange={(v) => handleStatus(v as ListingStatus)}
+              options={statusOptions(t)}
+            />
+            {listing.status === ListingStatus.sold && (
+              <FormHelperText>{t.marketplace.owner.soldHint}</FormHelperText>
+            )}
+          </FormControl>
+        </CardBox>
+      )}
+
+      {listing.can_manage && (
+        <CardBox w="full" data-testid="listing-offers">
+          <LStack gap="3">
+            <Heading size="sm">
+              {isFree
+                ? t.marketplace.owner.interestsTitle
+                : t.marketplace.owner.offersTitle}
+            </Heading>
+            {offers.data?.offers.length === 0 && (
+              <styled.p fontSize="sm" color="fg.muted">
+                {isFree
+                  ? t.marketplace.owner.noInterests
+                  : t.marketplace.owner.noOffers}
+              </styled.p>
+            )}
+            {offers.data?.offers.map((o) => (
+              <LStack
+                key={o.id}
+                gap="2"
+                w="full"
+                pb="3"
+                borderBottomWidth="thin"
+                borderBottomStyle="solid"
+                borderColor="border.subtle"
+              >
+                <HStack justify="space-between" w="full">
+                  <MemberBadge
+                    profile={o.buyer}
+                    size="sm"
+                    name="full-horizontal"
+                  />
+                  {isFree ? (
+                    <styled.span fontSize="sm" color="fg.muted">
+                      {t.marketplace.owner.interested}
+                    </styled.span>
+                  ) : (
+                    <styled.span fontWeight="bold">
+                      {formatCents(o.amount)}
+                    </styled.span>
+                  )}
+                </HStack>
+                {o.message && (
+                  <styled.p fontSize="sm" whiteSpace="pre-wrap">
+                    {o.message}
+                  </styled.p>
+                )}
+                <styled.span fontSize="xs" color="fg.muted">
+                  {formatDate(o.updatedAt)}
+                </styled.span>
+                {o.buyer_phone && (
+                  <ContactButtons
+                    phone={o.buyer_phone}
+                    message={sellerMessage}
+                  />
+                )}
+              </LStack>
+            ))}
+          </LStack>
+        </CardBox>
+      )}
       <CardBox w="full">
         <LStack gap="3">
           <Heading size="sm">
@@ -109,20 +187,6 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
               ? t.marketplace.owner.title
               : t.marketplace.owner.moderationTitle}
           </Heading>
-
-          {listing.is_own && (
-            <FormControl>
-              <FormLabel>{t.marketplace.owner.setStatus}</FormLabel>
-              <NativeSelect
-                value={listing.status}
-                onChange={(e) => handleStatus(e.target.value as ListingStatus)}
-                options={statusOptions(t)}
-              />
-              {listing.status === ListingStatus.sold && (
-                <FormHelperText>{t.marketplace.owner.soldHint}</FormHelperText>
-              )}
-            </FormControl>
-          )}
 
           <HStack gap="2" flexWrap="wrap">
             {listing.is_own && (
@@ -208,67 +272,6 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
           )}
         </LStack>
       </CardBox>
-
-      {listing.can_manage && (
-        <CardBox w="full" data-testid="listing-offers">
-          <LStack gap="3">
-            <Heading size="sm">
-              {isFree
-                ? t.marketplace.owner.interestsTitle
-                : t.marketplace.owner.offersTitle}
-            </Heading>
-            {offers.data?.offers.length === 0 && (
-              <styled.p fontSize="sm" color="fg.muted">
-                {isFree
-                  ? t.marketplace.owner.noInterests
-                  : t.marketplace.owner.noOffers}
-              </styled.p>
-            )}
-            {offers.data?.offers.map((o) => (
-              <LStack
-                key={o.id}
-                gap="2"
-                w="full"
-                pb="3"
-                borderBottomWidth="thin"
-                borderBottomStyle="solid"
-                borderColor="border.subtle"
-              >
-                <HStack justify="space-between" w="full">
-                  <MemberBadge
-                    profile={o.buyer}
-                    size="sm"
-                    name="full-horizontal"
-                  />
-                  {isFree ? (
-                    <styled.span fontSize="sm" color="fg.muted">
-                      {t.marketplace.owner.interested}
-                    </styled.span>
-                  ) : (
-                    <styled.span fontWeight="bold">
-                      {formatCents(o.amount)}
-                    </styled.span>
-                  )}
-                </HStack>
-                {o.message && (
-                  <styled.p fontSize="sm" whiteSpace="pre-wrap">
-                    {o.message}
-                  </styled.p>
-                )}
-                <styled.span fontSize="xs" color="fg.muted">
-                  {formatDate(o.updatedAt)}
-                </styled.span>
-                {o.buyer_phone && (
-                  <ContactButtons
-                    phone={o.buyer_phone}
-                    message={sellerMessage}
-                  />
-                )}
-              </LStack>
-            ))}
-          </LStack>
-        </CardBox>
-      )}
     </LStack>
   );
 }

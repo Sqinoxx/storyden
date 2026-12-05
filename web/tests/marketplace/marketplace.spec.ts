@@ -57,6 +57,18 @@ async function setPhone(page: Page, phone: string) {
   });
 }
 
+async function chooseChip(page: Page, group: string, option: string) {
+  await page
+    .getByRole("radiogroup", { name: group })
+    .getByText(option, { exact: true })
+    .click();
+  await expect(
+    page
+      .getByRole("radiogroup", { name: group })
+      .getByRole("radio", { name: option }),
+  ).toBeChecked();
+}
+
 test.describe("Flea market", () => {
   test.describe.configure({ mode: "serial" });
 
@@ -113,7 +125,7 @@ test.describe("Flea market", () => {
     });
 
     await page.locator('input[name="title"]').fill(title);
-    await page.locator('select[name="price_type"]').selectOption("negotiable");
+    await chooseChip(page, "Price type", "Negotiable");
     await page.locator('input[name="price"]').fill("45");
     await page.locator('select[name="category"]').selectOption("instruments");
     await page.locator('textarea[name="description"]').fill("Kaum benutzt.");
@@ -138,7 +150,7 @@ test.describe("Flea market", () => {
 
     await clearOverlays(page);
     await page.getByRole("searchbox").fill(title);
-    await page.getByRole("button", { name: "Search" }).click();
+    await page.getByRole("searchbox").press("Enter");
     const card = page.getByTestId("listing-card").filter({ hasText: title });
     await expect(card).toBeVisible({ timeout: 10000 });
     await card.getByRole("link", { name: title }).last().click();
@@ -203,7 +215,7 @@ test.describe("Flea market", () => {
     await page.goto("/flohmarkt/new");
     await clearOverlays(page);
     await page.locator('input[name="title"]').fill(title);
-    await page.locator('select[name="price_type"]').selectOption("free");
+    await chooseChip(page, "Price type", "Free");
     await expect(page.locator('input[name="price"]')).toHaveCount(0);
     await page.locator('select[name="category"]').selectOption("clothing");
     await page.getByRole("button", { name: "Publish listing" }).click();
@@ -257,19 +269,56 @@ test.describe("Flea market", () => {
   });
 
   test("mobile layout", async ({ browser }) => {
+    await setMarketplaceEnabled(true);
+
     const context = await newContext(browser, {
       viewport: { width: 390, height: 844 },
     });
     const page = await context.newPage();
+    const title = unique("Lupenbrille Zeiss");
 
     await registerUser(page, unique("mobile"));
+    await setPhone(page, "0664 3334455");
+
+    await page.goto("/flohmarkt/new");
+    await clearOverlays(page);
+    await expect(page.getByText("Take or choose photos")).toBeVisible();
+    await page.locator('input[name="title"]').fill(title);
+    await chooseChip(page, "Price type", "Fixed price");
+    await chooseChip(page, "Condition", "Like new");
+    await page.locator('input[name="price"]').fill("120");
+    await page.locator('select[name="category"]').selectOption("instruments");
+    await page.locator('textarea[name="description"]').fill("Wie neu.");
+    await page.getByRole("button", { name: "Publish listing" }).click();
+    await expect(page).toHaveURL(/\/flohmarkt\/[a-z0-9]+-/, { timeout: 15000 });
+    const listingURL = new URL(page.url()).pathname;
+
+    const status = page.getByRole("radiogroup", { name: "Status" });
+    await expect(status).toBeVisible();
+    const statusBox = await status.boundingBox();
+    const descriptionBox = await page
+      .getByRole("heading", { name: "Description" })
+      .boundingBox();
+    expect(statusBox!.y).toBeLessThan(descriptionBox?.y ?? Infinity);
+    await chooseChip(page, "Status", "Reserved");
+    await expect(page.getByText("Status updated")).toBeVisible();
+
     await page.goto("/flohmarkt");
     await clearOverlays(page);
 
-    const conditionFilter = page.getByRole("combobox", { name: "Condition" });
-    await expect(conditionFilter).toBeHidden();
+    await expect(
+      page.getByRole("combobox", { name: "Condition" }),
+    ).toBeHidden();
     await page.getByRole("button", { name: "Filters" }).click();
-    await expect(conditionFilter).toBeVisible();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+    await sheet
+      .getByRole("radiogroup", { name: "Condition" })
+      .getByText("Like new", { exact: true })
+      .click();
+    await expect(page).toHaveURL(/condition=like_new/);
+    await sheet.getByRole("button", { name: /^Show \d+ listings$/ }).click();
+    await expect(sheet).toBeHidden();
 
     await page
       .getByRole("button", { name: "Instrumente & Ausrüstung" })
@@ -278,12 +327,42 @@ test.describe("Flea market", () => {
 
     const card = page.getByTestId("listing-card").first();
     await expect(card).toBeVisible({ timeout: 10000 });
-    await card.getByRole("link").click();
-    await expect(page).toHaveURL(/\/flohmarkt\/[a-z0-9]+-/);
-
-    await page.getByRole("link", { name: "Make an offer" }).click();
-    await expect(page.locator("#offer")).toBeInViewport();
-
     await context.close();
+
+    const buyerContext = await newContext(browser, {
+      viewport: { width: 390, height: 844 },
+    });
+    const buyerPage = await buyerContext.newPage();
+    await registerUser(buyerPage, unique("mobilebuyer"));
+    await setPhone(buyerPage, "+49 151 12121212");
+    await buyerPage.goto(listingURL);
+    await clearOverlays(buyerPage);
+
+    const bar = buyerPage.getByTestId("listing-offer-bar");
+    await expect(bar).toHaveAttribute("aria-hidden", "true");
+    await buyerPage.mouse.move(195, 500);
+    await buyerPage.mouse.wheel(0, 1200);
+    await expect(bar).toHaveAttribute("aria-hidden", "false");
+    await buyerPage.mouse.wheel(0, -2400);
+
+    await buyerPage
+      .getByRole("button", { name: "Make an offer" })
+      .first()
+      .click();
+    const offerSheet = buyerPage.getByRole("dialog");
+    await expect(offerSheet).toBeVisible();
+    await offerSheet.locator('input[name="amount"]').fill("100");
+    await offerSheet.getByRole("button", { name: "Send offer" }).click();
+    await expect(offerSheet).toBeHidden({ timeout: 10000 });
+    await expect(
+      buyerPage
+        .getByTestId("listing-contact")
+        .getByRole("link", { name: "Chat on WhatsApp" }),
+    ).toBeVisible({ timeout: 10000 });
+    await expect(
+      buyerPage.getByRole("button", { name: "Change offer" }).first(),
+    ).toBeVisible();
+
+    await buyerContext.close();
   });
 });

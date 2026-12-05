@@ -15,6 +15,7 @@ import {
   Permission,
 } from "@/api/openapi-schema";
 import { useSession } from "@/auth";
+import { Chip, ChoiceChips } from "@/components/marketplace/ChoiceChips";
 import { ListingCard } from "@/components/marketplace/ListingCard";
 import { NativeSelect } from "@/components/marketplace/NativeSelect";
 import { PriceRangeSlider } from "@/components/marketplace/PriceRangeSlider";
@@ -23,6 +24,7 @@ import {
   priceTypeOptions,
 } from "@/components/marketplace/options";
 import { useMarketCategories } from "@/components/marketplace/useMarketCategories";
+import { ModalDrawer } from "@/components/site/Modaldrawer/Modaldrawer";
 import { PaginationControls } from "@/components/site/PaginationControls/PaginationControls";
 import { UnreadyBanner } from "@/components/site/Unready";
 import { Button } from "@/components/ui/button";
@@ -38,6 +40,7 @@ import { useTranslation } from "@/lib/i18n";
 import { eurosToCents, formatCents } from "@/lib/marketplace/marketplace";
 import { Box, Flex, Grid, HStack, LStack, styled } from "@/styled-system/jsx";
 import { hasPermission } from "@/utils/permissions";
+import { useDisclosure } from "@/utils/useDisclosure";
 
 import { useMarketplaceFilters } from "./useMarketplaceFilters";
 
@@ -54,7 +57,7 @@ export function MarketplaceIndexScreen() {
   const marketCategories = useMarketCategories();
   const session = useSession();
   const canManage = hasPermission(session, Permission.MANAGE_LISTINGS);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterSheet = useDisclosure();
 
   const lastBounds = useRef({ min: 0, max: 0 });
   if (data) {
@@ -162,31 +165,131 @@ export function MarketplaceIndexScreen() {
     clear: Parameters<typeof update>[0];
   }[];
 
-  const panelFilterCount = [
-    filters.condition,
-    filters.price_type,
-    filters.price_min,
-    filters.price_max,
-  ].filter((v) => v != null).length;
+  const sheetFilterCount =
+    [filters.condition, filters.price_type, filters.sort].filter(
+      (v) => v != null,
+    ).length + (filters.price_min != null || filters.price_max != null ? 1 : 0);
+
+  const priceSlider = (
+    <PriceRangeSlider
+      key={`${bounds.min}-${bounds.max}-${filters.price_min}-${filters.price_max}`}
+      boundsMin={bounds.min}
+      boundsMax={bounds.max}
+      min={filters.price_min}
+      max={filters.price_max}
+      onChange={(price_min, price_max) => update({ price_min, price_max })}
+    />
+  );
+
+  const sortOptions = [
+    {
+      value: ListingSortQueryParameter.newest,
+      label: t.marketplace.sortNewest,
+    },
+    {
+      value: ListingSortQueryParameter.price_asc,
+      label: t.marketplace.sortPriceAsc,
+    },
+    {
+      value: ListingSortQueryParameter.price_desc,
+      label: t.marketplace.sortPriceDesc,
+    },
+  ];
+
+  const sort = filters.sort ?? ListingSortQueryParameter.newest;
+
+  function updateSort(value: string) {
+    update({
+      sort:
+        value === ListingSortQueryParameter.newest
+          ? null
+          : (value as typeof filters.sort),
+    });
+  }
+
+  const resultsLabel = data
+    ? t.marketplace.results.replace("{count}", String(data.results))
+    : "\u00a0";
 
   return (
-    <LStack gap={{ base: "4", md: "5" }}>
-      <Flex
-        w="full"
-        gap="3"
-        direction={{ base: "column", sm: "row" }}
-        justify="space-between"
-        align={{ base: "stretch", sm: "end" }}
-      >
-        <LStack gap="1">
+    <LStack gap={{ base: "3", md: "5" }}>
+      <HStack w="full" gap="3" justify="space-between" alignItems="center">
+        <LStack gap="1" minW="0">
           <Heading size="xl">{t.marketplace.title}</Heading>
-          <styled.p color="fg.muted">{t.marketplace.description}</styled.p>
+          <styled.p color="fg.muted" hideBelow="md">
+            {t.marketplace.description}
+          </styled.p>
         </LStack>
         <LinkButton href="/flohmarkt/new" flexShrink="0">
           <AddIcon />
-          {t.marketplace.newListing}
+          <styled.span hideFrom="md">{t.marketplace.newShort}</styled.span>
+          <styled.span hideBelow="md">{t.marketplace.newListing}</styled.span>
         </LinkButton>
-      </Flex>
+      </HStack>
+
+      <styled.form
+        w="full"
+        display="flex"
+        gap="2"
+        role="search"
+        onSubmit={handleSearch}
+      >
+        <Box position="relative" flex="1" minW="0">
+          <Flex
+            position="absolute"
+            insetY="0"
+            left="3"
+            align="center"
+            pointerEvents="none"
+          >
+            <SearchIcon w="4" h="4" color="fg.muted" />
+          </Flex>
+          <Input
+            name="q"
+            type="search"
+            enterKeyHint="search"
+            pl="9"
+            fontSize={{ base: "md", md: "sm" }}
+            placeholder={t.marketplace.searchPlaceholder}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label={t.marketplace.searchPlaceholder}
+          />
+        </Box>
+        <Button
+          type="button"
+          variant="outline"
+          flexShrink="0"
+          position="relative"
+          px="3"
+          hideFrom="md"
+          aria-label={t.marketplace.filters}
+          title={t.marketplace.filtersAndSort}
+          onClick={filterSheet.onOpen}
+        >
+          <FilterIcon />
+          {sheetFilterCount > 0 && (
+            <styled.span
+              position="absolute"
+              top="-1.5"
+              right="-1.5"
+              minW="5"
+              h="5"
+              px="1"
+              borderRadius="full"
+              bg="fg.default"
+              color="bg.default"
+              fontSize="xs"
+              display="inline-flex"
+              alignItems="center"
+              justifyContent="center"
+              aria-hidden
+            >
+              {sheetFilterCount}
+            </styled.span>
+          )}
+        </Button>
+      </styled.form>
 
       <HStack
         w="full"
@@ -195,7 +298,7 @@ export function MarketplaceIndexScreen() {
         bg="bg.muted"
         borderRadius="lg"
         overflowX="auto"
-        style={{ scrollbarWidth: "none" }}
+        scrollbar="hidden"
       >
         {scopes.map((s) => (
           <SegmentButton
@@ -213,38 +316,14 @@ export function MarketplaceIndexScreen() {
         ))}
       </HStack>
 
-      <styled.form w="full" display="flex" gap="2" onSubmit={handleSearch}>
-        <Box position="relative" flex="1" minW="0">
-          <Flex
-            position="absolute"
-            insetY="0"
-            left="3"
-            align="center"
-            pointerEvents="none"
-          >
-            <SearchIcon w="4" h="4" color="fg.muted" />
-          </Flex>
-          <Input
-            name="q"
-            type="search"
-            pl="9"
-            placeholder={t.marketplace.searchPlaceholder}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label={t.marketplace.searchPlaceholder}
-          />
-        </Box>
-        <Button type="submit" flexShrink="0">
-          {t.nav.search}
-        </Button>
-      </styled.form>
-
       <HStack
-        w="full"
+        w={{ base: "[calc(100% + var(--spacing-4))]", md: "full" }}
+        mx={{ base: "-2", md: "0" }}
+        px={{ base: "2", md: "0" }}
         gap="2"
         overflowX="auto"
-        pb="1"
-        style={{ scrollbarWidth: "none" }}
+        scrollbar="hidden"
+        scrollPaddingInline="2"
       >
         {categories.map((c) => (
           <Chip
@@ -258,84 +337,31 @@ export function MarketplaceIndexScreen() {
       </HStack>
 
       <LStack w="full" gap="3">
-        <HStack w="full" gap="2" justify="space-between">
-          <styled.span fontSize="sm" color="fg.muted" whiteSpace="nowrap">
-            {data
-              ? t.marketplace.results.replace("{count}", String(data.results))
-              : " "}
+        <HStack w="full" gap="2" justify="space-between" minH="9">
+          <styled.span
+            fontSize="sm"
+            color="fg.muted"
+            whiteSpace="nowrap"
+            aria-live="polite"
+          >
+            {resultsLabel}
           </styled.span>
-          <HStack gap="2" minW="0">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              hideFrom="md"
-              aria-expanded={filtersOpen}
-              aria-controls="marketplace-filters"
-              onClick={() => setFiltersOpen((o) => !o)}
-            >
-              <FilterIcon />
-              {t.marketplace.filters}
-              {panelFilterCount > 0 && (
-                <styled.span
-                  minW="5"
-                  h="5"
-                  px="1"
-                  borderRadius="full"
-                  bg="fg.default"
-                  color="bg.default"
-                  fontSize="xs"
-                  display="inline-flex"
-                  alignItems="center"
-                  justifyContent="center"
-                >
-                  {panelFilterCount}
-                </styled.span>
-              )}
-            </Button>
-            <NativeSelect
-              w="auto"
-              maxW="48"
-              aria-label={t.marketplace.sort}
-              value={filters.sort ?? ListingSortQueryParameter.newest}
-              onChange={(e) =>
-                update({
-                  sort:
-                    e.target.value === ListingSortQueryParameter.newest
-                      ? null
-                      : (e.target.value as typeof filters.sort),
-                })
-              }
-              options={[
-                {
-                  value: ListingSortQueryParameter.newest,
-                  label: t.marketplace.sortNewest,
-                },
-                {
-                  value: ListingSortQueryParameter.price_asc,
-                  label: t.marketplace.sortPriceAsc,
-                },
-                {
-                  value: ListingSortQueryParameter.price_desc,
-                  label: t.marketplace.sortPriceDesc,
-                },
-              ]}
-            />
-          </HStack>
+          <NativeSelect
+            w="auto"
+            maxW="48"
+            hideBelow="md"
+            aria-label={t.marketplace.sort}
+            value={sort}
+            onChange={(e) => updateSort(e.target.value)}
+            options={sortOptions}
+          />
         </HStack>
 
         <Grid
-          id="marketplace-filters"
           w="full"
           gap="2"
-          p={{ base: "3", md: "0" }}
-          bg={{ base: "bg.subtle", md: "transparent" }}
-          borderRadius="lg"
-          display={{ base: filtersOpen ? "grid" : "none", md: "grid" }}
-          gridTemplateColumns={{
-            base: "repeat(2, minmax(0, 1fr))",
-            md: "repeat(4, minmax(0, 1fr))",
-          }}
+          hideBelow="md"
+          gridTemplateColumns="repeat(4, minmax(0, 1fr))"
         >
           <NativeSelect
             aria-label={t.marketplace.form.condition}
@@ -364,32 +390,28 @@ export function MarketplaceIndexScreen() {
               ...priceTypeOptions(t),
             ]}
           />
-          <styled.div gridColumn="span 2" pt={{ base: "1", md: "0" }}>
-            <PriceRangeSlider
-              key={`${bounds.min}-${bounds.max}-${filters.price_min}-${filters.price_max}`}
-              boundsMin={bounds.min}
-              boundsMax={bounds.max}
-              min={filters.price_min}
-              max={filters.price_max}
-              onChange={(price_min, price_max) =>
-                update({ price_min, price_max })
-              }
-            />
-          </styled.div>
+          <styled.div gridColumn="span 2">{priceSlider}</styled.div>
         </Grid>
 
         {activeFilters.length > 0 && (
-          <HStack w="full" gap="1.5" flexWrap="wrap">
+          <HStack
+            w="full"
+            gap="1.5"
+            overflowX="auto"
+            scrollbar="hidden"
+            flexWrap={{ base: "nowrap", md: "wrap" }}
+          >
             {activeFilters.map((f) => (
               <styled.button
                 key={f.key}
                 type="button"
                 display="inline-flex"
+                flexShrink="0"
                 alignItems="center"
                 gap="1"
-                pl="2.5"
-                pr="1.5"
-                py="1"
+                minH="8"
+                pl="3"
+                pr="2"
                 fontSize="xs"
                 borderRadius="full"
                 bg="bg.muted"
@@ -406,6 +428,7 @@ export function MarketplaceIndexScreen() {
               type="button"
               size="xs"
               variant="ghost"
+              flexShrink="0"
               onClick={resetFilters}
             >
               {t.marketplace.resetFilters}
@@ -436,8 +459,9 @@ export function MarketplaceIndexScreen() {
                 animation="skeleton-pulse"
               >
                 <Box w="full" aspectRatio="[4/3]" bg="bg.muted" />
-                <Box mx="3" h="5" w="1/3" bg="bg.muted" borderRadius="md" />
+                <Box mx="3" h="6" w="1/3" bg="bg.muted" borderRadius="sm" />
                 <Box mx="3" h="4" w="3/4" bg="bg.muted" borderRadius="md" />
+                <Box mx="3" h="3" w="1/2" bg="bg.muted" borderRadius="md" />
               </LStack>
             ))}
           </Grid>
@@ -477,15 +501,13 @@ export function MarketplaceIndexScreen() {
             </styled.p>
           ) : (
             <>
-              <styled.p fontSize="sm" color="fg.muted">
+              <styled.p fontSize="sm" color="fg.muted" maxW="prose">
                 {t.marketplace.emptyHint}
               </styled.p>
-              {scope === ListingScopeQueryParameter.mine && (
-                <LinkButton href="/flohmarkt/new" variant="outline">
-                  <AddIcon />
-                  {t.marketplace.newListing}
-                </LinkButton>
-              )}
+              <LinkButton href="/flohmarkt/new" variant="outline">
+                <AddIcon />
+                {t.marketplace.newListing}
+              </LinkButton>
             </>
           )}
         </LStack>
@@ -510,6 +532,90 @@ export function MarketplaceIndexScreen() {
           />
         </>
       )}
+
+      <ModalDrawer title={t.marketplace.filtersAndSort} {...filterSheet}>
+        <LStack gap="6" pt="2">
+          <SheetField label={t.marketplace.sort}>
+            <ChoiceChips
+              label={t.marketplace.sort}
+              name="sheet-sort"
+              value={sort}
+              onChange={updateSort}
+              options={sortOptions}
+            />
+          </SheetField>
+          <SheetField label={t.marketplace.form.condition}>
+            <ChoiceChips
+              label={t.marketplace.form.condition}
+              name="sheet-condition"
+              value={filters.condition ?? ""}
+              onChange={(v) =>
+                update({ condition: (v || null) as typeof filters.condition })
+              }
+              options={[
+                { value: "", label: t.marketplace.all },
+                ...conditionOptions(t),
+              ]}
+            />
+          </SheetField>
+          <SheetField label={t.marketplace.form.priceType}>
+            <ChoiceChips
+              label={t.marketplace.form.priceType}
+              name="sheet-price-type"
+              value={filters.price_type ?? ""}
+              onChange={(v) =>
+                update({ price_type: (v || null) as typeof filters.price_type })
+              }
+              options={[
+                { value: "", label: t.marketplace.all },
+                ...priceTypeOptions(t),
+              ]}
+            />
+          </SheetField>
+          <SheetField label={t.marketplace.priceLabel}>
+            <Box w="full" data-vaul-no-drag="">
+              {priceSlider}
+            </Box>
+          </SheetField>
+          <HStack w="full" gap="2" pt="2">
+            <Button
+              type="button"
+              variant="ghost"
+              flexShrink="0"
+              onClick={() =>
+                update({
+                  sort: null,
+                  condition: null,
+                  price_type: null,
+                  price_min: null,
+                  price_max: null,
+                })
+              }
+            >
+              {t.marketplace.resetFilters}
+            </Button>
+            <Button type="button" flex="1" onClick={filterSheet.onClose}>
+              {data
+                ? t.marketplace.showResults.replace(
+                    "{count}",
+                    String(data.results),
+                  )
+                : t.marketplace.filters}
+            </Button>
+          </HStack>
+        </LStack>
+      </ModalDrawer>
+    </LStack>
+  );
+}
+
+function SheetField({ label, children }: PropsWithChildren<{ label: string }>) {
+  return (
+    <LStack gap="2" w="full">
+      <styled.span fontSize="sm" fontWeight="semibold">
+        {label}
+      </styled.span>
+      {children}
     </LStack>
   );
 }
@@ -526,7 +632,8 @@ function SegmentButton({ active, onClick, children }: ToggleProps) {
       flex="1"
       flexShrink="0"
       px="3"
-      py="1.5"
+      py={{ base: "1.5", md: "1.5" }}
+      minH="8"
       fontSize="sm"
       fontWeight="medium"
       whiteSpace="nowrap"
@@ -538,33 +645,6 @@ function SegmentButton({ active, onClick, children }: ToggleProps) {
       color={active ? "fg.default" : "fg.muted"}
       shadow={active ? "xs" : undefined}
       _hover={{ color: "fg.default" }}
-      aria-pressed={active}
-      onClick={onClick}
-    >
-      {children}
-    </styled.button>
-  );
-}
-
-function Chip({ active, onClick, children }: ToggleProps) {
-  return (
-    <styled.button
-      type="button"
-      flexShrink="0"
-      px="3"
-      py="1.5"
-      fontSize="sm"
-      whiteSpace="nowrap"
-      borderRadius="full"
-      borderWidth="thin"
-      borderStyle="solid"
-      cursor="pointer"
-      transitionProperty="common"
-      transitionDuration="fast"
-      borderColor={active ? "fg.default" : "border.default"}
-      bg={active ? "fg.default" : "bg.default"}
-      color={active ? "bg.default" : "fg.default"}
-      _hover={active ? undefined : { bg: "bg.muted" }}
       aria-pressed={active}
       onClick={onClick}
     >

@@ -24,8 +24,10 @@ import { toast } from "sonner";
 import { handle } from "@/api/client";
 import { Asset } from "@/api/openapi-schema";
 import { useImageUpload } from "@/components/content/useImageUpload";
+import { Spinner } from "@/components/ui/Spinner";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
+import { AddIcon } from "@/components/ui/icons/Add";
 import { DeleteIcon } from "@/components/ui/icons/Delete";
 import { MediaAddIcon } from "@/components/ui/icons/Media";
 import { useTranslation } from "@/lib/i18n";
@@ -115,9 +117,61 @@ export function ListingImagesField({
     onChange(arrayMove(value, from, to));
   }
 
+  const openPicker = () => inputRef.current?.click();
+
   return (
     <LStack gap="2" w="full">
-      {value.length > 0 && (
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/heic"
+        multiple
+        hidden
+        onChange={handleFiles}
+        data-testid="listing-image-input"
+      />
+
+      {value.length === 0 ? (
+        <styled.button
+          type="button"
+          w="full"
+          minH={{ base: "40", md: "32" }}
+          display="flex"
+          flexDir="column"
+          alignItems="center"
+          justifyContent="center"
+          gap="2"
+          p="4"
+          borderWidth="medium"
+          borderStyle="dashed"
+          borderColor="border.default"
+          borderRadius="lg"
+          bg="bg.default"
+          color="fg.default"
+          cursor="pointer"
+          textAlign="center"
+          _hover={{ bg: "bg.subtle" }}
+          _focusVisible={{
+            outlineWidth: "medium",
+            outlineStyle: "solid",
+            outlineColor: "border.accent",
+          }}
+          disabled={uploading}
+          onClick={openPicker}
+        >
+          {uploading ? (
+            <Spinner />
+          ) : (
+            <MediaAddIcon w="8" h="8" color="fg.muted" />
+          )}
+          <styled.span fontWeight="semibold">
+            {uploading ? t.toasts.uploading : t.marketplace.form.photosEmpty}
+          </styled.span>
+          <styled.span fontSize="sm" color="fg.muted" maxW="xs">
+            {t.marketplace.form.photosEmptyHint}
+          </styled.span>
+        </styled.button>
+      ) : (
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -131,8 +185,8 @@ export function ListingImagesField({
               w="full"
               gap="2"
               gridTemplateColumns={{
-                base: "repeat(3, 1fr)",
-                md: "repeat(5, 1fr)",
+                base: "repeat(3, minmax(0, 1fr))",
+                md: "repeat(5, minmax(0, 1fr))",
               }}
             >
               {value.map((a, i) => (
@@ -144,31 +198,42 @@ export function ListingImagesField({
                   onMakeCover={handleMakeCover}
                 />
               ))}
+              {remaining > 0 && (
+                <styled.button
+                  type="button"
+                  aspectRatio="1"
+                  display="flex"
+                  flexDir="column"
+                  alignItems="center"
+                  justifyContent="center"
+                  gap="1"
+                  borderWidth="medium"
+                  borderStyle="dashed"
+                  borderColor="border.default"
+                  borderRadius="md"
+                  color="fg.muted"
+                  fontSize="xs"
+                  cursor="pointer"
+                  _hover={{ bg: "bg.subtle", color: "fg.default" }}
+                  _focusVisible={{
+                    outlineWidth: "medium",
+                    outlineStyle: "solid",
+                    outlineColor: "border.accent",
+                  }}
+                  disabled={uploading}
+                  aria-label={t.marketplace.form.addImage}
+                  onClick={openPicker}
+                >
+                  {uploading ? <Spinner /> : <AddIcon w="6" h="6" />}
+                  <styled.span>
+                    {value.length}/{MAX_LISTING_IMAGES}
+                  </styled.span>
+                </styled.button>
+              )}
             </Grid>
           </SortableContext>
         </DndContext>
       )}
-
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/heic"
-        multiple
-        hidden
-        onChange={handleFiles}
-        data-testid="listing-image-input"
-      />
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        disabled={remaining <= 0}
-        loading={uploading}
-        onClick={() => inputRef.current?.click()}
-      >
-        <MediaAddIcon />
-        {t.marketplace.form.addImage}
-      </Button>
     </LStack>
   );
 }
@@ -239,17 +304,35 @@ function SortableImage({
           <DeleteIcon />
         </IconButton>
       </Box>
-      {!isCover && (
+      {isCover ? (
+        <styled.span
+          position="absolute"
+          bottom="1"
+          left="1"
+          px="1.5"
+          py="0.5"
+          borderRadius="sm"
+          bg="bg.accent"
+          color="fg.accent"
+          fontSize="xs"
+          fontWeight="semibold"
+          pointerEvents="none"
+        >
+          {t.marketplace.form.coverBadge}
+        </styled.span>
+      ) : (
         <Box position="absolute" bottom="1" left="1" right="1">
           <Button
             type="button"
             size="xs"
             variant="subtle"
-            bg="bg.default"
+            bg="bg.default/90"
             w="full"
+            px="1"
+            fontSize="xs"
             onClick={() => onMakeCover(a.id)}
           >
-            {t.marketplace.form.makeCover}
+            <styled.span truncate>{t.marketplace.form.makeCover}</styled.span>
           </Button>
         </Box>
       )}

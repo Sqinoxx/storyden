@@ -46,7 +46,7 @@ ensure_vm() {
 }
 
 web_up() {
-  curl -sf -o /dev/null --max-time 2 "$URL/api/version"
+  curl -sf -o /dev/null --max-time 2 "$URL/healthz"
 }
 
 wait_for_web() {

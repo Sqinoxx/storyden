@@ -73,9 +73,13 @@ func TestAccessRequestFlow(t *testing.T) {
 
 			var referenceCode string
 
-			t.Run("guests_see_passes_without_membership", func(t *testing.T) {
+			t.Run("guests_cannot_list_passes", func(t *testing.T) {
+				tests.AssertRequest(cl.AccessPassListWithResponse(root))(t, http.StatusUnauthorized)
+			})
+
+			t.Run("members_see_passes_without_membership", func(t *testing.T) {
 				r := require.New(t)
-				list := tests.AssertRequest(cl.AccessPassListWithResponse(root))(t, http.StatusOK).JSON200
+				list := tests.AssertRequest(cl.AccessPassListWithResponse(root, memberSession))(t, http.StatusOK).JSON200
 				p := findPass(list.Passes, pass.Id)
 				r.NotNil(p)
 				r.Nil(p.Membership)

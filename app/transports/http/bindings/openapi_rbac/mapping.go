@@ -7,15 +7,15 @@ var _ OperationPermissions = &Mapping{}
 type Mapping struct{}
 
 func (m *Mapping) GetVersion() (bool, *rbac.Permission) {
-	return false, nil // Public
+	return true, nil
 }
 
 func (m *Mapping) GetSpec() (bool, *rbac.Permission) {
-	return false, nil // Public
+	return true, nil
 }
 
 func (m *Mapping) GetDocs() (bool, *rbac.Permission) {
-	return false, nil // Public
+	return true, nil
 }
 
 func (m *Mapping) GetInfo() (bool, *rbac.Permission) {
@@ -279,7 +279,7 @@ func (m *Mapping) PluginUpdateConfiguration() (bool, *rbac.Permission) {
 }
 
 func (m *Mapping) AccessPassList() (bool, *rbac.Permission) {
-	return false, nil // Public: guests see what they could unlock.
+	return true, nil
 }
 
 func (m *Mapping) AccessPassCreate() (bool, *rbac.Permission) {
@@ -323,7 +323,7 @@ func (m *Mapping) RoleCreate() (bool, *rbac.Permission) {
 }
 
 func (m *Mapping) RoleList() (bool, *rbac.Permission) {
-	return false, nil // Public
+	return true, nil
 }
 
 func (m *Mapping) RoleGet() (bool, *rbac.Permission) {
@@ -747,11 +747,11 @@ func (m *Mapping) CategoryDelete() (bool, *rbac.Permission) {
 }
 
 func (m *Mapping) TagList() (bool, *rbac.Permission) {
-	return false, nil
+	return true, nil
 }
 
 func (m *Mapping) TagGet() (bool, *rbac.Permission) {
-	return false, nil
+	return true, nil
 }
 
 func (m *Mapping) ThreadCreate() (bool, *rbac.Permission) {

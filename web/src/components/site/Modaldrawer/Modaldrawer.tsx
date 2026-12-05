@@ -1,4 +1,4 @@
-import { PropsWithChildren } from "react";
+import { PointerEvent, PropsWithChildren } from "react";
 import { Drawer } from "vaul";
 
 import { UseDisclosureProps } from "@/utils/useDisclosure";
@@ -16,6 +16,13 @@ type Props = {
   className?: string;
   size?: "default" | "wide";
 } & UseDisclosureProps;
+
+// vaul captures the pointer on press; Safari's native <select> popup swallows
+// the pointerup, so the capture is never released and every later click is
+// routed to the select.
+function stopNativeSelectCapture(event: PointerEvent<HTMLDivElement>) {
+  if (event.target instanceof HTMLSelectElement) event.stopPropagation();
+}
 
 export function ModalDrawer({
   children,
@@ -75,7 +82,14 @@ export function ModalDrawer({
                 <CloseAction onClick={props.onClose} />
               </WStack>
 
-              <Box h="full" w="full" pb="3" overflowY="scroll" overflowX="clip">
+              <Box
+                h="full"
+                w="full"
+                pb="3"
+                overflowY="scroll"
+                overflowX="clip"
+                onPointerDown={stopNativeSelectCapture}
+              >
                 {children}
               </Box>
             </VStack>

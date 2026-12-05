@@ -5,7 +5,7 @@ import { styled } from "@/styled-system/jsx";
 const Select = styled("select", {
   base: {
     width: "full",
-    height: "9",
+    height: { base: "10", md: "9" },
     px: "2",
     borderWidth: "thin",
     borderStyle: "solid",
@@ -13,7 +13,7 @@ const Select = styled("select", {
     borderRadius: "l2",
     bg: "bg.default",
     color: "fg.default",
-    fontSize: "sm",
+    fontSize: { base: "md", md: "sm" },
   },
 });
 

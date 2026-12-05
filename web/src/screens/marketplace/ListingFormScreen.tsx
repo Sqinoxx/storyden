@@ -5,6 +5,7 @@ import { PropsWithChildren } from "react";
 import { useAccountPhoneGet } from "@/api/openapi-client/accounts";
 import { ListingPriceType } from "@/api/openapi-schema";
 import { blockSubmitWhileUploading } from "@/components/content/blockSubmitWhileUploading";
+import { ChoiceChips } from "@/components/marketplace/ChoiceChips";
 import {
   ListingImagesField,
   MAX_LISTING_IMAGES,
@@ -33,22 +34,9 @@ import {
   formatRemaining,
 } from "@/lib/marketplace/marketplace";
 import { useSettings } from "@/lib/settings/settings-client";
-import {
-  Box,
-  CardBox,
-  Grid,
-  HStack,
-  LStack,
-  WStack,
-  styled,
-} from "@/styled-system/jsx";
+import { Box, Flex, HStack, LStack, styled } from "@/styled-system/jsx";
 
 import { Props, useListingForm } from "./useListingForm";
-
-const twoColumns = {
-  base: "minmax(0, 1fr)",
-  md: "repeat(2, minmax(0, 1fr))",
-};
 
 export function ListingFormScreen(props: Props) {
   const t = useTranslation();
@@ -115,7 +103,7 @@ export function ListingFormScreen(props: Props) {
           w="full"
           display="flex"
           flexDir="column"
-          gap="4"
+          gap={{ base: "2", md: "4" }}
           position="relative"
           aria-busy={publishing}
           onSubmit={blockSubmitWhileUploading(uploading, onSubmit)}
@@ -159,7 +147,9 @@ export function ListingFormScreen(props: Props) {
                 onChange={setAssets}
                 onUploadingChange={setUploading}
               />
-              <FormHelperText>
+              <FormHelperText
+                hideBelow={assets.length === 0 ? "sm" : undefined}
+              >
                 {t.marketplace.form.imagesHelp.replace(
                   "{max}",
                   String(MAX_LISTING_IMAGES),
@@ -172,61 +162,63 @@ export function ListingFormScreen(props: Props) {
             <FormControl>
               <FormLabel>{t.marketplace.form.title}</FormLabel>
               <Input
+                fontSize={{ base: "md", md: "sm" }}
                 placeholder={t.marketplace.form.titlePlaceholder}
                 {...form.register("title")}
               />
               <FormErrorText>{errors.title?.message}</FormErrorText>
             </FormControl>
 
-            <Grid w="full" gap="4" gridTemplateColumns={twoColumns}>
-              <FormControl>
-                <FormLabel>{t.marketplace.form.category}</FormLabel>
-                <NativeSelect
-                  options={categories.options}
-                  {...form.register("category")}
-                />
-              </FormControl>
+            <FormControl>
+              <FormLabel>{t.marketplace.form.category}</FormLabel>
+              <NativeSelect
+                options={categories.options}
+                {...form.register("category")}
+              />
+            </FormControl>
 
-              <FormControl>
-                <FormLabel>{t.marketplace.form.condition}</FormLabel>
-                <NativeSelect
-                  options={conditionOptions(t)}
-                  {...form.register("condition")}
-                />
-              </FormControl>
-            </Grid>
+            <FormControl>
+              <FormLabel>{t.marketplace.form.condition}</FormLabel>
+              <ChoiceChips
+                label={t.marketplace.form.condition}
+                name="condition"
+                options={conditionOptions(t)}
+                registration={form.register("condition")}
+              />
+            </FormControl>
           </Section>
 
           <Section title={t.marketplace.form.sectionPrice}>
-            <Grid w="full" gap="4" gridTemplateColumns={twoColumns}>
-              <FormControl>
-                <FormLabel>{t.marketplace.form.priceType}</FormLabel>
-                <NativeSelect
-                  options={priceTypeOptions(t)}
-                  {...form.register("price_type")}
-                />
-              </FormControl>
+            <FormControl>
+              <FormLabel>{t.marketplace.form.priceType}</FormLabel>
+              <ChoiceChips
+                label={t.marketplace.form.priceType}
+                name="price_type"
+                options={priceTypeOptions(t)}
+                registration={form.register("price_type")}
+              />
+            </FormControl>
 
-              {priceType !== ListingPriceType.free && (
-                <FormControl>
-                  <FormLabel>{t.marketplace.form.price}</FormLabel>
-                  <HStack gap="0" alignItems="stretch" w="full">
-                    <InputPrefix>€</InputPrefix>
-                    <Input
-                      type="number"
-                      inputMode="decimal"
-                      min={0}
-                      step="0.01"
-                      flex="1"
-                      borderTopLeftRadius="none"
-                      borderBottomLeftRadius="none"
-                      {...form.register("price")}
-                    />
-                  </HStack>
-                  <FormErrorText>{errors.price?.message}</FormErrorText>
-                </FormControl>
-              )}
-            </Grid>
+            {priceType !== ListingPriceType.free && (
+              <FormControl maxW={{ md: "64" }}>
+                <FormLabel>{t.marketplace.form.price}</FormLabel>
+                <HStack gap="0" alignItems="stretch" w="full">
+                  <InputPrefix>€</InputPrefix>
+                  <Input
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    step="0.01"
+                    flex="1"
+                    fontSize={{ base: "md", md: "sm" }}
+                    borderTopLeftRadius="none"
+                    borderBottomLeftRadius="none"
+                    {...form.register("price")}
+                  />
+                </HStack>
+                <FormErrorText>{errors.price?.message}</FormErrorText>
+              </FormControl>
+            )}
           </Section>
 
           <Section title={t.marketplace.form.sectionDetails}>
@@ -241,6 +233,7 @@ export function ListingFormScreen(props: Props) {
                 borderColor="border.default"
                 borderRadius="l2"
                 bg="bg.default"
+                fontSize={{ base: "md", md: "sm" }}
                 _placeholder={{ color: "fg.muted", opacity: "full" }}
                 placeholder={t.marketplace.form.descriptionPlaceholder}
                 {...form.register("description")}
@@ -249,10 +242,12 @@ export function ListingFormScreen(props: Props) {
             </FormControl>
           </Section>
 
-          <WStack
-            justifyContent="space-between"
-            alignItems="center"
-            flexWrap={{ base: "wrap", sm: "nowrap" }}
+          <Flex
+            w="full"
+            gap="3"
+            direction={{ base: "column", sm: "row" }}
+            justify="space-between"
+            align={{ base: "stretch", sm: "center" }}
           >
             <styled.p
               fontSize="sm"
@@ -265,7 +260,6 @@ export function ListingFormScreen(props: Props) {
               type="submit"
               size="lg"
               flexShrink="0"
-              w={{ base: "full", sm: "auto" }}
               loading={publishing || uploading}
               loadingText={uploading ? t.toasts.uploading : undefined}
               disabled={uploading || publishing}
@@ -274,7 +268,7 @@ export function ListingFormScreen(props: Props) {
                 ? t.marketplace.form.submitEdit
                 : t.marketplace.form.submitCreate}
             </Button>
-          </WStack>
+          </Flex>
         </styled.form>
       )}
     </LStack>
@@ -283,9 +277,23 @@ export function ListingFormScreen(props: Props) {
 
 function Section({ title, children }: PropsWithChildren<{ title: string }>) {
   return (
-    <CardBox w="full" display="flex" flexDir="column" gap="4">
+    <styled.section
+      w="full"
+      display="flex"
+      flexDir="column"
+      gap="4"
+      pt="4"
+      pb={{ base: "2", md: "4" }}
+      px={{ base: "0", md: "4" }}
+      borderTopWidth={{ base: "thin", md: "none" }}
+      borderTopStyle="solid"
+      borderColor="border.subtle"
+      borderRadius={{ md: "lg" }}
+      boxShadow={{ md: "sm" }}
+      bg={{ md: "bg.default" }}
+    >
       <Heading size="md">{title}</Heading>
       {children}
-    </CardBox>
+    </styled.section>
   );
 }

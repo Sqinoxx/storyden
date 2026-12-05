@@ -20,7 +20,8 @@ export function ContactButtons({ phone, message }: Props) {
     <VStack gap="2" alignItems="start" w="full">
       <LinkButton
         href={whatsappURL(phone, message)}
-        size="sm"
+        size={{ base: "md", md: "sm" }}
+        w={{ base: "full", md: "auto" }}
         colorPalette="green"
       >
         <WhatsAppIcon />

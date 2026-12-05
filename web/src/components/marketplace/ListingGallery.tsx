@@ -47,10 +47,11 @@ export function ListingGallery({
   if (!current) {
     return (
       <Box
-        w="full"
+        w={{ base: "[calc(100% + var(--spacing-4))]", md: "full" }}
+        mx={{ base: "-2", md: "0" }}
         aspectRatio="[4/3]"
         bg="bg.muted"
-        borderRadius="xl"
+        borderRadius={{ base: "none", md: "xl" }}
         display="flex"
         alignItems="center"
         justifyContent="center"
@@ -64,10 +65,11 @@ export function ListingGallery({
     <LStack gap="2" w="full">
       <Box
         position="relative"
-        w="full"
+        w={{ base: "[calc(100% + var(--spacing-4))]", md: "full" }}
+        mx={{ base: "-2", md: "0" }}
         aspectRatio="[4/3]"
         bg="bg.muted"
-        borderRadius="xl"
+        borderRadius={{ base: "none", md: "xl" }}
         overflow="hidden"
         className="group"
       >
@@ -115,8 +117,35 @@ export function ListingGallery({
           ))}
         </HStack>
         {assets.length > 1 && (
+          <HStack
+            position="absolute"
+            left="0"
+            right="0"
+            bottom="3"
+            justify="center"
+            gap="1.5"
+            pointerEvents="none"
+            hideFrom="md"
+            aria-hidden
+          >
+            {assets.map((a, i) => (
+              <Box
+                key={a.id}
+                w={i === index ? "4" : "1.5"}
+                h="1.5"
+                borderRadius="full"
+                bg={i === index ? "white" : "white.a7"}
+                shadow="xs"
+                transitionProperty="[width, background-color]"
+                transitionDuration="fast"
+              />
+            ))}
+          </HStack>
+        )}
+        {assets.length > 1 && (
           <styled.span
             position="absolute"
+            hideBelow="md"
             left="2"
             bottom="2"
             px="2"

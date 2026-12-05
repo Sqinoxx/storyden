@@ -291,6 +291,7 @@ var (
 	OperationIDExamSurveyCreate                       = OperationID{`ExamSurveyCreate`}
 	OperationIDExamSurveyGet                          = OperationID{`ExamSurveyGet`}
 	OperationIDExamSurveyUpdate                       = OperationID{`ExamSurveyUpdate`}
+	OperationIDExamSurveyDelete                       = OperationID{`ExamSurveyDelete`}
 	OperationIDExamSurveyViewerUpdate                 = OperationID{`ExamSurveyViewerUpdate`}
 	OperationIDExamProtocolListSelf                   = OperationID{`ExamProtocolListSelf`}
 	OperationIDExamProtocolSaveSelf                   = OperationID{`ExamProtocolSaveSelf`}
@@ -940,6 +941,8 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDExamSurveyGet, nil
 	case string(`ExamSurveyUpdate`):
 		return OperationIDExamSurveyUpdate, nil
+	case string(`ExamSurveyDelete`):
+		return OperationIDExamSurveyDelete, nil
 	case string(`ExamSurveyViewerUpdate`):
 		return OperationIDExamSurveyViewerUpdate, nil
 	case string(`ExamProtocolListSelf`):

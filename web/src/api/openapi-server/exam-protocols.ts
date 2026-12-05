@@ -160,6 +160,34 @@ export const examSurveyUpdate = async (
 };
 
 /**
+ * Permanently delete a survey with every protocol and participant
+record. The survey's pinned thread is deleted too. Administrators
+only, cannot be undone.
+
+ */
+export type examSurveyDeleteResponse = {
+  data: void;
+  status: number;
+};
+
+export const getExamSurveyDeleteUrl = (examSurveyId: string) => {
+  return `/exam-surveys/${examSurveyId}`;
+};
+
+export const examSurveyDelete = async (
+  examSurveyId: string,
+  options?: RequestInit,
+): Promise<examSurveyDeleteResponse> => {
+  return fetcher<Promise<examSurveyDeleteResponse>>(
+    getExamSurveyDeleteUrl(examSurveyId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+/**
  * Set the first name the authenticated participant is known by to the
 survey's managers. Kept only while the survey is open and cleared when
 it is closed.

@@ -5116,6 +5116,20 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "200": { $ref: "#/components/responses/ExamSurveyGetOK" }
+    delete:
+      operationId: ExamSurveyDelete
+      description: |
+        Permanently delete a survey with every protocol and participant
+        record. The survey's pinned thread is deleted too. Administrators
+        only, cannot be undone.
+      tags: [exam-protocols]
+      parameters: [$ref: "#/components/parameters/ExamSurveyIDParam"]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { description: OK }
 
   /exam-surveys/{exam_survey_id}/viewer:
     put:

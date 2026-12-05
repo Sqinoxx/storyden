@@ -19,7 +19,9 @@ import (
 	"github.com/Southclaws/storyden/app/resources/exam_protocol/exam_protocol_repo"
 	"github.com/Southclaws/storyden/app/resources/post"
 	"github.com/Southclaws/storyden/app/resources/post/thread_writer"
+	"github.com/Southclaws/storyden/app/resources/rbac"
 	"github.com/Southclaws/storyden/app/resources/visibility"
+	"github.com/Southclaws/storyden/app/services/authentication/session"
 	"github.com/Southclaws/storyden/lib/plugin/rpc"
 )
 
@@ -248,6 +250,36 @@ func (m *Manager) Start(ctx context.Context, p StartParams) (*SurveyView, error)
 	m.bus.Publish(ctx, &rpc.EventThreadPublished{ID: thr.ID})
 
 	return m.view(ctx, s, &viewer{accountID: managerID, canManage: true})
+}
+
+func (m *Manager) Delete(ctx context.Context, id exam_protocol.SurveyID) error {
+	if _, err := session.GetAccountID(ctx); err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+	if err := session.Authorise(ctx, nil, rbac.PermissionAdministrator); err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	s, err := m.repo.GetSurvey(ctx, id)
+	if err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if tid, ok := s.ThreadID.Get(); ok {
+		if err := m.threads.Delete(ctx, post.ID(tid)); err != nil {
+			return fault.Wrap(err, fctx.With(ctx))
+		}
+		if err := m.cache.Invalidate(ctx, tid); err != nil {
+			return fault.Wrap(err, fctx.With(ctx))
+		}
+		m.bus.Publish(ctx, &rpc.EventThreadDeleted{ID: post.ID(tid)})
+	}
+
+	if err := m.repo.DeleteSurvey(ctx, s.ID); err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return nil
 }
 
 type UpdateParams struct {

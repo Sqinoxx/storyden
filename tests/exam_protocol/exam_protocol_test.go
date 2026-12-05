@@ -23,6 +23,8 @@ import (
 	"github.com/Southclaws/storyden/app/resources/seed"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
 	"github.com/Southclaws/storyden/internal/ent"
+	"github.com/Southclaws/storyden/internal/ent/examprotocol"
+	"github.com/Southclaws/storyden/internal/ent/examsurveymember"
 	"github.com/Southclaws/storyden/internal/integration"
 	"github.com/Southclaws/storyden/internal/integration/e2e"
 	"github.com/Southclaws/storyden/tests"
@@ -598,6 +600,40 @@ func TestExamProtocols(t *testing.T) {
 
 				grant(expired, access.GrantStatusActive, opt.New(time.Now().AddDate(0, -7, 0)))
 				tests.AssertRequest(cl.ExamSurveyGetWithResponse(root, sid, expiredSession))(t, http.StatusNotFound)
+			})
+
+			t.Run("delete_is_admin_only_and_complete", func(t *testing.T) {
+				r := require.New(t)
+				surveyID := openapi.ParseID(sid)
+
+				protocolCount := func() int {
+					n, err := db.ExamProtocol.Query().Where(examprotocol.SurveyID(surveyID)).Count(root)
+					r.NoError(err)
+					return n
+				}
+				memberCount := func() int {
+					n, err := db.ExamSurveyMember.Query().Where(examsurveymember.SurveyID(surveyID)).Count(root)
+					r.NoError(err)
+					return n
+				}
+				r.Positive(protocolCount())
+				r.Positive(memberCount())
+
+				tests.AssertRequest(cl.ExamSurveyDeleteWithResponse(root, sid, memberSession))(t, http.StatusForbidden)
+				tests.AssertRequest(cl.ExamSurveyDeleteWithResponse(root, sid, managerSession))(t, http.StatusForbidden)
+				tests.AssertRequest(cl.ExamSurveyGetWithResponse(root, sid, managerSession))(t, http.StatusOK)
+
+				tests.AssertRequest(cl.ExamSurveyDeleteWithResponse(root, sid, admin))(t, http.StatusOK)
+
+				tests.AssertRequest(cl.ExamSurveyGetWithResponse(root, sid, admin))(t, http.StatusNotFound)
+				tests.AssertRequest(cl.ThreadGetWithResponse(root, *survey.ThreadSlug, nil, admin))(t, http.StatusNotFound)
+				r.Zero(protocolCount())
+				r.Zero(memberCount())
+
+				list := tests.AssertRequest(cl.ExamSurveyListWithResponse(root, admin))(t, http.StatusOK).JSON200
+				r.False(slices.ContainsFunc(list.Surveys, func(s openapi.ExamSurvey) bool { return s.Id == sid }))
+
+				tests.AssertRequest(cl.ExamSurveyDeleteWithResponse(root, sid, admin))(t, http.StatusNotFound)
 			})
 		}))
 	}))

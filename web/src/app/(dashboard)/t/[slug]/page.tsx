@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { threadGet } from "@/api/openapi-server/threads";
 import { getServerSession } from "@/auth/server-session";
 import { getSettings } from "@/lib/settings/settings-server";
+import { threadGetCached } from "@/lib/thread/server-thread-get";
 import { ThreadScreen } from "@/screens/thread/ThreadScreen/ThreadScreen";
 
 export type Props = {
@@ -28,13 +28,11 @@ export default async function Page(props: Props) {
 
   const { page, sort } = QuerySchema.parse(searchParams);
 
-  const { data } = await threadGet(slug, {
-    page: page?.toString(),
-    sort,
-  });
-
-  const session = await getServerSession();
-  const settings = await getSettings();
+  const [{ data }, session, settings] = await Promise.all([
+    threadGetCached(slug, page?.toString(), sort),
+    getServerSession(),
+    getSettings(),
+  ]);
 
   return (
     <ThreadScreen
@@ -51,8 +49,10 @@ export default async function Page(props: Props) {
 export async function generateMetadata(props: Props) {
   const params = await props.params;
   try {
-    const settings = await getSettings();
-    const { data } = await threadGet(params.slug);
+    const [settings, { data }] = await Promise.all([
+      getSettings(),
+      threadGetCached(params.slug),
+    ]);
 
     return {
       title: `${data.title} | ${settings.title}`,

@@ -60,7 +60,13 @@ func New(
 		}
 	}
 
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.MaxIdleConns = 128
+	transport.MaxIdleConnsPerHost = 64
+	transport.IdleConnTimeout = 90 * time.Second
+
 	proxy := httputil.NewSingleHostReverseProxy(&cfg.FrontendProxy)
+	proxy.Transport = transport
 	proxy.Director = nil
 	proxy.Rewrite = func(req *httputil.ProxyRequest) {
 		// Preserve the incoming XFF chain when proxying backend->frontend.

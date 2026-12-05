@@ -67,3 +67,23 @@ func TestRedactedQueryEmpty(t *testing.T) {
 
 	assert.Equal(t, "", redactedQuery(u))
 }
+
+func TestQuietPaths(t *testing.T) {
+	cases := []struct {
+		path   string
+		status int
+		want   bool
+	}{
+		{"/_next/static/chunks/main.js", 200, true},
+		{"/api/assets/abc.png", 304, true},
+		{"/api/assets/abc.png", 0, true},
+		{"/api/assets/abc.png", 404, false},
+		{"/api/threads", 200, false},
+		{"/t/some-thread", 200, false},
+	}
+	for _, c := range cases {
+		if got := quiet(c.path, c.status); got != c.want {
+			t.Errorf("quiet(%q, %d) = %v, want %v", c.path, c.status, got, c.want)
+		}
+	}
+}

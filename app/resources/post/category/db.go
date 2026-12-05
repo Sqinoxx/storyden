@@ -182,17 +182,6 @@ func (d *Repository) GetCategories(ctx context.Context, admin bool) ([]*Category
 	categories, err := d.db.Category.
 		Query().
 		Where(filters...).
-		WithPosts(func(pq *ent.PostQuery) {
-			pq.
-				Where(
-					post.RootPostIDIsNil(),
-					post.DeletedAtIsNil(),
-					post.VisibilityEQ(post.VisibilityPublished),
-				).
-				WithAuthor().
-				Limit(5).
-				Order(ent.Desc(post.FieldUpdatedAt))
-		}).
 		WithCoverImage(func(aq *ent.AssetQuery) {
 			aq.WithParent()
 		}).

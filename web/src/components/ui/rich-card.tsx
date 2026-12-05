@@ -91,10 +91,10 @@ export function Card({
         {image && (
           <>
             <div className={styles.mediaBackdropContainer}>
-              <styled.img className={styles.mediaBackdrop} src={image} />
+              <styled.img loading="lazy" decoding="async" className={styles.mediaBackdrop} src={image} />
             </div>
             <div className={styles.mediaContainer}>
-              <styled.img
+              <styled.img loading="lazy" decoding="async"
                 className={styles.media}
                 src={image}
                 maxHeight={showingMore && shape !== "fill" ? "28" : "full"}

@@ -56,7 +56,7 @@ export function LinkPreviewCard({ link, disableAnchors }: Props) {
       <VStack flex="1" minW="0" alignItems="start" gap="1" p="3">
         <HStack gap="1.5" minW="0" w="full" color="fg.muted" fontSize="xs">
           {showFavicon ? (
-            <styled.img
+            <styled.img loading="lazy" decoding="async"
               src={favicon}
               alt=""
               w="4"
@@ -95,7 +95,7 @@ export function LinkPreviewCard({ link, disableAnchors }: Props) {
 
       {showImage ? (
         <Thumbnail>
-          <styled.img
+          <styled.img loading="lazy" decoding="async"
             src={image}
             alt=""
             position="absolute"
@@ -109,7 +109,7 @@ export function LinkPreviewCard({ link, disableAnchors }: Props) {
       ) : (
         showFavicon && (
           <Thumbnail display="flex" alignItems="center" justifyContent="center">
-            <styled.img
+            <styled.img loading="lazy" decoding="async"
               src={favicon}
               alt=""
               w={{ base: "10", sm: "12" }}

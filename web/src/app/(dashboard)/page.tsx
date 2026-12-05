@@ -23,8 +23,10 @@ export default async function Page({ searchParams }: Props) {
   try {
     const { page } = QuerySchema.parse(await searchParams);
 
-    const { data: categories } = await categoryListCached();
-    const { data: threads } = await threadList({
+    const [{ data: categories }, { data: threads }, settings] =
+      await Promise.all([
+        categoryListCached(),
+        threadList({
       page: page?.toString() ?? "1",
       // NOTE: The string "null" is a special case that yields all threads that
       // do not have a category. Why a string null and not just null? Because
@@ -33,10 +35,10 @@ export default async function Page({ searchParams }: Props) {
       // with a string like string[] | string where the second string is set
       // to filter against the regex "^null$" but that also didn't work. So,
       // simply dumb solution: backend checks for a list item of "null". Lol.
-      categories: ["null"],
-    });
-
-    const settings = await getSettings();
+          categories: ["null"],
+        }),
+        getSettings(),
+      ]);
 
     return (
       <>

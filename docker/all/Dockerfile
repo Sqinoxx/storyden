@@ -115,6 +115,11 @@ EXPOSE 8000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
+# Soft cap for the Go GC and a hard cap for the Next.js heap, so neither runtime
+# grows unchecked inside the shared container memory limit.
+ENV GOMEMLIMIT=700MiB
+ENV NODE_OPTIONS="--max-old-space-size=768"
+
 VOLUME [ "/storyden/data" ]
 
 # Instruct the API process to run the Next.js server and proxy requests to it.

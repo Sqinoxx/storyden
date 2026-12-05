@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"math/big"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 
@@ -35,11 +36,71 @@ import (
 var ErrNotFound = fault.New("access pass not found", ftag.With(ftag.NotFound))
 
 type Repository struct {
-	db *ent.Client
+	db    *ent.Client
+	locks *categoryLockCache
 }
 
 func New(db *ent.Client) *Repository {
-	return &Repository{db: db}
+	r := &Repository{db: db, locks: &categoryLockCache{}}
+
+	invalidate := func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			v, err := next.Mutate(ctx, m)
+			r.locks.invalidate()
+			return v, err
+		})
+	}
+	db.AccessPass.Use(invalidate)
+	db.Category.Use(invalidate)
+
+	return r
+}
+
+const categoryLocksTTL = 30 * time.Second
+
+// categoryLockCache holds the resolved category locks between requests. Every
+// access pass or category mutation through the ent client drops it; the TTL
+// bounds staleness from writes that bypass the client or land in a transaction
+// that commits after a concurrent reload.
+type categoryLockCache struct {
+	mu         sync.Mutex
+	generation uint64
+	value      map[category.CategoryID][]access.PassRef
+	loadedAt   time.Time
+}
+
+func (c *categoryLockCache) get() (map[category.CategoryID][]access.PassRef, uint64, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.value == nil || time.Since(c.loadedAt) > categoryLocksTTL {
+		return nil, c.generation, false
+	}
+	return cloneCategoryLocks(c.value), c.generation, true
+}
+
+func (c *categoryLockCache) set(generation uint64, v map[category.CategoryID][]access.PassRef) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if generation != c.generation {
+		return
+	}
+	c.value = cloneCategoryLocks(v)
+	c.loadedAt = time.Now()
+}
+
+func (c *categoryLockCache) invalidate() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.generation++
+	c.value = nil
+}
+
+func cloneCategoryLocks(m map[category.CategoryID][]access.PassRef) map[category.CategoryID][]access.PassRef {
+	out := make(map[category.CategoryID][]access.PassRef, len(m))
+	for k, v := range m {
+		out[k] = append([]access.PassRef(nil), v...)
+	}
+	return out
 }
 
 type PassOption func(*ent.AccessPassMutation)
@@ -552,6 +613,22 @@ func (r *Repository) FirstNames(ctx context.Context, passIDs []access.PassID) (m
 // through an ancestor, to the passes that unlock it. An installation without
 // passes costs a single query that returns nothing.
 func (r *Repository) CategoryLocks(ctx context.Context) (map[category.CategoryID][]access.PassRef, error) {
+	cached, generation, ok := r.locks.get()
+	if ok {
+		return cached, nil
+	}
+
+	locks, err := r.loadCategoryLocks(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	r.locks.set(generation, locks)
+
+	return locks, nil
+}
+
+func (r *Repository) loadCategoryLocks(ctx context.Context) (map[category.CategoryID][]access.PassRef, error) {
 	passes, err := r.db.AccessPass.Query().
 		Where(accesspass.HasCategories()).
 		WithCategories(func(cq *ent.CategoryQuery) { cq.Select(ent_category.FieldID) }).

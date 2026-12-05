@@ -3,9 +3,10 @@ import { PropsWithChildren } from "react";
 
 import { getColourAsHex } from "@/utils/colour";
 
-import { inter, interDisplay } from "@/app/fonts";
+import { inter } from "@/app/fonts";
 import { serverEnvironment } from "@/config";
 import { getSettings } from "@/lib/settings/settings-server";
+import { buildThemeCSS } from "@/lib/settings/theme-css";
 import { getIconURL } from "@/utils/icon";
 
 import "./global.css";
@@ -15,8 +16,10 @@ import { Providers } from "./providers";
 const { API_ADDRESS, WEB_ADDRESS } = serverEnvironment();
 
 export default async function RootLayout({ children }: PropsWithChildren) {
+  const settings = await getSettings();
+
   return (
-    <html lang="de" suppressHydrationWarning className={`${inter.variable} ${interDisplay.variable}`}>
+    <html lang="de" suppressHydrationWarning className={inter.variable}>
       <head>
         {/*
           NOTE: Because the browser side does not support dynamic environment
@@ -38,13 +41,11 @@ export default async function RootLayout({ children }: PropsWithChildren) {
 
 
 
-        {/*
-            NOTE: This stylesheet is fully server-side rendered but it's not
-            static because it uses data from the API to be generated. But we
-            don't want this to require client-side render or CSS-in-JS.
-        */}
-        {/* eslint-disable-next-line @next/next/no-css-tags */}
-        <link rel="stylesheet" href="/theme.css" />
+        <style
+          dangerouslySetInnerHTML={{
+            __html: buildThemeCSS(settings.accent_colour),
+          }}
+        />
       </head>
 
       <body>

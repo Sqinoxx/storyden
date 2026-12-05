@@ -69,7 +69,7 @@ function Component(props: NodeViewProps) {
         mixBlendMode: isSelected && !isUploading ? "screen" : "normal",
       })}`}
     >
-      <styled.img
+      <styled.img loading="lazy" decoding="async"
         borderRadius="lg"
         opacity={isUploading ? "5" : "full"}
         transition="all"

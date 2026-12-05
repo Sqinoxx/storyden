@@ -2,6 +2,7 @@ package bindings
 
 import (
 	"context"
+	"slices"
 
 	"github.com/Southclaws/dt"
 	"github.com/Southclaws/fault"
@@ -76,7 +77,7 @@ func (h *Notifications) NotificationList(ctx context.Context, request openapi.No
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	list, err := h.notifyReader.ListNotifications(ctx, session)
+	list, err := h.notifyReader.ListNotifications(ctx, session, readFilter(request.Params.Status))
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -193,4 +194,22 @@ func serialiseNotificationStatus(in bool) openapi.NotificationStatus {
 
 func deserialiseNotificationStatus(in openapi.NotificationStatus) bool {
 	return in == openapi.Read
+}
+
+func readFilter(status *openapi.NotificationStatusQuery) opt.Optional[bool] {
+	if status == nil {
+		return opt.NewEmpty[bool]()
+	}
+
+	wantRead := slices.Contains(*status, openapi.Read)
+	wantUnread := slices.Contains(*status, openapi.Unread)
+
+	switch {
+	case wantRead && !wantUnread:
+		return opt.New(true)
+	case wantUnread && !wantRead:
+		return opt.New(false)
+	default:
+		return opt.NewEmpty[bool]()
+	}
 }

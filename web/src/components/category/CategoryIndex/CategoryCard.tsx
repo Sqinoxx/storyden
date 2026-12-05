@@ -46,7 +46,7 @@ export function CategoryCard({ category, showChildren }: CategoryCardProps) {
       overflow="hidden"
     >
       {coverImageURL && (
-        <styled.img
+        <styled.img loading="lazy" decoding="async"
           src={coverImageURL}
           alt="" // No alt image, decorative
           aria-hidden="true"

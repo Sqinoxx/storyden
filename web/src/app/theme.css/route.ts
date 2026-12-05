@@ -1,37 +1,15 @@
-import { flatten, zip } from "lodash";
 import { NextResponse } from "next/server";
 
-import { getColourVariants } from "@/utils/colour";
-
 import { getSettings } from "@/lib/settings/settings-server";
-
-/**
- *
- * @returns A fully static server-side-rendered CSS document that uses the
- *          Storyden installation's accent colour set by the administrator.
- */
+import { buildThemeCSS } from "@/lib/settings/theme-css";
 
 export async function GET() {
   const settings = await getSettings();
 
-  const cv = getColourVariants(settings.accent_colour);
-
-  const rules = Object.entries(cv).map(([k, v]) => `${k}: ${v};`);
-
-  const document = css`
-    :root {
-      ${rules.join("\n      ")}
-    }
-  `;
-
-  return new NextResponse(document, {
+  return new NextResponse(buildThemeCSS(settings.accent_colour), {
     headers: {
       "Content-Type": "text/css",
+      "Cache-Control": "public, max-age=60, stale-while-revalidate=600",
     },
   });
-}
-
-// NOTE: literally just so we get syntax highlighting above...
-function css(s: TemplateStringsArray, ...v: string[]): string {
-  return flatten(zip(s, v)).join("");
 }

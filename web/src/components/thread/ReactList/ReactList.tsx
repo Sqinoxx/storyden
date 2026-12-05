@@ -1,5 +1,5 @@
 import { Portal } from "@ark-ui/react";
-import { EmojiClickData, EmojiStyle } from "emoji-picker-react";
+import type { EmojiClickData, EmojiStyle } from "emoji-picker-react";
 import { motion } from "framer-motion";
 import { throttle } from "lodash";
 import dynamic from "next/dynamic";
@@ -223,7 +223,7 @@ function ReactionPickerTrigger(props: ReactionPickerTriggerProps) {
 
             <EmojiPicker
               onEmojiClick={handleSelect}
-              emojiStyle={EmojiStyle.NATIVE}
+              emojiStyle={"native" as EmojiStyle}
               searchDisabled
               previewConfig={{
                 showPreview: false,

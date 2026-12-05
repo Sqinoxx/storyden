@@ -5,6 +5,7 @@ const nextConfig = {
   output: isStandalone ? "standalone" : undefined,
   reactStrictMode: true,
   poweredByHeader: false,
+  compress: !isStandalone,
   reactCompiler: true,
   images: {
     loader: "custom",

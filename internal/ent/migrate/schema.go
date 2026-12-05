@@ -851,6 +851,11 @@ var (
 				Unique:  true,
 				Columns: []*schema.Column{LikePostsColumns[2], LikePostsColumns[3]},
 			},
+			{
+				Name:    "likepost_post_id",
+				Unique:  false,
+				Columns: []*schema.Column{LikePostsColumns[3]},
+			},
 		},
 	}
 	// LinksColumns holds the columns for the "links" table.
@@ -1219,6 +1224,13 @@ var (
 				Columns:    []*schema.Column{NotificationsColumns[8]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
 				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "notification_owner_account_id_read_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{NotificationsColumns[7], NotificationsColumns[6], NotificationsColumns[1]},
 			},
 		},
 	}
@@ -1656,6 +1668,16 @@ var (
 				Columns: []*schema.Column{PostsColumns[19], PostsColumns[3], PostsColumns[13], PostsColumns[17], PostsColumns[8], PostsColumns[9]},
 			},
 			{
+				Name:    "post_root_post_id_deleted_at_visibility_pinned_rank_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{PostsColumns[19], PostsColumns[3], PostsColumns[13], PostsColumns[8], PostsColumns[1]},
+			},
+			{
+				Name:    "post_account_posts",
+				Unique:  false,
+				Columns: []*schema.Column{PostsColumns[16]},
+			},
+			{
 				Name:    "post_root_post_id_deleted_at_created_at",
 				Unique:  false,
 				Columns: []*schema.Column{PostsColumns[19], PostsColumns[3], PostsColumns[1]},
@@ -1810,6 +1832,13 @@ var (
 				OnDelete:   schema.Cascade,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "pushsubscription_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{PushSubscriptionsColumns[8]},
+			},
+		},
 	}
 	// ReactsColumns holds the columns for the "reacts" table.
 	ReactsColumns = []*schema.Column{
@@ -1843,6 +1872,11 @@ var (
 				Name:    "unique_react_post_emoji",
 				Unique:  true,
 				Columns: []*schema.Column{ReactsColumns[3], ReactsColumns[4], ReactsColumns[2]},
+			},
+			{
+				Name:    "react_post_id",
+				Unique:  false,
+				Columns: []*schema.Column{ReactsColumns[4]},
 			},
 		},
 	}
@@ -2192,6 +2226,13 @@ var (
 				Columns:    []*schema.Column{SessionsColumns[8]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
 				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "session_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{SessionsColumns[8]},
 			},
 		},
 	}

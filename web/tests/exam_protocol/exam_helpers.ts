@@ -47,10 +47,16 @@ export async function fillRemainingFields(page: Page) {
     .locator('[data-field="general_advice"] textarea')
     .fill("Fachsprache");
   await page.locator('[data-field="study_tips"] textarea').fill("Skript Z1");
-  await page.locator('[data-field="grade"] select').selectOption("2");
+  await gradeButton(page, 2).click();
   await page
     .locator('[data-field="questions"] textarea')
     .fill("1) Schultergelenk\n2) Plexus brachialis");
+}
+
+export function gradeButton(page: Page, grade: number) {
+  return page
+    .locator('[data-field="grade"]')
+    .getByRole("button", { name: new RegExp(`^${grade} `) });
 }
 
 export function saveIndicator(page: Page) {

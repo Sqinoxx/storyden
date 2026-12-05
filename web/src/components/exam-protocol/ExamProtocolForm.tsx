@@ -4,17 +4,24 @@ import { useDeferredValue } from "react";
 
 import { useExamSurveyExaminerList } from "@/api/openapi-client/exam-protocols";
 import { ExamAnswer, ExamField, ExamFieldKind } from "@/api/openapi-schema";
-import { NativeSelect } from "@/components/marketplace/NativeSelect";
-import { Checkbox } from "@/components/ui/checkbox";
+import { CheckIcon } from "@/components/ui/icons/Check";
 import { Input } from "@/components/ui/input";
+import * as ToggleGroup from "@/components/ui/toggle-group";
 import {
   Draft,
   FIELD_EXAMINER,
   FIELD_GRADE,
+  fieldLabel,
   isFieldFilled,
 } from "@/lib/exam-protocol/draft";
 import { fill } from "@/lib/exam-protocol/format";
+import {
+  FIELD_QUESTIONS,
+  SectionID,
+  groupFields,
+} from "@/lib/exam-protocol/sections";
 import { useTranslation } from "@/lib/i18n";
+import { css } from "@/styled-system/css";
 import { Flex, HStack, LStack, styled } from "@/styled-system/jsx";
 
 import { AutoTextarea } from "./AutoTextarea";
@@ -29,11 +36,19 @@ type Props = {
   showMissing: boolean;
 };
 
+const GRADES = [1, 2, 3, 4, 5] as const;
+
 const readOnlyStyle = {
   bg: "bg.muted",
   color: "fg.muted",
   borderStyle: "dashed",
   cursor: "default",
+} as const;
+
+const inputStyle = {
+  h: { base: "11", md: "9" },
+  fontSize: { base: "md", md: "sm" },
+  _readOnly: readOnlyStyle,
 } as const;
 
 const textareaStyle = {
@@ -45,8 +60,76 @@ const textareaStyle = {
   bg: "bg.default",
   padding: "3",
   fontSize: { base: "md", md: "sm" },
+  lineHeight: "relaxed",
+  _placeholder: { color: "fg.subtle" },
+  _focusVisible: {
+    outlineWidth: "medium",
+    outlineStyle: "solid",
+    outlineColor: "border.outline",
+    outlineOffset: "0",
+  },
   _readOnly: readOnlyStyle,
 } as const;
+
+const chipActive = {
+  borderColor: "fg.default",
+  bg: "fg.default",
+  color: "bg.default",
+} as const;
+
+const chip = css({
+  display: "inline-flex",
+  alignItems: "center",
+  px: "3",
+  borderRadius: "full",
+  borderWidth: "thin",
+  borderStyle: "solid",
+  borderColor: "border.default",
+  bg: "bg.default",
+  color: "fg.default",
+  cursor: "pointer",
+  userSelect: "none",
+  transitionProperty: "common",
+  transitionDuration: "fast",
+  _hover: { bg: "bg.muted" },
+  gap: "1.5",
+  minH: { base: "11", md: "8" },
+  maxW: "full",
+  fontSize: { base: "md", md: "sm" },
+  whiteSpace: "normal",
+  textAlign: "left",
+  _peerChecked: { ...chipActive, _hover: { bg: "fg.default" } },
+  _peerFocusVisible: {
+    outlineWidth: "medium",
+    outlineStyle: "solid",
+    outlineColor: "border.accent",
+    outlineOffset: "0.5",
+  },
+  _peerDisabled: {
+    cursor: "default",
+    color: "fg.muted",
+    borderStyle: "dashed",
+    _hover: { bg: "bg.default" },
+  },
+  "&:is(:checked + *):is(:disabled + *)": {
+    bg: "fg.muted",
+    borderColor: "fg.muted",
+    borderStyle: "solid",
+    color: "bg.default",
+  },
+});
+
+const gradeItem = css({
+  flex: "1",
+  fontSize: "md",
+  fontWeight: "semibold",
+  fontVariantNumeric: "tabular-nums",
+  _on: { ...chipActive, _hover: { bg: "fg.default" } },
+  _disabled: {
+    cursor: "default",
+    _on: { bg: "fg.muted", color: "bg.default", _hover: { bg: "fg.muted" } },
+  },
+});
 
 export function ExamProtocolForm({
   surveyID,
@@ -58,6 +141,7 @@ export function ExamProtocolForm({
   showMissing,
 }: Props) {
   const t = useTranslation();
+  const e = t.examProtocols;
 
   function setAnswer(id: string, update: (a: ExamAnswer) => ExamAnswer) {
     setDraft((d) => ({
@@ -66,117 +150,237 @@ export function ExamProtocolForm({
     }));
   }
 
+  function renderInput(f: ExamField, inputID: string, labelID: string) {
+    if (f.id === FIELD_EXAMINER) {
+      return (
+        <ExaminerInput
+          id={inputID}
+          surveyID={surveyID}
+          subjectID={subjectID}
+          value={draft.examiner}
+          readOnly={readOnly}
+          onChange={(examiner) => setDraft((d) => ({ ...d, examiner }))}
+        />
+      );
+    }
+
+    if (f.id === FIELD_GRADE || f.kind === ExamFieldKind.grade) {
+      return (
+        <GradeInput
+          id={inputID}
+          labelID={labelID}
+          value={draft.grade}
+          readOnly={readOnly}
+          onChange={(grade) => setDraft((d) => ({ ...d, grade }))}
+        />
+      );
+    }
+
+    if (f.kind === ExamFieldKind.multi) {
+      return (
+        <MultiField
+          id={inputID}
+          labelID={labelID}
+          field={f}
+          answer={draft.answers[f.id]}
+          readOnly={readOnly}
+          onChange={(update) => setAnswer(f.id, update)}
+        />
+      );
+    }
+
+    const text = draft.answers[f.id]?.text ?? "";
+    const questions = f.id === FIELD_QUESTIONS;
+    return (
+      <>
+        <AutoTextarea
+          id={inputID}
+          css={textareaStyle}
+          minHeight={questions ? { base: "48", md: "64" } : "24"}
+          autoCapitalize="sentences"
+          placeholder={
+            questions && !readOnly ? e.questionsPlaceholder : undefined
+          }
+          readOnly={readOnly}
+          maxLength={f.max_length}
+          value={text}
+          onChange={(ev) => {
+            const value = ev.target.value;
+            setAnswer(f.id, (a) => ({ ...a, text: value }));
+          }}
+        />
+        {!readOnly && (
+          <CharacterCount count={text.length} max={f.max_length} />
+        )}
+      </>
+    );
+  }
+
   return (
-    <LStack gap="5" w="full">
-      {fields.map((f) => {
-        const invalid = showMissing && f.required && !isFieldFilled(draft, f);
-        const inputID = `exam-field-${f.id}`;
+    <LStack gap="0" w="full" data-exam-form>
+      {groupFields(fields).map((section, index) => (
+        <styled.section
+          key={section.id}
+          w="full"
+          pt={index === 0 ? "0" : "6"}
+          pb="6"
+          borderTopWidth={index === 0 ? "none" : "thin"}
+          borderColor="border.subtle"
+          aria-labelledby={`exam-section-${section.id}`}
+        >
+          <LStack gap="5" w="full">
+            <SectionHeading id={section.id} />
+            {section.fields.map((f) => {
+              const filled = isFieldFilled(draft, f);
+              const invalid = showMissing && f.required && !filled;
+              const inputID = `exam-field-${f.id}`;
+              const labelID = `${inputID}-label`;
+              const isGrade =
+                f.id === FIELD_GRADE || f.kind === ExamFieldKind.grade;
 
-        return (
-          <LStack
-            key={f.id}
-            gap="1.5"
-            w="full"
-            data-field={f.id}
-            data-invalid={invalid || undefined}
-          >
-            <styled.label
-              htmlFor={inputID}
-              fontWeight="semibold"
-              fontSize="sm"
-              color={invalid ? "fg.error" : "fg.default"}
-            >
-              {f.label}{" "}
-              {f.hint && (
-                <styled.span fontWeight="normal" color="fg.muted">
-                  {f.hint}{" "}
-                </styled.span>
-              )}
-              <styled.span fontWeight="normal" color="fg.subtle" fontSize="xs">
-                {f.required
-                  ? `(${t.examProtocols.required})`
-                  : `(${t.examProtocols.optional})`}
-              </styled.span>
-            </styled.label>
+              return (
+                <LStack
+                  key={f.id}
+                  gap="2"
+                  w="full"
+                  data-field={f.id}
+                  data-invalid={invalid || undefined}
+                  pl={invalid ? "3" : "0"}
+                  borderLeftWidth={invalid ? "thick" : "none"}
+                  borderColor="border.error"
+                  scrollMarginTop="24"
+                >
+                  <LStack gap="0.5" w="full">
+                    <HStack gap="1.5" alignItems="baseline" flexWrap="wrap">
+                      <styled.label
+                        id={labelID}
+                        htmlFor={isGrade ? undefined : inputID}
+                        fontWeight="semibold"
+                        fontSize={{ base: "md", md: "sm" }}
+                        color={invalid ? "fg.error" : "fg.default"}
+                      >
+                        {fieldLabel(f)}
+                      </styled.label>
+                      {f.required && filled && (
+                        <CheckIcon
+                          w="4"
+                          h="4"
+                          color="fg.success"
+                          alignSelf="center"
+                          aria-hidden="true"
+                        />
+                      )}
+                      {!f.required && (
+                        <styled.span fontSize="xs" color="fg.subtle">
+                          {e.optional}
+                        </styled.span>
+                      )}
+                    </HStack>
+                    {f.hint && (
+                      <styled.span fontSize="sm" color="fg.muted">
+                        {f.hint.replace(/^\((.*)\)$/, "$1")}
+                      </styled.span>
+                    )}
+                  </LStack>
 
-            {f.id === FIELD_EXAMINER ? (
-              <ExaminerInput
-                id={inputID}
-                surveyID={surveyID}
-                subjectID={subjectID}
-                value={draft.examiner}
-                readOnly={readOnly}
-                onChange={(examiner) => setDraft((d) => ({ ...d, examiner }))}
-              />
-            ) : f.id === FIELD_GRADE || f.kind === ExamFieldKind.grade ? (
-              <NativeSelect
-                id={inputID}
-                maxW="48"
-                h={{ base: "10", md: "9" }}
-                fontSize={{ base: "md", md: "sm" }}
-                disabled={readOnly}
-                _disabled={readOnlyStyle}
-                value={draft.grade?.toString() ?? ""}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setDraft((d) => ({
-                    ...d,
-                    grade: v === "" ? undefined : Number(v),
-                  }));
-                }}
-                options={[
-                  { value: "", label: t.examProtocols.gradePlaceholder },
-                  ...[1, 2, 3, 4, 5].map((n) => ({
-                    value: String(n),
-                    label: String(n),
-                  })),
-                ]}
-              />
-            ) : f.kind === ExamFieldKind.multi ? (
-              <MultiField
-                id={inputID}
-                field={f}
-                answer={draft.answers[f.id]}
-                readOnly={readOnly}
-                onChange={(update) => setAnswer(f.id, update)}
-              />
-            ) : (
-              <>
-                <AutoTextarea
-                  id={inputID}
-                  css={textareaStyle}
-                  minHeight={f.id === "questions" ? "64" : "24"}
-                  readOnly={readOnly}
-                  maxLength={f.max_length}
-                  value={draft.answers[f.id]?.text ?? ""}
-                  onChange={(e) => {
-                    const text = e.target.value;
-                    setAnswer(f.id, (a) => ({ ...a, text }));
-                  }}
-                />
-                {!readOnly && (
-                  <CharacterCount
-                    count={draft.answers[f.id]?.text?.length ?? 0}
-                    max={f.max_length}
-                  />
-                )}
-              </>
-            )}
+                  {renderInput(f, inputID, labelID)}
+
+                  {invalid && (
+                    <styled.span fontSize="sm" color="fg.error">
+                      {e.fillIn}
+                    </styled.span>
+                  )}
+                </LStack>
+              );
+            })}
           </LStack>
-        );
-      })}
+        </styled.section>
+      ))}
+    </LStack>
+  );
+}
+
+function SectionHeading({ id }: { id: SectionID }) {
+  const t = useTranslation();
+  const s = t.examProtocols.sections;
+  return (
+    <LStack gap="0.5">
+      <styled.h2
+        id={`exam-section-${id}`}
+        fontSize="lg"
+        fontWeight="semibold"
+        lineHeight="tight"
+      >
+        {s[id]}
+      </styled.h2>
+      {id === "impression" && (
+        <styled.p fontSize="sm" color="fg.muted">
+          {s.impressionHelp}
+        </styled.p>
+      )}
+    </LStack>
+  );
+}
+
+function GradeInput({
+  id,
+  labelID,
+  value,
+  readOnly,
+  onChange,
+}: {
+  id: string;
+  labelID: string;
+  value?: number;
+  readOnly: boolean;
+  onChange: (grade?: number) => void;
+}) {
+  const t = useTranslation();
+  const names = t.examProtocols.gradeNames;
+  const name = value && names[value as keyof typeof names];
+
+  return (
+    <LStack gap="1.5" w="full">
+      <ToggleGroup.Root
+        id={id}
+        aria-labelledby={labelID}
+        size="lg"
+        w={{ base: "full", md: "80" }}
+        bg="bg.default"
+        disabled={readOnly}
+        value={value === undefined ? [] : [String(value)]}
+        onValueChange={({ value: next }) =>
+          onChange(next[0] ? Number(next[0]) : undefined)
+        }
+      >
+        {GRADES.map((g) => (
+          <ToggleGroup.Item
+            key={g}
+            value={String(g)}
+            className={gradeItem}
+            aria-label={`${g} – ${names[g]}`}
+          >
+            {g}
+          </ToggleGroup.Item>
+        ))}
+      </ToggleGroup.Root>
+      <styled.span fontSize="sm" color="fg.muted" minH="5" aria-live="polite">
+        {name ? `${value} – ${name}` : t.examProtocols.gradePlaceholder}
+      </styled.span>
     </LStack>
   );
 }
 
 function MultiField({
   id,
+  labelID,
   field,
   answer,
   readOnly,
   onChange,
 }: {
   id: string;
+  labelID: string;
   field: ExamField;
   answer?: ExamAnswer;
   readOnly: boolean;
@@ -199,47 +403,50 @@ function MultiField({
   }
 
   return (
-    <LStack gap="2" w="full">
+    <LStack gap="2.5" w="full">
       <Flex
-        direction={{ base: "column", md: "row" }}
+        role="group"
+        aria-labelledby={labelID}
         flexWrap="wrap"
-        columnGap="4"
-        rowGap={{ base: "0", md: "2" }}
+        gap="2"
         w="full"
       >
-        {field.options.map((option) => (
-          <Checkbox
-            key={option}
-            size={{ base: "md", md: "sm" }}
-            py={{ base: "2", md: "0" }}
-            disabled={readOnly}
-            checked={values.includes(option)}
-            onCheckedChange={({ checked }) => toggle(option, checked === true)}
-          >
-            {option}
-          </Checkbox>
-        ))}
+        {field.options.map((option) => {
+          const checked = values.includes(option);
+          return (
+            <styled.label key={option} display="inline-flex" maxW="full">
+              <styled.input
+                type="checkbox"
+                className="peer"
+                srOnly
+                disabled={readOnly}
+                checked={checked}
+                onChange={(ev) => toggle(option, ev.target.checked)}
+              />
+              <span className={chip}>
+                {checked && (
+                  <CheckIcon w="4" h="4" flexShrink="0" aria-hidden="true" />
+                )}
+                {option}
+              </span>
+            </styled.label>
+          );
+        })}
       </Flex>
-      <HStack gap="2" w="full">
-        <styled.span fontSize="sm" color="fg.muted" flexShrink="0">
-          {t.examProtocols.other}:
-        </styled.span>
-        <Input
-          id={id}
-          size="sm"
-          h={{ base: "10", md: "8" }}
-          fontSize={{ base: "md", md: "sm" }}
-          readOnly={readOnly}
-          _readOnly={readOnlyStyle}
-          maxLength={field.max_length}
-          placeholder={t.examProtocols.otherPlaceholder}
-          value={answer?.other ?? ""}
-          onChange={(e) => {
-            const other = e.target.value;
-            onChange((a) => ({ ...a, other }));
-          }}
-        />
-      </HStack>
+      <Input
+        id={id}
+        size="sm"
+        css={inputStyle}
+        aria-label={`${fieldLabel(field)}: ${t.examProtocols.other}`}
+        readOnly={readOnly}
+        maxLength={field.max_length}
+        placeholder={readOnly ? undefined : t.examProtocols.otherPlaceholder}
+        value={answer?.other ?? ""}
+        onChange={(ev) => {
+          const other = ev.target.value;
+          onChange((a) => ({ ...a, other }));
+        }}
+      />
     </LStack>
   );
 }
@@ -274,14 +481,12 @@ function ExaminerInput({
       <Input
         id={id}
         size="sm"
-        h={{ base: "10", md: "8" }}
-        fontSize={{ base: "md", md: "sm" }}
+        css={inputStyle}
         list={listID}
         autoComplete="off"
         autoCapitalize="words"
         enterKeyHint="next"
         readOnly={readOnly}
-        _readOnly={readOnlyStyle}
         maxLength={200}
         placeholder={t.examProtocols.examinerPlaceholder}
         value={value}

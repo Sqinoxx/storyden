@@ -91,10 +91,28 @@ func (r *Repository) UpdateSurvey(ctx context.Context, id exam_protocol.SurveyID
 }
 
 func (r *Repository) DeleteSurvey(ctx context.Context, id exam_protocol.SurveyID) error {
-	err := r.db.ExamSurvey.DeleteOneID(xid.ID(id)).Exec(ctx)
-	if err != nil && !ent.IsNotFound(err) {
+	tx, err := r.db.Tx(ctx)
+	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx))
 	}
+	defer func() { _ = tx.Rollback() }()
+
+	if _, err := tx.ExamProtocol.Delete().Where(examprotocol.SurveyID(xid.ID(id))).Exec(ctx); err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if _, err := tx.ExamSurveyMember.Delete().Where(examsurveymember.SurveyID(xid.ID(id))).Exec(ctx); err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if err := tx.ExamSurvey.DeleteOneID(xid.ID(id)).Exec(ctx); err != nil && !ent.IsNotFound(err) {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
 	return nil
 }
 

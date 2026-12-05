@@ -282,6 +282,7 @@ type OperationPermissions interface {
 	ExamSurveyCreate() (bool, *rbac.Permission)
 	ExamSurveyGet() (bool, *rbac.Permission)
 	ExamSurveyUpdate() (bool, *rbac.Permission)
+	ExamSurveyDelete() (bool, *rbac.Permission)
 	ExamSurveyViewerUpdate() (bool, *rbac.Permission)
 	ExamProtocolListSelf() (bool, *rbac.Permission)
 	ExamProtocolSaveSelf() (bool, *rbac.Permission)
@@ -896,6 +897,8 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.ExamSurveyGet()
 	case "ExamSurveyUpdate":
 		return optable.ExamSurveyUpdate()
+	case "ExamSurveyDelete":
+		return optable.ExamSurveyDelete()
 	case "ExamSurveyViewerUpdate":
 		return optable.ExamSurveyViewerUpdate()
 	case "ExamProtocolListSelf":

@@ -1302,6 +1302,10 @@ func (m *Mapping) ExamSurveyUpdate() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionManageExamProtocols
 }
 
+func (m *Mapping) ExamSurveyDelete() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
 func (m *Mapping) ExamSurveyViewerUpdate() (bool, *rbac.Permission) {
 	return true, nil
 }

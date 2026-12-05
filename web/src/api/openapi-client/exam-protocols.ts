@@ -322,6 +322,67 @@ export const useExamSurveyUpdate = <
   };
 };
 /**
+ * Permanently delete a survey with every protocol and participant
+record. The survey's pinned thread is deleted too. Administrators
+only, cannot be undone.
+
+ */
+export const examSurveyDelete = (examSurveyId: string) => {
+  return fetcher<void>({
+    url: `/exam-surveys/${examSurveyId}`,
+    method: "DELETE",
+  });
+};
+
+export const getExamSurveyDeleteMutationFetcher = (examSurveyId: string) => {
+  return (_: Key, __: { arg: Arguments }): Promise<void> => {
+    return examSurveyDelete(examSurveyId);
+  };
+};
+export const getExamSurveyDeleteMutationKey = (examSurveyId: string) =>
+  [`/exam-surveys/${examSurveyId}`] as const;
+
+export type ExamSurveyDeleteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof examSurveyDelete>>
+>;
+export type ExamSurveyDeleteMutationError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useExamSurveyDelete = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  examSurveyId: string,
+  options?: {
+    swr?: SWRMutationConfiguration<
+      Awaited<ReturnType<typeof examSurveyDelete>>,
+      TError,
+      Key,
+      Arguments,
+      Awaited<ReturnType<typeof examSurveyDelete>>
+    > & { swrKey?: string };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getExamSurveyDeleteMutationKey(examSurveyId);
+  const swrFn = getExamSurveyDeleteMutationFetcher(examSurveyId);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
  * Set the first name the authenticated participant is known by to the
 survey's managers. Kept only while the survey is open and cleared when
 it is closed.

@@ -127,6 +127,14 @@ func (h *ExamProtocols) ExamSurveyUpdate(ctx context.Context, request openapi.Ex
 	}, nil
 }
 
+func (h *ExamProtocols) ExamSurveyDelete(ctx context.Context, request openapi.ExamSurveyDeleteRequestObject) (openapi.ExamSurveyDeleteResponseObject, error) {
+	if err := h.manager.Delete(ctx, examSurveyID(request.ExamSurveyId)); err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return openapi.ExamSurveyDelete200Response{}, nil
+}
+
 func (h *ExamProtocols) ExamSurveyViewerUpdate(ctx context.Context, request openapi.ExamSurveyViewerUpdateRequestObject) (openapi.ExamSurveyViewerUpdateResponseObject, error) {
 	s, err := h.manager.SetFirstName(ctx, examSurveyID(request.ExamSurveyId), request.Body.FirstName)
 	if err != nil {

@@ -26,6 +26,8 @@ import { allSubjects } from "@/lib/exam-protocol/subjects";
 import { useTranslation } from "@/lib/i18n";
 import { CardBox, HStack, LStack, WStack, styled } from "@/styled-system/jsx";
 
+import { ExamSurveyDelete } from "./ExamSurveyDelete";
+
 type Props = {
   survey: ExamSurvey;
   onChange: () => void;
@@ -206,6 +208,8 @@ export function ExamSurveySettings({ survey, onChange }: Props) {
           </Button>
         </WStack>
       </CardBox>
+
+      <ExamSurveyDelete survey={survey} />
     </LStack>
   );
 }

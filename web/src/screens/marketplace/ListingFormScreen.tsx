@@ -247,16 +247,6 @@ export function ListingFormScreen(props: Props) {
               />
               <FormErrorText>{errors.description?.message}</FormErrorText>
             </FormControl>
-
-            <FormControl>
-              <FormLabel>{t.marketplace.form.location}</FormLabel>
-              <Input
-                maxLength={100}
-                placeholder={t.marketplace.form.locationPlaceholder}
-                {...form.register("location")}
-              />
-              <FormErrorText>{errors.location?.message}</FormErrorText>
-            </FormControl>
           </Section>
 
           <WStack

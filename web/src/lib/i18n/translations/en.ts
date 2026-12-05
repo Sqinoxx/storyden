@@ -1448,8 +1448,6 @@ export const en = {
       description: "Description",
       descriptionPlaceholder:
         "Describe the condition, what's included, pickup options…",
-      location: "Pickup location (optional)",
-      locationPlaceholder: "e.g. dental clinic, cafeteria or neighbourhood",
       price: "Price (€)",
       priceType: "Price type",
       category: "Category",
@@ -1485,7 +1483,6 @@ export const en = {
       seller: "Seller",
       category: "Category",
       condition: "Condition",
-      location: "Pickup location",
       expired:
         "This listing has expired and is no longer visible on the flea market.",
       share: "Share",

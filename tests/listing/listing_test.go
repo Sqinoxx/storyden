@@ -394,9 +394,6 @@ func TestListingsWatchList(t *testing.T) {
 		aw *account_writer.Writer,
 	) {
 		lc.Append(fx.StartHook(func() {
-			r := require.New(t)
-			a := assert.New(t)
-
 			sellerCtx, seller := e2e.WithAccount(root, aw, seed.Account_003_Baldur)
 			sellerSession := sh.WithSession(sellerCtx)
 			watcherCtx, _ := e2e.WithAccount(root, aw, seed.Account_004_Loki)
@@ -420,10 +417,7 @@ func TestListingsWatchList(t *testing.T) {
 				PriceType: openapi.ListingPriceTypeNegotiable,
 				Category:  "instruments",
 				Condition: openapi.ListingConditionUsed,
-				Location:  opt.New("Zahnklinik").Ptr(),
 			}, sellerSession))(t, http.StatusOK).JSON200
-			r.NotNil(created.Location)
-			a.Equal("Zahnklinik", *created.Location)
 
 			tests.AssertRequest(cl.ListingFavouriteAddWithResponse(root, created.Slug, watcherSession))(t, http.StatusOK)
 

@@ -117,7 +117,6 @@ test.describe("Flea market", () => {
     await page.locator('input[name="price"]').fill("45");
     await page.locator('select[name="category"]').selectOption("instruments");
     await page.locator('textarea[name="description"]').fill("Kaum benutzt.");
-    await page.locator('input[name="location"]').fill("Zahnklinik");
     await expect(page.getByTestId("listing-visibility")).toContainText(
       "90 days",
     );
@@ -128,7 +127,6 @@ test.describe("Flea market", () => {
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
     await expect(page.getByTestId("listing-price")).toContainText("45");
     await expect(page.getByTestId("listing-price")).toContainText("VB");
-    await expect(page.getByTestId("listing-location")).toHaveText("Zahnklinik");
 
     const sellerPage = page;
     page = await buyerContext.newPage();

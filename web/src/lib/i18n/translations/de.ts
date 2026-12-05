@@ -1450,8 +1450,6 @@ export const de: Translations = {
       titlePlaceholder: "z. B. Physiologie-Lehrbuch, 3. Auflage",
       description: "Beschreibung",
       descriptionPlaceholder: "Beschreibe Zustand, Zubehör, Abholung…",
-      location: "Abholort (optional)",
-      locationPlaceholder: "z. B. Zahnklinik, Mensa oder Stadtteil",
       price: "Preis (€)",
       priceType: "Preisart",
       category: "Kategorie",
@@ -1487,7 +1485,6 @@ export const de: Translations = {
       seller: "Verkäufer",
       category: "Kategorie",
       condition: "Zustand",
-      location: "Abholort",
       expired:
         "Dieses Inserat ist abgelaufen und auf dem Flohmarkt nicht mehr sichtbar.",
       share: "Teilen",

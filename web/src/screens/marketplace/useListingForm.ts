@@ -28,7 +28,6 @@ export const FormSchema = z.object({
   price_type: z.nativeEnum(ListingPriceType),
   category: z.string().min(1),
   condition: z.nativeEnum(ListingCondition),
-  location: z.string().trim().max(100),
 });
 export type Form = z.infer<typeof FormSchema>;
 
@@ -54,7 +53,6 @@ export function useListingForm({ listing }: Props) {
       price_type: listing?.price_type ?? ListingPriceType.negotiable,
       category: listing?.category ?? categories[0]?.id ?? "",
       condition: listing?.condition ?? ListingCondition.used,
-      location: listing?.location ?? "",
     },
   });
 
@@ -79,7 +77,6 @@ export function useListingForm({ listing }: Props) {
       price_type: data.price_type,
       category: data.category,
       condition: data.condition,
-      location: data.location,
       asset_ids: assets.map((a) => a.id),
     };
 

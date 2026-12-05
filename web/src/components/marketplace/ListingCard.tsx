@@ -3,7 +3,6 @@
 import Link from "next/link";
 
 import { Listing, ListingPriceType } from "@/api/openapi-schema";
-import { LocationIcon } from "@/components/ui/icons/Location";
 import { MarketplaceIcon } from "@/components/ui/icons/Marketplace";
 import { useTranslation } from "@/lib/i18n";
 import {
@@ -120,25 +119,6 @@ export function ListingCard({ listing, onChange }: Props) {
           >
             {t.marketplace.conditions[listing.condition]}
           </styled.span>
-          {listing.location && (
-            <styled.span
-              display="inline-flex"
-              alignItems="center"
-              gap="0.5"
-              minW="0"
-              maxW="full"
-              fontSize="xs"
-              px="1.5"
-              py="0.5"
-              borderRadius="md"
-              bg="bg.muted"
-              color="fg.muted"
-              title={listing.location}
-            >
-              <LocationIcon w="3" h="3" flexShrink="0" />
-              <styled.span truncate>{listing.location}</styled.span>
-            </styled.span>
-          )}
         </HStack>
 
         <HStack gap="1" fontSize="xs" color="fg.muted" minW="0">

@@ -17,7 +17,6 @@ import { UnreadyBanner } from "@/components/site/Unready";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
-import { LocationIcon } from "@/components/ui/icons/Location";
 import { ReportIcon } from "@/components/ui/icons/Report";
 import { LinkButton } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
@@ -116,12 +115,6 @@ export function ListingScreen({ slug, initialListing }: Props) {
               <Fact label={t.marketplace.detail.condition}>
                 {t.marketplace.conditions[listing.condition]}
               </Fact>
-              {listing.location && (
-                <Fact label={t.marketplace.detail.location}>
-                  <LocationIcon w="3.5" h="3.5" color="fg.muted" />
-                  <span data-testid="listing-location">{listing.location}</span>
-                </Fact>
-              )}
             </HStack>
 
             {!listing.is_own && available && (

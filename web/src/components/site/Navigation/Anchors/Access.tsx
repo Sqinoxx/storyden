@@ -18,7 +18,14 @@ export const AccessRoute = "/access";
 export function useHasAccessPasses() {
   const session = useSession();
   const { passes } = useAccessPasses();
-  return passes.length > 0 || hasPermission(session, Permission.MANAGE_ACCESS);
+  return (
+    passes.length > 0 ||
+    hasPermission(
+      session,
+      Permission.MANAGE_ACCESS,
+      Permission.CREATE_ACCESS_PASS,
+    )
+  );
 }
 
 // Managers see the number of members waiting for their payment to be

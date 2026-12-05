@@ -50,6 +50,7 @@ var writePermissions = []Permission{
 	PermissionManageSuspensions,
 	PermissionManageRoles,
 	PermissionManageAccess,
+	PermissionCreateAccessPass,
 	PermissionViewAccounts,
 	PermissionAdministrator,
 }

@@ -408,6 +408,10 @@ const (
 )
 
 func (m *Manager) CreatePass(ctx context.Context, name string, opts ...access_repo.PassOption) (*access.Pass, error) {
+	if err := session.Authorise(ctx, nil, rbac.PermissionManageAccess, rbac.PermissionCreateAccessPass); err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
 	p, err := m.repo.CreatePass(ctx, name, opts...)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))

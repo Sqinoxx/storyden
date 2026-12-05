@@ -2,6 +2,7 @@
 
 import { Lock } from "lucide-react";
 import { useQueryState } from "nuqs";
+import { useState } from "react";
 
 import { useAccessPassList } from "@/api/openapi-client/access";
 import {
@@ -12,6 +13,7 @@ import {
 import { useSession } from "@/auth";
 import { AccessPassCard } from "@/components/access/AccessPassCard";
 import { GrantsTab } from "@/components/access/manage/GrantsTab";
+import { PassEditor } from "@/components/access/manage/PassEditor";
 import { PassesTab } from "@/components/access/manage/PassesTab";
 import {
   RequestsTab,
@@ -20,6 +22,7 @@ import {
 import { EmptyState } from "@/components/site/EmptyState";
 import { Unready } from "@/components/site/Unready";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import * as Tabs from "@/components/ui/tabs";
 import { useIncludedNames } from "@/lib/access/useIncludedNames";
@@ -48,6 +51,7 @@ export function AccessScreen({ initialPasses }: Props) {
   const t = useTranslation();
   const session = useSession();
   const canManage = hasPermission(session, Permission.MANAGE_ACCESS);
+  const canCreate = hasPermission(session, Permission.CREATE_ACCESS_PASS);
 
   const { data, error } = useAccessPassList({
     swr: { fallbackData: initialPasses },
@@ -63,7 +67,10 @@ export function AccessScreen({ initialPasses }: Props) {
       {canManage ? (
         <ManagerTabs passes={data.passes} />
       ) : (
-        <MyPasses passes={data.passes} />
+        <>
+          {canCreate && <CreatePassButton />}
+          <MyPasses passes={data.passes} />
+        </>
       )}
     </LStack>
   );
@@ -148,6 +155,24 @@ function ManagerTabs({ passes }: { passes: AccessPass[] }) {
         </Tabs.Root>
       </Tabs.Content>
     </Tabs.Root>
+  );
+}
+
+function CreatePassButton() {
+  const t = useTranslation();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button
+        size="sm"
+        w={{ base: "full", sm: "auto" }}
+        onClick={() => setOpen(true)}
+      >
+        {t.access.manage.createPass}
+      </Button>
+      <PassEditor isOpen={open} onClose={() => setOpen(false)} />
+    </>
   );
 }
 

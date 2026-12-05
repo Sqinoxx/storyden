@@ -1,3 +1,5 @@
+import { LockIcon } from "lucide-react";
+
 import { ExamSurvey, ExamSurveyStatus } from "@/api/openapi-schema";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircleIcon } from "@/components/ui/icons/CheckCircle";
@@ -9,7 +11,18 @@ export function SurveyStatusBadge({ survey }: { survey: ExamSurvey }) {
   const t = useTranslation();
   const closed = survey.status === ExamSurveyStatus.closed;
   return (
-    <Badge size="sm" variant="subtle" colorPalette={closed ? "gray" : "green"}>
+    <Badge
+      size="sm"
+      variant="subtle"
+      bg={closed ? undefined : "bg.success"}
+      borderColor={closed ? undefined : "border.success"}
+      color={closed ? undefined : "fg.success"}
+    >
+      {closed ? (
+        <LockIcon />
+      ) : (
+        <styled.span w="1.5" h="1.5" borderRadius="full" bg="fg.success" />
+      )}
       {closed ? t.examProtocols.closed : t.examProtocols.open}
     </Badge>
   );

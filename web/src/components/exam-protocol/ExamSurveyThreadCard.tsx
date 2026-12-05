@@ -19,11 +19,11 @@ import { LinkButton } from "@/components/ui/link-button";
 import { ProgressHorizontal } from "@/components/ui/progress";
 import { fill } from "@/lib/exam-protocol/format";
 import { useTranslation } from "@/lib/i18n";
-import { css } from "@/styled-system/css";
 import { Box, HStack, LStack, styled } from "@/styled-system/jsx";
 import { linkOverlay } from "@/styled-system/patterns";
 
 import { SurveyStatusBadge } from "./ExamSurveyProgress";
+import { subjectSegmentStyle } from "./SubjectStatusBadge";
 
 export const EXAM_SURVEY_META_KEY = "exam_survey_id";
 
@@ -31,13 +31,6 @@ export function threadExamSurveyID(thread: { meta?: Record<string, unknown> }) {
   const id = thread.meta?.[EXAM_SURVEY_META_KEY];
   return typeof id === "string" ? id : undefined;
 }
-
-const segmentStyle = {
-  open: css({ bg: "border.default" }),
-  draft: css({ bg: "fg.warning" }),
-  submitted: css({ bg: "fg.success" }),
-  exempt: css({ bg: "fg.success" }),
-} as const satisfies Record<ExamSubjectStatus, string>;
 
 type Props = {
   thread: ThreadReference;
@@ -277,7 +270,7 @@ function SurveyStatus({ survey }: { survey: ExamSurvey }) {
                 h="1.5"
                 w="full"
                 borderRadius="full"
-                className={segmentStyle[status]}
+                className={subjectSegmentStyle[status]}
               />
               <HStack
                 gap="1"

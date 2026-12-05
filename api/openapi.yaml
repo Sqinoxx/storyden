@@ -156,7 +156,6 @@ paths:
       description: |
         The version number includes the date and time of the release build as
         well as a short representation of the Git commit hash.
-      security: [] # TODO: Maybe remove from public access?
       tags: [misc]
       responses:
         default: { $ref: "#/components/responses/InternalServerError" }
@@ -175,7 +174,6 @@ paths:
         This endpoint returns the OpenAPI specification for the Storyden API in
         JSON format. This is useful for clients that want to dynamically load
         the API specification for documentation or code generation.
-      security: [] # TODO: Remove this from default public access, add a perm.
       tags: [misc]
       responses:
         default: { $ref: "#/components/responses/InternalServerError" }
@@ -194,7 +192,6 @@ paths:
         This endpoint returns the OpenAPI documentation for the Storyden API in
         an interactive HTML format. This is useful for developers who want to
         explore the API and test endpoints without writing code.
-      security: [] # TODO: Remove this from default public access, add a perm.
       tags: [misc]
       responses:
         default: { $ref: "#/components/responses/InternalServerError" }

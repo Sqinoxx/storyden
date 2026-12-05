@@ -86,9 +86,11 @@ func TestAccessSideChannels(t *testing.T) {
 			t.Run("tag_page", func(t *testing.T) {
 				r := require.New(t)
 
-				guest := tests.AssertRequest(cl.TagGetWithResponse(root, tag))(t, http.StatusOK)
-				r.NotContains(string(guest.Body), secret)
-				r.Contains(string(guest.Body), protocol.Title, "the title stays visible as a preview")
+				tests.AssertRequest(cl.TagGetWithResponse(root, tag))(t, http.StatusUnauthorized)
+
+				unpaid := tests.AssertRequest(cl.TagGetWithResponse(root, tag, memberSession))(t, http.StatusOK)
+				r.NotContains(string(unpaid.Body), secret)
+				r.Contains(string(unpaid.Body), protocol.Title, "the title stays visible as a preview")
 
 				holder := tests.AssertRequest(cl.TagGetWithResponse(root, tag, paidSession))(t, http.StatusOK)
 				r.Contains(string(holder.Body), secret)

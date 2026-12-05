@@ -11,7 +11,10 @@ import { hasPermission } from "@/utils/permissions";
 import { CategoryAccess, categoryAccess, lockedCategoryIDs } from "./access";
 
 export function useAccessPasses() {
-  const { data, error, mutate } = useAccessPassList();
+  const session = useSession();
+  const { data, error, mutate } = useAccessPassList({
+    swr: { enabled: session !== undefined },
+  });
 
   return {
     passes: data?.passes ?? [],

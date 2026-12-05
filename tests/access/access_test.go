@@ -78,7 +78,7 @@ func TestAccessPasses(t *testing.T) {
 			r.True(pass.Requestable)
 			passID := access.PassID(openapi.ParseID(pass.Id))
 
-			list := tests.AssertRequest(cl.AccessPassListWithResponse(root))(t, http.StatusOK).JSON200
+			list := tests.AssertRequest(cl.AccessPassListWithResponse(root, lockedSession))(t, http.StatusOK).JSON200
 			r.Len(list.Passes, 1)
 
 			pdf := []byte("%PDF-1.4\n%%EOF")

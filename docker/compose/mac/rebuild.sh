@@ -23,7 +23,7 @@ docker compose up -d postgres storyden
 
 echo -n "Warte auf http://localhost:8000"
 for _ in $(seq 1 60); do
-  if curl -sf -o /dev/null http://localhost:8000/api/version; then
+  if curl -sf -o /dev/null http://localhost:8000/healthz; then
     echo " - bereit."
     break
   fi
@@ -37,7 +37,7 @@ for _ in $(seq 1 60); do
   sleep 2
 done
 
-if ! curl -sf -o /dev/null http://localhost:8000/api/version; then
+if ! curl -sf -o /dev/null http://localhost:8000/healthz; then
   echo "" >&2
   echo "Storyden antwortet nach 2 min nicht. Logs:" >&2
   docker compose logs --tail 40 storyden >&2

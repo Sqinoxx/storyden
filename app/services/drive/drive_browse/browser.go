@@ -285,5 +285,5 @@ func isAdmin(ctx context.Context) bool {
 		return false
 	}
 
-	return perms.HasAny(rbac.PermissionManageSettings, rbac.PermissionAdministrator)
+	return perms.HasAny(rbac.PermissionManageDrive, rbac.PermissionAdministrator)
 }

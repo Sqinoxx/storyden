@@ -1,6 +1,6 @@
 import { Permission } from "@/api/openapi-schema";
 import * as Tooltip from "@/components/ui/tooltip";
-import { PermissionDetails } from "@/lib/permission/permission";
+import { usePermissionDetail } from "@/lib/permission/permission";
 
 import { Badge } from "../ui/badge";
 
@@ -9,7 +9,7 @@ type Props = {
 };
 
 export function PermissionBadge(props: Props) {
-  const p = PermissionDetails[props.permission];
+  const p = usePermissionDetail(props.permission);
 
   return (
     <Tooltip.Root

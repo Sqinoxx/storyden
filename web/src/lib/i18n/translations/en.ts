@@ -1,3 +1,7 @@
+import type { Permission } from "@/api/openapi-schema";
+
+type PermissionText = { name: string; description: string };
+
 // English translations (default)
 export const en = {
   nav: {
@@ -314,6 +318,7 @@ export const en = {
     yes: "Yes",
     no: "No",
     scrollToTop: "Scroll to top",
+    pickColour: "Pick a colour",
   },
   report: {
     acknowledging: "Acknowledging report...",
@@ -800,6 +805,7 @@ export const en = {
     accountDeletedSuccess: "Your account has been deleted successfully.",
     adminCannotDeleteOwnAccount: "Administrators cannot delete their own account.",
     motd: {
+      tab: "Announcement",
       title: "Message of the Day",
       save: "Save",
       content: "MOTD content",
@@ -983,6 +989,10 @@ export const en = {
     moved: "Moved!",
   },
   validation: {
+    adminAreaNotAuthorised: "Not authorised to view the system configuration page.",
+    manageTagsRequired: "Only visible with the “Manage tags” permission.",
+    loginRequired: "You must be logged in to view this page.",
+    robotsPermissionRequired: "You do not have permission to use robots.",
     noAuthModes: "No authentication modes are currently enabled.",
     importFailed: "Import failed",
     unexpectedError: "An unexpected error occurred.",
@@ -1831,6 +1841,281 @@ export const en = {
       logoReset: "Use default logo",
       invalid: "Please check the highlighted fields.",
     },
+  },
+  permissions: {
+    groups: {
+      posts: "Posts & discussions",
+      organisation: "Categories & tags",
+      library: "Library",
+      members: "Members & profiles",
+      collections: "Collections",
+      community: "Community features",
+      access: "Access passes",
+      moderation: "Moderation & accounts",
+      administration: "Administration",
+      integrations: "Robots & integrations",
+      full: "Full access",
+    },
+    items: {
+      CREATE_POST: {
+        name: "Create posts",
+        description: "Write new threads and replies.",
+      },
+      READ_PUBLISHED_THREADS: {
+        name: "Read published threads",
+        description: "Read published threads and their replies.",
+      },
+      CREATE_REACTION: {
+        name: "React to posts",
+        description: "React to posts with emoji reactions.",
+      },
+      MANAGE_POSTS: {
+        name: "Manage posts",
+        description: "Edit, move, hide and delete other members' posts.",
+      },
+      PIN_POSTS: {
+        name: "Pin threads",
+        description: "Pin and unpin threads to highlight them within a category.",
+      },
+      MANAGE_CATEGORIES: {
+        name: "Manage categories",
+        description: "Create, edit, reorder and delete categories.",
+      },
+      POST_IN_ANY_CATEGORY: {
+        name: "Post in any category",
+        description: "Create threads in parent categories or without a category at all, bypassing the rule that threads may only be posted in the deepest subcategory.",
+      },
+      MANAGE_TAGS: {
+        name: "Manage tags",
+        description: "Create, rename and delete tags.",
+      },
+      CREATE_TAGS: {
+        name: "Create tags",
+        description: "Create new tags when tagging threads and library pages.",
+      },
+      CREATE_INVITATION: {
+        name: "Create invitations",
+        description: "Invite new members to the community.",
+      },
+      READ_PUBLISHED_LIBRARY: {
+        name: "Read the library",
+        description: "Open published pages in the library.",
+      },
+      MANAGE_LIBRARY: {
+        name: "Manage library",
+        description: "Publish pages, accept or reject submissions and edit any library page.",
+      },
+      SUBMIT_LIBRARY_NODE: {
+        name: "Submit library pages",
+        description: "Submit new pages to the library.",
+      },
+      SUBMIT_LIBRARY_NODE_CHANGES: {
+        name: "Submit library page changes",
+        description: "Propose changes to existing library pages.",
+      },
+      UPLOAD_ASSET: {
+        name: "Upload files",
+        description: "Upload images and media to posts, pages and any other areas that accept media.",
+      },
+      MANAGE_EVENTS: {
+        name: "Manage events",
+        description: "Create, edit and remove events as well as change event hosts.",
+      },
+      MANAGE_LISTINGS: {
+        name: "Manage Flohmarkt listings",
+        description: "Renew and remove any member's Flohmarkt listings, view their offers and browse expired listings.",
+      },
+      MANAGE_EXAM_PROTOCOLS: {
+        name: "Manage exam protocols",
+        description: "Start Gedankenprotokoll surveys in restricted categories, manage participants and deposits, and export the collection as PDF or Word.",
+      },
+      LIST_PROFILES: {
+        name: "View member list",
+        description: "Open the full list of registered members.",
+      },
+      READ_PROFILE: {
+        name: "View profiles",
+        description: "Open any registered member's profile.",
+      },
+      CREATE_COLLECTION: {
+        name: "Create collections",
+        description: "Create and manage their own collections.",
+      },
+      LIST_COLLECTIONS: {
+        name: "Browse collections",
+        description: "Open the list of published collections from other members.",
+      },
+      READ_COLLECTION: {
+        name: "Read collections",
+        description: "Read any published collection from other members.",
+      },
+      MANAGE_COLLECTIONS: {
+        name: "Manage collections",
+        description: "Delete, rename or move collections owned by other members.",
+      },
+      COLLECTION_SUBMIT: {
+        name: "Contribute to collections",
+        description: "Submit items for review to other members' collections.",
+      },
+      USE_PERSONAL_ACCESS_KEYS: {
+        name: "Use personal access keys",
+        description: "Use personal access keys to authenticate with the Storyden API and MCP server.",
+      },
+      USE_OAUTH_CLIENTS: {
+        name: "Authorise OAuth applications",
+        description: "Allow OAuth and OIDC applications to access Storyden as this account.",
+      },
+      MANAGE_SETTINGS: {
+        name: "Manage settings",
+        description: "Change every setting in the admin area. Includes all of the settings permissions below.",
+      },
+      MANAGE_ANNOUNCEMENTS: {
+        name: "Manage announcement banner",
+        description: "Create, change and remove the announcement banner shown to all visitors.",
+      },
+      MANAGE_DRIVE: {
+        name: "Manage Drive",
+        description: "Manage Google Drive folders, their visibility and the Drive credentials.",
+      },
+      MANAGE_MARKET_SETTINGS: {
+        name: "Manage Flohmarkt settings",
+        description: "Turn the Flohmarkt on or off and set the listing duration and categories.",
+      },
+      MANAGE_EXAM_SETTINGS: {
+        name: "Manage exam protocol settings",
+        description: "Set up the Gedankenprotokoll feature with its exams, subjects, required fields and logo.",
+      },
+      MANAGE_ACCOUNTS: {
+        name: "Manage accounts",
+        description: "Provision accounts and update staff-managed account details such as email and verification.",
+      },
+      MANAGE_WARNINGS: {
+        name: "Manage warnings",
+        description: "Issue member warnings and review their warning history.",
+      },
+      MANAGE_SUSPENSIONS: {
+        name: "Manage suspensions",
+        description: "Suspend members and lift suspensions.",
+      },
+      MANAGE_ROLES: {
+        name: "Manage roles",
+        description: "Create, edit and delete roles as well as assign roles to and remove them from members.",
+      },
+      MANAGE_REPORTS: {
+        name: "Manage reports",
+        description: "View and handle all reports submitted by community members.",
+      },
+      VIEW_ACCOUNTS: {
+        name: "View accounts",
+        description: "View detailed account information including email addresses and verification status of non-administrator accounts.",
+      },
+      VIEW_MODERATION_NOTES: {
+        name: "Read moderation notes",
+        description: "Read internal staff-only notes attached to member accounts.",
+      },
+      MANAGE_MODERATION_NOTES: {
+        name: "Manage moderation notes",
+        description: "Create and delete internal staff-only notes attached to member accounts.",
+      },
+      MANAGE_ACCESS: {
+        name: "Manage access passes",
+        description: "Create, edit and delete access passes and grant or revoke members' access to paid categories.",
+      },
+      CREATE_ACCESS_PASS: {
+        name: "Create access passes",
+        description: "Create new access passes without being able to edit existing passes or grant access to members.",
+      },
+      MANAGE_FEEDBACK: {
+        name: "Manage feedback and suggestions",
+        description: "Review feedback and suggestions, change their status and delete them. Also receives a notification for new feedback.",
+      },
+      VIEW_STATISTICS: {
+        name: "View statistics",
+        description: "View the community statistics in the admin area.",
+      },
+      VIEW_AUDIT_LOG: {
+        name: "View audit log",
+        description: "View the log of administrative actions.",
+      },
+      USE_ROBOTS: {
+        name: "Use robots",
+        description: "Use Robots to build automations for managing content, moderation and more.",
+      },
+      MANAGE_ROBOTS: {
+        name: "Manage robots",
+        description: "Create, edit and delete Robots and manage their configuration.",
+      },
+      ADMINISTRATOR: {
+        name: "Administrator",
+        description: "Full administrative access to everything. Grant with care!",
+      },
+    } satisfies Record<Permission, PermissionText>,
+  },
+  roles: {
+    title: "Roles",
+    description: "Roles provide granular permission control and profile customisation for members.",
+    aestheticTitle: "Aesthetic roles and badges",
+    aestheticBody: "You can also use roles as a purely aesthetic tool for providing members with ways to express themselves on their profile. Members can choose one role as a “Badge” which is displayed next to their name around the site.",
+    reorderLabel: "Reorder role {name}",
+    reordering: "Updating role order...",
+    reordered: "Role order updated",
+    default: "Default",
+    defaultCustom: "Default + custom",
+    permissionCountOne: "{count} permission",
+    permissionCountOther: "{count} permissions",
+    noPermissions: "No permissions.",
+    editTitle: "Edit role: {name}",
+    edit: "Edit role",
+    cannotEdit: "You cannot edit this role",
+    create: "Create role",
+    newRoleName: "New role",
+    creating: "Creating role...",
+    created: "New role created",
+    name: "Name",
+    colour: "Colour",
+    nameDecorations: "Name decorations",
+    bold: "Bold name",
+    italic: "Italic name",
+    coloured: "Coloured name",
+    colourTipTitle: "Name colour",
+    colourTipBody: "Roles are ordered by priority, and the highest priority role with coloured name enabled will determine the colour of the member's name.",
+    preview: "Name preview",
+    previewLight: "Light",
+    previewDark: "Dark",
+    previewHandle: "@sample",
+    permissions: "Permissions",
+    permissionsHelp: "Broader permissions automatically include the indented permissions below them.",
+    includedIn: "Included in “{name}”",
+    adminPermissionsLocked: "You cannot change the permissions granted to the default Admin role. This role implicitly holds all permissions.",
+    reset: "Reset",
+    save: "Save",
+    saving: "Saving...",
+    saved: "Saved!",
+    deleting: "Deleting...",
+    deleted: "Deleted!",
+    resetting: "Resetting...",
+    resetDone: "Reset to defaults!",
+    defaults: {
+      member: "Member",
+      guest: "Guest",
+      admin: "Admin",
+    },
+  },
+  accessKeys: {
+    title: "Access keys",
+    empty: "No access keys have been created yet.",
+    description: "All access keys created by members of this site.",
+    noteLabel: "Note:",
+    noteBefore: "if you revoke the ability to use access keys from a role or member (by removing the",
+    noteAfter: "permission), this will not revoke their existing access keys.",
+    countWithActive: "{total} access keys, {active} active.",
+    count: "{total} access keys.",
+    expired: "Expired",
+    revoked: "Revoked",
+    revoke: "Revoke",
+    confirmRevoke: "Confirm revoke",
+    created: "Created:",
+    expiry: "Expiry:",
   },
   easterEgg: {
     unlocked: "Secret unlocked! You found the Konami code. 🎮",

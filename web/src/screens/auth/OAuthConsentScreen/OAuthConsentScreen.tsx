@@ -9,19 +9,17 @@ import {
   oAuthDeviceConsentSubmit,
   useOAuthDeviceConsent,
 } from "@/api/openapi-client/auth";
-import { Permission } from "@/api/openapi-schema";
 import * as Alert from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { CheckCircleIcon } from "@/components/ui/icons/CheckCircle";
 import { WarningIcon } from "@/components/ui/icons/Warning";
-import {
-  PermissionDetails,
-  buildPermissionList,
-} from "@/lib/permission/permission";
+import { useTranslation } from "@/lib/i18n";
+import { buildPermissionList, isPermission } from "@/lib/permission/permission";
 import { LStack, WStack, styled } from "@/styled-system/jsx";
 
 export function OAuthConsentScreen() {
+  const t = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -112,6 +110,7 @@ export function OAuthConsentScreen() {
       !["openid", "profile", "email", "offline_access"].includes(scope),
   );
   const permissions = buildPermissionList(
+    t,
     ...grantedScopes.filter(isPermission),
   );
 
@@ -201,10 +200,6 @@ export function OAuthConsentScreen() {
       </WStack>
     </LStack>
   );
-}
-
-function isPermission(scope: string): scope is Permission {
-  return scope in PermissionDetails;
 }
 
 type ConsentMessageProps = {

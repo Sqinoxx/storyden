@@ -241,7 +241,7 @@ func (a *Admin) AdminOCRAssetList(ctx context.Context, request openapi.AdminOCRA
 }
 
 func (a *Admin) AdminStatistics(ctx context.Context, request openapi.AdminStatisticsRequestObject) (openapi.AdminStatisticsResponseObject, error) {
-	if err := session.Authorise(ctx, nil, rbac.PermissionAdministrator); err != nil {
+	if err := session.Authorise(ctx, nil, rbac.PermissionViewStatistics); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
@@ -495,6 +495,10 @@ func (a *Admin) AdminOCRReindex(ctx context.Context, request openapi.AdminOCRRei
 }
 
 func (a *Admin) AdminSettingsGet(ctx context.Context, request openapi.AdminSettingsGetRequestObject) (openapi.AdminSettingsGetResponseObject, error) {
+	if err := a.settingsManager.AuthoriseRead(ctx); err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
 	info, err := a.instanceInfo.Get(ctx)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
@@ -763,7 +767,7 @@ func mapOpenAPIClientIPMode(in openapi.ClientIPServiceSettingsClientIpMode) (set
 }
 
 func (a *Admin) AuditEventList(ctx context.Context, request openapi.AuditEventListRequestObject) (openapi.AuditEventListResponseObject, error) {
-	if err := session.Authorise(ctx, nil, rbac.PermissionAdministrator); err != nil {
+	if err := session.Authorise(ctx, nil, rbac.PermissionViewAuditLog); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
@@ -937,7 +941,7 @@ func serialiseEmailQueueAttempt(in *email_queue.Attempt) openapi.EmailQueueAttem
 }
 
 func (a *Admin) AuditEventGet(ctx context.Context, request openapi.AuditEventGetRequestObject) (openapi.AuditEventGetResponseObject, error) {
-	if err := session.Authorise(ctx, nil, rbac.PermissionAdministrator); err != nil {
+	if err := session.Authorise(ctx, nil, rbac.PermissionViewAuditLog); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 

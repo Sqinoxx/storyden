@@ -40,6 +40,10 @@ var (
 	PermissionUsePersonalAccessKeys    = Permission{`USE_PERSONAL_ACCESS_KEYS`}
 	PermissionUseOauthClients          = Permission{`USE_OAUTH_CLIENTS`}
 	PermissionManageSettings           = Permission{`MANAGE_SETTINGS`}
+	PermissionManageAnnouncements      = Permission{`MANAGE_ANNOUNCEMENTS`}
+	PermissionManageDrive              = Permission{`MANAGE_DRIVE`}
+	PermissionManageMarketSettings     = Permission{`MANAGE_MARKET_SETTINGS`}
+	PermissionManageExamSettings       = Permission{`MANAGE_EXAM_SETTINGS`}
 	PermissionManageAccounts           = Permission{`MANAGE_ACCOUNTS`}
 	PermissionManageWarnings           = Permission{`MANAGE_WARNINGS`}
 	PermissionManageSuspensions        = Permission{`MANAGE_SUSPENSIONS`}
@@ -50,6 +54,9 @@ var (
 	PermissionManageModerationNotes    = Permission{`MANAGE_MODERATION_NOTES`}
 	PermissionManageAccess             = Permission{`MANAGE_ACCESS`}
 	PermissionCreateAccessPass         = Permission{`CREATE_ACCESS_PASS`}
+	PermissionManageFeedback           = Permission{`MANAGE_FEEDBACK`}
+	PermissionViewStatistics           = Permission{`VIEW_STATISTICS`}
+	PermissionViewAuditLog             = Permission{`VIEW_AUDIT_LOG`}
 	PermissionUseRobots                = Permission{`USE_ROBOTS`}
 	PermissionManageRobots             = Permission{`MANAGE_ROBOTS`}
 	PermissionAdministrator            = Permission{`ADMINISTRATOR`}
@@ -148,6 +155,14 @@ func NewPermission(__iNpUt__ string) (Permission, error) {
 		return PermissionUseOauthClients, nil
 	case string(`MANAGE_SETTINGS`):
 		return PermissionManageSettings, nil
+	case string(`MANAGE_ANNOUNCEMENTS`):
+		return PermissionManageAnnouncements, nil
+	case string(`MANAGE_DRIVE`):
+		return PermissionManageDrive, nil
+	case string(`MANAGE_MARKET_SETTINGS`):
+		return PermissionManageMarketSettings, nil
+	case string(`MANAGE_EXAM_SETTINGS`):
+		return PermissionManageExamSettings, nil
 	case string(`MANAGE_ACCOUNTS`):
 		return PermissionManageAccounts, nil
 	case string(`MANAGE_WARNINGS`):
@@ -168,6 +183,12 @@ func NewPermission(__iNpUt__ string) (Permission, error) {
 		return PermissionManageAccess, nil
 	case string(`CREATE_ACCESS_PASS`):
 		return PermissionCreateAccessPass, nil
+	case string(`MANAGE_FEEDBACK`):
+		return PermissionManageFeedback, nil
+	case string(`VIEW_STATISTICS`):
+		return PermissionViewStatistics, nil
+	case string(`VIEW_AUDIT_LOG`):
+		return PermissionViewAuditLog, nil
 	case string(`USE_ROBOTS`):
 		return PermissionUseRobots, nil
 	case string(`MANAGE_ROBOTS`):

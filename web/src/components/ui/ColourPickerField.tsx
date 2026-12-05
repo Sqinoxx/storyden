@@ -5,6 +5,7 @@ import {
 import { Control, Controller, FieldValues, Path } from "react-hook-form";
 
 import * as ColorPicker from "@/components/ui/color-picker";
+import { useTranslation } from "@/lib/i18n";
 import { HStack, Stack } from "@/styled-system/jsx";
 
 import { IconButton } from "./icon-button";
@@ -30,6 +31,8 @@ export type Props<T extends FieldValues> = {
 };
 
 export function ColourPickerField<T extends FieldValues>(props: Props<T>) {
+  const t = useTranslation();
+
   return (
     <Controller<T>
       control={props.control}
@@ -68,7 +71,7 @@ export function ColourPickerField<T extends FieldValues>(props: Props<T>) {
                             <IconButton
                               size="xs"
                               variant="outline"
-                              aria-label="Pick a color"
+                              aria-label={t.common.pickColour}
                             >
                               <ColourPipetteIcon />
                             </IconButton>

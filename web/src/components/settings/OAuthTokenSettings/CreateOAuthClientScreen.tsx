@@ -16,7 +16,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { CheckIcon } from "@/components/ui/icons/Check";
 import { Input } from "@/components/ui/input";
 import * as RadioGroup from "@/components/ui/radio-group";
-import { PermissionList } from "@/lib/permission/permission";
+import { usePermissionList } from "@/lib/permission/permission";
 import { LStack, WStack, styled } from "@/styled-system/jsx";
 import { hasPermission } from "@/utils/permissions";
 
@@ -33,7 +33,8 @@ export function CreateOAuthClientScreen({ onClose }: Props) {
     onClose,
   });
 
-  const selectablePermissions = PermissionList.filter((permission) =>
+  const permissionList = usePermissionList();
+  const selectablePermissions = permissionList.filter((permission) =>
     hasPermission(session, permission.value),
   );
 

@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { WarningIcon } from "@/components/ui/icons/Warning";
-import { PermissionDetails } from "@/lib/permission/permission";
+import { useTranslation } from "@/lib/i18n";
 import { CardBox, HStack, LStack, WStack, styled } from "@/styled-system/jsx";
 import { CardBox as cardBox, lstack } from "@/styled-system/patterns";
 
@@ -23,13 +23,14 @@ type Props = {
 };
 
 export function AccessKeySettings({ keys }: Props) {
+  const t = useTranslation();
   const { revokeKey } = useAdminAccessKeyList();
 
   if (keys.length === 0) {
     return (
       <CardBox className={lstack()}>
-        <Heading size="md">Access keys</Heading>
-        <p>No access keys have been created yet.</p>
+        <Heading size="md">{t.accessKeys.title}</Heading>
+        <p>{t.accessKeys.empty}</p>
       </CardBox>
     );
   }
@@ -40,25 +41,28 @@ export function AccessKeySettings({ keys }: Props) {
 
   return (
     <CardBox className={lstack()}>
-      <Heading size="md">Access keys</Heading>
-      <p>All access keys created by members of this site.</p>
+      <Heading size="md">{t.accessKeys.title}</Heading>
+      <p>{t.accessKeys.description}</p>
       <div>
         <span>
-          <WarningIcon display="inline" width="4" /> <strong>Note:</strong> if
-          you revoke the ability to use access keys from a role or member (by
-          removing the{" "}
-          {<PermissionBadge permission={Permission.USE_PERSONAL_ACCESS_KEYS} />}{" "}
-          permission), this will not revoke their existing access keys.
+          <WarningIcon display="inline" width="4" />{" "}
+          <strong>{t.accessKeys.noteLabel}</strong> {t.accessKeys.noteBefore}{" "}
+          <PermissionBadge permission={Permission.USE_PERSONAL_ACCESS_KEYS} />{" "}
+          {t.accessKeys.noteAfter}
         </span>
       </div>
 
       <WStack alignItems="center" color="fg.muted">
         {hasInactive ? (
           <styled.p>
-            {totalKeys} access keys, {totalActiveKeys} active.
+            {t.accessKeys.countWithActive
+              .replace("{total}", String(totalKeys))
+              .replace("{active}", String(totalActiveKeys))}
           </styled.p>
         ) : (
-          <styled.p>{keys.length} access keys.</styled.p>
+          <styled.p>
+            {t.accessKeys.count.replace("{total}", String(keys.length))}
+          </styled.p>
         )}
       </WStack>
 
@@ -81,16 +85,17 @@ type AccessKeyItemProps = {
 };
 
 function AccessKeyItem({ accessKey, onRevoke }: AccessKeyItemProps) {
+  const t = useTranslation();
   const { isConfirming, handleConfirmAction, handleCancelAction } =
     useConfirmation(onRevoke);
 
   const isExpired = isKeyExpired(accessKey);
 
   const inactiveStatus = isExpired
-    ? "Expired"
+    ? t.accessKeys.expired
     : accessKey.enabled
       ? undefined
-      : "Revoked";
+      : t.accessKeys.revoked;
 
   return (
     <li className={cardBox()}>
@@ -108,14 +113,14 @@ function AccessKeyItem({ accessKey, onRevoke }: AccessKeyItemProps) {
                     bgColor="bg.destructive"
                     onClick={handleConfirmAction}
                   >
-                    Confirm Revoke
+                    {t.accessKeys.confirmRevoke}
                   </Button>
                   <Button
                     size="xs"
                     variant="outline"
                     onClick={handleCancelAction}
                   >
-                    Cancel
+                    {t.common.cancel}
                   </Button>
                 </>
               ) : (
@@ -125,7 +130,7 @@ function AccessKeyItem({ accessKey, onRevoke }: AccessKeyItemProps) {
                   bgColor="bg.destructive"
                   onClick={handleConfirmAction}
                 >
-                  Revoke
+                  {t.accessKeys.revoke}
                 </Button>
               )}
             </HStack>
@@ -136,12 +141,13 @@ function AccessKeyItem({ accessKey, onRevoke }: AccessKeyItemProps) {
 
         <WStack flexWrap="wrap">
           <styled.p fontSize="xs">
-            Created: <time>{formatDate(accessKey.createdAt, "PPpp")}</time>
+            {t.accessKeys.created}{" "}
+            <time>{formatDate(accessKey.createdAt, "PPpp")}</time>
           </styled.p>
 
           {accessKey.expires_at && (
             <Badge gap="1">
-              <span>Expiry:</span>
+              <span>{t.accessKeys.expiry}</span>
               <time>{formatDate(accessKey.expires_at, "PPpp")}</time>
             </Badge>
           )}

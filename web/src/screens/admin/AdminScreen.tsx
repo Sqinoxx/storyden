@@ -2,17 +2,19 @@
 
 import { TabsValueChangeDetails } from "@ark-ui/react";
 import { useQueryState } from "nuqs";
-import { useEffect } from "react";
+import { ReactNode, useEffect } from "react";
 
 import { Permission } from "@/api/openapi-schema";
 import { useSession } from "@/auth";
 import { BuildInfo } from "@/components/site/Navigation/AccountMenu/BuildInfo";
 import * as Tabs from "@/components/ui/tabs";
+import { useTranslation } from "@/lib/i18n";
 import { useCapability } from "@/lib/settings/capabilities";
 import { hasPermission } from "@/utils/permissions";
 
 import { AISettingsScreen } from "./AISettingsScreen";
 import { AccessKeySettingsScreen } from "./AccessKeySettingsScreen";
+import { AnnouncementSettingsScreen } from "./AnnouncementSettingsScreen";
 import { AssetSettingsScreen } from "./AssetSettingsScreen";
 import { AuditLogSettingsScreen } from "./AuditLogSettingsScreen/AuditLogSettingsScreen";
 import { AuthenticationSettingsScreen } from "./AuthenticationSettingsScreen";
@@ -34,81 +36,196 @@ import { SessionSettingsScreen } from "./SessionSettingsScreen";
 import { StatisticsSettingsScreen } from "./StatisticsSettingsScreen/StatisticsSettingsScreen";
 import { SystemSettingsScreen } from "./SystemSettingsScreen";
 
-const DEFAULT_TAB = "brand";
+type AdminTab = {
+  value: string;
+  label: string;
+  permission: Permission;
+  enabled?: boolean;
+  render: () => ReactNode;
+};
 
 export function AdminScreen() {
+  const t = useTranslation();
   const pluginsEnabled = useCapability("plugins");
   const oauthCapabilityEnabled = useCapability("oauth");
   const session = useSession();
-  const canViewEmailLog = hasPermission(session, Permission.ADMINISTRATOR);
-  const canViewStatistics = hasPermission(session, Permission.ADMINISTRATOR);
-  const canViewBugReports = hasPermission(session, Permission.ADMINISTRATOR);
-  const canViewOAuth =
-    oauthCapabilityEnabled && hasPermission(session, Permission.ADMINISTRATOR);
-  const [tab, setTab] = useQueryState("tab", {
-    defaultValue: DEFAULT_TAB,
-  });
+  const [tab, setTab] = useQueryState("tab");
+
+  const allTabs: AdminTab[] = [
+    {
+      value: "brand",
+      label: "Brand",
+      permission: Permission.MANAGE_SETTINGS,
+      render: () => <BrandSettingsScreen />,
+    },
+    {
+      value: "announcement",
+      label: t.settings.motd.tab,
+      permission: Permission.MANAGE_ANNOUNCEMENTS,
+      render: () => <AnnouncementSettingsScreen />,
+    },
+    {
+      value: "content",
+      label: "Content",
+      permission: Permission.MANAGE_SETTINGS,
+      render: () => <ContentSettingsScreen />,
+    },
+    {
+      value: "uploads",
+      label: "Uploads",
+      permission: Permission.MANAGE_SETTINGS,
+      render: () => <AssetSettingsScreen />,
+    },
+    {
+      value: "market",
+      label: "Flohmarkt",
+      permission: Permission.MANAGE_MARKET_SETTINGS,
+      render: () => <MarketSettingsScreen />,
+    },
+    {
+      value: "exam_protocols",
+      label: "Gedankenprotokolle",
+      permission: Permission.MANAGE_EXAM_SETTINGS,
+      render: () => <ExamProtocolSettingsScreen />,
+    },
+    {
+      value: "ai",
+      label: "KI",
+      permission: Permission.MANAGE_SETTINGS,
+      render: () => <AISettingsScreen />,
+    },
+    {
+      value: "moderation",
+      label: "Moderation",
+      permission: Permission.MANAGE_SETTINGS,
+      render: () => <ModerationSettingsScreen />,
+    },
+    {
+      value: "system",
+      label: "System",
+      permission: Permission.MANAGE_SETTINGS,
+      render: () => <SystemSettingsScreen />,
+    },
+    {
+      value: "ocr",
+      label: "OCR & Bildtext",
+      permission: Permission.MANAGE_SETTINGS,
+      render: () => <OCRSettingsScreen />,
+    },
+    {
+      value: "statistics",
+      label: "Statistiken",
+      permission: Permission.VIEW_STATISTICS,
+      render: () => <StatisticsSettingsScreen />,
+    },
+    {
+      value: "server",
+      label: "Server",
+      permission: Permission.ADMINISTRATOR,
+      render: () => <ServerSettingsScreen />,
+    },
+    {
+      value: "bug_reports",
+      label: "Feedback",
+      permission: Permission.MANAGE_FEEDBACK,
+      render: () => <BugReportSettingsScreen />,
+    },
+    {
+      value: "audit",
+      label: "Audit Log",
+      permission: Permission.VIEW_AUDIT_LOG,
+      render: () => <AuditLogSettingsScreen />,
+    },
+    {
+      value: "email",
+      label: "Email",
+      permission: Permission.ADMINISTRATOR,
+      render: () => <EmailLogSettingsScreen />,
+    },
+    {
+      value: "interface",
+      label: "Interface",
+      permission: Permission.MANAGE_SETTINGS,
+      render: () => <InterfaceSettingsScreen />,
+    },
+    {
+      value: "authentication",
+      label: "Authentication",
+      permission: Permission.MANAGE_SETTINGS,
+      render: () => <AuthenticationSettingsScreen />,
+    },
+    {
+      value: "sessions",
+      label: "Sessions",
+      permission: Permission.MANAGE_SETTINGS,
+      render: () => <SessionSettingsScreen />,
+    },
+    {
+      value: "access_keys",
+      label: "Access keys",
+      permission: Permission.MANAGE_SETTINGS,
+      render: () => <AccessKeySettingsScreen />,
+    },
+    {
+      value: "oauth",
+      label: "OAuth",
+      permission: Permission.ADMINISTRATOR,
+      enabled: oauthCapabilityEnabled,
+      render: () => <OAuthSettingsScreen />,
+    },
+    {
+      value: "plugins",
+      label: "Plugins",
+      permission: Permission.ADMINISTRATOR,
+      enabled: pluginsEnabled,
+      render: () => <PluginSettingsScreen />,
+    },
+    {
+      value: "drive",
+      label: "Drive",
+      permission: Permission.MANAGE_DRIVE,
+      render: () => <DriveSettingsScreen />,
+    },
+    {
+      value: "robots",
+      label: "Robots",
+      permission: Permission.MANAGE_SETTINGS,
+      render: () => <RobotsSettingsScreen />,
+    },
+  ];
+
+  const tabs = allTabs.filter(
+    (entry) => entry.enabled !== false && hasPermission(session, entry.permission),
+  );
+  const visibleKey = tabs.map((entry) => entry.value).join(",");
+  const firstTab = tabs[0]?.value;
+  const isVisible = tabs.some((entry) => entry.value === tab);
 
   // NOTE: A hack because for some reason, the tab component renders twice and
   // the associated hook gets lost and results in `ready` always being false,
   // despite the useSettings hook returning the correct data. Not sure if this
   // is a Next.js bug, a React bug or a Ark, Park or something else bug...
   useEffect(() => {
-    if (!tab) {
-      setTab(DEFAULT_TAB);
-      return;
+    if (!isVisible && firstTab) {
+      setTab(firstTab);
     }
-
-    if (!pluginsEnabled && tab === "plugins") {
-      setTab(DEFAULT_TAB);
-    }
-
-    if (!canViewEmailLog && tab === "email") {
-      setTab(DEFAULT_TAB);
-    }
-
-    if (!canViewStatistics && (tab === "statistics" || tab === "server")) {
-      setTab(DEFAULT_TAB);
-    }
-
-    if (!canViewOAuth && tab === "oauth") {
-      setTab(DEFAULT_TAB);
-    }
-
-    if (!canViewBugReports && tab === "bug_reports") {
-      setTab(DEFAULT_TAB);
-    }
-  }, [
-    canViewBugReports,
-    canViewEmailLog,
-    canViewStatistics,
-    canViewOAuth,
-    pluginsEnabled,
-    tab,
-    setTab,
-  ]);
+  }, [isVisible, firstTab, setTab]);
 
   function handleTabChange({ value }: TabsValueChangeDetails) {
     setTab(value);
   }
 
+  const current = isVisible ? tab : firstTab;
+
   return (
     <>
       <BuildInfo />
       <Tabs.Root
-        key={[
-          canViewBugReports,
-          canViewStatistics,
-          canViewEmailLog,
-          canViewOAuth,
-          pluginsEnabled,
-        ].join(",")}
+        key={visibleKey}
         width="full"
         variant="enclosed"
-        // variant="line"
-        // variant="outline"
-        defaultValue={DEFAULT_TAB}
-        value={tab}
+        defaultValue={firstTab}
+        value={current}
         onValueChange={handleTabChange}
       >
         <Tabs.List
@@ -119,138 +236,19 @@ export function AdminScreen() {
           columnGap="1"
           py="1"
         >
-          <Tabs.Trigger value="brand">Brand</Tabs.Trigger>
-          <Tabs.Trigger value="content">Content</Tabs.Trigger>
-          <Tabs.Trigger value="uploads">Uploads</Tabs.Trigger>
-          <Tabs.Trigger value="market">Flohmarkt</Tabs.Trigger>
-          <Tabs.Trigger value="exam_protocols">Gedankenprotokolle</Tabs.Trigger>
-          <Tabs.Trigger value="ai">KI</Tabs.Trigger>
-          <Tabs.Trigger value="moderation">Moderation</Tabs.Trigger>
-          <Tabs.Trigger value="system">System</Tabs.Trigger>
-          <Tabs.Trigger value="ocr">OCR & Bildtext</Tabs.Trigger>
-          {canViewStatistics && (
-            <Tabs.Trigger value="statistics">Statistiken</Tabs.Trigger>
-          )}
-          {canViewStatistics && (
-            <Tabs.Trigger value="server">Server</Tabs.Trigger>
-          )}
-          {canViewBugReports && (
-            <Tabs.Trigger value="bug_reports">Feedback</Tabs.Trigger>
-          )}
-          <Tabs.Trigger value="audit">Audit Log</Tabs.Trigger>
-          {canViewEmailLog && <Tabs.Trigger value="email">Email</Tabs.Trigger>}
-          <Tabs.Trigger value="interface">Interface</Tabs.Trigger>
-          <Tabs.Trigger value="authentication">Authentication</Tabs.Trigger>
-          <Tabs.Trigger value="sessions">Sessions</Tabs.Trigger>
-          <Tabs.Trigger value="access_keys">Access keys</Tabs.Trigger>
-          {canViewOAuth && <Tabs.Trigger value="oauth">OAuth</Tabs.Trigger>}
-          {pluginsEnabled && (
-            <Tabs.Trigger value="plugins">Plugins</Tabs.Trigger>
-          )}
-          <Tabs.Trigger value="drive">Drive</Tabs.Trigger>
-          <Tabs.Trigger value="robots">Robots</Tabs.Trigger>
+          {tabs.map((entry) => (
+            <Tabs.Trigger key={entry.value} value={entry.value}>
+              {entry.label}
+            </Tabs.Trigger>
+          ))}
           <Tabs.Indicator />
         </Tabs.List>
 
-        <Tabs.Content value="brand">
-          {tab === "brand" && <BrandSettingsScreen />}
-        </Tabs.Content>
-
-        <Tabs.Content value="content">
-          {tab === "content" && <ContentSettingsScreen />}
-        </Tabs.Content>
-
-        <Tabs.Content value="uploads">
-          {tab === "uploads" && <AssetSettingsScreen />}
-        </Tabs.Content>
-
-        <Tabs.Content value="market">
-          {tab === "market" && <MarketSettingsScreen />}
-        </Tabs.Content>
-
-        <Tabs.Content value="exam_protocols">
-          {tab === "exam_protocols" && <ExamProtocolSettingsScreen />}
-        </Tabs.Content>
-
-        <Tabs.Content value="ai">
-          {tab === "ai" && <AISettingsScreen />}
-        </Tabs.Content>
-
-        <Tabs.Content value="moderation">
-          {tab === "moderation" && <ModerationSettingsScreen />}
-        </Tabs.Content>
-
-        <Tabs.Content value="system">
-          {tab === "system" && <SystemSettingsScreen />}
-        </Tabs.Content>
-
-        <Tabs.Content value="ocr">
-          {tab === "ocr" && <OCRSettingsScreen />}
-        </Tabs.Content>
-
-        {canViewStatistics && (
-          <Tabs.Content value="statistics">
-            {tab === "statistics" && <StatisticsSettingsScreen />}
+        {tabs.map((entry) => (
+          <Tabs.Content key={entry.value} value={entry.value}>
+            {current === entry.value && entry.render()}
           </Tabs.Content>
-        )}
-
-        {canViewStatistics && (
-          <Tabs.Content value="server">
-            {tab === "server" && <ServerSettingsScreen />}
-          </Tabs.Content>
-        )}
-
-        {canViewBugReports && (
-          <Tabs.Content value="bug_reports">
-            {tab === "bug_reports" && <BugReportSettingsScreen />}
-          </Tabs.Content>
-        )}
-
-        <Tabs.Content value="audit">
-          {tab === "audit" && <AuditLogSettingsScreen />}
-        </Tabs.Content>
-
-        {canViewEmailLog && (
-          <Tabs.Content value="email">
-            {tab === "email" && <EmailLogSettingsScreen />}
-          </Tabs.Content>
-        )}
-
-        <Tabs.Content value="interface">
-          {tab === "interface" && <InterfaceSettingsScreen />}
-        </Tabs.Content>
-
-        <Tabs.Content value="authentication">
-          {tab === "authentication" && <AuthenticationSettingsScreen />}
-        </Tabs.Content>
-
-        <Tabs.Content value="sessions">
-          {tab === "sessions" && <SessionSettingsScreen />}
-        </Tabs.Content>
-
-        <Tabs.Content value="access_keys">
-          {tab === "access_keys" && <AccessKeySettingsScreen />}
-        </Tabs.Content>
-
-        {canViewOAuth && (
-          <Tabs.Content value="oauth">
-            {tab === "oauth" && <OAuthSettingsScreen />}
-          </Tabs.Content>
-        )}
-
-        {pluginsEnabled && (
-          <Tabs.Content value="plugins">
-            {tab === "plugins" && <PluginSettingsScreen />}
-          </Tabs.Content>
-        )}
-
-        <Tabs.Content value="drive">
-          {tab === "drive" && <DriveSettingsScreen />}
-        </Tabs.Content>
-
-        <Tabs.Content value="robots">
-          {tab === "robots" && <RobotsSettingsScreen />}
-        </Tabs.Content>
+        ))}
       </Tabs.Root>
     </>
   );

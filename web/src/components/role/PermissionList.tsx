@@ -1,5 +1,6 @@
 import { PermissionList } from "@/api/openapi-schema";
 import * as Popover from "@/components/ui/popover";
+import { useTranslation } from "@/lib/i18n";
 import { Box, LStack } from "@/styled-system/jsx";
 
 import { Button } from "../ui/button";
@@ -11,12 +12,14 @@ type Props = {
 };
 
 export function PermissionSummary({ permissions }: Props) {
+  const t = useTranslation();
   const permissionCount = permissions.length;
 
-  const permissionCountLabel =
-    permissionCount === 1 ? "permission" : "permissions";
-
-  const permissionLabel = `${permissionCount} ${permissionCountLabel}`;
+  const permissionLabel = (
+    permissionCount === 1
+      ? t.roles.permissionCountOne
+      : t.roles.permissionCountOther
+  ).replace("{count}", String(permissionCount));
 
   return (
     <Popover.Root
@@ -43,7 +46,7 @@ export function PermissionSummary({ permissions }: Props) {
                 ))
               ) : (
                 <Box pl="4">
-                  <p>No permissions.</p>
+                  <p>{t.roles.noPermissions}</p>
                 </Box>
               )}
             </LStack>

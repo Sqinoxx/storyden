@@ -33,6 +33,10 @@ oneOf:
   - $ref: "#/$defs/USE_PERSONAL_ACCESS_KEYS"
   - $ref: "#/$defs/USE_OAUTH_CLIENTS"
   - $ref: "#/$defs/MANAGE_SETTINGS"
+  - $ref: "#/$defs/MANAGE_ANNOUNCEMENTS"
+  - $ref: "#/$defs/MANAGE_DRIVE"
+  - $ref: "#/$defs/MANAGE_MARKET_SETTINGS"
+  - $ref: "#/$defs/MANAGE_EXAM_SETTINGS"
   - $ref: "#/$defs/MANAGE_ACCOUNTS"
   - $ref: "#/$defs/MANAGE_WARNINGS"
   - $ref: "#/$defs/MANAGE_SUSPENSIONS"
@@ -43,6 +47,9 @@ oneOf:
   - $ref: "#/$defs/MANAGE_MODERATION_NOTES"
   - $ref: "#/$defs/MANAGE_ACCESS"
   - $ref: "#/$defs/CREATE_ACCESS_PASS"
+  - $ref: "#/$defs/MANAGE_FEEDBACK"
+  - $ref: "#/$defs/VIEW_STATISTICS"
+  - $ref: "#/$defs/VIEW_AUDIT_LOG"
   - $ref: "#/$defs/USE_ROBOTS"
   - $ref: "#/$defs/MANAGE_ROBOTS"
   - $ref: "#/$defs/ADMINISTRATOR"
@@ -214,7 +221,31 @@ $defs:
     type: string
     const: MANAGE_SETTINGS
     title: Manage settings
-    description: Manage the administrative settings for the Storyden installation.
+    description: Manage the administrative settings for the Storyden installation. Includes all of the more specific settings permissions below.
+
+  MANAGE_ANNOUNCEMENTS:
+    type: string
+    const: MANAGE_ANNOUNCEMENTS
+    title: Manage announcement banner
+    description: Create, change and remove the announcement banner shown to all visitors.
+
+  MANAGE_DRIVE:
+    type: string
+    const: MANAGE_DRIVE
+    title: Manage Drive
+    description: Manage Drive folders, their visibility and the Drive credentials.
+
+  MANAGE_MARKET_SETTINGS:
+    type: string
+    const: MANAGE_MARKET_SETTINGS
+    title: Manage Flohmarkt settings
+    description: Turn the Flohmarkt on or off and configure listing duration and categories.
+
+  MANAGE_EXAM_SETTINGS:
+    type: string
+    const: MANAGE_EXAM_SETTINGS
+    title: Manage exam protocol settings
+    description: Configure the Gedankenprotokoll feature, its exams, subjects, required fields and logo.
 
   MANAGE_ACCOUNTS:
     type: string
@@ -275,6 +306,24 @@ $defs:
     const: CREATE_ACCESS_PASS
     title: Create access passes
     description: Create new access passes without being able to edit existing passes or grant access to members.
+
+  MANAGE_FEEDBACK:
+    type: string
+    const: MANAGE_FEEDBACK
+    title: Manage feedback and suggestions
+    description: Review, update and delete feedback and suggestions submitted by members.
+
+  VIEW_STATISTICS:
+    type: string
+    const: VIEW_STATISTICS
+    title: View statistics
+    description: View the community statistics in the admin area.
+
+  VIEW_AUDIT_LOG:
+    type: string
+    const: VIEW_AUDIT_LOG
+    title: View audit log
+    description: View the audit log of administrative actions.
 
   USE_ROBOTS:
     type: string

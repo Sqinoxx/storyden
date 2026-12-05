@@ -161,7 +161,7 @@ func (m *Manager) Delete(ctx context.Context, id bug_report.ID) error {
 }
 
 func (m *Manager) notifyAdmins(ctx context.Context, source account.AccountID) error {
-	admins, err := m.accountQuerier.ListByHeldPermission(ctx, rbac.PermissionAdministrator)
+	admins, err := m.accountQuerier.ListByHeldPermission(ctx, rbac.PermissionAdministrator, rbac.PermissionManageFeedback)
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx))
 	}

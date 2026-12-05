@@ -10,7 +10,9 @@ import { ModalDrawer } from "@/components/site/Modaldrawer/Modaldrawer";
 import { IconButton } from "@/components/ui/icon-button";
 import { CreateIcon } from "@/components/ui/icons/Create";
 import { EditIcon } from "@/components/ui/icons/Edit";
+import { useTranslation } from "@/lib/i18n";
 import { isDefaultRole, isEditableDefaultRole } from "@/lib/role/defaults";
+import { useRoleDisplayName } from "@/lib/role/display-name";
 import { DefaultRoleMetadata } from "@/lib/role/metadata";
 import { UseDisclosureProps, useDisclosure } from "@/utils/useDisclosure";
 
@@ -23,12 +25,15 @@ export function RoleEditModal({
   onOpen,
   isOpen,
 }: UseDisclosureProps & Props) {
+  const t = useTranslation();
+  const name = useRoleDisplayName(role);
+
   return (
     <ModalDrawer
       onOpen={onOpen}
       isOpen={isOpen}
       onClose={onClose}
-      title={`Edit role: ${role.name}`}
+      title={t.roles.editTitle.replace("{name}", name)}
     >
       <RoleEditScreen role={role} onSave={onClose} />
     </ModalDrawer>
@@ -36,13 +41,14 @@ export function RoleEditModal({
 }
 
 export function RoleEditModalTrigger({ role }: Props) {
+  const t = useTranslation();
   const disclosure = useDisclosure();
 
   const isDefault = isDefaultRole(role);
   const isEditable = isEditableDefaultRole(role);
   const cannotEdit = isDefault && !isEditable;
 
-  const titleLabel = cannotEdit ? "You cannot edit this role" : "Edit role";
+  const titleLabel = cannotEdit ? t.roles.cannotEdit : t.roles.edit;
 
   return (
     <>
@@ -67,6 +73,7 @@ export function RoleEditModalTrigger({ role }: Props) {
 }
 
 export function RoleCreateModalTrigger() {
+  const t = useTranslation();
   const [newRole, setNewRole] = useState<Role | null>(null);
   const disclosure = useDisclosure();
   const { mutate } = useSWRConfig();
@@ -81,7 +88,7 @@ export function RoleCreateModalTrigger() {
         const colour = chroma.random().hex();
 
         const created = await roleCreate({
-          name: uniqueId("New role "),
+          name: uniqueId(`${t.roles.newRoleName} `),
           colour,
           meta: DefaultRoleMetadata,
           permissions: [],
@@ -93,8 +100,8 @@ export function RoleCreateModalTrigger() {
       },
       {
         promiseToast: {
-          loading: "Creating role...",
-          success: "New role created",
+          loading: t.roles.creating,
+          success: t.roles.created,
         },
       },
     );
@@ -103,7 +110,7 @@ export function RoleCreateModalTrigger() {
   return (
     <>
       <IconButton px="2" variant="subtle" size="xs" onClick={handleCreate}>
-        <CreateIcon /> Create role
+        <CreateIcon /> {t.roles.create}
       </IconButton>
 
       {newRole && <RoleEditModal {...disclosure} role={newRole} />}

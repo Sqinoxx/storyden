@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  closestCenter,
   DndContext,
   DragEndEvent,
   PointerSensor,
+  closestCenter,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -38,6 +38,7 @@ import { Heading } from "@/components/ui/heading";
 import { IconButton } from "@/components/ui/icon-button";
 import { DragHandleIcon } from "@/components/ui/icons/DragHandle";
 import { CardGrid } from "@/components/ui/rich-card";
+import { useTranslation } from "@/lib/i18n";
 import { isDefaultRole } from "@/lib/role/defaults";
 import { HStack, LStack, WStack } from "@/styled-system/jsx";
 import { hasPermission } from "@/utils/permissions";
@@ -48,6 +49,7 @@ type Props = {
 };
 
 export function RoleScreen(props: Props) {
+  const t = useTranslation();
   const { data, error } = useRoleList({
     swr: { fallbackData: props.initialRoles },
   });
@@ -60,21 +62,15 @@ export function RoleScreen(props: Props) {
   return (
     <LStack>
       <WStack>
-        <Heading>Roles</Heading>
+        <Heading>{t.roles.title}</Heading>
 
         {canEdit && <RoleCreateModalTrigger />}
       </WStack>
 
       <HStack gap="1">
-        <p>
-          Roles provide granular permission control and profile customisation
-          for members.
-        </p>
-        <InfoTip title="Aesthetic roles and badges">
-          You can also use Roles as a purely aesthetic tool for providing
-          members with ways to express themselves on their profile. Members can
-          choose one role as a &ldquo;Badge&rdquo; which is displayed next to
-          their name around the site.
+        <p>{t.roles.description}</p>
+        <InfoTip title={t.roles.aestheticTitle}>
+          {t.roles.aestheticBody}
         </InfoTip>
       </HStack>
 
@@ -89,6 +85,7 @@ type SortableRoleGridProps = {
 };
 
 function SortableRoleGrid({ roles, canEdit }: SortableRoleGridProps) {
+  const t = useTranslation();
   const { mutate } = useSWRConfig();
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -159,8 +156,8 @@ function SortableRoleGrid({ roles, canEdit }: SortableRoleGridProps) {
       },
       {
         promiseToast: {
-          loading: "Updating role order...",
-          success: "Role order updated",
+          loading: t.roles.reordering,
+          success: t.roles.reordered,
         },
       },
     );
@@ -200,6 +197,7 @@ function SortableRoleCard({
   editable,
   draggable,
 }: SortableRoleCardProps) {
+  const t = useTranslation();
   const {
     attributes,
     listeners,
@@ -234,7 +232,7 @@ function SortableRoleCard({
               padding="0"
               color="fg.muted"
               cursor={isDragging ? "grabbing" : "grab"}
-              aria-label={`Reorder role ${role.name}`}
+              aria-label={t.roles.reorderLabel.replace("{name}", role.name)}
               {...attributes}
               {...listeners}
             >

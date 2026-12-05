@@ -11,6 +11,7 @@ import * as Menu from "@/components/ui/menu";
 import { useTranslation } from "@/lib/i18n";
 import { Box } from "@/styled-system/jsx";
 import {
+  canAccessAdminArea,
   canManageTags,
   hasPermission,
   isModeratorOrAdmin,
@@ -62,6 +63,7 @@ export function AccountMenu({
 }: Props) {
   const t = useTranslation();
   const isAdmin = hasPermission(account, Permission.ADMINISTRATOR);
+  const canAccessAdmin = canAccessAdminArea(account);
   const canCreateInvitations = hasPermission(
     account,
     Permission.CREATE_INVITATION,
@@ -152,7 +154,7 @@ export function AccountMenu({
                 <ProfileMenuItem handle={account.handle} />
                 {showNotifications && <NotificationsMenuItem />}
                 <SettingsMenuItem />
-                {isAdmin && <AdminMenuItem />}
+                {canAccessAdmin && <AdminMenuItem />}
                 {canCreateInvitations && <InvitationMenuItem />}
               </Menu.ItemGroup>
 

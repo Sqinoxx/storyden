@@ -68,4 +68,3 @@ export function useRegisterEmailForm({ invitationID }: Props) {
     },
   };
 }
-

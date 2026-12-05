@@ -7,19 +7,18 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { resendVerificationEmail } from "@/api/verification";
-
 import { handle } from "@/api/client";
 import { authEmailVerify } from "@/api/openapi-client/auth";
 import { Account } from "@/api/openapi-schema";
+import { resendVerificationEmail } from "@/api/verification";
 import { Button } from "@/components/ui/button";
 import { FormControl } from "@/components/ui/form/FormControl";
 import { FormErrorText } from "@/components/ui/form/FormErrorText";
 import { PinInputField } from "@/components/ui/form/PinInputField";
 import { Heading } from "@/components/ui/heading";
 import { Input } from "@/components/ui/input";
-import { vstack } from "@/styled-system/patterns";
 import { useTranslation } from "@/lib/i18n";
+import { vstack } from "@/styled-system/patterns";
 
 export const FormSchema = z.object({
   email: z.string().email("Please enter a valid email address"),

@@ -5,11 +5,12 @@ import type { KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { BiometricIcon } from "@/components/ui/icons/Biometric";
 import { Input } from "@/components/ui/input";
+import { useTranslateMessage, useTranslation } from "@/lib/i18n";
 import { Flex, styled } from "@/styled-system/jsx";
 
 import { SemesterField } from "../SemesterField";
+
 import { Props, useRegisterHandleForm } from "./useRegisterHandleForm";
-import { useTranslateMessage, useTranslation } from "@/lib/i18n";
 
 export function RegisterHandleForm(props: Props) {
   const t = useTranslation();

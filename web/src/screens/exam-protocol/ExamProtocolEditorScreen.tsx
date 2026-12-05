@@ -31,7 +31,7 @@ import * as Alert from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { AccessIcon } from "@/components/ui/icons/Access";
-import { ArrowLeftIcon } from "@/components/ui/icons/Arrow";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/icons/Arrow";
 import { SendIcon } from "@/components/ui/icons/Send";
 import { WarningIcon } from "@/components/ui/icons/Warning";
 import { LinkButton } from "@/components/ui/link-button";
@@ -39,14 +39,8 @@ import { fieldLabel, missingFields } from "@/lib/exam-protocol/draft";
 import { fill, formatDateTime } from "@/lib/exam-protocol/format";
 import { nextPendingSubject } from "@/lib/exam-protocol/navigation";
 import { useTranslation } from "@/lib/i18n";
-import {
-  CardBox,
-  Flex,
-  HStack,
-  LStack,
-  WStack,
-  styled,
-} from "@/styled-system/jsx";
+import { css } from "@/styled-system/css";
+import { Box, HStack, LStack, styled } from "@/styled-system/jsx";
 
 type Props = {
   surveyID: string;
@@ -196,9 +190,7 @@ function Editor({
           fields: summarise(missing.map(fieldLabel), e.moreFields),
         }),
       );
-      document
-        .querySelector(`[data-field="${missing[0]?.id}"]`)
-        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (missing[0]) focusField(missing[0].id);
       return;
     }
 
@@ -222,27 +214,41 @@ function Editor({
     );
   }
 
-  return (
-    <LStack gap="4" w="full" maxW="breakpoint-md" mx="auto">
-      <LinkButton
-        href={`/gedankenprotokolle/${survey.id}`}
-        size="xs"
-        variant="ghost"
-      >
-        <ArrowLeftIcon /> {e.back}
-      </LinkButton>
+  const required = fields.filter((f) => f.required);
+  const filled = new Set(
+    required.filter((f) => !missing.includes(f)).map((f) => f.id),
+  );
+  const awaitingSubmit = !submitted || withdrawn;
 
-      <WStack alignItems="start" flexWrap="wrap" gap="2">
-        <LStack gap="1">
-          <styled.p color="fg.muted" fontSize="sm">
-            {survey.title}
-          </styled.p>
-          <HStack gap="2">
-            <Heading size="lg">{subject.name}</Heading>
-            <SubjectStatusBadge status={status} />
-          </HStack>
-        </LStack>
-      </WStack>
+  return (
+    <LStack
+      gap="4"
+      w="full"
+      maxW="breakpoint-md"
+      mx="auto"
+      css={{
+        "&:has([data-exam-form] textarea:focus) [data-testid=exam-submit-bar]":
+          { display: { base: "none", md: "flex" } },
+      }}
+    >
+      <LStack gap="1" w="full" minW="0">
+        <LinkButton
+          href={`/gedankenprotokolle/${survey.id}`}
+          size="xs"
+          variant="ghost"
+          maxW="full"
+          ml="-2"
+        >
+          <ArrowLeftIcon />
+          <styled.span truncate>{survey.title}</styled.span>
+        </LinkButton>
+        <HStack gap="2" flexWrap="wrap">
+          <Heading size="xl" lineHeight="tight" overflowWrap="anywhere">
+            {subject.name}
+          </Heading>
+          <SubjectStatusBadge status={status} />
+        </HStack>
+      </LStack>
 
       {closed && (
         <Alert.Root colorPalette="orange" data-testid="exam-closed-notice">
@@ -313,7 +319,16 @@ function Editor({
         </Alert.Root>
       )}
 
-      <CardBox w="full" p={{ base: "3", md: "4" }}>
+      <Box
+        w="full"
+        pt={{ base: "2", md: "6" }}
+        px={{ base: "0", md: "6" }}
+        bg={{ base: "transparent", md: "bg.default" }}
+        borderWidth={{ base: "none", md: "thin" }}
+        borderColor="border.default"
+        borderRadius={{ md: "lg" }}
+        boxShadow={{ md: "sm" }}
+      >
         <ExamProtocolForm
           surveyID={survey.id}
           subjectID={subject.id}
@@ -323,10 +338,10 @@ function Editor({
           readOnly={readOnly || state === "conflict"}
           showMissing={showMissing}
         />
-      </CardBox>
+      </Box>
 
       {!readOnly && (
-        <Flex
+        <LStack
           position="sticky"
           bottom={{
             base: "[calc(var(--spacing-32) + var(--spacing-safe-bottom))]",
@@ -334,11 +349,10 @@ function Editor({
           }}
           mb={{ base: "8", md: "4" }}
           zIndex="docked"
-          direction={{ base: "column", md: "row" }}
-          alignItems={{ base: "stretch", md: "center" }}
-          gap={{ base: "2", md: "4" }}
+          gap="3"
           w="full"
-          py="3"
+          pt="2.5"
+          pb="3"
           px={{ base: "3", md: "4" }}
           bg="bg.default"
           borderColor="border.default"
@@ -347,39 +361,61 @@ function Editor({
           boxShadow="lg"
           data-testid="exam-submit-bar"
         >
-          <SubmitHint
-            missing={summarise(missing.map(fieldLabel), e.moreFields)}
-            submitted={submitted}
-            withdrawn={withdrawn}
-            showMissing={showMissing}
-          />
-          <HStack
-            gap="3"
-            justify={{ base: "space-between", md: "end" }}
-            flexShrink="0"
-            ml={{ md: "auto" }}
-          >
-            <SaveIndicator state={state} />
-            <HStack gap="2" flexWrap="wrap" justify="end" ml="auto">
-              {submitted && nextHref && next && (
-                <LinkButton size="sm" variant="outline" href={nextHref}>
-                  {fill(e.nextSubject, { subject: next.name })}
-                </LinkButton>
+          {required.length > 0 && (
+            <RequiredMeter
+              ids={required.map((f) => f.id)}
+              filled={filled}
+              showMissing={showMissing && awaitingSubmit}
+            />
+          )}
+          <HStack gap="3" w="full" alignItems="center">
+            <LStack gap="0.5" flex="1" minW="0">
+              <SubmitHint
+                missing={missing.length}
+                missingNames={summarise(missing.map(fieldLabel), e.moreFields)}
+                submitted={submitted}
+                withdrawn={withdrawn}
+                showMissing={showMissing}
+                onJump={() => missing[0] && focusField(missing[0].id)}
+              />
+              <SaveIndicator state={state} />
+            </LStack>
+            <HStack gap="2" flexShrink="0">
+              {awaitingSubmit ? (
+                <Button
+                  onClick={onSubmit}
+                  loading={submitting}
+                  disabled={state === "conflict"}
+                >
+                  <SendIcon />
+                  {withdrawn ? e.resubmit : e.submit}
+                </Button>
+              ) : (
+                nextHref &&
+                next && (
+                  <LinkButton href={nextHref} maxW={{ base: "48", md: "64" }}>
+                    <styled.span truncate>
+                      {fill(e.nextSubject, { subject: next.name })}
+                    </styled.span>
+                    <ArrowRightIcon />
+                  </LinkButton>
+                )
               )}
-              <Button
-                onClick={onSubmit}
-                loading={submitting}
-                disabled={state === "conflict"}
-              >
-                <SendIcon />
-                {submitted || withdrawn ? e.resubmit : e.submit}
-              </Button>
             </HStack>
           </HStack>
-        </Flex>
+        </LStack>
       )}
     </LStack>
   );
+}
+
+function focusField(id: string) {
+  const el = document.querySelector<HTMLElement>(`[data-field="${id}"]`);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.querySelector<HTMLElement>("input, textarea, button")?.focus({
+    preventScroll: true,
+  });
 }
 
 const SUMMARY_LIMIT = 3;
@@ -391,54 +427,145 @@ function summarise(names: string[], more: string) {
   })}`;
 }
 
+const segmentTone = {
+  filled: css({ bg: "fg.success" }),
+  open: css({ bg: "border.default" }),
+  missing: css({ bg: "fg.error" }),
+};
+
+function RequiredMeter({
+  ids,
+  filled,
+  showMissing,
+}: {
+  ids: string[];
+  filled: Set<string>;
+  showMissing: boolean;
+}) {
+  return (
+    <HStack gap="1" w="full" aria-hidden="true" data-testid="exam-meter">
+      {ids.map((id) => {
+        const tone = filled.has(id)
+          ? "filled"
+          : showMissing
+            ? "missing"
+            : "open";
+        return (
+          <Box
+            key={id}
+            flex="1"
+            h="1"
+            borderRadius="full"
+            className={segmentTone[tone]}
+            data-segment={tone}
+            transitionProperty="colors"
+            transitionDuration="normal"
+          />
+        );
+      })}
+    </HStack>
+  );
+}
+
 function SubmitHint({
   missing,
+  missingNames,
   submitted,
   withdrawn,
   showMissing,
+  onJump,
 }: {
-  missing: string;
+  missing: number;
+  missingNames: string;
   submitted: boolean;
   withdrawn: boolean;
   showMissing: boolean;
+  onJump: () => void;
 }) {
   const t = useTranslation();
   const e = t.examProtocols;
 
-  const [kind, text] = !missing
-    ? submitted
-      ? (["submitted", e.submittedHint] as const)
-      : (["none", ""] as const)
-    : submitted
-      ? ([
-          "withdraw-warning",
-          fill(e.withdrawWarning, { fields: missing }),
-        ] as const)
-      : withdrawn
-        ? (["withdrawn", fill(e.withdrawn, { fields: missing })] as const)
-        : (["missing", fill(e.missing, { fields: missing })] as const);
+  const kind =
+    missing === 0
+      ? submitted
+        ? "submitted"
+        : "none"
+      : submitted
+        ? "withdraw-warning"
+        : withdrawn
+          ? "withdrawn"
+          : "missing";
 
-  const color =
-    kind === "withdraw-warning" || kind === "withdrawn"
-      ? "fg.warning"
-      : kind === "missing" && showMissing
-        ? "fg.error"
-        : "fg.muted";
+  const remaining =
+    missing === 1 ? e.remainingOne : fill(e.remainingMany, { count: missing });
 
-  if (!text) return null;
+  const [short, long] =
+    kind === "submitted"
+      ? [e.submittedShort, e.submittedHint]
+      : kind === "none"
+        ? [e.complete, e.complete]
+        : kind === "missing"
+          ? [remaining, fill(e.missing, { fields: missingNames })]
+          : kind === "withdrawn"
+            ? [
+                fill(e.withdrawn, { fields: missingNames }),
+                fill(e.withdrawn, { fields: missingNames }),
+              ]
+            : [
+                fill(e.withdrawWarning, { fields: missingNames }),
+                fill(e.withdrawWarning, { fields: missingNames }),
+              ];
 
-  return (
-    <styled.p
-      fontSize={{ base: "xs", md: "sm" }}
-      lineClamp={{ base: "3", md: "2" }}
-      color={color}
-      fontWeight={color === "fg.warning" ? "medium" : undefined}
-      data-testid="exam-submit-hint"
-      data-kind={kind}
-    >
-      {text}
-    </styled.p>
+  const warning = kind === "withdraw-warning" || kind === "withdrawn";
+  const color = warning
+    ? "fg.warning"
+    : kind === "missing" && showMissing
+      ? "fg.error"
+      : kind === "submitted"
+        ? "fg.success"
+        : "fg.default";
+
+  const text = (
+    <>
+      <styled.span display={{ base: "inline", md: "none" }}>{short}</styled.span>
+      <styled.span display={{ base: "none", md: "inline" }}>{long}</styled.span>
+    </>
   );
+
+  const shared = {
+    fontSize: "sm",
+    fontWeight: "medium",
+    lineClamp: warning ? "3" : "2",
+    color,
+    textAlign: "left",
+    "data-testid": "exam-submit-hint",
+    "data-kind": kind,
+  } as const;
+
+  if (kind === "missing" || warning) {
+    return (
+      <styled.button
+        type="button"
+        {...shared}
+        cursor="pointer"
+        textDecoration="underline"
+        textDecorationColor="border.default"
+        textUnderlineOffset="2px"
+        _hover={{ textDecorationColor: "current" }}
+        _focusVisible={{
+          outlineWidth: "medium",
+          outlineStyle: "solid",
+          outlineColor: "border.outline",
+          borderRadius: "sm",
+        }}
+        onClick={onJump}
+      >
+        {text}
+      </styled.button>
+    );
+  }
+
+  return <styled.p {...shared}>{text}</styled.p>;
 }
 
 function SubjectNav({

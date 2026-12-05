@@ -3,7 +3,11 @@ import { Locator, Page, expect, test } from "@playwright/test";
 import { withAdminAccessKey } from "../access_key_admin_assignment";
 import { dismissOnboarding, registerUser, unique } from "../helpers";
 
-import { createLockedCategory, fillRemainingFields } from "./exam_helpers";
+import {
+  createLockedCategory,
+  fillRemainingFields,
+  gradeButton,
+} from "./exam_helpers";
 
 test.use({
   viewport: { width: 375, height: 812 },
@@ -58,7 +62,7 @@ test("exam protocol editor is usable on a phone", async ({ page }) => {
   for (const field of [
     examiner,
     page.locator('[data-field="questions"] textarea'),
-    page.locator('[data-field="grade"] select'),
+    gradeButton(page, 1),
     page.locator("#exam-field-atmosphere"),
   ]) {
     expect(await fontSize(field)).toBeGreaterThanOrEqual(16);
@@ -73,6 +77,18 @@ test("exam protocol editor is usable on a phone", async ({ page }) => {
   const submit = page.getByRole("button", { name: "Submit" });
   await expect(submit).toBeInViewport();
   expect(await isTopmost(page, submit)).toBe(true);
+
+  const chip = page.locator('[data-field="atmosphere"] label').nth(1);
+  expect((await chip.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  const grade = await gradeButton(page, 3).boundingBox();
+  expect(grade!.height).toBeGreaterThanOrEqual(40);
+
+  const bar = page.getByTestId("exam-submit-bar");
+  const questions = page.locator('[data-field="questions"] textarea');
+  await questions.focus();
+  await expect(bar).toBeHidden();
+  await questions.blur();
+  await expect(bar).toBeVisible();
 
   await fillRemainingFields(page);
   await examiner.fill("Dr. Handy");

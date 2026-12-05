@@ -22,6 +22,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/mark"
 	"github.com/Southclaws/storyden/app/resources/pagination"
 	"github.com/Southclaws/storyden/internal/ent"
+	ent_account "github.com/Southclaws/storyden/internal/ent/account"
 	ent_listing "github.com/Southclaws/storyden/internal/ent/listing"
 	"github.com/Southclaws/storyden/internal/ent/listingfavourite"
 	"github.com/Southclaws/storyden/internal/ent/listingoffer"
@@ -293,6 +294,72 @@ func (r *Repository) List(ctx context.Context, params pagination.Parameters, sor
 	}
 
 	rows, err := q.Limit(params.Limit()).Offset(params.Offset()).All(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	items, err := r.mapMany(ctx, rows)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	result := pagination.NewPageResult(params, total, items)
+
+	return &result, nil
+}
+
+const adminBoostSlot = 4
+
+func (r *Repository) ListWithAdminBoost(ctx context.Context, params pagination.Parameters, sort Sort, filters ...Filter) (*pagination.Result[*listing.Listing], error) {
+	if sort != SortNewest {
+		return r.List(ctx, params, sort, filters...)
+	}
+
+	q := r.query()
+	for _, fn := range filters {
+		fn(q)
+	}
+
+	boosted, err := q.Clone().
+		Where(ent_listing.HasOwnerWith(ent_account.Admin(true))).
+		Order(ent_listing.ByCreatedAt(sql.OrderDesc())).
+		First(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return r.List(ctx, params, sort, filters...)
+		}
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	ahead, err := q.Clone().Where(ent_listing.CreatedAtGT(boosted.CreatedAt)).Count(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+	if ahead <= adminBoostSlot {
+		return r.List(ctx, params, sort, filters...)
+	}
+
+	total, err := q.Clone().Count(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	rest := q.Where(ent_listing.IDNEQ(boosted.ID)).Order(ent_listing.ByCreatedAt(sql.OrderDesc()))
+	offset, limit := params.Offset(), params.Limit()
+
+	var rows []*ent.Listing
+	switch {
+	case offset > adminBoostSlot:
+		rows, err = rest.Limit(limit).Offset(offset - 1).All(ctx)
+	case offset+limit > adminBoostSlot:
+		rows, err = rest.Limit(limit - 1).Offset(offset).All(ctx)
+		if err == nil {
+			at := min(adminBoostSlot-offset, len(rows))
+			rows = append(rows[:at], append([]*ent.Listing{boosted}, rows[at:]...)...)
+		}
+	default:
+		rows, err = rest.Limit(limit).Offset(offset).All(ctx)
+	}
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}

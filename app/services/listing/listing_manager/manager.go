@@ -279,6 +279,7 @@ func (m *Manager) List(ctx context.Context, p ListParams) (*ListResult, error) {
 	}
 
 	filters := []listing_repo.Filter{}
+	boost := false
 
 	switch p.Scope {
 	case ScopeMine:
@@ -292,6 +293,7 @@ func (m *Manager) List(ctx context.Context, p ListParams) (*ListResult, error) {
 		}
 	default:
 		filters = append(filters, listing_repo.WithActiveAt(time.Now()))
+		boost = true
 	}
 
 	p.Query.Call(func(v string) {
@@ -310,7 +312,12 @@ func (m *Manager) List(ctx context.Context, p ListParams) (*ListResult, error) {
 	p.PriceMin.Call(func(v int) { filters = append(filters, listing_repo.WithPriceMin(v)) })
 	p.PriceMax.Call(func(v int) { filters = append(filters, listing_repo.WithPriceMax(v)) })
 
-	result, err := m.repo.List(ctx, p.Page, p.Sort, filters...)
+	list := m.repo.List
+	if boost {
+		list = m.repo.ListWithAdminBoost
+	}
+
+	result, err := list(ctx, p.Page, p.Sort, filters...)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}

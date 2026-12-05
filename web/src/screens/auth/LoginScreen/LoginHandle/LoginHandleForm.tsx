@@ -3,10 +3,10 @@
 import type { KeyboardEvent } from "react";
 import { Controller } from "react-hook-form";
 
-import { Checkbox } from "@/components/ui/checkbox";
 import { FormControl } from "@/components/ui/FormControl";
 import { FormLabel } from "@/components/ui/FormLabel";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FormErrorText } from "@/components/ui/form/FormErrorText";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -100,9 +100,7 @@ export function LoginHandleForm() {
       </Button>
 
       {errors.root?.message && (
-        <FormErrorText textAlign="center">
-          {errors.root.message}
-        </FormErrorText>
+        <FormErrorText textAlign="center">{errors.root.message}</FormErrorText>
       )}
     </styled.form>
   );

@@ -117,4 +117,3 @@ export function useRegisterHandleForm({ invitationID }: Props) {
     },
   };
 }
-

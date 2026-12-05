@@ -6,12 +6,13 @@ import { FormControl } from "@/components/ui/FormControl";
 import { Button } from "@/components/ui/button";
 import { FormErrorText } from "@/components/ui/form/FormErrorText";
 import { Input } from "@/components/ui/input";
+import { useTranslation } from "@/lib/i18n";
 import { styled } from "@/styled-system/jsx";
 import { vstack } from "@/styled-system/patterns";
 
 import { SemesterField } from "../SemesterField";
+
 import { useRegisterEmailForm } from "./useRegisterEmailForm";
-import { useTranslation } from "@/lib/i18n";
 
 type Props = {
   invitationID?: string;

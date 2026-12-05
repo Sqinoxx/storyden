@@ -44,6 +44,7 @@ var copies = map[notification.Event]eventCopy{
 	notification.EventNodeVersionDeleted:    {"Entwurf verworfen", "hat deinen Entwurf verworfen"},
 	notification.EventListingOfferReceived:  {"Neues Angebot", "hat ein Angebot für dein Inserat gemacht"},
 	notification.EventListingExpiring:       {"Inserat läuft ab", "dein Flohmarkt-Inserat läuft in 3 Tagen ab"},
+	notification.EventListingPriceDropped:   {"Preis gesenkt", "hat den Preis eines gemerkten Inserats gesenkt"},
 	notification.EventAccessRequested:       {"Zugangsanfrage", "möchte Zugang zu einem Paket"},
 	notification.EventAccessGranted:         {"Zugang freigeschaltet", "hat deinen Zugang freigeschaltet"},
 	notification.EventAccessRejected:        {"Anfrage abgelehnt", "hat deine Zugangsanfrage abgelehnt"},
@@ -150,14 +151,17 @@ func urlFor(n *notification.Notification) string {
 		}
 		return "/notifications"
 
-	case notification.EventListingOfferReceived:
+	case notification.EventListingOfferReceived, notification.EventListingExpiring:
 		if s := itemSlug(n); s != "" {
 			return "/flohmarkt/" + s
 		}
 		return "/flohmarkt?scope=mine"
 
-	case notification.EventListingExpiring:
-		return "/flohmarkt?scope=mine"
+	case notification.EventListingPriceDropped:
+		if s := itemSlug(n); s != "" {
+			return "/flohmarkt/" + s
+		}
+		return "/flohmarkt?scope=favourites"
 
 	case notification.EventAccessRequested:
 		return "/access?tab=requests"

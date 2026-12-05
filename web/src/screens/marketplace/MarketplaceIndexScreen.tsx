@@ -458,19 +458,35 @@ export function MarketplaceIndexScreen() {
           <Box p="3" borderRadius="full" bg="bg.muted">
             <MarketplaceIcon w="8" h="8" color="fg.muted" />
           </Box>
-          <styled.p fontWeight="medium">
+          <styled.p fontWeight="medium" data-testid="marketplace-empty">
             {activeFilters.length > 0
               ? t.marketplace.emptyFiltered
-              : t.marketplace.empty}
+              : scope === ListingScopeQueryParameter.favourites
+                ? t.marketplace.emptyFavourites
+                : scope === ListingScopeQueryParameter.mine
+                  ? t.marketplace.emptyMine
+                  : t.marketplace.empty}
           </styled.p>
           {activeFilters.length > 0 ? (
             <Button type="button" variant="outline" onClick={resetFilters}>
               {t.marketplace.resetFilters}
             </Button>
-          ) : (
-            <styled.p fontSize="sm" color="fg.muted">
-              {t.marketplace.emptyHint}
+          ) : scope === ListingScopeQueryParameter.favourites ? (
+            <styled.p fontSize="sm" color="fg.muted" maxW="prose">
+              {t.marketplace.emptyFavouritesHint}
             </styled.p>
+          ) : (
+            <>
+              <styled.p fontSize="sm" color="fg.muted">
+                {t.marketplace.emptyHint}
+              </styled.p>
+              {scope === ListingScopeQueryParameter.mine && (
+                <LinkButton href="/flohmarkt/new" variant="outline">
+                  <AddIcon />
+                  {t.marketplace.newListing}
+                </LinkButton>
+              )}
+            </>
           )}
         </LStack>
       ) : (

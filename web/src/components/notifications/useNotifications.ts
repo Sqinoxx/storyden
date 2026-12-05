@@ -198,7 +198,12 @@ function getNotificationContent(t: Translations, n: Notification) {
     case "listing_expiring":
       return {
         description: d.listingExpiring,
-        url: "/flohmarkt?scope=mine",
+        url: p?.slug ? `/flohmarkt/${p.slug}` : "/flohmarkt?scope=mine",
+      };
+    case "listing_price_dropped":
+      return {
+        description: d.listingPriceDropped,
+        url: p?.slug ? `/flohmarkt/${p.slug}` : "/flohmarkt?scope=favourites",
       };
     case "access_requested":
       return { description: d.accessRequested, url: "/access?tab=requests" };

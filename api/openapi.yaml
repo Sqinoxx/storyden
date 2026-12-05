@@ -5312,8 +5312,9 @@ paths:
     get:
       operationId: ListingList
       description: |
-        Search Flohmarkt listings. Expired listings are hidden unless the
-        `mine` filter is used, so sellers can still renew their own listings.
+        Search Flohmarkt listings. The default scope hides expired and sold
+        listings. The `mine` and `manage` scopes include both, so sellers can
+        still renew their own listings, and `favourites` includes sold ones.
       tags: [listings]
       parameters:
         - $ref: "#/components/parameters/SearchQuery"
@@ -13321,6 +13322,7 @@ components:
         - node_version_deleted
         - listing_offer_received
         - listing_expiring
+        - listing_price_dropped
         - access_requested
         - access_granted
         - access_rejected

@@ -10,7 +10,7 @@ import {
   listingUpdate,
   useListingOfferList,
 } from "@/api/openapi-client/listings";
-import { Listing, ListingStatus } from "@/api/openapi-schema";
+import { Listing, ListingPriceType, ListingStatus } from "@/api/openapi-schema";
 import { MemberBadge } from "@/components/member/MemberBadge/MemberBadge";
 import { Button } from "@/components/ui/button";
 import { FormControl } from "@/components/ui/form/FormControl";
@@ -45,6 +45,7 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
 
   const canRenew =
     new Date(listing.expires_at).getTime() - Date.now() <= RENEW_WINDOW_MS;
+  const isFree = listing.price_type === ListingPriceType.free;
 
   async function handleStatus(status: ListingStatus) {
     await handle(
@@ -93,10 +94,11 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
     );
   }
 
-  const sellerMessage = t.marketplace.contact.whatsappSellerMessage.replace(
-    "{title}",
-    listing.title,
-  );
+  const sellerMessage = (
+    isFree
+      ? t.marketplace.contact.whatsappSellerInterestMessage
+      : t.marketplace.contact.whatsappSellerMessage
+  ).replace("{title}", listing.title);
 
   return (
     <LStack gap="4" w="full">
@@ -116,6 +118,9 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
                 onChange={(e) => handleStatus(e.target.value as ListingStatus)}
                 options={statusOptions(t)}
               />
+              {listing.status === ListingStatus.sold && (
+                <FormHelperText>{t.marketplace.owner.soldHint}</FormHelperText>
+              )}
             </FormControl>
           )}
 
@@ -207,10 +212,16 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
       {listing.can_manage && (
         <CardBox w="full" data-testid="listing-offers">
           <LStack gap="3">
-            <Heading size="sm">{t.marketplace.owner.offersTitle}</Heading>
+            <Heading size="sm">
+              {isFree
+                ? t.marketplace.owner.interestsTitle
+                : t.marketplace.owner.offersTitle}
+            </Heading>
             {offers.data?.offers.length === 0 && (
               <styled.p fontSize="sm" color="fg.muted">
-                {t.marketplace.owner.noOffers}
+                {isFree
+                  ? t.marketplace.owner.noInterests
+                  : t.marketplace.owner.noOffers}
               </styled.p>
             )}
             {offers.data?.offers.map((o) => (
@@ -229,9 +240,15 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
                     size="sm"
                     name="full-horizontal"
                   />
-                  <styled.span fontWeight="bold">
-                    {formatCents(o.amount)}
-                  </styled.span>
+                  {isFree ? (
+                    <styled.span fontSize="sm" color="fg.muted">
+                      {t.marketplace.owner.interested}
+                    </styled.span>
+                  ) : (
+                    <styled.span fontWeight="bold">
+                      {formatCents(o.amount)}
+                    </styled.span>
+                  )}
                 </HStack>
                 {o.message && (
                   <styled.p fontSize="sm" whiteSpace="pre-wrap">

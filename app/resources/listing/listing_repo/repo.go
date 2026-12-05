@@ -512,6 +512,18 @@ func (r *Repository) FavouritedBy(ctx context.Context, acc account.AccountID, id
 	return out, nil
 }
 
+func (r *Repository) Watchers(ctx context.Context, id listing.ID) ([]account.AccountID, error) {
+	rows, err := r.db.ListingFavourite.Query().
+		Where(listingfavourite.ListingID(xid.ID(id))).
+		Select(listingfavourite.FieldAccountID).
+		All(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return dt.Map(rows, func(row *ent.ListingFavourite) account.AccountID { return account.AccountID(row.AccountID) }), nil
+}
+
 func toXIDs(ids []listing.ID) []xid.ID {
 	return dt.Map(ids, func(id listing.ID) xid.ID { return xid.ID(id) })
 }

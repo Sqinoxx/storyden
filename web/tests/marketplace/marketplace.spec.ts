@@ -1,4 +1,10 @@
-import { Page, expect, test } from "@playwright/test";
+import {
+  Browser,
+  BrowserContextOptions,
+  Page,
+  expect,
+  test,
+} from "@playwright/test";
 
 import { withAdminAccessKey } from "../access_key_admin_assignment";
 import { ONE_PIXEL_PNG, registerUser, unique } from "../helpers";
@@ -23,6 +29,18 @@ async function clearOverlays(page: Page) {
       await button.click();
     }
   }
+}
+
+// The push notification prompt opens as a modal after creating a listing or
+// sending an offer, which hides the rest of the page from role queries.
+async function newContext(browser: Browser, options?: BrowserContextOptions) {
+  const context = await browser.newContext(options);
+  await context.addInitScript(() => {
+    for (const reason of ["listing_create", "listing_offer"]) {
+      window.localStorage.setItem(`storyden:push-prompt:${reason}`, "seen");
+    }
+  });
+  return context;
 }
 
 async function setPhone(page: Page, phone: string) {
@@ -61,8 +79,8 @@ test.describe("Flea market", () => {
   test("listing, offer and WhatsApp contact", async ({ browser }) => {
     await setMarketplaceEnabled(true);
 
-    const sellerContext = await browser.newContext();
-    const buyerContext = await browser.newContext();
+    const sellerContext = await newContext(browser);
+    const buyerContext = await newContext(browser);
     let page = await sellerContext.newPage();
 
     const seller = unique("seller");
@@ -99,6 +117,7 @@ test.describe("Flea market", () => {
     await page.locator('input[name="price"]').fill("45");
     await page.locator('select[name="category"]').selectOption("instruments");
     await page.locator('textarea[name="description"]').fill("Kaum benutzt.");
+    await page.locator('input[name="location"]').fill("Zahnklinik");
     await expect(page.getByTestId("listing-visibility")).toContainText(
       "90 days",
     );
@@ -109,6 +128,7 @@ test.describe("Flea market", () => {
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
     await expect(page.getByTestId("listing-price")).toContainText("45");
     await expect(page.getByTestId("listing-price")).toContainText("VB");
+    await expect(page.getByTestId("listing-location")).toHaveText("Zahnklinik");
 
     const sellerPage = page;
     page = await buyerContext.newPage();
@@ -170,8 +190,76 @@ test.describe("Flea market", () => {
     await buyerContext.close();
   });
 
+  test("giving away: interest instead of an offer", async ({ browser }) => {
+    await setMarketplaceEnabled(true);
+
+    const sellerContext = await newContext(browser);
+    const buyerContext = await newContext(browser);
+    let page = await sellerContext.newPage();
+
+    const title = unique("Kittel Größe M");
+
+    await registerUser(page, unique("giver"));
+    await setPhone(page, "0664 2223344");
+
+    await page.goto("/flohmarkt/new");
+    await clearOverlays(page);
+    await page.locator('input[name="title"]').fill(title);
+    await page.locator('select[name="price_type"]').selectOption("free");
+    await expect(page.locator('input[name="price"]')).toHaveCount(0);
+    await page.locator('select[name="category"]').selectOption("clothing");
+    await page.getByRole("button", { name: "Publish listing" }).click();
+
+    await expect(page).toHaveURL(/\/flohmarkt\/[a-z0-9]+-/, { timeout: 15000 });
+    const listingURL = new URL(page.url()).pathname;
+    await expect(page.getByTestId("listing-price")).toHaveText("Free");
+    await expect(page.getByTestId("listing-offers")).toContainText(
+      "Nobody has expressed interest yet.",
+    );
+
+    const sellerPage = page;
+    page = await buyerContext.newPage();
+
+    await registerUser(page, unique("taker"));
+    await setPhone(page, "+49 151 55544433");
+
+    await page.goto(listingURL);
+    await clearOverlays(page);
+    await expect(
+      page.getByRole("heading", { name: "Express interest" }),
+    ).toBeVisible();
+    await expect(page.locator('input[name="amount"]')).toHaveCount(0);
+    await page.locator('input[name="message"]').fill("Hole ihn morgen ab.");
+    await page.getByRole("button", { name: "I'm interested" }).click();
+
+    const whatsapp = page
+      .getByTestId("listing-contact")
+      .getByRole("link", { name: "Chat on WhatsApp" });
+    await expect(whatsapp).toBeVisible({ timeout: 10000 });
+    const href = decodeURIComponent(
+      (await whatsapp.getAttribute("href")) ?? "",
+    );
+    expect(href).toContain("I'm interested");
+    expect(href).not.toContain("€");
+    await expect(
+      page.getByRole("button", { name: "Update message" }),
+    ).toBeVisible();
+
+    page = sellerPage;
+    await page.reload();
+    const interests = page.getByTestId("listing-offers");
+    await expect(interests.getByRole("heading")).toHaveText("Interested");
+    await expect(interests).toContainText("Hole ihn morgen ab.", {
+      timeout: 10000,
+    });
+    await expect(interests).not.toContainText("€");
+
+    await sellerContext.close();
+    await buyerContext.close();
+  });
+
   test("mobile layout", async ({ browser }) => {
-    const context = await browser.newContext({
+    const context = await newContext(browser, {
       viewport: { width: 390, height: 844 },
     });
     const page = await context.newPage();

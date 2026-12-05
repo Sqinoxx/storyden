@@ -27,6 +27,7 @@ const (
 	eventNodeVersionDeleted    eventEnum = "node_version_deleted"
 	eventListingOfferReceived  eventEnum = "listing_offer_received"
 	eventListingExpiring       eventEnum = "listing_expiring"
+	eventListingPriceDropped   eventEnum = "listing_price_dropped"
 	eventAccessRequested       eventEnum = "access_requested"
 	eventAccessGranted         eventEnum = "access_granted"
 	eventAccessRejected        eventEnum = "access_rejected"

@@ -42,6 +42,7 @@ var (
 var PushCatalog = []PushCatalogEntry{
 	{Event: EventListingOfferReceived, Group: PushGroupMarketplace, Default: true},
 	{Event: EventListingExpiring, Group: PushGroupMarketplace, Default: true},
+	{Event: EventListingPriceDropped, Group: PushGroupMarketplace, Default: true},
 
 	{Event: EventAccessGranted, Group: PushGroupAccess, Default: true},
 	{Event: EventAccessRejected, Group: PushGroupAccess, Default: true},

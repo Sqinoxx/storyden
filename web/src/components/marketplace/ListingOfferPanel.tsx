@@ -10,7 +10,7 @@ import {
   listingOfferSubmit,
   useListingContactGet,
 } from "@/api/openapi-client/listings";
-import { Listing, ListingStatus } from "@/api/openapi-schema";
+import { Listing, ListingPriceType, ListingStatus } from "@/api/openapi-schema";
 import { usePushPrompt } from "@/components/notifications/PushPrompt/PushPromptProvider";
 import { Button } from "@/components/ui/button";
 import { FormControl } from "@/components/ui/form/FormControl";
@@ -63,19 +63,25 @@ export function ListingOfferPanel({ listing, onOffered }: Props) {
 
   const unavailable =
     listing.is_expired || listing.status === ListingStatus.sold;
+  const isFree = listing.price_type === ListingPriceType.free;
 
   const onSubmit = form.handleSubmit(async (data) => {
     const offer = await handle(
       async () =>
         listingOfferSubmit(listing.slug, {
-          amount: eurosToCents(data.amount),
+          amount: isFree ? 0 : eurosToCents(data.amount),
           message: data.message || undefined,
         }),
       {
-        promiseToast: {
-          loading: t.marketplace.offer.sending,
-          success: t.marketplace.offer.sent,
-        },
+        promiseToast: isFree
+          ? {
+              loading: t.marketplace.offer.interestSending,
+              success: t.marketplace.offer.interestSent,
+            }
+          : {
+              loading: t.marketplace.offer.sending,
+              success: t.marketplace.offer.sent,
+            },
       },
     );
     if (offer) {
@@ -86,9 +92,21 @@ export function ListingOfferPanel({ listing, onOffered }: Props) {
     }
   });
 
-  const whatsappMessage = t.marketplace.contact.whatsappMessage
+  const whatsappMessage = (
+    isFree
+      ? t.marketplace.contact.whatsappInterestMessage
+      : t.marketplace.contact.whatsappMessage
+  )
     .replace("{title}", listing.title)
     .replace("{amount}", formatCents(savedOffer?.amount ?? 0));
+
+  const submitLabel = isFree
+    ? listing.has_offered
+      ? t.marketplace.offer.interestUpdate
+      : t.marketplace.offer.interestSubmit
+    : listing.has_offered
+      ? t.marketplace.offer.update
+      : t.marketplace.offer.submit;
 
   return (
     <LStack gap="4" w="full">
@@ -125,29 +143,48 @@ export function ListingOfferPanel({ listing, onOffered }: Props) {
             gap="3"
             onSubmit={onSubmit}
           >
-            <Heading size="sm">{t.marketplace.offer.title}</Heading>
+            <Heading size="sm">
+              {isFree
+                ? t.marketplace.offer.interestTitle
+                : t.marketplace.offer.title}
+            </Heading>
             <styled.p fontSize="sm" color="fg.muted">
-              {t.marketplace.offer.description}
+              {isFree
+                ? t.marketplace.offer.interestDescription
+                : t.marketplace.offer.description}
             </styled.p>
-            <FormControl>
-              <FormLabel>{t.marketplace.offer.amount}</FormLabel>
-              <HStack gap="0" alignItems="stretch" w="full">
-                <InputPrefix>€</InputPrefix>
-                <Input
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  step="0.01"
-                  flex="1"
-                  borderTopLeftRadius="none"
-                  borderBottomLeftRadius="none"
-                  {...form.register("amount")}
-                />
-              </HStack>
-              <FormErrorText>
-                {form.formState.errors.amount?.message}
-              </FormErrorText>
-            </FormControl>
+            {listing.status === ListingStatus.reserved && (
+              <styled.p
+                fontSize="sm"
+                p="2"
+                borderRadius="l2"
+                bg="bg.warning"
+                data-testid="listing-reserved-hint"
+              >
+                {t.marketplace.offer.reservedHint}
+              </styled.p>
+            )}
+            {!isFree && (
+              <FormControl>
+                <FormLabel>{t.marketplace.offer.amount}</FormLabel>
+                <HStack gap="0" alignItems="stretch" w="full">
+                  <InputPrefix>€</InputPrefix>
+                  <Input
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    step="0.01"
+                    flex="1"
+                    borderTopLeftRadius="none"
+                    borderBottomLeftRadius="none"
+                    {...form.register("amount")}
+                  />
+                </HStack>
+                <FormErrorText>
+                  {form.formState.errors.amount?.message}
+                </FormErrorText>
+              </FormControl>
+            )}
             <FormControl>
               <FormLabel>{t.marketplace.offer.message}</FormLabel>
               <Input
@@ -160,9 +197,7 @@ export function ListingOfferPanel({ listing, onOffered }: Props) {
               w="full"
               loading={form.formState.isSubmitting}
             >
-              {listing.has_offered
-                ? t.marketplace.offer.update
-                : t.marketplace.offer.submit}
+              {submitLabel}
             </Button>
           </styled.form>
         </CardBox>

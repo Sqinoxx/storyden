@@ -890,6 +890,7 @@ export const de: Translations = {
       node_version_deleted: "Dein Entwurf wurde verworfen",
       listing_offer_received: "Neue Angebote für deine Inserate",
       listing_expiring: "Inserat läuft bald ab",
+      listing_price_dropped: "Preissenkungen auf deiner Merkliste",
       access_requested: "Neue Zugangsanfragen",
       access_granted: "Zugang freigeschaltet",
       access_rejected: "Zugangsanfrage abgelehnt",
@@ -951,6 +952,7 @@ export const de: Translations = {
       nodeVersionDeleted: "hat deinen Entwurf verworfen",
       listingOfferReceived: "hat ein Angebot für dein Inserat gemacht",
       listingExpiring: "dein Inserat läuft in 3 Tagen ab",
+      listingPriceDropped: "hat den Preis eines gemerkten Inserats gesenkt",
       accessRequested: "hat Zugang zu einem Paket angefragt",
       accessGranted: "hat deinen Zugang freigeschaltet",
       accessRejected: "hat deine Zugangsanfrage abgelehnt",
@@ -1404,6 +1406,7 @@ export const de: Translations = {
     remainingToday: "läuft heute ab",
     postedOn: "Eingestellt am {date}",
     offers: "{count} Angebote",
+    interests: "{count} Interessenten",
     negotiableShort: "VB",
     free: "Zu verschenken",
     all: "Alle",
@@ -1411,6 +1414,10 @@ export const de: Translations = {
     results: "{count} Inserate",
     emptyFiltered: "Keine Inserate passen zu deinen Filtern.",
     emptyHint: "Du hast etwas, das du nicht mehr brauchst? Biete es hier an.",
+    emptyFavourites: "Deine Merkliste ist leer.",
+    emptyFavouritesHint:
+      "Tippe bei einem Inserat auf das Herz, um es dir zu merken. Sinkt der Preis, sagen wir dir Bescheid.",
+    emptyMine: "Du hast noch keine Inserate.",
     conditions: {
       new: "Neu",
       like_new: "Wie neu",
@@ -1443,6 +1450,8 @@ export const de: Translations = {
       titlePlaceholder: "z. B. Physiologie-Lehrbuch, 3. Auflage",
       description: "Beschreibung",
       descriptionPlaceholder: "Beschreibe Zustand, Zubehör, Abholung…",
+      location: "Abholort (optional)",
+      locationPlaceholder: "z. B. Zahnklinik, Mensa oder Stadtteil",
       price: "Preis (€)",
       priceType: "Preisart",
       category: "Kategorie",
@@ -1478,10 +1487,13 @@ export const de: Translations = {
       seller: "Verkäufer",
       category: "Kategorie",
       condition: "Zustand",
+      location: "Abholort",
       expired:
         "Dieses Inserat ist abgelaufen und auf dem Flohmarkt nicht mehr sichtbar.",
-      favourite: "Merken",
-      unfavourite: "Gemerkt",
+      share: "Teilen",
+      linkCopied: "Link kopiert",
+      favourite: "Merken – bei Preissenkung benachrichtigen",
+      unfavourite: "Gemerkt – von der Merkliste entfernen",
       report: "Melden",
       reportTitle: "Inserat melden",
       reportDescription:
@@ -1501,6 +1513,15 @@ export const de: Translations = {
       sent: "Angebot gesendet",
       yourOffer: "Dein Angebot: {amount}",
       unavailable: "Dieser Artikel ist nicht mehr verfügbar.",
+      reservedHint:
+        "Der Artikel ist gerade reserviert. Du kannst dich trotzdem melden, falls es nicht klappt.",
+      interestTitle: "Interesse bekunden",
+      interestDescription:
+        "Sag Bescheid, dass du es gern hättest. Danach siehst du die Telefonnummer und kannst auf WhatsApp weiterschreiben. Die andere Person sieht auch deine Nummer.",
+      interestSubmit: "Ich hätte Interesse",
+      interestUpdate: "Nachricht aktualisieren",
+      interestSending: "Wird gesendet…",
+      interestSent: "Interesse gesendet",
     },
     contact: {
       title: "Kontakt",
@@ -1510,6 +1531,10 @@ export const de: Translations = {
       whatsappMessage:
         "Hallo! Ich habe dein Inserat „{title}“ auf dem Flohmarkt gesehen und dir {amount} angeboten.",
       whatsappSellerMessage: "Hallo! Danke für dein Angebot zu „{title}“.",
+      whatsappInterestMessage:
+        "Hallo! Ich habe dein Inserat „{title}“ auf dem Flohmarkt gesehen und hätte Interesse.",
+      whatsappSellerInterestMessage:
+        "Hallo! Danke für dein Interesse an „{title}“.",
     },
     owner: {
       title: "Inserat verwalten",
@@ -1526,6 +1551,11 @@ export const de: Translations = {
       statusUpdated: "Status aktualisiert",
       offersTitle: "Angebote",
       noOffers: "Noch keine Angebote.",
+      interestsTitle: "Interessenten",
+      noInterests: "Noch niemand hat Interesse bekundet.",
+      interested: "Interessiert",
+      soldHint:
+        "Verkaufte Inserate erscheinen nicht mehr unter „Alle Inserate“, bleiben aber für dich und Interessenten erreichbar.",
       offerFrom: "{amount} von {name}",
     },
   },

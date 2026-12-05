@@ -33,6 +33,7 @@ var (
 	EventNodeVersionDeleted    = Event{eventNodeVersionDeleted}
 	EventListingOfferReceived  = Event{eventListingOfferReceived}
 	EventListingExpiring       = Event{eventListingExpiring}
+	EventListingPriceDropped   = Event{eventListingPriceDropped}
 	EventAccessRequested       = Event{eventAccessRequested}
 	EventAccessGranted         = Event{eventAccessGranted}
 	EventAccessRejected        = Event{eventAccessRejected}
@@ -120,6 +121,8 @@ func NewEvent(__iNpUt__ string) (Event, error) {
 		return EventListingOfferReceived, nil
 	case string(eventListingExpiring):
 		return EventListingExpiring, nil
+	case string(eventListingPriceDropped):
+		return EventListingPriceDropped, nil
 	case string(eventAccessRequested):
 		return EventAccessRequested, nil
 	case string(eventAccessGranted):

@@ -887,6 +887,7 @@ export const en = {
       node_version_deleted: "Your draft was discarded",
       listing_offer_received: "New offers on your listings",
       listing_expiring: "Listing about to expire",
+      listing_price_dropped: "Price drops on your watch list",
       access_requested: "New access requests",
       access_granted: "Access granted",
       access_rejected: "Access request rejected",
@@ -948,6 +949,7 @@ export const en = {
       nodeVersionDeleted: "discarded your draft",
       listingOfferReceived: "made an offer on your listing",
       listingExpiring: "your listing expires in 3 days",
+      listingPriceDropped: "lowered the price of a listing you're watching",
       accessRequested: "requested access to a pass",
       accessGranted: "unlocked your access",
       accessRejected: "declined your access request",
@@ -1401,6 +1403,7 @@ export const en = {
     remainingToday: "expires today",
     postedOn: "Posted on {date}",
     offers: "{count} offers",
+    interests: "{count} interested",
     negotiableShort: "VB",
     free: "Free",
     all: "All",
@@ -1408,6 +1411,10 @@ export const en = {
     results: "{count} listings",
     emptyFiltered: "No listings match your filters.",
     emptyHint: "Got something you no longer need? Put it up here.",
+    emptyFavourites: "Your watch list is empty.",
+    emptyFavouritesHint:
+      "Tap the heart on a listing to watch it. We'll let you know when the price drops.",
+    emptyMine: "You don't have any listings yet.",
     conditions: {
       new: "New",
       like_new: "Like new",
@@ -1441,6 +1448,8 @@ export const en = {
       description: "Description",
       descriptionPlaceholder:
         "Describe the condition, what's included, pickup options…",
+      location: "Pickup location (optional)",
+      locationPlaceholder: "e.g. dental clinic, cafeteria or neighbourhood",
       price: "Price (€)",
       priceType: "Price type",
       category: "Category",
@@ -1476,10 +1485,13 @@ export const en = {
       seller: "Seller",
       category: "Category",
       condition: "Condition",
+      location: "Pickup location",
       expired:
         "This listing has expired and is no longer visible on the flea market.",
-      favourite: "Watch",
-      unfavourite: "Watching",
+      share: "Share",
+      linkCopied: "Link copied",
+      favourite: "Watch – get notified about price drops",
+      unfavourite: "Watching – remove from watch list",
       report: "Report",
       reportTitle: "Report listing",
       reportDescription:
@@ -1499,6 +1511,15 @@ export const en = {
       sent: "Offer sent",
       yourOffer: "Your offer: {amount}",
       unavailable: "This item is no longer available.",
+      reservedHint:
+        "This item is currently reserved. You can still get in touch in case it falls through.",
+      interestTitle: "Express interest",
+      interestDescription:
+        "Let them know you'd like it. Afterwards you'll see their phone number and can continue on WhatsApp. They can also see your number.",
+      interestSubmit: "I'm interested",
+      interestUpdate: "Update message",
+      interestSending: "Sending…",
+      interestSent: "Interest sent",
     },
     contact: {
       title: "Contact",
@@ -1508,6 +1529,9 @@ export const en = {
       whatsappMessage:
         'Hi! I saw your listing "{title}" on the flea market and offered {amount}.',
       whatsappSellerMessage: 'Hi! Thanks for your offer on "{title}".',
+      whatsappInterestMessage:
+        'Hi! I saw your listing "{title}" on the flea market and I\'m interested.',
+      whatsappSellerInterestMessage: 'Hi! Thanks for your interest in "{title}".',
     },
     owner: {
       title: "Manage listing",
@@ -1524,6 +1548,11 @@ export const en = {
       statusUpdated: "Status updated",
       offersTitle: "Offers",
       noOffers: "No offers yet.",
+      interestsTitle: "Interested",
+      noInterests: "Nobody has expressed interest yet.",
+      interested: "Interested",
+      soldHint:
+        "Sold listings no longer appear under \"All listings\" but stay reachable for you and interested buyers.",
       offerFrom: "{amount} from {name}",
     },
   },

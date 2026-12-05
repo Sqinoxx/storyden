@@ -3,11 +3,12 @@
 import { ReactNode } from "react";
 
 import { useListingGet } from "@/api/openapi-client/listings";
-import { Listing, ListingStatus } from "@/api/openapi-schema";
+import { Listing, ListingPriceType, ListingStatus } from "@/api/openapi-schema";
 import { ListingFavouriteButton } from "@/components/marketplace/ListingFavouriteButton";
 import { ListingGallery } from "@/components/marketplace/ListingGallery";
 import { ListingOfferPanel } from "@/components/marketplace/ListingOfferPanel";
 import { ListingOwnerPanel } from "@/components/marketplace/ListingOwnerPanel";
+import { ListingShareButton } from "@/components/marketplace/ListingShareButton";
 import { ListingStatusBadge } from "@/components/marketplace/ListingStatusBadge";
 import { useMarketCategories } from "@/components/marketplace/useMarketCategories";
 import { MemberBadge } from "@/components/member/MemberBadge/MemberBadge";
@@ -16,6 +17,7 @@ import { UnreadyBanner } from "@/components/site/Unready";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
+import { LocationIcon } from "@/components/ui/icons/Location";
 import { ReportIcon } from "@/components/ui/icons/Report";
 import { LinkButton } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
@@ -86,10 +88,13 @@ export function ListingScreen({ slug, initialListing }: Props) {
               <Heading size="xl" wordBreak="break-word">
                 {listing.title}
               </Heading>
-              <ListingFavouriteButton
-                listing={listing}
-                onChange={() => mutate()}
-              />
+              <HStack gap="1" flexShrink="0">
+                <ListingShareButton listing={listing} />
+                <ListingFavouriteButton
+                  listing={listing}
+                  onChange={() => mutate()}
+                />
+              </HStack>
             </WStack>
 
             <HStack gap="3" flexWrap="wrap">
@@ -111,11 +116,19 @@ export function ListingScreen({ slug, initialListing }: Props) {
               <Fact label={t.marketplace.detail.condition}>
                 {t.marketplace.conditions[listing.condition]}
               </Fact>
+              {listing.location && (
+                <Fact label={t.marketplace.detail.location}>
+                  <LocationIcon w="3.5" h="3.5" color="fg.muted" />
+                  <span data-testid="listing-location">{listing.location}</span>
+                </Fact>
+              )}
             </HStack>
 
             {!listing.is_own && available && (
               <LinkButton href="#offer" w="full" hideFrom="lg">
-                {t.marketplace.offer.title}
+                {listing.price_type === ListingPriceType.free
+                  ? t.marketplace.offer.interestTitle
+                  : t.marketplace.offer.title}
               </LinkButton>
             )}
           </LStack>

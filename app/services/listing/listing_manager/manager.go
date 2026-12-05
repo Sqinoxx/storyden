@@ -291,7 +291,10 @@ func (m *Manager) List(ctx context.Context, p ListParams) (*ListResult, error) {
 				fmsg.WithDesc("not moderator", "Nur Moderatoren dürfen alle Inserate verwalten."))
 		}
 	default:
-		filters = append(filters, listing_repo.WithActiveAt(time.Now()))
+		filters = append(filters,
+			listing_repo.WithActiveAt(time.Now()),
+			listing_repo.WithStatuses(listing.StatusActive, listing.StatusReserved),
+		)
 	}
 
 	p.Query.Call(func(v string) {
@@ -351,12 +354,49 @@ func (m *Manager) Update(ctx context.Context, key listing.QueryKey, partial Part
 		}
 	}
 
+	previous := l
+
 	l, err = m.repo.Update(ctx, l.ID, partial.Opts()...)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
+	if priceDropped(previous, l, time.Now()) {
+		if err := m.notifyWatchers(ctx, acc.ID, l); err != nil {
+			return nil, fault.Wrap(err, fctx.With(ctx))
+		}
+	}
+
 	return m.annotate(ctx, acc, l)
+}
+
+func priceDropped(before, after *listing.Listing, now time.Time) bool {
+	if before.PriceType == listing.PriceTypeFree {
+		return false
+	}
+	if after.Status == listing.StatusSold || after.IsExpired(now) {
+		return false
+	}
+	return after.PriceCents < before.PriceCents
+}
+
+func (m *Manager) notifyWatchers(ctx context.Context, seller account.AccountID, l *listing.Listing) error {
+	watchers, err := m.repo.Watchers(ctx, l.ID)
+	if err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	ref := datagraph.NewRef(l)
+	for _, w := range watchers {
+		if w == seller {
+			continue
+		}
+		if err := m.notifier.Send(ctx, w, opt.New(seller), notification.EventListingPriceDropped, ref); err != nil {
+			return fault.Wrap(err, fctx.With(ctx))
+		}
+	}
+
+	return nil
 }
 
 func (m *Manager) Delete(ctx context.Context, key listing.QueryKey) error {

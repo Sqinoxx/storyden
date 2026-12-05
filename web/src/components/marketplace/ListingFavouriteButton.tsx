@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { handle } from "@/api/client";
 import {
@@ -20,6 +20,10 @@ type Props = {
 export function ListingFavouriteButton({ listing, onChange }: Props) {
   const t = useTranslation();
   const [favourite, setFavourite] = useState(listing.is_favourite);
+
+  useEffect(() => {
+    setFavourite(listing.is_favourite);
+  }, [listing.is_favourite]);
 
   if (listing.is_own) {
     return null;

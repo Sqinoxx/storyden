@@ -298,6 +298,19 @@ func TestListings(t *testing.T) {
 
 				a.GreaterOrEqual(expiry.Sweep(root, time.Now()), 1)
 				a.Equal(0, expiry.Sweep(root, time.Now()))
+
+				expiring := func() []openapi.Notification {
+					list := tests.AssertRequest(cl.NotificationListWithResponse(root, &openapi.NotificationListParams{}, sellerSession))(t, http.StatusOK)
+					return lo.Filter(list.JSON200.Notifications, func(n openapi.Notification, _ int) bool {
+						return n.Event == openapi.ListingExpiring
+					})
+				}
+				require.Eventually(t, func() bool { return len(expiring()) == 1 }, 5*time.Second, 50*time.Millisecond)
+				n := expiring()[0]
+				require.NotNil(t, n.Item)
+				item, err := n.Item.AsDatagraphItemListing()
+				require.NoError(t, err)
+				a.Equal(created.Slug, item.Ref.Slug)
 			})
 
 			t.Run("expired_hidden_then_renewed", func(t *testing.T) {
@@ -365,6 +378,130 @@ func TestListings(t *testing.T) {
 
 				gone, err := cl.ListingGetWithResponse(root, created.Slug, sellerSession)
 				tests.Status(t, err, gone, http.StatusNotFound)
+			})
+		}))
+	}))
+}
+
+func TestListingsWatchList(t *testing.T) {
+	t.Parallel()
+
+	integration.Test(t, nil, e2e.Setup(), fx.Invoke(func(
+		lc fx.Lifecycle,
+		root context.Context,
+		cl *openapi.ClientWithResponses,
+		sh *e2e.SessionHelper,
+		aw *account_writer.Writer,
+	) {
+		lc.Append(fx.StartHook(func() {
+			r := require.New(t)
+			a := assert.New(t)
+
+			sellerCtx, seller := e2e.WithAccount(root, aw, seed.Account_003_Baldur)
+			sellerSession := sh.WithSession(sellerCtx)
+			watcherCtx, _ := e2e.WithAccount(root, aw, seed.Account_004_Loki)
+			watcherSession := sh.WithSession(watcherCtx)
+			strangerCtx, _ := e2e.WithAccount(root, aw, seed.Account_005_Þórr)
+			strangerSession := sh.WithSession(strangerCtx)
+			adminCtx, _ := e2e.WithAccount(root, aw, seed.Account_001_Odin)
+			adminSession := sh.WithSession(adminCtx)
+
+			tests.AssertRequest(cl.AdminSettingsUpdateWithResponse(root, openapi.AdminSettingsUpdateJSONRequestBody{
+				Services: &openapi.AdminSettingsServiceProps{
+					Market: &openapi.MarketServiceSettings{Enabled: opt.New(true).Ptr()},
+				},
+			}, adminSession))(t, http.StatusOK)
+
+			tests.AssertRequest(cl.AccountPhoneSetWithResponse(root, openapi.AccountPhoneSetProps{Phone: "+436641234580"}, sellerSession))(t, http.StatusOK)
+
+			created := tests.AssertRequest(cl.ListingCreateWithResponse(root, openapi.ListingInitialProps{
+				Title:     "Winkelstück KaVo",
+				Price:     8000,
+				PriceType: openapi.ListingPriceTypeNegotiable,
+				Category:  "instruments",
+				Condition: openapi.ListingConditionUsed,
+				Location:  opt.New("Zahnklinik").Ptr(),
+			}, sellerSession))(t, http.StatusOK).JSON200
+			r.NotNil(created.Location)
+			a.Equal("Zahnklinik", *created.Location)
+
+			tests.AssertRequest(cl.ListingFavouriteAddWithResponse(root, created.Slug, watcherSession))(t, http.StatusOK)
+
+			priceDrops := func(session openapi.RequestEditorFn) []openapi.Notification {
+				list := tests.AssertRequest(cl.NotificationListWithResponse(root, &openapi.NotificationListParams{}, session))(t, http.StatusOK)
+				return lo.Filter(list.JSON200.Notifications, func(n openapi.Notification, _ int) bool {
+					return n.Event == openapi.ListingPriceDropped
+				})
+			}
+
+			t.Run("price_increase_is_silent", func(t *testing.T) {
+				tests.AssertRequest(cl.ListingUpdateWithResponse(root, created.Slug, openapi.ListingMutableProps{Price: opt.New(9000).Ptr()}, sellerSession))(t, http.StatusOK)
+				tests.AssertRequest(cl.ListingUpdateWithResponse(root, created.Slug, openapi.ListingMutableProps{Title: opt.New("Winkelstück KaVo rot").Ptr()}, sellerSession))(t, http.StatusOK)
+
+				require.Never(t, func() bool { return len(priceDrops(watcherSession)) > 0 }, 500*time.Millisecond, 50*time.Millisecond)
+			})
+
+			t.Run("price_drop_notifies_watchers", func(t *testing.T) {
+				r := require.New(t)
+				a := assert.New(t)
+
+				tests.AssertRequest(cl.ListingUpdateWithResponse(root, created.Slug, openapi.ListingMutableProps{Price: opt.New(6500).Ptr()}, sellerSession))(t, http.StatusOK)
+
+				r.Eventually(func() bool { return len(priceDrops(watcherSession)) == 1 }, 5*time.Second, 50*time.Millisecond)
+				n := priceDrops(watcherSession)[0]
+				r.NotNil(n.Source)
+				a.Equal(seller.ID.String(), n.Source.Id)
+				r.NotNil(n.Item)
+				item, err := n.Item.AsDatagraphItemListing()
+				r.NoError(err)
+				a.Equal(created.Id, item.Ref.Id)
+
+				a.Empty(priceDrops(strangerSession))
+				a.Empty(priceDrops(sellerSession))
+			})
+
+			t.Run("giving_away_counts_as_drop", func(t *testing.T) {
+				tests.AssertRequest(cl.ListingUpdateWithResponse(root, created.Slug, openapi.ListingMutableProps{
+					PriceType: opt.New(openapi.ListingPriceTypeFree).Ptr(),
+				}, sellerSession))(t, http.StatusOK)
+
+				require.Eventually(t, func() bool { return len(priceDrops(watcherSession)) == 2 }, 5*time.Second, 50*time.Millisecond)
+
+				tests.AssertRequest(cl.ListingUpdateWithResponse(root, created.Slug, openapi.ListingMutableProps{
+					Price:     opt.New(5000).Ptr(),
+					PriceType: opt.New(openapi.ListingPriceTypeFixed).Ptr(),
+				}, sellerSession))(t, http.StatusOK)
+				require.Never(t, func() bool { return len(priceDrops(watcherSession)) != 2 }, 500*time.Millisecond, 50*time.Millisecond)
+			})
+
+			t.Run("sold_hidden_from_browse", func(t *testing.T) {
+				r := require.New(t)
+				a := assert.New(t)
+
+				ids := func(session openapi.RequestEditorFn, scope *openapi.ListingListParamsScope) []string {
+					resp := tests.AssertRequest(cl.ListingListWithResponse(root, &openapi.ListingListParams{Scope: scope}, session))(t, http.StatusOK)
+					return lo.Map(resp.JSON200.Listings, func(l openapi.Listing, _ int) string { return l.Id })
+				}
+
+				tests.AssertRequest(cl.ListingUpdateWithResponse(root, created.Slug, openapi.ListingMutableProps{
+					Status: opt.New(openapi.ListingStatusReserved).Ptr(),
+				}, sellerSession))(t, http.StatusOK)
+				a.Contains(ids(strangerSession, nil), created.Id)
+
+				tests.AssertRequest(cl.ListingUpdateWithResponse(root, created.Slug, openapi.ListingMutableProps{
+					Status: opt.New(openapi.ListingStatusSold).Ptr(),
+					Price:  opt.New(1000).Ptr(),
+				}, sellerSession))(t, http.StatusOK)
+
+				a.NotContains(ids(strangerSession, nil), created.Id)
+				a.Contains(ids(sellerSession, opt.New(openapi.ListingListParamsScopeMine).Ptr()), created.Id)
+				a.Contains(ids(watcherSession, opt.New(openapi.ListingListParamsScopeFavourites).Ptr()), created.Id)
+				a.Contains(ids(adminSession, opt.New(openapi.ListingListParamsScopeManage).Ptr()), created.Id)
+
+				get := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, strangerSession))(t, http.StatusOK)
+				a.Equal(openapi.ListingStatusSold, get.JSON200.Status)
+
+				r.Never(func() bool { return len(priceDrops(watcherSession)) != 2 }, 500*time.Millisecond, 50*time.Millisecond)
 			})
 		}))
 	}))

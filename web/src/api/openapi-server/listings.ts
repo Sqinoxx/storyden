@@ -21,8 +21,9 @@ import type {
 import { fetcher } from "../server";
 
 /**
- * Search Flohmarkt listings. Expired listings are hidden unless the
-`mine` filter is used, so sellers can still renew their own listings.
+ * Search Flohmarkt listings. The default scope hides expired and sold
+listings. The `mine` and `manage` scopes include both, so sellers can
+still renew their own listings, and `favourites` includes sold ones.
 
  */
 export type listingListResponse = {

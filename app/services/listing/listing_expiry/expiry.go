@@ -10,6 +10,7 @@ import (
 
 	"github.com/Southclaws/storyden/app/resources/account"
 	"github.com/Southclaws/storyden/app/resources/account/notification"
+	"github.com/Southclaws/storyden/app/resources/datagraph"
 	"github.com/Southclaws/storyden/app/resources/listing/listing_repo"
 	"github.com/Southclaws/storyden/app/services/notification/notify"
 )
@@ -87,7 +88,7 @@ func (e *Expiry) Sweep(ctx context.Context, now time.Time) int {
 
 	notified := 0
 	for _, l := range listings {
-		if err := e.notifier.Send(ctx, l.Owner.ID, opt.NewEmpty[account.AccountID](), notification.EventListingExpiring, nil); err != nil {
+		if err := e.notifier.Send(ctx, l.Owner.ID, opt.NewEmpty[account.AccountID](), notification.EventListingExpiring, datagraph.NewRef(l)); err != nil {
 			e.logger.Error("failed to send listing expiry notification", slog.String("error", err.Error()))
 			continue
 		}

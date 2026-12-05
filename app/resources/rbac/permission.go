@@ -45,13 +45,25 @@ var writePermissions = []Permission{
 	PermissionUsePersonalAccessKeys,
 	PermissionUseOauthClients,
 	PermissionManageSettings,
+	PermissionManageAnnouncements,
+	PermissionManageDrive,
+	PermissionManageMarketSettings,
+	PermissionManageExamSettings,
 	PermissionManageAccounts,
 	PermissionManageWarnings,
 	PermissionManageSuspensions,
 	PermissionManageRoles,
+	PermissionManageReports,
+	PermissionViewModerationNotes,
+	PermissionManageModerationNotes,
 	PermissionManageAccess,
 	PermissionCreateAccessPass,
+	PermissionManageFeedback,
+	PermissionViewStatistics,
+	PermissionViewAuditLog,
 	PermissionViewAccounts,
+	PermissionUseRobots,
+	PermissionManageRobots,
 	PermissionAdministrator,
 }
 
@@ -91,6 +103,9 @@ func NewList(permissions ...Permission) Permissions {
 	m := map[Permission]struct{}{}
 	for _, p := range permissions {
 		m[p] = struct{}{}
+		for _, c := range children[p] {
+			m[c] = struct{}{}
+		}
 	}
 
 	return Permissions{permissions, m}

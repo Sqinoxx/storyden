@@ -55,11 +55,11 @@ func (m *Mapping) PresenceMemberList() (bool, *rbac.Permission) {
 }
 
 func (m *Mapping) AdminSettingsGet() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManageSettings
+	return true, nil
 }
 
 func (m *Mapping) AdminSettingsUpdate() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManageSettings
+	return true, nil
 }
 
 func (m *Mapping) AdminOCRStats() (bool, *rbac.Permission) {
@@ -75,7 +75,7 @@ func (m *Mapping) AdminOCRAssetSkip() (bool, *rbac.Permission) {
 }
 
 func (m *Mapping) AdminStatistics() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionAdministrator
+	return true, &rbac.PermissionViewStatistics
 }
 
 func (m *Mapping) AdminServerMetrics() (bool, *rbac.Permission) {
@@ -87,31 +87,31 @@ func (m *Mapping) AdminOCRReindex() (bool, *rbac.Permission) {
 }
 
 func (m *Mapping) AdminDriveFolderList() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManageSettings
+	return true, &rbac.PermissionManageDrive
 }
 
 func (m *Mapping) AdminDriveFolderCreate() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManageSettings
+	return true, &rbac.PermissionManageDrive
 }
 
 func (m *Mapping) AdminDriveFolderUpdate() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManageSettings
+	return true, &rbac.PermissionManageDrive
 }
 
 func (m *Mapping) AdminDriveFolderDelete() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManageSettings
+	return true, &rbac.PermissionManageDrive
 }
 
 func (m *Mapping) AdminDriveCredentialsGet() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManageSettings
+	return true, &rbac.PermissionManageDrive
 }
 
 func (m *Mapping) AdminDriveCredentialsUpload() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManageSettings
+	return true, &rbac.PermissionManageDrive
 }
 
 func (m *Mapping) AdminDriveCredentialsDelete() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManageSettings
+	return true, &rbac.PermissionManageDrive
 }
 
 // Browsing is open at the transport layer because a folder may be marked
@@ -131,11 +131,11 @@ func (m *Mapping) DriveFileDownload() (bool, *rbac.Permission) {
 }
 
 func (m *Mapping) AuditEventList() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionAdministrator
+	return true, &rbac.PermissionViewAuditLog
 }
 
 func (m *Mapping) AuditEventGet() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionAdministrator
+	return true, &rbac.PermissionViewAuditLog
 }
 
 func (m *Mapping) EmailQueueList() (bool, *rbac.Permission) {
@@ -671,15 +671,15 @@ func (m *Mapping) BugReportCreate() (bool, *rbac.Permission) {
 }
 
 func (m *Mapping) AdminBugReportList() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionAdministrator
+	return true, &rbac.PermissionManageFeedback
 }
 
 func (m *Mapping) AdminBugReportUpdate() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionAdministrator
+	return true, &rbac.PermissionManageFeedback
 }
 
 func (m *Mapping) AdminBugReportDelete() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionAdministrator
+	return true, &rbac.PermissionManageFeedback
 }
 
 func (m *Mapping) ReportCreate() (bool, *rbac.Permission) {

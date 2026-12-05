@@ -74,7 +74,7 @@ func (h *BugReports) BugReportListOwn(ctx context.Context, request openapi.BugRe
 }
 
 func (h *BugReports) AdminBugReportList(ctx context.Context, request openapi.AdminBugReportListRequestObject) (openapi.AdminBugReportListResponseObject, error) {
-	if err := session.Authorise(ctx, nil, rbac.PermissionAdministrator); err != nil {
+	if err := session.Authorise(ctx, nil, rbac.PermissionManageFeedback); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
@@ -104,7 +104,7 @@ func (h *BugReports) AdminBugReportList(ctx context.Context, request openapi.Adm
 }
 
 func (h *BugReports) AdminBugReportUpdate(ctx context.Context, request openapi.AdminBugReportUpdateRequestObject) (openapi.AdminBugReportUpdateResponseObject, error) {
-	if err := session.Authorise(ctx, nil, rbac.PermissionAdministrator); err != nil {
+	if err := session.Authorise(ctx, nil, rbac.PermissionManageFeedback); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
@@ -129,7 +129,7 @@ func (h *BugReports) AdminBugReportUpdate(ctx context.Context, request openapi.A
 }
 
 func (h *BugReports) AdminBugReportDelete(ctx context.Context, request openapi.AdminBugReportDeleteRequestObject) (openapi.AdminBugReportDeleteResponseObject, error) {
-	if err := session.Authorise(ctx, nil, rbac.PermissionAdministrator); err != nil {
+	if err := session.Authorise(ctx, nil, rbac.PermissionManageFeedback); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 

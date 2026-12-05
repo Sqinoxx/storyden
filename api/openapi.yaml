@@ -11626,6 +11626,10 @@ components:
         - "USE_OAUTH_CLIENTS"
         # Administrative (Settings, bans, etc)
         - "MANAGE_SETTINGS"
+        - "MANAGE_ANNOUNCEMENTS"
+        - "MANAGE_DRIVE"
+        - "MANAGE_MARKET_SETTINGS"
+        - "MANAGE_EXAM_SETTINGS"
         - "MANAGE_ACCOUNTS"
         - "MANAGE_WARNINGS"
         - "MANAGE_SUSPENSIONS"
@@ -11636,6 +11640,9 @@ components:
         - "MANAGE_MODERATION_NOTES"
         - "MANAGE_ACCESS"
         - "CREATE_ACCESS_PASS"
+        - "MANAGE_FEEDBACK"
+        - "VIEW_STATISTICS"
+        - "VIEW_AUDIT_LOG"
         # Robots
         - "USE_ROBOTS"
         - "MANAGE_ROBOTS"

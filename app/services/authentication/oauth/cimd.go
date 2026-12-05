@@ -41,6 +41,13 @@ var cimdLookupNetIP = net.DefaultResolver.LookupNetIP
 var cimdPrivilegedScopes = map[string]struct{}{
 	rbac.PermissionAdministrator.String():         {},
 	rbac.PermissionManageSettings.String():        {},
+	rbac.PermissionManageAnnouncements.String():   {},
+	rbac.PermissionManageDrive.String():           {},
+	rbac.PermissionManageMarketSettings.String():  {},
+	rbac.PermissionManageExamSettings.String():    {},
+	rbac.PermissionManageFeedback.String():        {},
+	rbac.PermissionViewStatistics.String():        {},
+	rbac.PermissionViewAuditLog.String():          {},
 	rbac.PermissionManageAccounts.String():        {},
 	rbac.PermissionManageRoles.String():           {},
 	rbac.PermissionManageReports.String():         {},

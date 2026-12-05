@@ -152,7 +152,7 @@ func (m *Manager) assertReachable(ctx context.Context, driveID string) error {
 }
 
 func authorise(ctx context.Context) error {
-	if err := session.Authorise(ctx, nil, rbac.PermissionManageSettings, rbac.PermissionAdministrator); err != nil {
+	if err := session.Authorise(ctx, nil, rbac.PermissionManageDrive); err != nil {
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 

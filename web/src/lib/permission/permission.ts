@@ -1,6 +1,8 @@
+import { useMemo } from "react";
 import { z } from "zod";
 
 import { Permission } from "@/api/openapi-schema";
+import { Translations, useTranslation } from "@/lib/i18n";
 
 export const PermissionSchema = z.nativeEnum(Permission);
 
@@ -10,238 +12,34 @@ export type PermissionDetail = {
   description: string;
 };
 
-export const PermissionDetails: Record<Permission, PermissionDetail> = {
-  [Permission.CREATE_POST]: {
-    value: Permission.CREATE_POST,
-    name: "Create post",
-    description: "Members can create posts.",
-  },
-  [Permission.READ_PUBLISHED_THREADS]: {
-    value: Permission.READ_PUBLISHED_THREADS,
-    name: "Read published threads",
-    description: "Members can read published threads.",
-  },
-  [Permission.CREATE_REACTION]: {
-    value: Permission.CREATE_REACTION,
-    name: "Create reactions",
-    description: "React to posts.",
-  },
-  [Permission.MANAGE_POSTS]: {
-    value: Permission.MANAGE_POSTS,
-    name: "Manage posts",
-    description: "Manage posts, such as delete and move.",
-  },
-  [Permission.PIN_POSTS]: {
-    value: Permission.PIN_POSTS,
-    name: "Pin threads",
-    description: "Pin and unpin threads to highlight them within a category.",
-  },
-  [Permission.MANAGE_CATEGORIES]: {
-    value: Permission.MANAGE_CATEGORIES,
-    name: "Manage categories",
-    description: "Create and edit categories.",
-  },
-  [Permission.POST_IN_ANY_CATEGORY]: {
-    value: Permission.POST_IN_ANY_CATEGORY,
-    name: "Post in any category",
-    description:
-      "Create threads in parent categories or without a category at all, bypassing the rule that threads may only be posted in the deepest subcategory.",
-  },
-  [Permission.MANAGE_TAGS]: {
-    value: Permission.MANAGE_TAGS,
-    name: "Manage tags",
-    description: "Create, rename and delete tags.",
-  },
-  [Permission.CREATE_TAGS]: {
-    value: Permission.CREATE_TAGS,
-    name: "Create tags",
-    description: "Create new tags when tagging threads and library pages.",
-  },
-  [Permission.CREATE_INVITATION]: {
-    value: Permission.CREATE_INVITATION,
-    name: "Create invitations",
-    description: "Create invitations for new members.",
-  },
-  [Permission.READ_PUBLISHED_LIBRARY]: {
-    value: Permission.READ_PUBLISHED_LIBRARY,
-    name: "Read published library pages",
-    description: "Access published items in the library.",
-  },
-  [Permission.MANAGE_LIBRARY]: {
-    value: Permission.MANAGE_LIBRARY,
-    name: "Manage library",
-    description:
-      "Manage items in the library, such as publish new pages, accept or reject submissions and edit pages.",
-  },
-  [Permission.SUBMIT_LIBRARY_NODE]: {
-    value: Permission.SUBMIT_LIBRARY_NODE,
-    name: "Submit to library",
-    description: "Submit new pages to the library.",
-  },
-  [Permission.SUBMIT_LIBRARY_NODE_CHANGES]: {
-    value: Permission.SUBMIT_LIBRARY_NODE_CHANGES,
-    name: "Submit library page changes",
-    description: "Submit proposed changes to existing library pages.",
-  },
-  [Permission.UPLOAD_ASSET]: {
-    value: Permission.UPLOAD_ASSET,
-    name: "Upload assets",
-    description:
-      "Upload images and media to posts, pages and any other areas that accept media.",
-  },
-  [Permission.MANAGE_EVENTS]: {
-    value: Permission.MANAGE_EVENTS,
-    name: "Manage events",
-    description:
-      "Create, edit and remove events as well as change event hosts.",
-  },
-  [Permission.MANAGE_LISTINGS]: {
-    value: Permission.MANAGE_LISTINGS,
-    name: "Manage Flohmarkt listings",
-    description:
-      "Renew and remove any member's Flohmarkt listings, view their offers and browse expired listings.",
-  },
-  [Permission.MANAGE_EXAM_PROTOCOLS]: {
-    value: Permission.MANAGE_EXAM_PROTOCOLS,
-    name: "Gedankenprotokolle verwalten",
-    description:
-      "Gedankenprotokoll-Umfragen in zugangsbeschränkten Kategorien starten, Teilnehmer und Pfand verwalten und die Sammlung als PDF/Word exportieren.",
-  },
-  [Permission.LIST_PROFILES]: {
-    value: Permission.LIST_PROFILES,
-    name: "Access member list",
-    description: "Access the full list of registered members.",
-  },
-  [Permission.READ_PROFILE]: {
-    value: Permission.READ_PROFILE,
-    name: "Access profiles",
-    description: "Access any registered member's profiles.",
-  },
-  [Permission.CREATE_COLLECTION]: {
-    value: Permission.CREATE_COLLECTION,
-    name: "Create collections",
-    description: "Create and manage their own collections.",
-  },
-  [Permission.LIST_COLLECTIONS]: {
-    value: Permission.LIST_COLLECTIONS,
-    name: "Access published collections",
-    description:
-      "Access the full list of published collections from other members.",
-  },
-  [Permission.READ_COLLECTION]: {
-    value: Permission.READ_COLLECTION,
-    name: "Read any collection",
-    description: "Read any published collection from any other member.",
-  },
-  [Permission.MANAGE_COLLECTIONS]: {
-    value: Permission.MANAGE_COLLECTIONS,
-    name: "Manage collections",
-    description: "Delete, rename or move collections owned by other members.",
-  },
-  [Permission.COLLECTION_SUBMIT]: {
-    value: Permission.COLLECTION_SUBMIT,
-    name: "Submit to collections",
-    description: "Submit items for review to other members' collections.",
-  },
-  [Permission.USE_PERSONAL_ACCESS_KEYS]: {
-    value: Permission.USE_PERSONAL_ACCESS_KEYS,
-    name: "Use personal access keys",
-    description:
-      "Use personal access keys to authenticate with the Storyden API and MCP server.",
-  },
-  [Permission.USE_OAUTH_CLIENTS]: {
-    value: Permission.USE_OAUTH_CLIENTS,
-    name: "Authorize OAuth applications",
-    description:
-      "Authorize OAuth and OIDC applications to access Storyden as this account.",
-  },
-  [Permission.MANAGE_SETTINGS]: {
-    value: Permission.MANAGE_SETTINGS,
-    name: "Manage settings",
-    description:
-      "Manage the administrative settings for the Storyden installation.",
-  },
-  [Permission.MANAGE_ACCOUNTS]: {
-    value: Permission.MANAGE_ACCOUNTS,
-    name: "Manage accounts",
-    description:
-      "Provision accounts and update staff-managed account lifecycle fields.",
-  },
-  [Permission.MANAGE_WARNINGS]: {
-    value: Permission.MANAGE_WARNINGS,
-    name: "Manage warnings",
-    description: "Issue member warnings and review their warning history.",
-  },
-  [Permission.MANAGE_SUSPENSIONS]: {
-    value: Permission.MANAGE_SUSPENSIONS,
-    name: "Manage suspensions",
-    description: "Suspend or reinstate members from the community.",
-  },
-  [Permission.MANAGE_ROLES]: {
-    value: Permission.MANAGE_ROLES,
-    name: "Manage roles",
-    description:
-      "Create, edit and delete roles as well as assign and remove roles of other members.",
-  },
-  [Permission.MANAGE_REPORTS]: {
-    value: Permission.MANAGE_REPORTS,
-    name: "Manage reports",
-    description:
-      "View and manage all submitted reports from community members.",
-  },
-  [Permission.VIEW_ACCOUNTS]: {
-    value: Permission.VIEW_ACCOUNTS,
-    name: "View accounts",
-    description:
-      "View detailed account information including email addresses and verification status for non-administrator accounts.",
-  },
-  [Permission.VIEW_MODERATION_NOTES]: {
-    value: Permission.VIEW_MODERATION_NOTES,
-    name: "View moderation notes",
-    description:
-      "Read internal staff-only moderation notes attached to member accounts.",
-  },
-  [Permission.MANAGE_MODERATION_NOTES]: {
-    value: Permission.MANAGE_MODERATION_NOTES,
-    name: "Manage moderation notes",
-    description:
-      "Create and delete internal staff-only moderation notes attached to member accounts.",
-  },
-  [Permission.MANAGE_ACCESS]: {
-    value: Permission.MANAGE_ACCESS,
-    name: "Manage access passes",
-    description:
-      "Create access passes and grant or revoke members' access to paid categories.",
-  },
-  [Permission.CREATE_ACCESS_PASS]: {
-    value: Permission.CREATE_ACCESS_PASS,
-    name: "Pakete anlegen",
-    description:
-      "Neue Zugangspakete anlegen, ohne bestehende Pakete bearbeiten oder Teilnehmer freischalten zu können.",
-  },
-  [Permission.USE_ROBOTS]: {
-    value: Permission.USE_ROBOTS,
-    name: "Use robots",
-    description:
-      "Use Robots to build automations for managing content, moderation and more.",
-  },
-  [Permission.MANAGE_ROBOTS]: {
-    value: Permission.MANAGE_ROBOTS,
-    name: "Manage robots",
-    description:
-      "Create, edit, and delete Robots and manage Robot configurations.",
-  },
-  [Permission.ADMINISTRATOR]: {
-    value: Permission.ADMINISTRATOR,
-    name: "Administrator",
-    description: "Full administrative access. Use with caution!",
-  },
-};
+const allPermissions = Object.values(Permission);
+const permissionSet = new Set<string>(allPermissions);
 
-export const PermissionList = Object.values(PermissionDetails);
+export function isPermission(value: string): value is Permission {
+  return permissionSet.has(value);
+}
+
+export function getPermissionDetail(
+  t: Translations,
+  permission: Permission,
+): PermissionDetail {
+  const text = t.permissions.items[permission];
+  return { value: permission, name: text.name, description: text.description };
+}
 
 export function buildPermissionList(
-  ...permissionNames: Permission[]
+  t: Translations,
+  ...permissions: Permission[]
 ): PermissionDetail[] {
-  return permissionNames.map((name) => PermissionDetails[name]).filter(Boolean);
+  return permissions.map((p) => getPermissionDetail(t, p));
+}
+
+export function usePermissionDetail(permission: Permission): PermissionDetail {
+  const t = useTranslation();
+  return getPermissionDetail(t, permission);
+}
+
+export function usePermissionList(): PermissionDetail[] {
+  const t = useTranslation();
+  return useMemo(() => buildPermissionList(t, ...allPermissions), [t]);
 }

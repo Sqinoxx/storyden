@@ -9,7 +9,7 @@ export default async function Page() {
     const session = await getServerSession();
     if (!session || !canManageTags(session)) {
       return (
-        <UnreadyBanner error="Nur mit der Berechtigung „Tags verwalten“ sichtbar." />
+        <UnreadyBanner error="Only visible with the “Manage tags” permission." />
       );
     }
 

@@ -1,5 +1,6 @@
 import { Controller, useWatch } from "react-hook-form";
 
+import { Permission } from "@/api/openapi-schema";
 import { DeleteWithConfirmationButton } from "@/components/site/DeleteConfirmationButton";
 import { InfoTip } from "@/components/site/InfoTip";
 import { ColourPickerField } from "@/components/ui/ColourPickerField";
@@ -8,13 +9,10 @@ import { FormErrorText } from "@/components/ui/FormErrorText";
 import { FormLabel } from "@/components/ui/FormLabel";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { CardGroupSelect } from "@/components/ui/form/CardGroupSelect";
 import { InfoIcon } from "@/components/ui/icons/Info";
 import { Input } from "@/components/ui/input";
-import {
-  PermissionList,
-  buildPermissionList,
-} from "@/lib/permission/permission";
+import { useTranslation } from "@/lib/i18n";
+import { PermissionGroups } from "@/lib/permission/hierarchy";
 import {
   isAdminRole,
   isDefaultRole,
@@ -26,17 +24,25 @@ import { DefaultRoleMetadata } from "@/lib/role/metadata";
 import { LStack, WStack, styled } from "@/styled-system/jsx";
 import { lstack } from "@/styled-system/patterns";
 
+import { PermissionGroupSelect } from "../PermissionGroupSelect";
+
 import { Props, useRoleEditScreen } from "./useRoleEdit";
 
 export function RoleEditScreen(props: Props) {
+  const t = useTranslation();
   const {
     form,
     handlers: { handleSave, handleDelete, handleReset },
   } = useRoleEditScreen(props);
 
-  const permissionList = isGuestRole(props.role)
-    ? buildPermissionList(...readPermissions)
-    : PermissionList;
+  const permissionGroups = isGuestRole(props.role)
+    ? PermissionGroups.map((g) => ({
+        ...g,
+        permissions: g.permissions.filter((p) =>
+          (readPermissions as Permission[]).includes(p),
+        ),
+      })).filter((g) => g.permissions.length > 0)
+    : PermissionGroups;
   const canEditPermissions = !isAdminRole(props.role);
 
   const isStored = isStoredDefaultRole(props.role);
@@ -76,19 +82,19 @@ export function RoleEditScreen(props: Props) {
     >
       <LStack px="0.5" maxH="full" pb="1" overflowY="scroll">
         <FormControl>
-          <FormLabel>Name</FormLabel>
+          <FormLabel>{t.roles.name}</FormLabel>
           <Input {...form.register("name")} />
           <FormErrorText>{form.formState.errors.name?.message}</FormErrorText>
         </FormControl>
 
         <FormControl>
-          <FormLabel>Colour</FormLabel>
+          <FormLabel>{t.roles.colour}</FormLabel>
           <ColourPickerField control={form.control} name="colour" />
-          <FormErrorText>{form.formState.errors.name?.message}</FormErrorText>
+          <FormErrorText>{form.formState.errors.colour?.message}</FormErrorText>
         </FormControl>
 
         <FormControl>
-          <FormLabel>Name Decorations</FormLabel>
+          <FormLabel>{t.roles.nameDecorations}</FormLabel>
 
           <LStack gap="1">
             <Controller
@@ -102,7 +108,7 @@ export function RoleEditScreen(props: Props) {
                     field.onChange(checked === true);
                   }}
                 >
-                  Bold name
+                  {t.roles.bold}
                 </Checkbox>
               )}
             />
@@ -118,7 +124,7 @@ export function RoleEditScreen(props: Props) {
                     field.onChange(checked === true);
                   }}
                 >
-                  Italic name
+                  {t.roles.italic}
                 </Checkbox>
               )}
             />
@@ -134,11 +140,9 @@ export function RoleEditScreen(props: Props) {
                     field.onChange(checked === true);
                   }}
                 >
-                  Coloured name{" "}
-                  <InfoTip title="Name colour">
-                    Roles are ordered by priority, and the highest priority role
-                    with coloured name enabled will determine the colour of the
-                    member's name.
+                  {t.roles.coloured}{" "}
+                  <InfoTip title={t.roles.colourTipTitle}>
+                    {t.roles.colourTipBody}
                   </InfoTip>
                 </Checkbox>
               )}
@@ -147,7 +151,7 @@ export function RoleEditScreen(props: Props) {
         </FormControl>
 
         <FormControl>
-          <FormLabel>Name Preview</FormLabel>
+          <FormLabel>{t.roles.preview}</FormLabel>
           <LStack gap="1.5">
             <RoleNamePreview
               mode="light"
@@ -166,25 +170,26 @@ export function RoleEditScreen(props: Props) {
         </FormControl>
 
         <FormControl>
-          <FormLabel>Permissions</FormLabel>
+          <FormLabel>{t.roles.permissions}</FormLabel>
           {canEditPermissions ? (
-            <CardGroupSelect
-              control={form.control}
-              name="permissions"
-              items={permissionList.map((p) => ({
-                value: p.value,
-                label: p.name,
-                description: p.description,
-              }))}
-            />
+            <>
+              <styled.p color="fg.muted" fontSize="sm">
+                {t.roles.permissionsHelp}
+              </styled.p>
+              <PermissionGroupSelect
+                control={form.control}
+                groups={permissionGroups}
+              />
+            </>
           ) : (
             <styled.p color="fg.muted" fontSize="sm">
               <InfoIcon display="inline" w="4" />
-              &nbsp;You cannot change the permissions granted to the default
-              Admin role. This role implicitly holds all permissions.
+              &nbsp;{t.roles.adminPermissionsLocked}
             </styled.p>
           )}
-          <FormErrorText>{form.formState.errors.name?.message}</FormErrorText>
+          <FormErrorText>
+            {form.formState.errors.permissions?.message}
+          </FormErrorText>
         </FormControl>
       </LStack>
 
@@ -197,7 +202,7 @@ export function RoleEditScreen(props: Props) {
                 flexGrow="1"
                 onDelete={handleReset}
               >
-                Reset
+                {t.roles.reset}
               </DeleteWithConfirmationButton>
             ) : null}
           </>
@@ -213,7 +218,7 @@ export function RoleEditScreen(props: Props) {
           variant="outline"
           disabled={!form.formState.isDirty}
         >
-          Save
+          {t.roles.save}
         </Button>
       </WStack>
     </styled.form>
@@ -237,6 +242,7 @@ function RoleNamePreview({
   roleColour,
   roleMeta,
 }: RoleNamePreviewProps) {
+  const t = useTranslation();
   const isDark = mode === "dark";
   const backgroundColor = isDark ? "slate.dark.2" : "neutral.light.2";
   const borderColor = isDark ? "neutral.dark.6" : "neutral.light.5";
@@ -254,7 +260,7 @@ function RoleNamePreview({
       borderRadius="md"
     >
       <styled.p fontSize="xs" color={labelColour} textTransform="uppercase">
-        {mode}
+        {isDark ? t.roles.previewDark : t.roles.previewLight}
       </styled.p>
 
       <styled.p lineHeight="tight" fontSize="md">
@@ -274,7 +280,7 @@ function RoleNamePreview({
           color={handleColour}
           fontWeight={roleMeta.bold ? "semibold" : "medium"}
         >
-          @sample
+          {t.roles.previewHandle}
         </styled.span>
       </styled.p>
     </WStack>

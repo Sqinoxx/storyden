@@ -1,6 +1,10 @@
 import { flatten } from "lodash";
 
 import { Account, AccountCommonProps, Permission } from "@/api/openapi-schema";
+import {
+  AdminAreaPermissions,
+  expandPermissions,
+} from "@/lib/permission/hierarchy";
 
 export function hasPermission(
   account?: Account | AccountCommonProps,
@@ -9,7 +13,7 @@ export function hasPermission(
   if (!account) return false;
 
   // extract each permission from each role
-  const accountPermissions = new Set(
+  const accountPermissions = expandPermissions(
     flatten(account.roles.map((role) => role.permissions)),
   );
 
@@ -47,6 +51,10 @@ export function canCreateTags(account?: Account | AccountCommonProps) {
   return hasPermission(account, Permission.CREATE_TAGS, Permission.MANAGE_TAGS);
 }
 
+export function canAccessAdminArea(account?: Account | AccountCommonProps) {
+  return hasPermission(account, ...AdminAreaPermissions);
+}
+
 export function isModeratorOrAdmin(account?: Account | AccountCommonProps) {
   return hasPermission(
     account,
@@ -62,4 +70,3 @@ export function isModeratorOrAdmin(account?: Account | AccountCommonProps) {
     Permission.MANAGE_REPORTS,
   );
 }
-

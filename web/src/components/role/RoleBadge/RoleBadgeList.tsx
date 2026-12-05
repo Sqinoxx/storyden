@@ -1,6 +1,7 @@
 import { AccountRoleRefList } from "@/api/openapi-schema";
 import { Badge } from "@/components/ui/badge";
 import * as Popover from "@/components/ui/popover";
+import { isAdminRole } from "@/lib/role/defaults";
 import { HStack } from "@/styled-system/jsx";
 
 import { RoleBadge } from "./RoleBadge";
@@ -60,7 +61,7 @@ function filterBadgeRole(roles: AccountRoleRefList) {
 function filterDefaults(roles: AccountRoleRefList) {
   return roles.filter((r) => {
     if (r.default) {
-      if (r.name === "Admin") {
+      if (isAdminRole(r)) {
         return true;
       }
 

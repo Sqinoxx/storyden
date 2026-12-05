@@ -10,6 +10,7 @@ import {
   roleUpdate,
 } from "@/api/openapi-client/roles";
 import { Role } from "@/api/openapi-schema";
+import { useTranslation } from "@/lib/i18n";
 import { PermissionSchema } from "@/lib/permission/permission";
 import { isAdminRole } from "@/lib/role/defaults";
 import {
@@ -32,6 +33,7 @@ export const FormSchema = z.object({
 export type Form = z.infer<typeof FormSchema>;
 
 export function useRoleEditScreen({ role, onSave }: Props) {
+  const t = useTranslation();
   const { mutate } = useSWRConfig();
   const parsedMeta = parseRoleMetadata(role.meta);
   const form = useForm<Form>({
@@ -63,8 +65,8 @@ export function useRoleEditScreen({ role, onSave }: Props) {
       },
       {
         promiseToast: {
-          loading: "Saving...",
-          success: "Saved!",
+          loading: t.roles.saving,
+          success: t.roles.saved,
         },
         async cleanup() {
           await revalidate();
@@ -81,8 +83,8 @@ export function useRoleEditScreen({ role, onSave }: Props) {
       },
       {
         promiseToast: {
-          loading: "Deleting...",
-          success: "Deleted!",
+          loading: t.roles.deleting,
+          success: t.roles.deleted,
         },
         async cleanup() {
           await revalidate();
@@ -99,8 +101,8 @@ export function useRoleEditScreen({ role, onSave }: Props) {
       },
       {
         promiseToast: {
-          loading: "Resetting...",
-          success: "Reset to defaults!",
+          loading: t.roles.resetting,
+          success: t.roles.resetDone,
         },
         async cleanup() {
           await revalidate();

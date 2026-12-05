@@ -613,6 +613,24 @@ func TestCannotGrantWritePermissionsToGuest(t *testing.T) {
 						openapi.CREATEPOST,
 					},
 				}, adminSession))(t, http.StatusBadRequest)
+
+			for _, p := range []openapi.Permission{
+				openapi.MANAGEANNOUNCEMENTS,
+				openapi.MANAGEDRIVE,
+				openapi.MANAGEMARKETSETTINGS,
+				openapi.MANAGEEXAMSETTINGS,
+				openapi.MANAGEFEEDBACK,
+				openapi.VIEWSTATISTICS,
+				openapi.VIEWAUDITLOG,
+				openapi.MANAGEREPORTS,
+				openapi.MANAGEROBOTS,
+			} {
+				AssertRequest(cl.RoleUpdateWithResponse(adminCtx,
+					role.DefaultRoleGuestID.String(),
+					openapi.RoleUpdateJSONRequestBody{
+						Permissions: &openapi.PermissionList{p},
+					}, adminSession))(t, http.StatusBadRequest)
+			}
 		}))
 	}))
 }

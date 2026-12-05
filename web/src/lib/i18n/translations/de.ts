@@ -316,6 +316,7 @@ export const de: Translations = {
     yes: "Ja",
     no: "Nein",
     scrollToTop: "Nach oben",
+    pickColour: "Farbe aufnehmen",
   },
   report: {
     acknowledging: "Meldung wird angenommen...",
@@ -803,6 +804,7 @@ export const de: Translations = {
     accountDeletedSuccess: "Dein Konto wurde erfolgreich gelöscht.",
     adminCannotDeleteOwnAccount: "Administratoren können ihr eigenes Konto nicht löschen.",
     motd: {
+      tab: "Ankündigung",
       title: "Nachricht des Tages",
       save: "Speichern",
       content: "Inhalt der Nachricht des Tages",
@@ -986,6 +988,10 @@ export const de: Translations = {
     moved: "Verschoben!",
   },
   validation: {
+    adminAreaNotAuthorised: "Du hast keine Berechtigung für den Admin-Bereich.",
+    manageTagsRequired: "Nur mit der Berechtigung „Tags verwalten“ sichtbar.",
+    loginRequired: "Du musst angemeldet sein, um diese Seite zu sehen.",
+    robotsPermissionRequired: "Du hast keine Berechtigung, Robots zu nutzen.",
     noAuthModes: "Derzeit sind keine Anmeldemethoden aktiviert.",
     importFailed: "Import fehlgeschlagen",
     unexpectedError: "Ein unerwarteter Fehler ist aufgetreten.",
@@ -1834,6 +1840,281 @@ export const de: Translations = {
       logoReset: "Standard-Logo verwenden",
       invalid: "Bitte prüfe die markierten Felder.",
     },
+  },
+  permissions: {
+    groups: {
+      posts: "Beiträge & Diskussionen",
+      organisation: "Kategorien & Tags",
+      library: "Bibliothek",
+      members: "Mitglieder & Profile",
+      collections: "Sammlungen",
+      community: "Community-Funktionen",
+      access: "Zugänge & Pakete",
+      moderation: "Moderation & Konten",
+      administration: "Verwaltung",
+      integrations: "Robots & Schnittstellen",
+      full: "Vollzugriff",
+    },
+    items: {
+      CREATE_POST: {
+        name: "Beiträge erstellen",
+        description: "Neue Threads und Antworten schreiben.",
+      },
+      READ_PUBLISHED_THREADS: {
+        name: "Veröffentlichte Threads lesen",
+        description: "Veröffentlichte Threads und ihre Antworten lesen.",
+      },
+      CREATE_REACTION: {
+        name: "Auf Beiträge reagieren",
+        description: "Mit Emoji-Reaktionen auf Beiträge reagieren.",
+      },
+      MANAGE_POSTS: {
+        name: "Beiträge verwalten",
+        description: "Beiträge anderer Mitglieder bearbeiten, verschieben, ausblenden und löschen.",
+      },
+      PIN_POSTS: {
+        name: "Threads anpinnen",
+        description: "Threads in einer Kategorie anpinnen und wieder lösen.",
+      },
+      MANAGE_CATEGORIES: {
+        name: "Kategorien verwalten",
+        description: "Kategorien anlegen, bearbeiten, sortieren und löschen.",
+      },
+      POST_IN_ANY_CATEGORY: {
+        name: "In jeder Kategorie posten",
+        description: "Threads auch in Oberkategorien oder ganz ohne Kategorie erstellen. Ohne diese Berechtigung ist nur die unterste Unterkategorie erlaubt.",
+      },
+      MANAGE_TAGS: {
+        name: "Tags verwalten",
+        description: "Tags anlegen, umbenennen und löschen.",
+      },
+      CREATE_TAGS: {
+        name: "Tags erstellen",
+        description: "Beim Verschlagworten von Threads und Bibliotheksseiten neue Tags anlegen.",
+      },
+      CREATE_INVITATION: {
+        name: "Einladungen erstellen",
+        description: "Neue Mitglieder per Einladung ins Forum holen.",
+      },
+      READ_PUBLISHED_LIBRARY: {
+        name: "Bibliothek lesen",
+        description: "Veröffentlichte Seiten der Bibliothek aufrufen.",
+      },
+      MANAGE_LIBRARY: {
+        name: "Bibliothek verwalten",
+        description: "Seiten veröffentlichen, Einreichungen annehmen oder ablehnen und jede Bibliotheksseite bearbeiten.",
+      },
+      SUBMIT_LIBRARY_NODE: {
+        name: "Bibliotheksseiten einreichen",
+        description: "Neue Seiten für die Bibliothek einreichen.",
+      },
+      SUBMIT_LIBRARY_NODE_CHANGES: {
+        name: "Änderungen an Bibliotheksseiten einreichen",
+        description: "Änderungen an bestehenden Bibliotheksseiten vorschlagen.",
+      },
+      UPLOAD_ASSET: {
+        name: "Dateien hochladen",
+        description: "Bilder und Medien in Beiträge, Seiten und andere Bereiche hochladen.",
+      },
+      MANAGE_EVENTS: {
+        name: "Veranstaltungen verwalten",
+        description: "Veranstaltungen anlegen, bearbeiten und entfernen sowie Gastgeber ändern.",
+      },
+      MANAGE_LISTINGS: {
+        name: "Flohmarkt-Inserate verwalten",
+        description: "Inserate aller Mitglieder verlängern und entfernen, ihre Angebote sehen und abgelaufene Inserate durchsuchen.",
+      },
+      MANAGE_EXAM_PROTOCOLS: {
+        name: "Gedankenprotokolle verwalten",
+        description: "Gedankenprotokoll-Umfragen in zugangsbeschränkten Kategorien starten, Teilnehmer und Pfand verwalten und die Sammlung als PDF oder Word exportieren.",
+      },
+      LIST_PROFILES: {
+        name: "Mitgliederliste sehen",
+        description: "Die vollständige Liste aller registrierten Mitglieder aufrufen.",
+      },
+      READ_PROFILE: {
+        name: "Profile ansehen",
+        description: "Das Profil jedes registrierten Mitglieds aufrufen.",
+      },
+      CREATE_COLLECTION: {
+        name: "Sammlungen erstellen",
+        description: "Eigene Sammlungen anlegen und verwalten.",
+      },
+      LIST_COLLECTIONS: {
+        name: "Sammlungen durchsuchen",
+        description: "Die Liste veröffentlichter Sammlungen anderer Mitglieder aufrufen.",
+      },
+      READ_COLLECTION: {
+        name: "Sammlungen lesen",
+        description: "Jede veröffentlichte Sammlung anderer Mitglieder lesen.",
+      },
+      MANAGE_COLLECTIONS: {
+        name: "Sammlungen verwalten",
+        description: "Sammlungen anderer Mitglieder löschen, umbenennen oder verschieben.",
+      },
+      COLLECTION_SUBMIT: {
+        name: "Zu Sammlungen beitragen",
+        description: "Inhalte zur Prüfung in Sammlungen anderer Mitglieder einreichen.",
+      },
+      USE_PERSONAL_ACCESS_KEYS: {
+        name: "Persönliche Zugangsschlüssel nutzen",
+        description: "Mit persönlichen Zugangsschlüsseln auf die API und den MCP-Server zugreifen.",
+      },
+      USE_OAUTH_CLIENTS: {
+        name: "OAuth-Anwendungen autorisieren",
+        description: "OAuth- und OIDC-Anwendungen erlauben, im Namen dieses Kontos zuzugreifen.",
+      },
+      MANAGE_SETTINGS: {
+        name: "Einstellungen verwalten",
+        description: "Alle Einstellungen im Admin-Bereich ändern. Enthält alle Einstellungs-Berechtigungen darunter.",
+      },
+      MANAGE_ANNOUNCEMENTS: {
+        name: "Ankündigungsbanner verwalten",
+        description: "Den Ankündigungsbanner für alle Besucher anlegen, ändern und entfernen.",
+      },
+      MANAGE_DRIVE: {
+        name: "Drive verwalten",
+        description: "Google-Drive-Ordner, ihre Sichtbarkeit und die Drive-Zugangsdaten verwalten.",
+      },
+      MANAGE_MARKET_SETTINGS: {
+        name: "Flohmarkt-Einstellungen verwalten",
+        description: "Den Flohmarkt ein- und ausschalten sowie Laufzeit und Kategorien festlegen.",
+      },
+      MANAGE_EXAM_SETTINGS: {
+        name: "Gedankenprotokoll-Einstellungen verwalten",
+        description: "Die Gedankenprotokoll-Funktion mit Prüfungen, Fächern, Pflichtfeldern und Logo einrichten.",
+      },
+      MANAGE_ACCOUNTS: {
+        name: "Konten verwalten",
+        description: "Konten anlegen und vom Team verwaltete Kontodaten wie E-Mail und Verifizierung ändern.",
+      },
+      MANAGE_WARNINGS: {
+        name: "Verwarnungen verwalten",
+        description: "Mitglieder verwarnen und ihren Verwarnungsverlauf einsehen.",
+      },
+      MANAGE_SUSPENSIONS: {
+        name: "Sperren verwalten",
+        description: "Mitglieder sperren und Sperren wieder aufheben.",
+      },
+      MANAGE_ROLES: {
+        name: "Rollen verwalten",
+        description: "Rollen anlegen, bearbeiten und löschen sowie Mitgliedern Rollen zuweisen und entziehen.",
+      },
+      MANAGE_REPORTS: {
+        name: "Meldungen bearbeiten",
+        description: "Alle Meldungen aus der Community einsehen und bearbeiten.",
+      },
+      VIEW_ACCOUNTS: {
+        name: "Konten einsehen",
+        description: "Detaillierte Kontodaten wie E-Mail-Adressen und Verifizierungsstatus von Nicht-Admin-Konten einsehen.",
+      },
+      VIEW_MODERATION_NOTES: {
+        name: "Moderationsnotizen lesen",
+        description: "Interne, nur für das Team sichtbare Notizen zu Mitgliedskonten lesen.",
+      },
+      MANAGE_MODERATION_NOTES: {
+        name: "Moderationsnotizen verwalten",
+        description: "Interne, nur für das Team sichtbare Notizen zu Mitgliedskonten anlegen und löschen.",
+      },
+      MANAGE_ACCESS: {
+        name: "Zugänge verwalten",
+        description: "Zugangspakete anlegen, bearbeiten und löschen sowie Mitgliedern Zugang zu kostenpflichtigen Kategorien geben oder entziehen.",
+      },
+      CREATE_ACCESS_PASS: {
+        name: "Pakete anlegen",
+        description: "Neue Zugangspakete anlegen, ohne bestehende Pakete bearbeiten oder Teilnehmer freischalten zu können.",
+      },
+      MANAGE_FEEDBACK: {
+        name: "Feedback & Vorschläge bearbeiten",
+        description: "Feedback und Verbesserungsvorschläge einsehen, ihren Status ändern und sie löschen. Bekommt auch eine Benachrichtigung bei neuem Feedback.",
+      },
+      VIEW_STATISTICS: {
+        name: "Statistiken einsehen",
+        description: "Die Community-Statistiken im Admin-Bereich einsehen.",
+      },
+      VIEW_AUDIT_LOG: {
+        name: "Audit-Log einsehen",
+        description: "Das Protokoll aller Verwaltungsaktionen einsehen.",
+      },
+      USE_ROBOTS: {
+        name: "Robots nutzen",
+        description: "Mit Robots Abläufe für Inhalte, Moderation und mehr automatisieren.",
+      },
+      MANAGE_ROBOTS: {
+        name: "Robots verwalten",
+        description: "Robots anlegen, bearbeiten und löschen und ihre Konfiguration verwalten.",
+      },
+      ADMINISTRATOR: {
+        name: "Administrator",
+        description: "Voller Verwaltungszugriff auf alles. Mit Vorsicht vergeben!",
+      },
+    },
+  },
+  roles: {
+    title: "Rollen",
+    description: "Mit Rollen vergibst du Berechtigungen gezielt und gestaltest, wie Mitglieder im Forum erscheinen.",
+    aestheticTitle: "Rollen als Abzeichen",
+    aestheticBody: "Rollen kannst du auch rein optisch nutzen, damit Mitglieder sich im Profil zeigen können. Jedes Mitglied kann eine Rolle als „Abzeichen“ wählen, das überall neben dem Namen erscheint.",
+    reorderLabel: "Rolle {name} verschieben",
+    reordering: "Reihenfolge wird gespeichert...",
+    reordered: "Reihenfolge gespeichert",
+    default: "Standard",
+    defaultCustom: "Standard + angepasst",
+    permissionCountOne: "{count} Berechtigung",
+    permissionCountOther: "{count} Berechtigungen",
+    noPermissions: "Keine Berechtigungen.",
+    editTitle: "Rolle bearbeiten: {name}",
+    edit: "Rolle bearbeiten",
+    cannotEdit: "Diese Rolle kannst du nicht bearbeiten",
+    create: "Rolle erstellen",
+    newRoleName: "Neue Rolle",
+    creating: "Rolle wird erstellt...",
+    created: "Neue Rolle erstellt",
+    name: "Name",
+    colour: "Farbe",
+    nameDecorations: "Namensgestaltung",
+    bold: "Name fett",
+    italic: "Name kursiv",
+    coloured: "Name farbig",
+    colourTipTitle: "Namensfarbe",
+    colourTipBody: "Rollen sind nach Priorität sortiert. Die höchste Rolle mit „Name farbig“ bestimmt die Farbe des Namens.",
+    preview: "Vorschau",
+    previewLight: "Hell",
+    previewDark: "Dunkel",
+    previewHandle: "@beispiel",
+    permissions: "Berechtigungen",
+    permissionsHelp: "Übergeordnete Berechtigungen enthalten die eingerückten Berechtigungen darunter automatisch.",
+    includedIn: "Enthalten in „{name}“",
+    adminPermissionsLocked: "Die Berechtigungen der Standardrolle „Admin“ kannst du nicht ändern. Diese Rolle hat automatisch alle Berechtigungen.",
+    reset: "Zurücksetzen",
+    save: "Speichern",
+    saving: "Wird gespeichert...",
+    saved: "Gespeichert!",
+    deleting: "Wird gelöscht...",
+    deleted: "Gelöscht!",
+    resetting: "Wird zurückgesetzt...",
+    resetDone: "Auf Standard zurückgesetzt!",
+    defaults: {
+      member: "Mitglied",
+      guest: "Gast",
+      admin: "Admin",
+    },
+  },
+  accessKeys: {
+    title: "Zugangsschlüssel",
+    empty: "Es wurden noch keine Zugangsschlüssel erstellt.",
+    description: "Alle Zugangsschlüssel, die Mitglieder dieser Seite erstellt haben.",
+    noteLabel: "Hinweis:",
+    noteBefore: "Wenn du einer Rolle oder einem Mitglied die Berechtigung",
+    noteAfter: "entziehst, bleiben bereits erstellte Zugangsschlüssel trotzdem gültig.",
+    countWithActive: "{total} Zugangsschlüssel, davon {active} aktiv.",
+    count: "{total} Zugangsschlüssel.",
+    expired: "Abgelaufen",
+    revoked: "Widerrufen",
+    revoke: "Widerrufen",
+    confirmRevoke: "Widerruf bestätigen",
+    created: "Erstellt:",
+    expiry: "Läuft ab:",
   },
   easterEgg: {
     unlocked: "Geheimnis gelüftet! Du hast den Konami-Code gefunden. 🎮",

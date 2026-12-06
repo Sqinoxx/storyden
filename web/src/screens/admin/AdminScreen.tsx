@@ -33,6 +33,7 @@ import { PluginSettingsScreen } from "./PluginSettingsScreen";
 import { RobotsSettingsScreen } from "./RobotsSettingsScreen/RobotsSettingsScreen";
 import { ServerSettingsScreen } from "./ServerSettingsScreen/ServerSettingsScreen";
 import { SessionSettingsScreen } from "./SessionSettingsScreen";
+import { SpotlightSettingsScreen } from "./SpotlightSettingsScreen";
 import { StatisticsSettingsScreen } from "./StatisticsSettingsScreen/StatisticsSettingsScreen";
 import { SystemSettingsScreen } from "./SystemSettingsScreen";
 
@@ -63,6 +64,12 @@ export function AdminScreen() {
       label: t.settings.motd.tab,
       permission: Permission.MANAGE_ANNOUNCEMENTS,
       render: () => <AnnouncementSettingsScreen />,
+    },
+    {
+      value: "spotlights",
+      label: t.featureSpotlight.admin.tab,
+      permission: Permission.MANAGE_SETTINGS,
+      render: () => <SpotlightSettingsScreen />,
     },
     {
       value: "content",

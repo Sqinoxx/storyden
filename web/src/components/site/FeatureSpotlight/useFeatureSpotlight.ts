@@ -20,6 +20,14 @@ function markSeen(id: string) {
 }
 
 const SEEN_EVENT = "storyden:feature-spotlight:seen";
+const RESET_EVENT = "storyden:feature-spotlight:reset";
+
+export function resetFeatureSpotlight(id: string) {
+  try {
+    window.localStorage.removeItem(storageKey(id));
+  } catch {}
+  window.dispatchEvent(new CustomEvent(RESET_EVENT, { detail: id }));
+}
 
 export function useFeatureSpotlight(id: string, enabled = true) {
   const [seen, setSeen] = useState(true);
@@ -30,8 +38,15 @@ export function useFeatureSpotlight(id: string, enabled = true) {
     function onSeen(event: Event) {
       if ((event as CustomEvent<string>).detail === id) setSeen(true);
     }
+    function onReset(event: Event) {
+      if ((event as CustomEvent<string>).detail === id) setSeen(false);
+    }
     window.addEventListener(SEEN_EVENT, onSeen);
-    return () => window.removeEventListener(SEEN_EVENT, onSeen);
+    window.addEventListener(RESET_EVENT, onReset);
+    return () => {
+      window.removeEventListener(SEEN_EVENT, onSeen);
+      window.removeEventListener(RESET_EVENT, onReset);
+    };
   }, [id]);
 
   const dismiss = useCallback(() => {

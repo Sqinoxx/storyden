@@ -2157,6 +2157,28 @@ export const en = {
       description:
         "Buy, sell or give away study materials, instruments and more – tap here to have a look!",
     },
+    admin: {
+      tab: "New features",
+      title: "New feature hints",
+      description:
+        "Speech bubbles with an arrow that point members to new features. Each member sees a hint until they dismiss it or open the feature.",
+      enabledLabel: "Show hint",
+      enabledHelp: "When off, nobody sees this hint.",
+      titleLabel: "Title",
+      descriptionLabel: "Text",
+      defaultTextHelp: "Leave empty to use the default text.",
+      preview: "Preview",
+      round: "Round",
+      showAgainEveryone: "Show to everyone again",
+      showAgainEveryoneHelp:
+        "Members who already dismissed the hint will see it again after saving.",
+      showAgainPending: "Will be shown to everyone again once you save.",
+      showAgainMe: "Show to me again",
+      showAgainMeDone: "The hint will show up for you again.",
+      targets: {
+        marketplace: "Flea market",
+      },
+    },
   },
 };
 

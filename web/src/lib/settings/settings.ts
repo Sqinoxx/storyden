@@ -13,6 +13,7 @@ import { EditorSettingsSchema } from "./editor";
 import { DefaultFeedConfig, FeedConfigSchema } from "./feed";
 import { DefaultLogoSettings, LogoSettingsSchema } from "./logo";
 import { DefaultSidebarSettings, SidebarSettingsSchema } from "./sidebar";
+import { SpotlightSettingsSchema } from "./spotlights";
 
 export const DefaultEditorSettings = {
   mode: "richtext" as const,
@@ -53,6 +54,7 @@ export const DefaultFrontendConfig = {
     light: "",
     dark: "",
   },
+  spotlights: {},
 } as const;
 
 export const DefaultSettings = {
@@ -98,6 +100,7 @@ export const FrontendConfigurationSchema = z
       })
       .default({ tagMeanings: "" }),
     logo: LogoSettingsSchema.default(DefaultLogoSettings),
+    spotlights: SpotlightSettingsSchema,
   })
   .default(DefaultFrontendConfig);
 export type FrontendConfiguration = z.infer<typeof FrontendConfigurationSchema>;

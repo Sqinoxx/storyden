@@ -13,6 +13,7 @@ import {
   isMarketplaceBeta,
 } from "@/lib/marketplace/visibility";
 import { useSettings } from "@/lib/settings/settings-client";
+import { spotlightConfig, spotlightStorageId } from "@/lib/settings/spotlights";
 
 import { Anchor, AnchorProps, MenuItem } from "./Anchor";
 
@@ -70,14 +71,25 @@ export function MarketplaceSpotlight({
 }: PropsWithChildren<{ placement: "top" | "right" }>) {
   const t = useTranslation();
   const pathname = usePathname();
+  const settings = useSettings();
+  const config = spotlightConfig(
+    settings.ready ? settings.settings.metadata.spotlights : undefined,
+    "marketplace",
+  );
   return (
     <FeatureSpotlight
-      id="marketplace-2026-12"
-      title={t.featureSpotlight.marketplace.title}
-      description={t.featureSpotlight.marketplace.description}
+      id={spotlightStorageId("marketplace", config.version)}
+      title={config.title || t.featureSpotlight.marketplace.title}
+      description={
+        config.description || t.featureSpotlight.marketplace.description
+      }
       placement={placement}
       fullWidth={placement === "right"}
-      enabled={!pathname?.startsWith(MarketplaceRoute)}
+      enabled={
+        settings.ready &&
+        config.enabled &&
+        !pathname?.startsWith(MarketplaceRoute)
+      }
     >
       {children}
     </FeatureSpotlight>

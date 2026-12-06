@@ -52,7 +52,7 @@ async function openHome(
     await hideMessage.click();
   }
   const openSidebar = page.getByRole("button", {
-    name: "Open navigation sidebar",
+    name: /Open navigation sidebar|Navigationsleiste öffnen/,
   });
   if (
     viewport.width >= DESKTOP.width &&

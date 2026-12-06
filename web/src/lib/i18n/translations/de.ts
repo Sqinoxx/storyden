@@ -2156,5 +2156,27 @@ export const de: Translations = {
       description:
         "Kauf, verkauf oder verschenk Lernmaterial, Instrumente und mehr – tipp hier und schau rein!",
     },
+    admin: {
+      tab: "Neue Funktionen",
+      title: "Hinweise auf neue Funktionen",
+      description:
+        "Sprechblasen mit Pfeil, die Mitglieder auf neue Funktionen aufmerksam machen. Jedes Mitglied sieht einen Hinweis, bis es ihn wegklickt oder die Funktion öffnet.",
+      enabledLabel: "Hinweis anzeigen",
+      enabledHelp: "Ausgeschaltet sieht niemand diesen Hinweis.",
+      titleLabel: "Titel",
+      descriptionLabel: "Text",
+      defaultTextHelp: "Leer lassen, um den Standardtext zu verwenden.",
+      preview: "Vorschau",
+      round: "Runde",
+      showAgainEveryone: "Allen erneut zeigen",
+      showAgainEveryoneHelp:
+        "Mitglieder, die den Hinweis schon weggeklickt haben, sehen ihn nach dem Speichern wieder.",
+      showAgainPending: "Wird nach dem Speichern allen erneut gezeigt.",
+      showAgainMe: "Mir erneut zeigen",
+      showAgainMeDone: "Der Hinweis erscheint bei dir wieder.",
+      targets: {
+        marketplace: "Flohmarkt",
+      },
+    },
   },
 };

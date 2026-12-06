@@ -1,7 +1,7 @@
 .tag {
   --tag-point: var(--spacing-2);
   --tag-hole: var(--spacing-1\.5);
-  --tag-hole-colour: var(--colors-bg-default);
+  --tag-hole-x: calc(var(--tag-point) + var(--tag-hole) / 2 + var(--spacing-0\.5));
 
   position: relative;
   display: inline-flex;
@@ -9,7 +9,7 @@
   max-width: 100%;
   min-height: var(--sizes-6);
   padding-block: var(--spacing-0\.5);
-  padding-inline: calc(var(--tag-point) + var(--tag-hole) + var(--spacing-1\.5))
+  padding-inline: calc(var(--tag-hole-x) + var(--tag-hole) / 2 + var(--spacing-1\.5))
     var(--spacing-2);
   border-radius: 0 var(--radii-sm) var(--radii-sm) 0;
   background: var(--colors-bg-accent);
@@ -27,38 +27,37 @@
     var(--tag-point) 100%,
     0 50%
   );
-}
-
-.tag::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: var(--tag-point);
-  width: var(--tag-hole);
-  height: var(--tag-hole);
-  border-radius: var(--radii-full);
-  background: var(--tag-hole-colour);
-  transform: translateY(-50%);
+  -webkit-mask: radial-gradient(
+    circle at var(--tag-hole-x) 50%,
+    transparent calc(var(--tag-hole) / 2),
+    black calc(var(--tag-hole) / 2 + var(--spacing-0\.5))
+  );
+  mask: radial-gradient(
+    circle at var(--tag-hole-x) 50%,
+    transparent calc(var(--tag-hole) / 2),
+    black calc(var(--tag-hole) / 2 + var(--spacing-0\.5))
+  );
 }
 
 .large {
   --tag-point: var(--spacing-4);
   --tag-hole: var(--spacing-2\.5);
-  --tag-hole-colour: var(--colors-bg-site);
+  --tag-hole-x: calc(var(--tag-point) + var(--tag-hole) / 2 + var(--spacing-1));
 
   min-height: var(--sizes-12);
   padding-block: var(--spacing-1);
-  padding-inline: calc(var(--tag-point) + var(--tag-hole) + var(--spacing-2))
+  padding-inline: calc(var(--tag-hole-x) + var(--tag-hole) / 2 + var(--spacing-2))
     var(--spacing-4);
   border-radius: 0 var(--radii-md) var(--radii-md) 0;
   font-size: var(--font-sizes-2xl);
 }
 
-.onSite {
-  --tag-hole-colour: var(--colors-bg-site);
+.muted {
+  background: var(--colors-bg-emphasized);
+  color: var(--colors-fg-muted);
 }
 
-.muted {
-  background: var(--colors-bg-muted);
-  color: var(--colors-fg-muted);
+.muted .amount {
+  text-decoration: line-through;
+  text-decoration-thickness: var(--border-widths-thin);
 }

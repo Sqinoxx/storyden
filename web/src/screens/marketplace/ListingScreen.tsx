@@ -22,15 +22,7 @@ import { Heading } from "@/components/ui/heading";
 import { ReportIcon } from "@/components/ui/icons/Report";
 import { useTranslation } from "@/lib/i18n";
 import { formatDate, formatRemaining } from "@/lib/marketplace/marketplace";
-import {
-  Box,
-  CardBox,
-  Grid,
-  HStack,
-  LStack,
-  WStack,
-  styled,
-} from "@/styled-system/jsx";
+import { Box, Grid, HStack, LStack, WStack, styled } from "@/styled-system/jsx";
 import { Floating } from "@/styled-system/patterns";
 import { useDisclosure } from "@/utils/useDisclosure";
 import { useMediaQuery } from "@/utils/useMediaQuery";
@@ -70,7 +62,7 @@ export function ListingScreen({ slug, initialListing }: Props) {
       : t.marketplace.offer.title;
 
   return (
-    <LStack gap="4">
+    <LStack gap={{ base: "4", md: "5" }}>
       <Box w="full" hideBelow="md">
         <Breadcrumbs
           index={{ href: "/flohmarkt", label: t.nav.marketplace }}
@@ -81,62 +73,108 @@ export function ListingScreen({ slug, initialListing }: Props) {
       </Box>
 
       {listing.is_expired && (
-        <CardBox w="full" bg="bg.warning" data-testid="listing-expired">
-          <styled.p fontSize="sm">{t.marketplace.detail.expired}</styled.p>
-        </CardBox>
+        <styled.p
+          w="full"
+          px="4"
+          py="3"
+          fontSize="sm"
+          borderRadius="xl"
+          bg="bg.warning"
+          data-testid="listing-expired"
+        >
+          {t.marketplace.detail.expired}
+        </styled.p>
       )}
 
       <Grid
         w="full"
-        columnGap="8"
-        rowGap="5"
+        columnGap="10"
+        rowGap="6"
         gridTemplateColumns={{
           base: "minmax(0, 1fr)",
-          lg: "minmax(0, 3fr) minmax(0, 2fr)",
+          lg: "minmax(0, 7fr) minmax(0, 5fr)",
         }}
         gridTemplateAreas={{
-          base: `"gallery" "summary" "side" "details"`,
-          lg: `"gallery side" "summary side" "details side"`,
+          base: `"gallery" "buy" "details"`,
+          lg: `"gallery buy" "details buy"`,
         }}
-        gridTemplateRows={{ lg: "auto auto 1fr" }}
+        gridTemplateRows={{ lg: "auto 1fr" }}
         alignItems="start"
       >
         <Box gridArea="gallery" minW="0">
           <ListingGallery assets={listing.assets} title={listing.title} />
         </Box>
 
-        <LStack gridArea="summary" gap="3" w="full" minW="0">
-          <WStack alignItems="start" gap="3">
-            <Heading size="xl" wordBreak="break-word">
-              {listing.title}
-            </Heading>
-            <HStack gap="1" flexShrink="0">
-              <ListingShareButton listing={listing} />
-              <ListingFavouriteButton
+        <LStack
+          gridArea="buy"
+          gap="5"
+          w="full"
+          minW="0"
+          position={{ lg: "sticky" }}
+          top={{ lg: "4" }}
+        >
+          <LStack gap="4" w="full">
+            <WStack alignItems="start" gap="3">
+              <Heading
+                size="2xl"
+                fontWeight="bold"
+                letterSpacing="tight"
+                lineHeight="tight"
+                wordBreak="break-word"
+              >
+                {listing.title}
+              </Heading>
+              <HStack gap="1" flexShrink="0" mt="-0.5">
+                <ListingShareButton listing={listing} />
+                <ListingFavouriteButton
+                  listing={listing}
+                  onChange={() => mutate()}
+                />
+              </HStack>
+            </WStack>
+
+            <HStack gap="3" flexWrap="wrap">
+              <PriceTag
                 listing={listing}
-                onChange={() => mutate()}
+                size="lg"
+                data-testid="listing-price"
               />
+              <ListingStatusBadge status={listing.status} />
             </HStack>
-          </WStack>
+          </LStack>
 
-          <HStack gap="3" flexWrap="wrap">
-            <PriceTag
-              listing={listing}
-              size="lg"
-              onSite
-              data-testid="listing-price"
-            />
-            <ListingStatusBadge status={listing.status} />
-          </HStack>
-
-          <HStack gap="2" flexWrap="wrap">
+          <styled.dl
+            display="grid"
+            gridTemplateColumns="auto minmax(0, 1fr)"
+            columnGap="6"
+            rowGap="2"
+            w="full"
+            fontSize="sm"
+          >
             <Fact label={t.marketplace.detail.category}>
               {categories.label(listing.category)}
             </Fact>
             <Fact label={t.marketplace.detail.condition}>
               {t.marketplace.conditions[listing.condition]}
             </Fact>
-          </HStack>
+            <Fact label={t.marketplace.detail.posted}>
+              {formatDate(listing.createdAt)}
+            </Fact>
+            <Fact
+              label={
+                listing.is_expired
+                  ? t.marketplace.detail.expiredAt
+                  : t.marketplace.detail.visibleUntil
+              }
+            >
+              {formatDate(listing.expires_at)}
+              {!listing.is_expired && (
+                <styled.span color="fg.muted">
+                  {` (${formatRemaining(t, listing.expires_at)})`}
+                </styled.span>
+              )}
+            </Fact>
+          </styled.dl>
 
           {canOffer && compact && (
             <MobileOffer
@@ -147,16 +185,7 @@ export function ListingScreen({ slug, initialListing }: Props) {
               onOffered={() => mutate()}
             />
           )}
-        </LStack>
 
-        <LStack
-          gridArea="side"
-          gap="4"
-          w="full"
-          minW="0"
-          position={{ lg: "sticky" }}
-          top={{ lg: "4" }}
-        >
           {listing.can_manage && (
             <ListingOwnerPanel listing={listing} onChange={() => mutate()} />
           )}
@@ -167,31 +196,32 @@ export function ListingScreen({ slug, initialListing }: Props) {
             </Box>
           )}
 
-          <CardBox w="full">
-            <LStack gap="2">
-              <styled.span fontSize="xs" color="fg.muted">
-                {t.marketplace.detail.seller}
-              </styled.span>
-              <MemberBadge
-                profile={listing.owner}
-                size="md"
-                name="full-horizontal"
-              />
-            </LStack>
-          </CardBox>
+          <HStack
+            w="full"
+            gap="3"
+            pt="4"
+            justify="space-between"
+            borderTopWidth="thin"
+            borderTopStyle="solid"
+            borderColor="border.subtle"
+          >
+            <MemberBadge
+              profile={listing.owner}
+              size="md"
+              name="full-horizontal"
+            />
+            <styled.span fontSize="xs" color="fg.muted" flexShrink="0">
+              {t.marketplace.detail.seller}
+            </styled.span>
+          </HStack>
         </LStack>
 
-        <LStack gridArea="details" gap="5" w="full" minW="0">
+        <LStack gridArea="details" gap="4" w="full" minW="0">
           {listing.description && (
-            <LStack
-              gap="2"
-              w="full"
-              pt="5"
-              borderTopWidth="thin"
-              borderTopStyle="solid"
-              borderColor="border.subtle"
-            >
-              <Heading size="md">{t.marketplace.detail.description}</Heading>
+            <LStack gap="2" w="full">
+              <Heading size="lg" fontWeight="semibold">
+                {t.marketplace.detail.description}
+              </Heading>
               <styled.p
                 whiteSpace="pre-wrap"
                 wordBreak="break-word"
@@ -203,23 +233,6 @@ export function ListingScreen({ slug, initialListing }: Props) {
             </LStack>
           )}
 
-          <LStack gap="0.5" fontSize="xs" color="fg.muted">
-            <styled.span>
-              {t.marketplace.postedOn.replace(
-                "{date}",
-                formatDate(listing.createdAt),
-              )}
-            </styled.span>
-            <styled.span>
-              {(listing.is_expired
-                ? t.marketplace.expiredOn
-                : t.marketplace.expiresOn
-              ).replace("{date}", formatDate(listing.expires_at))}
-              {!listing.is_expired &&
-                ` (${formatRemaining(t, listing.expires_at)})`}
-            </styled.span>
-          </LStack>
-
           {!listing.is_own && (
             <Button
               type="button"
@@ -227,6 +240,7 @@ export function ListingScreen({ slug, initialListing }: Props) {
               variant="ghost"
               alignSelf="start"
               color="fg.muted"
+              ml="-2"
               onClick={report.onOpen}
             >
               <ReportIcon />
@@ -295,7 +309,13 @@ function MobileOffer({
 
       {available ? (
         <Box ref={anchorRef} w="full">
-          <Button type="button" size="lg" w="full" onClick={onOpen}>
+          <Button
+            type="button"
+            size="lg"
+            w="full"
+            borderRadius="full"
+            onClick={onOpen}
+          >
             {label}
           </Button>
         </Box>
@@ -314,8 +334,8 @@ function MobileOffer({
           zIndex="overlay"
           gap="3"
           p="2"
-          pl="3"
-          borderRadius="xl"
+          pl="4"
+          borderRadius="full"
           borderWidth="thin"
           borderStyle="solid"
           borderColor="border.muted"
@@ -338,7 +358,13 @@ function MobileOffer({
             {listing.title}
           </styled.span>
           <PriceTag listing={listing} />
-          <Button type="button" size="sm" flexShrink="0" onClick={onOpen}>
+          <Button
+            type="button"
+            size="sm"
+            flexShrink="0"
+            borderRadius="full"
+            onClick={onOpen}
+          >
             {label}
           </Button>
         </HStack>
@@ -349,17 +375,11 @@ function MobileOffer({
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <HStack
-      gap="1"
-      px="2.5"
-      py="1"
-      fontSize="sm"
-      borderRadius="full"
-      bg="bg.muted"
-      title={label}
-    >
-      <styled.span srOnly>{label}:</styled.span>
-      {children}
-    </HStack>
+    <>
+      <styled.dt color="fg.muted">{label}</styled.dt>
+      <styled.dd fontWeight="medium" minW="0" wordBreak="break-word">
+        {children}
+      </styled.dd>
+    </>
   );
 }

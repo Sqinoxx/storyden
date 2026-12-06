@@ -1,13 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { ReactNode } from "react";
 
-import { Listing, ListingPriceType } from "@/api/openapi-schema";
+import {
+  Listing,
+  ListingCondition,
+  ListingPriceType,
+  ListingStatus,
+} from "@/api/openapi-schema";
 import { Timestamp } from "@/components/site/Timestamp";
 import { MarketplaceIcon } from "@/components/ui/icons/Marketplace";
 import { useTranslation } from "@/lib/i18n";
 import { formatRemaining, listingURL } from "@/lib/marketplace/marketplace";
-import { Box, HStack, LStack, styled } from "@/styled-system/jsx";
+import { css } from "@/styled-system/css";
+import { Box, HStack, styled } from "@/styled-system/jsx";
 import { getAssetURL } from "@/utils/asset";
 
 import { ListingFavouriteButton } from "./ListingFavouriteButton";
@@ -22,37 +29,126 @@ type Props = {
 export function ListingCard({ listing, onChange }: Props) {
   const t = useTranslation();
   const cover = listing.assets[0];
-  const coverURL = cover ? getAssetURL(cover.path) : undefined;
+
+  const showOwnerLine =
+    listing.can_manage &&
+    (listing.offer_count !== undefined || !listing.is_expired);
+
+  return (
+    <ListingCardView
+      listing={listing}
+      href={listingURL(listing)}
+      coverURL={cover ? getAssetURL(cover.path) : undefined}
+      createdAt={listing.createdAt}
+      action={
+        <ListingFavouriteButton listing={listing} onChange={onChange} overlay />
+      }
+      footer={
+        showOwnerLine && (
+          <HStack
+            gap="2"
+            w="full"
+            fontSize="xs"
+            minW="0"
+            justify="space-between"
+          >
+            {listing.offer_count !== undefined && (
+              <styled.span
+                fontWeight="semibold"
+                color={listing.offer_count > 0 ? "fg.default" : "fg.muted"}
+                truncate
+              >
+                {(listing.price_type === ListingPriceType.free
+                  ? t.marketplace.interests
+                  : t.marketplace.offers
+                ).replace("{count}", String(listing.offer_count))}
+              </styled.span>
+            )}
+            {!listing.is_expired && (
+              <styled.span
+                color="fg.muted"
+                truncate
+                data-testid="listing-card-remaining"
+              >
+                {formatRemaining(t, listing.expires_at)}
+              </styled.span>
+            )}
+          </HStack>
+        )
+      }
+      data-testid="listing-card"
+    />
+  );
+}
+
+type ViewProps = {
+  listing: Pick<
+    Listing,
+    "title" | "price" | "price_type" | "status" | "is_expired"
+  > & { condition?: ListingCondition };
+  href?: string;
+  coverURL?: string;
+  createdAt?: string;
+  action?: ReactNode;
+  footer?: ReactNode;
+  "data-testid"?: string;
+};
+
+export function ListingCardView({
+  listing,
+  href,
+  coverURL,
+  createdAt,
+  action,
+  footer,
+  ...rest
+}: ViewProps) {
+  const t = useTranslation();
+  const faded = listing.is_expired || listing.status === ListingStatus.sold;
+
+  const title = (
+    <styled.span
+      display="block"
+      fontSize="sm"
+      fontWeight="medium"
+      lineHeight="tight"
+      lineClamp="2"
+      wordBreak="break-word"
+      color={listing.title ? "fg.default" : "fg.subtle"}
+      _before={
+        href
+          ? { content: '""', position: "absolute", inset: "0", zIndex: "base" }
+          : undefined
+      }
+    >
+      {listing.title || t.marketplace.form.titlePlaceholder}
+    </styled.span>
+  );
 
   return (
     <styled.article
-      className="group"
       display="flex"
       flexDir="column"
+      gap="2"
       minW="0"
-      borderWidth="thin"
-      borderStyle="solid"
-      borderColor="border.subtle"
-      borderRadius="xl"
-      overflow="hidden"
-      bg="bg.default"
       position="relative"
       isolation="isolate"
-      transitionProperty="common"
-      transitionDuration="normal"
-      opacity={listing.is_expired ? "7" : undefined}
-      _hover={{ borderColor: "border.default" }}
-      _focusWithin={{ borderColor: "border.accent" }}
-      data-testid="listing-card"
+      borderRadius="xl"
+      outlineWidth="medium"
+      outlineOffset="1"
+      _focusWithin={{ outlineStyle: "solid", outlineColor: "border.accent" }}
+      {...rest}
     >
       <Box
+        position="relative"
         w="full"
-        aspectRatio="[4/3]"
+        aspectRatio="[1/1]"
+        borderRadius="xl"
+        overflow="hidden"
         bg="bg.muted"
         display="flex"
         alignItems="center"
         justifyContent="center"
-        overflow="hidden"
       >
         {coverURL ? (
           <styled.img
@@ -62,94 +158,65 @@ export function ListingCard({ listing, onChange }: Props) {
             w="full"
             h="full"
             objectFit="cover"
+            filter={faded ? "[grayscale(0.85)]" : undefined}
+            opacity={faded ? "8" : undefined}
           />
         ) : (
           <MarketplaceIcon w="10" h="10" color="fg.subtle" />
         )}
+
+        <Box position="absolute" top="2" left="2" pointerEvents="none">
+          <ListingStatusBadge status={listing.status} />
+        </Box>
+
+        <PriceTag listing={listing} className={priceTagPosition} />
       </Box>
 
-      <Box position="absolute" top="2" left="2" pointerEvents="none">
-        <ListingStatusBadge status={listing.status} />
-      </Box>
+      {action && (
+        <Box position="absolute" top="1.5" right="1.5" zIndex="docked">
+          {action}
+        </Box>
+      )}
 
-      <Box position="absolute" top="1" right="1" zIndex="docked">
-        <ListingFavouriteButton listing={listing} onChange={onChange} />
-      </Box>
-
-      <LStack
-        gap="1.5"
-        px={{ base: "2", md: "3" }}
-        pt={{ base: "2.5", md: "3" }}
-        pb={{ base: "2.5", md: "3" }}
-        w="full"
-        flexGrow="1"
-      >
-        <PriceTag listing={listing} />
-
-        <Link href={listingURL(listing)} style={{ width: "100%" }}>
-          <styled.span
-            display="block"
-            fontSize="sm"
-            fontWeight="medium"
-            lineHeight="tight"
-            lineClamp="2"
-            wordBreak="break-word"
-            _before={{
-              content: '""',
-              position: "absolute",
-              inset: "0",
-            }}
-          >
-            {listing.title}
-          </styled.span>
-        </Link>
+      <Box display="flex" flexDir="column" gap="1" px="0.5" w="full" minW="0">
+        {href ? (
+          <Link href={href} className={linkReset}>
+            {title}
+          </Link>
+        ) : (
+          title
+        )}
 
         <HStack
           gap="2"
-          mt="auto"
           fontSize="xs"
           color="fg.muted"
           minW="0"
           justify="space-between"
         >
-          <styled.span truncate>
-            {t.marketplace.conditions[listing.condition]}
-          </styled.span>
-          <Timestamp created={listing.createdAt} />
+          {listing.condition && (
+            <styled.span truncate>
+              {t.marketplace.conditions[listing.condition]}
+            </styled.span>
+          )}
+          {createdAt && <Timestamp created={createdAt} />}
         </HStack>
 
-        {listing.can_manage &&
-          (listing.offer_count !== undefined || !listing.is_expired) && (
-            <HStack
-              gap="2"
-              fontSize="xs"
-              minW="0"
-              justify="space-between"
-              pt="1.5"
-              borderTopWidth="thin"
-              borderTopStyle="solid"
-              borderColor="border.subtle"
-            >
-              {listing.offer_count !== undefined && (
-                <styled.span fontWeight="semibold" truncate>
-                  {(listing.price_type === ListingPriceType.free
-                    ? t.marketplace.interests
-                    : t.marketplace.offers
-                  ).replace("{count}", String(listing.offer_count))}
-                </styled.span>
-              )}
-              {!listing.is_expired && (
-                <styled.span
-                  color="fg.muted"
-                  truncate
-                  data-testid="listing-card-remaining"
-                >
-                  {formatRemaining(t, listing.expires_at)}
-                </styled.span>
-              )}
-            </HStack>
-          )}
-      </LStack>
+        {footer}
+      </Box>
     </styled.article>
   );
 }
+
+const priceTagPosition = css({
+  position: "absolute",
+  left: "2",
+  bottom: "2",
+  maxW: "[calc(100% - var(--spacing-4))]",
+});
+
+const linkReset = css({
+  display: "block",
+  w: "full",
+  _focusVisible: { outline: "none" },
+});

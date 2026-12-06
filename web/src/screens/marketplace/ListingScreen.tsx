@@ -63,14 +63,10 @@ export function ListingScreen({ slug, initialListing }: Props) {
 
   return (
     <LStack gap={{ base: "4", md: "5" }}>
-      <Box w="full" hideBelow="md">
-        <Breadcrumbs
-          index={{ href: "/flohmarkt", label: t.nav.marketplace }}
-          crumbs={[
-            { label: listing.title, href: `/flohmarkt/${listing.slug}` },
-          ]}
-        />
-      </Box>
+      <Breadcrumbs
+        index={{ href: "/flohmarkt", label: t.nav.marketplace }}
+        crumbs={[{ label: listing.title, href: `/flohmarkt/${listing.slug}` }]}
+      />
 
       {listing.is_expired && (
         <styled.p

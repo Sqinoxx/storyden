@@ -46,6 +46,7 @@ export function PriceRangeSlider({
 
   const [loText, setLoText] = useState<string | null>(null);
   const [hiText, setHiText] = useState<string | null>(null);
+  const [active, setActive] = useState(-1);
 
   const [lo = lower, hi = upper] = value;
 
@@ -69,21 +70,35 @@ export function PriceRangeSlider({
     commit(next[0], next[1]);
   };
   const format = (euros: number) => formatCents(euros * 100);
-  const label =
-    lo <= lower && hi >= upper
-      ? t.marketplace.anyPrice
-      : hi >= upper
-        ? `${format(lo)}+`
-        : `${format(lo)} – ${format(hi)}`;
+  const percent = (v: number) => ((v - lower) / (upper - lower)) * 100;
+  const loPct = percent(lo);
+  const hiPct = percent(hi);
+  const hiLabel = `${format(hi)}${hi >= upper ? "+" : ""}`;
+  const merged = hiPct - loPct < MERGE_DISTANCE;
+
+  const labels = merged
+    ? [
+        {
+          key: "both",
+          pct: (loPct + hiPct) / 2,
+          text: lo === hi ? hiLabel : `${format(lo)} – ${hiLabel}`,
+          indexes: [0, 1],
+        },
+      ]
+    : [
+        { key: "lo", pct: loPct, text: format(lo), indexes: [0] },
+        { key: "hi", pct: hiPct, text: hiLabel, indexes: [1] },
+      ];
 
   return (
-    <LStack gap="1" justifyContent="center" px="1">
-      <WStack fontSize="xs">
-        <styled.span color="fg.muted">{t.marketplace.priceLabel}</styled.span>
-        <styled.span fontWeight="medium">{label}</styled.span>
-      </WStack>
+    <LStack
+      gap="1"
+      justifyContent="center"
+      px="1"
+      data-testid="price-range-slider"
+    >
       <ArkSlider.Root
-        className={styles.root}
+        className={cx(styles.root, rootStyle)}
         min={lower}
         max={upper}
         step={step}
@@ -91,25 +106,42 @@ export function PriceRangeSlider({
         aria-label={[t.marketplace.priceFrom, t.marketplace.priceTo]}
         onValueChange={(d) => setValue(d.value)}
         onValueChangeEnd={(d) => commit(d.value[0], d.value[1])}
+        onFocusChange={(d) => setActive(d.focusedIndex)}
       >
-        <ArkSlider.Control className={cx(styles.control, controlStyle)}>
-          <ArkSlider.Track className={styles.track}>
-            <ArkSlider.Range className={styles.range} />
-          </ArkSlider.Track>
-          {value.map((v, index) => (
-            <ArkSlider.Thumb
-              key={index}
-              index={index}
-              className={cx(styles.thumb, thumbStyle)}
-            >
-              <span className={bubbleStyle}>
-                {format(v)}
-                {index === 1 && v >= upper ? "+" : ""}
-              </span>
-              <ArkSlider.HiddenInput />
-            </ArkSlider.Thumb>
-          ))}
-        </ArkSlider.Control>
+        <ArkSlider.Context>
+          {(api) => (
+            <ArkSlider.Control className={cx(styles.control, controlStyle)}>
+              {labels.map((l) => (
+                <span
+                  key={l.key}
+                  data-testid="price-thumb-label"
+                  data-active={
+                    api.dragging && l.indexes.includes(active) ? "" : undefined
+                  }
+                  className={labelStyle}
+                  style={{
+                    left: `${l.pct}%`,
+                    transform: `translate(-${l.pct}%, -100%)`,
+                  }}
+                >
+                  {l.text}
+                </span>
+              ))}
+              <ArkSlider.Track className={styles.track}>
+                <ArkSlider.Range className={styles.range} />
+              </ArkSlider.Track>
+              {value.map((_, index) => (
+                <ArkSlider.Thumb
+                  key={index}
+                  index={index}
+                  className={cx(styles.thumb, thumbStyle)}
+                >
+                  <ArkSlider.HiddenInput />
+                </ArkSlider.Thumb>
+              ))}
+            </ArkSlider.Control>
+          )}
+        </ArkSlider.Context>
       </ArkSlider.Root>
       <WStack>
         <PriceBox
@@ -137,7 +169,11 @@ export function PriceRangeSlider({
   );
 }
 
+const MERGE_DISTANCE = 30;
+
 const styles = slider({ size: "md" });
+
+const rootStyle = css({ pt: "8" });
 
 const controlStyle = css({
   h: "10",
@@ -163,29 +199,29 @@ const thumbStyle = css({
   },
 });
 
-const bubbleStyle = css({
+const labelStyle = css({
   position: "absolute",
-  bottom: "[100%]",
-  left: "[50%]",
-  mb: "2",
+  top: "0",
   px: "2",
   py: "0.5",
   borderRadius: "l2",
-  bg: "fg.default",
-  color: "bg.default",
+  borderWidth: "thin",
+  borderColor: "border.default",
+  bg: "bg.default",
+  color: "fg.default",
   fontSize: "sm",
   fontWeight: "semibold",
   fontVariantNumeric: "tabular-nums",
   whiteSpace: "nowrap",
   pointerEvents: "none",
-  boxShadow: "md",
-  opacity: "0",
-  transform: "translate(-50%, 4px)",
-  transitionProperty: "[opacity, transform]",
+  boxShadow: "xs",
+  transitionProperty: "common",
   transitionDuration: "fast",
-  "[data-dragging] > &, :focus-visible > &": {
-    opacity: "1",
-    transform: "translate(-50%, 0)",
+  "&[data-active]": {
+    bg: "colorPalette.default",
+    borderColor: "colorPalette.default",
+    color: "colorPalette.fg",
+    boxShadow: "md",
   },
 });
 

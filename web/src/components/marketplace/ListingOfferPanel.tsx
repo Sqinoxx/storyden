@@ -24,9 +24,10 @@ import {
   eurosToCents,
   formatCents,
 } from "@/lib/marketplace/marketplace";
-import { Box, CardBox, HStack, LStack, styled } from "@/styled-system/jsx";
+import { Box, HStack, LStack, styled } from "@/styled-system/jsx";
 
 import { ContactButtons } from "./ContactButtons";
+import { Panel } from "./Panel";
 import { PhoneRequiredNotice } from "./PhoneRequiredNotice";
 
 const FormSchema = z.object({
@@ -115,25 +116,18 @@ export function ListingOfferPanel({
 
   const showContact = mode !== "form";
   const showForm = mode !== "contact";
-  const Frame = mode === "form" ? Bare : CardBox;
+  const Frame = mode === "form" ? Bare : Panel;
 
   return (
     <LStack gap="4" w="full">
       {showContact && listing.has_offered && savedOffer && contact.data && (
-        <CardBox
-          w="full"
-          bg="bg.success"
-          borderColor="border.success"
-          data-testid="listing-contact"
-        >
-          <LStack gap="2">
-            <Heading size="sm">{t.marketplace.contact.title}</Heading>
-            <ContactButtons
-              phone={contact.data.phone}
-              message={whatsappMessage}
-            />
-          </LStack>
-        </CardBox>
+        <Panel tone="success" data-testid="listing-contact">
+          <Heading size="sm">{t.marketplace.contact.title}</Heading>
+          <ContactButtons
+            phone={contact.data.phone}
+            message={whatsappMessage}
+          />
+        </Panel>
       )}
 
       {!showForm ? null : unavailable ? (
@@ -167,8 +161,9 @@ export function ListingOfferPanel({
             {listing.status === ListingStatus.reserved && (
               <styled.p
                 fontSize="sm"
-                p="2"
-                borderRadius="l2"
+                px="3"
+                py="2"
+                borderRadius="lg"
                 bg="bg.warning"
                 data-testid="listing-reserved-hint"
               >
@@ -207,7 +202,9 @@ export function ListingOfferPanel({
             </FormControl>
             <Button
               type="submit"
+              size="lg"
               w="full"
+              borderRadius="full"
               loading={form.formState.isSubmitting}
             >
               {submitLabel}

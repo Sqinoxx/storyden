@@ -22,6 +22,7 @@ export function ContactButtons({ phone, message }: Props) {
         href={whatsappURL(phone, message)}
         size={{ base: "md", md: "sm" }}
         w={{ base: "full", md: "auto" }}
+        borderRadius="full"
         colorPalette="green"
       >
         <WhatsAppIcon />
@@ -31,7 +32,7 @@ export function ContactButtons({ phone, message }: Props) {
         <styled.a
           href={telURL(phone)}
           fontSize="sm"
-          fontFamily="mono"
+          fontVariantNumeric="tabular-nums"
           color="fg.default"
           textDecoration="underline"
           data-testid="contact-phone"

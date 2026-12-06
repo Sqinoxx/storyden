@@ -15,9 +15,10 @@ import { useTranslation } from "@/lib/i18n";
 type Props = {
   listing: Listing;
   onChange?: () => void;
+  overlay?: boolean;
 };
 
-export function ListingFavouriteButton({ listing, onChange }: Props) {
+export function ListingFavouriteButton({ listing, onChange, overlay }: Props) {
   const t = useTranslation();
   const [favourite, setFavourite] = useState(listing.is_favourite);
 
@@ -55,8 +56,14 @@ export function ListingFavouriteButton({ listing, onChange }: Props) {
     <IconButton
       type="button"
       size="sm"
-      variant="subtle"
-      bg="bg.default"
+      variant={overlay ? "ghost" : "outline"}
+      borderRadius="full"
+      bg={overlay ? "bg.default/85" : undefined}
+      backdropBlur={overlay ? "sm" : undefined}
+      backdropFilter={overlay ? "auto" : undefined}
+      shadow={overlay ? "xs" : undefined}
+      color={favourite ? "fg.error" : "fg.default"}
+      _hover={overlay ? { bg: "bg.default" } : undefined}
       aria-label={label}
       title={label}
       aria-pressed={favourite}

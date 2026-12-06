@@ -21,10 +21,11 @@ import { DeleteIcon } from "@/components/ui/icons/Delete";
 import { LinkButton } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
 import { formatCents, formatDate } from "@/lib/marketplace/marketplace";
-import { CardBox, HStack, LStack, styled } from "@/styled-system/jsx";
+import { HStack, LStack, styled } from "@/styled-system/jsx";
 
 import { ChoiceChips } from "./ChoiceChips";
 import { ContactButtons } from "./ContactButtons";
+import { Panel } from "./Panel";
 import { statusOptions } from "./options";
 
 const RENEW_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
@@ -100,178 +101,211 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
       : t.marketplace.contact.whatsappSellerMessage
   ).replace("{title}", listing.title);
 
-  return (
-    <LStack gap="4" w="full">
+  const manageCard = (
+    <Panel>
+      <Heading size="sm">
+        {listing.is_own
+          ? t.marketplace.owner.title
+          : t.marketplace.owner.moderationTitle}
+      </Heading>
+
       {listing.is_own && (
-        <CardBox w="full">
-          <FormControl>
-            <FormLabel>{t.marketplace.owner.setStatus}</FormLabel>
-            <ChoiceChips
-              label={t.marketplace.owner.setStatus}
-              name="listing-status"
-              value={listing.status}
-              onChange={(v) => handleStatus(v as ListingStatus)}
-              options={statusOptions(t)}
-            />
-            {listing.status === ListingStatus.sold && (
-              <FormHelperText>{t.marketplace.owner.soldHint}</FormHelperText>
-            )}
-          </FormControl>
-        </CardBox>
+        <FormControl>
+          <FormLabel>{t.marketplace.owner.setStatus}</FormLabel>
+          <ChoiceChips
+            label={t.marketplace.owner.setStatus}
+            name="listing-status"
+            value={listing.status}
+            onChange={(v) => handleStatus(v as ListingStatus)}
+            options={statusOptions(t)}
+          />
+          {listing.status === ListingStatus.sold && (
+            <FormHelperText>{t.marketplace.owner.soldHint}</FormHelperText>
+          )}
+        </FormControl>
       )}
 
+      <HStack gap="2" flexWrap="wrap">
+        {listing.is_own && (
+          <LinkButton
+            href={`/flohmarkt/${listing.slug}/edit`}
+            size="sm"
+            variant="outline"
+            borderRadius="full"
+          >
+            {t.marketplace.owner.edit}
+          </LinkButton>
+        )}
+        {listing.can_manage && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            borderRadius="full"
+            disabled={!canRenew}
+            onClick={handleRenew}
+          >
+            {t.marketplace.owner.renew}
+          </Button>
+        )}
+        {!isConfirmingDelete && (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            borderRadius="full"
+            colorPalette="red"
+            color="fg.error"
+            onClick={() => setConfirmingDelete(true)}
+          >
+            <DeleteIcon />
+            {t.marketplace.owner.delete}
+          </Button>
+        )}
+      </HStack>
+      {isConfirmingDelete && (
+        <LStack
+          gap="3"
+          w="full"
+          p="3"
+          borderRadius="lg"
+          borderWidth="thin"
+          borderStyle="solid"
+          colorPalette="red"
+          borderColor="colorPalette.a7"
+          bg="colorPalette.a2"
+        >
+          <styled.p fontSize="sm" fontWeight="medium">
+            {t.marketplace.owner.deleteConfirm}
+          </styled.p>
+          <HStack gap="2" flexWrap="wrap">
+            <Button
+              type="button"
+              size="sm"
+              colorPalette="red"
+              loading={isDeleting}
+              onClick={async () => {
+                setDeleting(true);
+                try {
+                  await handleDelete();
+                } finally {
+                  setDeleting(false);
+                }
+              }}
+            >
+              <DeleteIcon />
+              {t.marketplace.owner.deleteConfirmAction}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={isDeleting}
+              onClick={() => setConfirmingDelete(false)}
+            >
+              {t.common.cancel}
+            </Button>
+          </HStack>
+        </LStack>
+      )}
+      {listing.can_manage && !canRenew && (
+        <FormHelperText>{t.marketplace.owner.renewHelp}</FormHelperText>
+      )}
+    </Panel>
+  );
+
+  const offerList = offers.data?.offers ?? [];
+
+  return (
+    <LStack gap="4" w="full">
+      {manageCard}
+
       {listing.can_manage && (
-        <CardBox w="full" data-testid="listing-offers">
-          <LStack gap="3">
+        <Panel data-testid="listing-offers" gap="0">
+          <HStack justify="space-between" pb="2">
             <Heading size="sm">
               {isFree
                 ? t.marketplace.owner.interestsTitle
                 : t.marketplace.owner.offersTitle}
             </Heading>
-            {offers.data?.offers.length === 0 && (
-              <styled.p fontSize="sm" color="fg.muted">
-                {isFree
-                  ? t.marketplace.owner.noInterests
-                  : t.marketplace.owner.noOffers}
-              </styled.p>
-            )}
-            {offers.data?.offers.map((o) => (
-              <LStack
-                key={o.id}
-                gap="2"
-                w="full"
-                pb="3"
-                borderBottomWidth="thin"
-                borderBottomStyle="solid"
-                borderColor="border.subtle"
+            {offerList.length > 0 && (
+              <styled.span
+                minW="6"
+                h="6"
+                px="1.5"
+                borderRadius="full"
+                bg="bg.accent"
+                color="fg.accent"
+                fontSize="xs"
+                fontWeight="semibold"
+                display="inline-flex"
+                alignItems="center"
+                justifyContent="center"
               >
-                <HStack justify="space-between" w="full">
-                  <MemberBadge
-                    profile={o.buyer}
-                    size="sm"
-                    name="full-horizontal"
-                  />
-                  {isFree ? (
-                    <styled.span fontSize="sm" color="fg.muted">
-                      {t.marketplace.owner.interested}
-                    </styled.span>
-                  ) : (
-                    <styled.span fontWeight="bold">
-                      {formatCents(o.amount)}
-                    </styled.span>
-                  )}
-                </HStack>
-                {o.message && (
-                  <styled.p fontSize="sm" whiteSpace="pre-wrap">
-                    {o.message}
-                  </styled.p>
-                )}
-                <styled.span fontSize="xs" color="fg.muted">
-                  {formatDate(o.updatedAt)}
-                </styled.span>
-                {o.buyer_phone && (
-                  <ContactButtons
-                    phone={o.buyer_phone}
-                    message={sellerMessage}
-                  />
-                )}
-              </LStack>
-            ))}
-          </LStack>
-        </CardBox>
-      )}
-      <CardBox w="full">
-        <LStack gap="3">
-          <Heading size="sm">
-            {listing.is_own
-              ? t.marketplace.owner.title
-              : t.marketplace.owner.moderationTitle}
-          </Heading>
-
-          <HStack gap="2" flexWrap="wrap">
-            {listing.is_own && (
-              <LinkButton
-                href={`/flohmarkt/${listing.slug}/edit`}
-                size="sm"
-                variant="outline"
-              >
-                {t.marketplace.owner.edit}
-              </LinkButton>
-            )}
-            {listing.can_manage && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={!canRenew}
-                onClick={handleRenew}
-              >
-                {t.marketplace.owner.renew}
-              </Button>
-            )}
-            {!isConfirmingDelete && (
-              <Button
-                type="button"
-                size="sm"
-                variant="subtle"
-                colorPalette="red"
-                onClick={() => setConfirmingDelete(true)}
-              >
-                <DeleteIcon />
-                {t.marketplace.owner.delete}
-              </Button>
+                {offerList.length}
+              </styled.span>
             )}
           </HStack>
-          {isConfirmingDelete && (
+          {offers.data?.offers.length === 0 && (
+            <styled.p fontSize="sm" color="fg.muted">
+              {isFree
+                ? t.marketplace.owner.noInterests
+                : t.marketplace.owner.noOffers}
+            </styled.p>
+          )}
+          {offerList.map((o) => (
             <LStack
-              gap="3"
+              key={o.id}
+              gap="2"
               w="full"
-              p="3"
-              borderRadius="l2"
-              borderWidth="thin"
-              borderStyle="solid"
-              colorPalette="red"
-              borderColor="colorPalette.a7"
-              bg="colorPalette.a2"
+              py="3"
+              borderTopWidth="thin"
+              borderTopStyle="solid"
+              borderColor="border.subtle"
             >
-              <styled.p fontSize="sm" fontWeight="medium">
-                {t.marketplace.owner.deleteConfirm}
-              </styled.p>
-              <HStack gap="2" flexWrap="wrap">
-                <Button
-                  type="button"
+              <HStack justify="space-between" w="full" gap="3">
+                <MemberBadge
+                  profile={o.buyer}
                   size="sm"
-                  colorPalette="red"
-                  loading={isDeleting}
-                  onClick={async () => {
-                    setDeleting(true);
-                    try {
-                      await handleDelete();
-                    } finally {
-                      setDeleting(false);
-                    }
-                  }}
-                >
-                  <DeleteIcon />
-                  {t.marketplace.owner.deleteConfirmAction}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  disabled={isDeleting}
-                  onClick={() => setConfirmingDelete(false)}
-                >
-                  {t.common.cancel}
-                </Button>
+                  name="full-horizontal"
+                />
+                {isFree ? (
+                  <styled.span fontSize="sm" color="fg.muted">
+                    {t.marketplace.owner.interested}
+                  </styled.span>
+                ) : (
+                  <styled.span
+                    fontWeight="bold"
+                    fontSize="lg"
+                    fontVariantNumeric="tabular-nums"
+                    flexShrink="0"
+                  >
+                    {formatCents(o.amount)}
+                  </styled.span>
+                )}
               </HStack>
+              {o.message && (
+                <styled.p
+                  fontSize="sm"
+                  whiteSpace="pre-wrap"
+                  px="3"
+                  py="2"
+                  borderRadius="lg"
+                  bg="bg.muted"
+                >
+                  {o.message}
+                </styled.p>
+              )}
+              <styled.span fontSize="xs" color="fg.muted">
+                {formatDate(o.updatedAt)}
+              </styled.span>
+              {o.buyer_phone && (
+                <ContactButtons phone={o.buyer_phone} message={sellerMessage} />
+              )}
             </LStack>
-          )}
-          {listing.can_manage && !canRenew && (
-            <FormHelperText>{t.marketplace.owner.renewHelp}</FormHelperText>
-          )}
-        </LStack>
-      </CardBox>
+          ))}
+        </Panel>
+      )}
     </LStack>
   );
 }

@@ -1446,6 +1446,8 @@ export const en = {
     },
     form: {
       sectionPhotos: "Photos",
+      preview: "Preview",
+      previewHint: "This is how your listing looks in the flea market.",
       sectionWhat: "What are you selling?",
       sectionPrice: "Price",
       sectionDetails: "Details",
@@ -1497,6 +1499,9 @@ export const en = {
     detail: {
       description: "Description",
       seller: "Seller",
+      posted: "Posted",
+      visibleUntil: "Visible until",
+      expiredAt: "Expired on",
       category: "Category",
       condition: "Condition",
       expired:

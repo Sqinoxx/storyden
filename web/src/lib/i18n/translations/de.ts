@@ -1445,6 +1445,8 @@ export const de: Translations = {
     },
     form: {
       sectionPhotos: "Fotos",
+      preview: "Vorschau",
+      previewHint: "So sieht dein Inserat auf dem Flohmarkt aus.",
       sectionWhat: "Was verkaufst du?",
       sectionPrice: "Preis",
       sectionDetails: "Details",
@@ -1495,6 +1497,9 @@ export const de: Translations = {
     detail: {
       description: "Beschreibung",
       seller: "Verkäufer",
+      posted: "Eingestellt",
+      visibleUntil: "Sichtbar bis",
+      expiredAt: "Abgelaufen am",
       category: "Kategorie",
       condition: "Zustand",
       expired:

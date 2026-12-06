@@ -9,9 +9,8 @@ import {
   ListingPriceType,
   ListingStatus,
 } from "@/api/openapi-schema";
-import { Timestamp } from "@/components/site/Timestamp";
 import { MarketplaceIcon } from "@/components/ui/icons/Marketplace";
-import { useTranslation } from "@/lib/i18n";
+import { type Translations, useTranslation } from "@/lib/i18n";
 import { formatRemaining, listingURL } from "@/lib/marketplace/marketplace";
 import { css } from "@/styled-system/css";
 import { Box, HStack, styled } from "@/styled-system/jsx";
@@ -39,7 +38,6 @@ export function ListingCard({ listing, onChange }: Props) {
       listing={listing}
       href={listingURL(listing)}
       coverURL={cover ? getAssetURL(cover.path) : undefined}
-      createdAt={listing.createdAt}
       action={
         <ListingFavouriteButton listing={listing} onChange={onChange} overlay />
       }
@@ -48,7 +46,7 @@ export function ListingCard({ listing, onChange }: Props) {
           <HStack
             gap="2"
             w="full"
-            fontSize="xs"
+            fontSize="sm"
             minW="0"
             justify="space-between"
           >
@@ -58,15 +56,12 @@ export function ListingCard({ listing, onChange }: Props) {
                 color={listing.offer_count > 0 ? "fg.default" : "fg.muted"}
                 truncate
               >
-                {(listing.price_type === ListingPriceType.free
-                  ? t.marketplace.interests
-                  : t.marketplace.offers
-                ).replace("{count}", String(listing.offer_count))}
+                {formatOfferCount(t, listing.price_type, listing.offer_count)}
               </styled.span>
             )}
             {!listing.is_expired && (
               <styled.span
-                color="fg.muted"
+                color="fg.subtle"
                 truncate
                 data-testid="listing-card-remaining"
               >
@@ -81,6 +76,21 @@ export function ListingCard({ listing, onChange }: Props) {
   );
 }
 
+function formatOfferCount(
+  t: Translations,
+  priceType: ListingPriceType,
+  count: number,
+) {
+  const free = priceType === ListingPriceType.free;
+  if (count === 1) {
+    return free ? t.marketplace.interestsOne : t.marketplace.offersOne;
+  }
+  return (free ? t.marketplace.interests : t.marketplace.offers).replace(
+    "{count}",
+    String(count),
+  );
+}
+
 type ViewProps = {
   listing: Pick<
     Listing,
@@ -88,7 +98,6 @@ type ViewProps = {
   > & { condition?: ListingCondition };
   href?: string;
   coverURL?: string;
-  createdAt?: string;
   action?: ReactNode;
   footer?: ReactNode;
   "data-testid"?: string;
@@ -98,7 +107,6 @@ export function ListingCardView({
   listing,
   href,
   coverURL,
-  createdAt,
   action,
   footer,
   ...rest
@@ -109,8 +117,8 @@ export function ListingCardView({
   const title = (
     <styled.span
       display="block"
-      fontSize="sm"
-      fontWeight="medium"
+      fontSize="md"
+      fontWeight="semibold"
       lineHeight="tight"
       lineClamp="2"
       wordBreak="break-word"
@@ -129,11 +137,18 @@ export function ListingCardView({
     <styled.article
       display="flex"
       flexDir="column"
-      gap="2"
+      h="full"
       minW="0"
       position="relative"
       isolation="isolate"
+      overflow="hidden"
+      bg="bg.default"
+      borderWidth="thin"
+      borderStyle="solid"
+      borderColor="border.subtle"
       borderRadius="xl"
+      transition="colors"
+      _hover={href ? { borderColor: "border.default" } : undefined}
       outlineWidth="medium"
       outlineOffset="1"
       _focusWithin={{ outlineStyle: "solid", outlineColor: "border.accent" }}
@@ -143,9 +158,11 @@ export function ListingCardView({
         position="relative"
         w="full"
         aspectRatio="[1/1]"
-        borderRadius="xl"
         overflow="hidden"
         bg="bg.muted"
+        borderBottomWidth="thin"
+        borderBottomStyle="solid"
+        borderColor="border.subtle"
         display="flex"
         alignItems="center"
         justifyContent="center"
@@ -178,7 +195,15 @@ export function ListingCardView({
         </Box>
       )}
 
-      <Box display="flex" flexDir="column" gap="1" px="0.5" w="full" minW="0">
+      <Box
+        display="flex"
+        flexDir="column"
+        flex="1"
+        gap="1"
+        p="3"
+        w="full"
+        minW="0"
+      >
         {href ? (
           <Link href={href} className={linkReset}>
             {title}
@@ -187,22 +212,23 @@ export function ListingCardView({
           title
         )}
 
-        <HStack
-          gap="2"
-          fontSize="xs"
-          color="fg.muted"
-          minW="0"
-          justify="space-between"
-        >
-          {listing.condition && (
-            <styled.span truncate>
-              {t.marketplace.conditions[listing.condition]}
-            </styled.span>
-          )}
-          {createdAt && <Timestamp created={createdAt} />}
-        </HStack>
+        {listing.condition && (
+          <styled.span fontSize="sm" color="fg.muted" truncate>
+            {t.marketplace.conditions[listing.condition]}
+          </styled.span>
+        )}
 
-        {footer}
+        {footer && (
+          <Box
+            mt="auto"
+            pt="2"
+            borderTopWidth="thin"
+            borderTopStyle="solid"
+            borderColor="border.subtle"
+          >
+            {footer}
+          </Box>
+        )}
       </Box>
     </styled.article>
   );
@@ -210,7 +236,7 @@ export function ListingCardView({
 
 const priceTagPosition = css({
   position: "absolute",
-  left: "2",
+  right: "2",
   bottom: "2",
   maxW: "[calc(100% - var(--spacing-4))]",
 });

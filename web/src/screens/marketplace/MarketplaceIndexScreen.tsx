@@ -431,15 +431,21 @@ export function MarketplaceIndexScreen() {
             gridTemplateColumns={listingGridColumns}
           >
             {Array.from({ length: 8 }).map((_, i) => (
-              <LStack key={i} gap="2" animation="skeleton-pulse">
-                <Box
-                  w="full"
-                  aspectRatio="[1/1]"
-                  bg="bg.muted"
-                  borderRadius="xl"
-                />
-                <Box h="4" w="3/4" bg="bg.muted" borderRadius="md" />
-                <Box h="3" w="1/2" bg="bg.muted" borderRadius="md" />
+              <LStack
+                key={i}
+                gap="0"
+                overflow="hidden"
+                borderWidth="thin"
+                borderStyle="solid"
+                borderColor="border.subtle"
+                borderRadius="xl"
+                animation="skeleton-pulse"
+              >
+                <Box w="full" aspectRatio="[1/1]" bg="bg.muted" />
+                <LStack gap="2" p="3" w="full">
+                  <Box h="4" w="3/4" bg="bg.muted" borderRadius="md" />
+                  <Box h="3" w="1/2" bg="bg.muted" borderRadius="md" />
+                </LStack>
               </LStack>
             ))}
           </Grid>

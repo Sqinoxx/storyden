@@ -16,6 +16,7 @@ import { HomeAnchor } from "../Anchors/Home";
 import { LoginAnchor } from "../Anchors/Login";
 import {
   MarketplaceAnchor,
+  MarketplaceSpotlight,
   useMarketplaceVisible,
 } from "../Anchors/Marketplace";
 import { SearchAnchor } from "../Anchors/Search";
@@ -87,7 +88,11 @@ export function MobileCommandBar({ canRegister }: Props) {
             )}
             <HomeAnchor hideLabel size="sm" />
             {account ? <ComposeAnchor hideLabel size="sm" /> : <LoginAnchor />}
-            {marketplaceVisible && <MarketplaceAnchor hideLabel size="sm" />}
+            {marketplaceVisible && (
+              <MarketplaceSpotlight placement="top">
+                <MarketplaceAnchor hideLabel size="sm" />
+              </MarketplaceSpotlight>
+            )}
             <SearchAnchor hideLabel size="sm" />
             {account && <ExpandTrigger onClick={onExpand} />}
           </>

@@ -19,6 +19,7 @@ import { LatestAnchor } from "../Anchors/Latest";
 import { LinksAnchor } from "../Anchors/Link";
 import {
   MarketplaceAnchor,
+  MarketplaceSpotlight,
   useMarketplaceVisible,
 } from "../Anchors/Marketplace";
 import {
@@ -96,7 +97,11 @@ export function ContentNavigationList(props: Props) {
       </LStack>
 
       <LStack gap="1">
-        {marketplaceVisible && !props.hideMarketplace && <MarketplaceAnchor />}
+        {marketplaceVisible && !props.hideMarketplace && (
+          <MarketplaceSpotlight placement="right">
+            <MarketplaceAnchor />
+          </MarketplaceSpotlight>
+        )}
         <LatestAnchor />
         <CollectionsAnchor />
         {session && <TagsAnchor />}

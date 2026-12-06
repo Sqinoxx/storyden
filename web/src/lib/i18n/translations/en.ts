@@ -2148,6 +2148,16 @@ export const en = {
     sessionExpired: "Your session has expired. Please sign in again to open this file.",
     signIn: "Sign in",
   },
+  featureSpotlight: {
+    badge: "New",
+    close: "Close hint",
+    gotIt: "Got it",
+    marketplace: {
+      title: "Now new: Flea market",
+      description:
+        "Buy, sell or give away study materials, instruments and more – tap here to have a look!",
+    },
+  },
 };
 
 export type Translations = typeof en;

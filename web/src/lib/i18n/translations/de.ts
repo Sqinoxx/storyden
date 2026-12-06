@@ -2147,4 +2147,14 @@ export const de: Translations = {
     sessionExpired: "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an, um die Datei zu öffnen.",
     signIn: "Anmelden",
   },
+  featureSpotlight: {
+    badge: "Neu",
+    close: "Hinweis schließen",
+    gotIt: "Verstanden",
+    marketplace: {
+      title: "Jetzt neu: Flohmarkt",
+      description:
+        "Kauf, verkauf oder verschenk Lernmaterial, Instrumente und mehr – tipp hier und schau rein!",
+    },
+  },
 };

@@ -46,8 +46,8 @@ import { useMarketplaceFilters } from "./useMarketplaceFilters";
 
 const listingGridColumns = {
   base: "repeat(2, minmax(0, 1fr))",
-  sm: "repeat(3, minmax(0, 1fr))",
-  xl: "repeat(4, minmax(0, 1fr))",
+  _containerMedium: "repeat(3, minmax(0, 1fr))",
+  _containerLarge: "repeat(4, minmax(0, 1fr))",
 };
 
 export function MarketplaceIndexScreen() {

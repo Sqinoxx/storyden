@@ -1,5 +1,9 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+import { PropsWithChildren } from "react";
+
+import { FeatureSpotlight } from "@/components/site/FeatureSpotlight/FeatureSpotlight";
 import { MarketplaceIcon } from "@/components/ui/icons/Marketplace";
 import { LinkButtonStyleProps } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
@@ -57,5 +61,25 @@ export function MarketplaceMenuItem() {
       label={label}
       icon={<MarketplaceIcon />}
     />
+  );
+}
+
+export function MarketplaceSpotlight({
+  placement,
+  children,
+}: PropsWithChildren<{ placement: "top" | "right" }>) {
+  const t = useTranslation();
+  const pathname = usePathname();
+  return (
+    <FeatureSpotlight
+      id="marketplace-2026-12"
+      title={t.featureSpotlight.marketplace.title}
+      description={t.featureSpotlight.marketplace.description}
+      placement={placement}
+      fullWidth={placement === "right"}
+      enabled={!pathname?.startsWith(MarketplaceRoute)}
+    >
+      {children}
+    </FeatureSpotlight>
   );
 }

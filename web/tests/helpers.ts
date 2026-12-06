@@ -25,7 +25,12 @@ export async function dismissOnboarding(page: Page) {
  */
 export async function clearOverlays(page: Page) {
   await page.waitForLoadState("networkidle");
-  for (const name of ["Skip", "Hide this message", "Close navigation sidebar"]) {
+  for (const name of [
+    "Skip",
+    "Hide this message",
+    "Got it",
+    "Close navigation sidebar",
+  ]) {
     const button = page.getByRole("button", { name });
     if (await button.first().isVisible({ timeout: 1500 }).catch(() => false)) {
       await button.first().click();

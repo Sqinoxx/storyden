@@ -51,6 +51,18 @@ const tokens = {
     "value": "spin 1s linear infinite",
     "variable": "var(--animations-spin)"
   },
+  "animations.spotlight-ping": {
+    "value": "spotlightPing 1.8s var(--easings-emphasized-out) infinite",
+    "variable": "var(--animations-spotlight-ping)"
+  },
+  "animations.spotlight-nudge-y": {
+    "value": "spotlightNudgeY 1.6s var(--easings-pulse) infinite",
+    "variable": "var(--animations-spotlight-nudge-y)"
+  },
+  "animations.spotlight-nudge-x": {
+    "value": "spotlightNudgeX 1.6s var(--easings-pulse) infinite",
+    "variable": "var(--animations-spotlight-nudge-x)"
+  },
   "animations.target-pulse": {
     "value": "targetPulse 1s var(--easings-pulse) 2",
     "variable": "var(--animations-target-pulse)"
@@ -2332,7 +2344,7 @@ const tokens = {
     "variable": "var(--fonts-inter)"
   },
   "fonts.interDisplay": {
-    "value": "var(--font-inter-display)",
+    "value": "var(--font-inter)",
     "variable": "var(--fonts-inter-display)"
   },
   "fonts.mono": {

@@ -245,6 +245,18 @@ export default defineConfig({
           "0%": { opacity: 1, transform: "scale(1)" },
           "100%": { opacity: 0, transform: "scale(0.95)" },
         },
+        spotlightPing: {
+          "0%": { opacity: 0.7, transform: "scale(1)" },
+          "80%, 100%": { opacity: 0, transform: "scale(1.6)" },
+        },
+        spotlightNudgeY: {
+          "0%, 100%": { translate: "0 0" },
+          "50%": { translate: "0 calc(var(--spacing-1) * -1)" },
+        },
+        spotlightNudgeX: {
+          "0%, 100%": { translate: "0 0" },
+          "50%": { translate: "var(--spacing-1) 0" },
+        },
         easterEggFall: {
           "0%": { opacity: 1, transform: "translateY(-10vh) rotate(0deg)" },
           "100%": { opacity: 0, transform: "translateY(110vh) rotate(540deg)" },

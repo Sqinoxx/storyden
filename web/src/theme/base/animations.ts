@@ -40,6 +40,15 @@ export const animations = defineTokens.animations({
   spin: {
     value: 'spin 1s linear infinite',
   },
+  'spotlight-ping': {
+    value: 'spotlightPing 1.8s {easings.emphasized-out} infinite',
+  },
+  'spotlight-nudge-y': {
+    value: 'spotlightNudgeY 1.6s {easings.pulse} 3',
+  },
+  'spotlight-nudge-x': {
+    value: 'spotlightNudgeX 1.6s {easings.pulse} 3',
+  },
   'target-pulse': {
     value: 'targetPulse 1s {easings.pulse} 2',
   },

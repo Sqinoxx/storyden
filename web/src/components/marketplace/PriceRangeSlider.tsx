@@ -1,10 +1,12 @@
+import { Slider as ArkSlider } from "@ark-ui/react/slider";
 import { ComponentProps, useState } from "react";
 
 import { Input } from "@/components/ui/input";
-import { Slider } from "@/components/ui/slider";
 import { useTranslation } from "@/lib/i18n";
 import { formatCents } from "@/lib/marketplace/marketplace";
+import { css, cx } from "@/styled-system/css";
 import { HStack, LStack, WStack, styled } from "@/styled-system/jsx";
+import { slider } from "@/styled-system/recipes";
 
 const STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
 const TARGET_STEPS = 50;
@@ -80,8 +82,8 @@ export function PriceRangeSlider({
         <styled.span color="fg.muted">{t.marketplace.priceLabel}</styled.span>
         <styled.span fontWeight="medium">{label}</styled.span>
       </WStack>
-      <Slider
-        size="sm"
+      <ArkSlider.Root
+        className={styles.root}
         min={lower}
         max={upper}
         step={step}
@@ -89,7 +91,26 @@ export function PriceRangeSlider({
         aria-label={[t.marketplace.priceFrom, t.marketplace.priceTo]}
         onValueChange={(d) => setValue(d.value)}
         onValueChangeEnd={(d) => commit(d.value[0], d.value[1])}
-      />
+      >
+        <ArkSlider.Control className={cx(styles.control, controlStyle)}>
+          <ArkSlider.Track className={styles.track}>
+            <ArkSlider.Range className={styles.range} />
+          </ArkSlider.Track>
+          {value.map((v, index) => (
+            <ArkSlider.Thumb
+              key={index}
+              index={index}
+              className={cx(styles.thumb, thumbStyle)}
+            >
+              <span className={bubbleStyle}>
+                {format(v)}
+                {index === 1 && v >= upper ? "+" : ""}
+              </span>
+              <ArkSlider.HiddenInput />
+            </ArkSlider.Thumb>
+          ))}
+        </ArkSlider.Control>
+      </ArkSlider.Root>
       <WStack>
         <PriceBox
           min={lower}
@@ -115,6 +136,58 @@ export function PriceRangeSlider({
     </LStack>
   );
 }
+
+const styles = slider({ size: "md" });
+
+const controlStyle = css({
+  h: "10",
+  cursor: "pointer",
+  touchAction: "none",
+});
+
+const thumbStyle = css({
+  w: "6",
+  h: "6",
+  cursor: "grab",
+  _before: {
+    content: '""',
+    position: "absolute",
+    inset: "-3",
+    borderRadius: "full",
+  },
+  _hover: { transform: "none" },
+  _active: { transform: "none" },
+  _dragging: {
+    cursor: "grabbing",
+    boxShadow: "[0 0 0 6px token(colors.colorPalette.a4)]",
+  },
+});
+
+const bubbleStyle = css({
+  position: "absolute",
+  bottom: "[100%]",
+  left: "[50%]",
+  mb: "2",
+  px: "2",
+  py: "0.5",
+  borderRadius: "l2",
+  bg: "fg.default",
+  color: "bg.default",
+  fontSize: "sm",
+  fontWeight: "semibold",
+  fontVariantNumeric: "tabular-nums",
+  whiteSpace: "nowrap",
+  pointerEvents: "none",
+  boxShadow: "md",
+  opacity: "0",
+  transform: "translate(-50%, 4px)",
+  transitionProperty: "[opacity, transform]",
+  transitionDuration: "fast",
+  "[data-dragging] > &, :focus-visible > &": {
+    opacity: "1",
+    transform: "translate(-50%, 0)",
+  },
+});
 
 function PriceBox(props: ComponentProps<typeof Input>) {
   return (

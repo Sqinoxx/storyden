@@ -69,6 +69,25 @@ async function chooseChip(page: Page, group: string, option: string) {
   ).toBeChecked();
 }
 
+async function createFixedPriceListing(
+  page: Page,
+  title: string,
+  price: number,
+) {
+  await page.goto("/flohmarkt/new");
+  await clearOverlays(page);
+  await expect(page.getByText("Take or choose photos")).toBeVisible();
+  await page.locator('input[name="title"]').fill(title);
+  await chooseChip(page, "Price type", "Fixed price");
+  await chooseChip(page, "Condition", "Like new");
+  await page.locator('input[name="price"]').fill(String(price));
+  await page.locator('select[name="category"]').selectOption("instruments");
+  await page.locator('textarea[name="description"]').fill("Wie neu.");
+  await page.getByRole("button", { name: "Publish listing" }).click();
+  await expect(page).toHaveURL(/\/flohmarkt\/[a-z0-9]+-/, { timeout: 15000 });
+  return new URL(page.url()).pathname;
+}
+
 test.describe("Flea market", () => {
   test.describe.configure({ mode: "serial" });
 
@@ -280,18 +299,7 @@ test.describe("Flea market", () => {
     await registerUser(page, unique("mobile"));
     await setPhone(page, "0664 3334455");
 
-    await page.goto("/flohmarkt/new");
-    await clearOverlays(page);
-    await expect(page.getByText("Take or choose photos")).toBeVisible();
-    await page.locator('input[name="title"]').fill(title);
-    await chooseChip(page, "Price type", "Fixed price");
-    await chooseChip(page, "Condition", "Like new");
-    await page.locator('input[name="price"]').fill("120");
-    await page.locator('select[name="category"]').selectOption("instruments");
-    await page.locator('textarea[name="description"]').fill("Wie neu.");
-    await page.getByRole("button", { name: "Publish listing" }).click();
-    await expect(page).toHaveURL(/\/flohmarkt\/[a-z0-9]+-/, { timeout: 15000 });
-    const listingURL = new URL(page.url()).pathname;
+    const listingURL = await createFixedPriceListing(page, title, 120);
 
     const status = page.getByRole("radiogroup", { name: "Status" });
     await expect(status).toBeVisible();
@@ -364,5 +372,64 @@ test.describe("Flea market", () => {
     ).toBeVisible();
 
     await buyerContext.close();
+  });
+
+  test("price slider shows prices above the thumbs", async ({ browser }) => {
+    await setMarketplaceEnabled(true);
+
+    const context = await newContext(browser, {
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+
+    await registerUser(page, unique("slider"));
+    await setPhone(page, "0664 7778899");
+    await createFixedPriceListing(page, unique("Turbine billig"), 5);
+    await createFixedPriceListing(page, unique("Turbine teuer"), 900);
+
+    await page.goto("/flohmarkt");
+    await clearOverlays(page);
+    await page.getByRole("button", { name: "Filters" }).click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+
+    const field = sheet.getByTestId("price-range-slider");
+    await field.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    if (process.env["SLIDER_SHOTS"]) {
+      await sheet.screenshot({
+        path: `${process.env["SLIDER_SHOTS"]}/idle.png`,
+      });
+    }
+
+    const labels = field.getByTestId("price-thumb-label");
+    await expect(labels).toHaveCount(2);
+    await expect(labels.first()).toBeVisible();
+    await expect(labels.first()).toHaveText(/^(€\s?0|0\s?€)$/);
+    await expect(labels.last()).toHaveText(/€.*\+$/);
+
+    const thumb = field.getByRole("slider").last();
+    const box = (await thumb.boundingBox())!;
+    const track = (await field.locator("[data-part=control]").boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(track.x + track.width * 0.5, y, { steps: 8 });
+    await expect(thumb).toHaveAttribute("data-dragging", "");
+    if (process.env["SLIDER_SHOTS"]) {
+      await sheet.screenshot({
+        path: `${process.env["SLIDER_SHOTS"]}/dragging.png`,
+      });
+    }
+    const dragged = await labels.last().textContent();
+    await page.mouse.up();
+
+    await expect(labels.last()).not.toHaveText(/\+$/);
+    expect(dragged).not.toMatch(/\+$/);
+    await expect(page).toHaveURL(/price_max=\d+/);
+
+    await context.close();
   });
 });

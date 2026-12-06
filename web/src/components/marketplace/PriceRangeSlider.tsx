@@ -127,8 +127,8 @@ export function PriceRangeSlider({
                   {l.text}
                 </span>
               ))}
-              <ArkSlider.Track className={styles.track}>
-                <ArkSlider.Range className={styles.range} />
+              <ArkSlider.Track className={cx(styles.track, trackStyle)}>
+                <ArkSlider.Range className={cx(styles.range, trackStyle)} />
               </ArkSlider.Track>
               {value.map((_, index) => (
                 <ArkSlider.Thumb
@@ -173,22 +173,25 @@ const MERGE_DISTANCE = 30;
 
 const styles = slider({ size: "md" });
 
-const rootStyle = css({ pt: "8" });
+const rootStyle = css({ pt: "12" });
+
+const trackStyle = css({ h: "2.5" });
 
 const controlStyle = css({
-  h: "10",
+  h: "12",
   cursor: "pointer",
   touchAction: "none",
 });
 
 const thumbStyle = css({
-  w: "6",
-  h: "6",
+  w: "8",
+  h: "8",
+  borderWidth: "medium",
   cursor: "grab",
   _before: {
     content: '""',
     position: "absolute",
-    inset: "-3",
+    inset: "-2",
     borderRadius: "full",
   },
   _hover: { transform: "none" },
@@ -202,15 +205,16 @@ const thumbStyle = css({
 const labelStyle = css({
   position: "absolute",
   top: "0",
-  px: "2",
-  py: "0.5",
+  mt: "-1",
+  px: "3",
+  py: "1",
   borderRadius: "l2",
   borderWidth: "thin",
   borderColor: "border.default",
   bg: "bg.default",
   color: "fg.default",
-  fontSize: "sm",
-  fontWeight: "semibold",
+  fontSize: "md",
+  fontWeight: "bold",
   fontVariantNumeric: "tabular-nums",
   whiteSpace: "nowrap",
   pointerEvents: "none",
@@ -218,9 +222,9 @@ const labelStyle = css({
   transitionProperty: "common",
   transitionDuration: "fast",
   "&[data-active]": {
-    bg: "colorPalette.default",
-    borderColor: "colorPalette.default",
-    color: "colorPalette.fg",
+    bg: "fg.default",
+    borderColor: "fg.default",
+    color: "bg.default",
     boxShadow: "md",
   },
 });

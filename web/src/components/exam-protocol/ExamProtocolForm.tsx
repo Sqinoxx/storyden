@@ -46,8 +46,11 @@ const readOnlyStyle = {
 } as const;
 
 const inputStyle = {
-  h: { base: "11", md: "9" },
+  h: { base: "11", md: "10" },
   fontSize: { base: "md", md: "sm" },
+  bg: "bg.site",
+  borderColor: "border.subtle",
+  borderRadius: "xl",
   _readOnly: readOnlyStyle,
 } as const;
 
@@ -55,10 +58,11 @@ const textareaStyle = {
   width: "full",
   minHeight: "24",
   borderWidth: "thin",
-  borderRadius: "l2",
-  borderColor: "border.default",
-  bg: "bg.default",
-  padding: "3",
+  borderRadius: "xl",
+  borderColor: "border.subtle",
+  bg: "bg.site",
+  px: "4",
+  py: "3",
   fontSize: { base: "md", md: "sm" },
   lineHeight: "relaxed",
   _placeholder: { color: "fg.subtle" },
@@ -71,6 +75,40 @@ const textareaStyle = {
   _readOnly: readOnlyStyle,
 } as const;
 
+const fieldCard = css({
+  w: "full",
+  display: "flex",
+  flexDirection: "column",
+  gap: "3",
+  p: { base: "4", md: "5" },
+  bg: "bg.default",
+  borderWidth: "thin",
+  borderStyle: "solid",
+  borderColor: "border.subtle",
+  borderRadius: "2xl",
+  scrollMarginTop: "24",
+  "&[data-invalid]": { borderColor: "border.error" },
+});
+
+const otherInput = css({
+  w: "full",
+  h: { base: "11", md: "9" },
+  mt: "1",
+  pt: "3",
+  borderTopWidth: "thin",
+  borderTopStyle: "solid",
+  borderColor: "border.subtle",
+  bg: "transparent",
+  color: "fg.default",
+  fontSize: { base: "md", md: "sm" },
+  _placeholder: { color: "fg.subtle" },
+  _focusVisible: {
+    outline: "none",
+    borderColor: "border.outline",
+  },
+  _readOnly: { color: "fg.muted", cursor: "default" },
+});
+
 const chipActive = {
   borderColor: "fg.default",
   bg: "fg.default",
@@ -80,25 +118,25 @@ const chipActive = {
 const chip = css({
   display: "inline-flex",
   alignItems: "center",
-  px: "3",
+  px: "3.5",
   borderRadius: "full",
   borderWidth: "thin",
   borderStyle: "solid",
-  borderColor: "border.default",
-  bg: "bg.default",
+  borderColor: "transparent",
+  bg: "bg.muted",
   color: "fg.default",
   cursor: "pointer",
   userSelect: "none",
   transitionProperty: "common",
   transitionDuration: "fast",
-  _hover: { bg: "bg.muted" },
+  _hover: { borderColor: "border.default" },
   gap: "1.5",
   minH: { base: "11", md: "8" },
   maxW: "full",
   fontSize: { base: "md", md: "sm" },
   whiteSpace: "normal",
   textAlign: "left",
-  _peerChecked: { ...chipActive, _hover: { bg: "fg.default" } },
+  _peerChecked: { ...chipActive, _hover: { borderColor: "fg.default" } },
   _peerFocusVisible: {
     outlineWidth: "medium",
     outlineStyle: "solid",
@@ -109,7 +147,9 @@ const chip = css({
     cursor: "default",
     color: "fg.muted",
     borderStyle: "dashed",
-    _hover: { bg: "bg.default" },
+    borderColor: "border.default",
+    bg: "transparent",
+    _hover: { borderColor: "border.default" },
   },
   "&:is(:checked + *):is(:disabled + *)": {
     bg: "fg.muted",
@@ -209,90 +249,101 @@ export function ExamProtocolForm({
             setAnswer(f.id, (a) => ({ ...a, text: value }));
           }}
         />
-        {!readOnly && (
-          <CharacterCount count={text.length} max={f.max_length} />
-        )}
+        {!readOnly && <CharacterCount count={text.length} max={f.max_length} />}
       </>
     );
   }
 
   return (
-    <LStack gap="0" w="full" data-exam-form>
-      {groupFields(fields).map((section, index) => (
+    <LStack gap={{ base: "10", md: "14" }} w="full" data-exam-form>
+      {groupFields(fields).map((section) => (
         <styled.section
           key={section.id}
           w="full"
-          pt={index === 0 ? "0" : "6"}
-          pb="6"
-          borderTopWidth={index === 0 ? "none" : "thin"}
-          borderColor="border.subtle"
           aria-labelledby={`exam-section-${section.id}`}
         >
           <LStack gap="5" w="full">
             <SectionHeading id={section.id} />
-            {section.fields.map((f) => {
-              const filled = isFieldFilled(draft, f);
-              const invalid = showMissing && f.required && !filled;
-              const inputID = `exam-field-${f.id}`;
-              const labelID = `${inputID}-label`;
-              const isGrade =
-                f.id === FIELD_GRADE || f.kind === ExamFieldKind.grade;
+            <styled.div
+              w="full"
+              display="grid"
+              gap="3"
+              gridTemplateColumns={
+                section.id === "basics"
+                  ? {
+                      base: "minmax(0, 1fr)",
+                      md: "minmax(0, 1.618fr) minmax(0, 1fr)",
+                    }
+                  : "minmax(0, 1fr)"
+              }
+            >
+              {section.fields.map((f) => {
+                const filled = isFieldFilled(draft, f);
+                const invalid = showMissing && f.required && !filled;
+                const inputID = `exam-field-${f.id}`;
+                const labelID = `${inputID}-label`;
+                const isGrade =
+                  f.id === FIELD_GRADE || f.kind === ExamFieldKind.grade;
 
-              return (
-                <LStack
-                  key={f.id}
-                  gap="2"
-                  w="full"
-                  data-field={f.id}
-                  data-invalid={invalid || undefined}
-                  pl={invalid ? "3" : "0"}
-                  borderLeftWidth={invalid ? "thick" : "none"}
-                  borderColor="border.error"
-                  scrollMarginTop="24"
-                >
-                  <LStack gap="0.5" w="full">
-                    <HStack gap="1.5" alignItems="baseline" flexWrap="wrap">
-                      <styled.label
-                        id={labelID}
-                        htmlFor={isGrade ? undefined : inputID}
-                        fontWeight="semibold"
-                        fontSize={{ base: "md", md: "sm" }}
-                        color={invalid ? "fg.error" : "fg.default"}
-                      >
-                        {fieldLabel(f)}
-                      </styled.label>
+                return (
+                  <div
+                    key={f.id}
+                    className={fieldCard}
+                    data-field={f.id}
+                    data-invalid={invalid || undefined}
+                  >
+                    <HStack
+                      gap="3"
+                      w="full"
+                      alignItems="start"
+                      justifyContent="space-between"
+                    >
+                      <LStack gap="0.5" minW="0">
+                        <HStack gap="2" alignItems="baseline" flexWrap="wrap">
+                          <styled.label
+                            id={labelID}
+                            htmlFor={isGrade ? undefined : inputID}
+                            fontWeight="semibold"
+                            fontSize="md"
+                            lineHeight="tight"
+                            color={invalid ? "fg.error" : "fg.default"}
+                          >
+                            {fieldLabel(f)}
+                          </styled.label>
+                          {!f.required && (
+                            <styled.span fontSize="xs" color="fg.subtle">
+                              {e.optional}
+                            </styled.span>
+                          )}
+                        </HStack>
+                        {f.hint && (
+                          <styled.span fontSize="sm" color="fg.muted">
+                            {f.hint.replace(/^\((.*)\)$/, "$1")}
+                          </styled.span>
+                        )}
+                      </LStack>
                       {f.required && filled && (
                         <CheckIcon
-                          w="4"
-                          h="4"
+                          w="5"
+                          h="5"
+                          flexShrink="0"
                           color="fg.success"
-                          alignSelf="center"
                           aria-hidden="true"
                         />
                       )}
-                      {!f.required && (
-                        <styled.span fontSize="xs" color="fg.subtle">
-                          {e.optional}
-                        </styled.span>
-                      )}
                     </HStack>
-                    {f.hint && (
-                      <styled.span fontSize="sm" color="fg.muted">
-                        {f.hint.replace(/^\((.*)\)$/, "$1")}
+
+                    {renderInput(f, inputID, labelID)}
+
+                    {invalid && (
+                      <styled.span fontSize="sm" color="fg.error">
+                        {e.fillIn}
                       </styled.span>
                     )}
-                  </LStack>
-
-                  {renderInput(f, inputID, labelID)}
-
-                  {invalid && (
-                    <styled.span fontSize="sm" color="fg.error">
-                      {e.fillIn}
-                    </styled.span>
-                  )}
-                </LStack>
-              );
-            })}
+                  </div>
+                );
+              })}
+            </styled.div>
           </LStack>
         </styled.section>
       ))}
@@ -304,12 +355,13 @@ function SectionHeading({ id }: { id: SectionID }) {
   const t = useTranslation();
   const s = t.examProtocols.sections;
   return (
-    <LStack gap="0.5">
+    <LStack gap="1" px={{ base: "1", md: "0" }}>
       <styled.h2
         id={`exam-section-${id}`}
-        fontSize="lg"
+        fontSize={{ base: "xl", md: "2xl" }}
         fontWeight="semibold"
         lineHeight="tight"
+        letterSpacing="tight"
       >
         {s[id]}
       </styled.h2>
@@ -345,8 +397,8 @@ function GradeInput({
         id={id}
         aria-labelledby={labelID}
         size="lg"
-        w={{ base: "full", md: "80" }}
-        bg="bg.default"
+        w="full"
+        bg="bg.site"
         disabled={readOnly}
         value={value === undefined ? [] : [String(value)]}
         onValueChange={({ value: next }) =>
@@ -403,7 +455,7 @@ function MultiField({
   }
 
   return (
-    <LStack gap="2.5" w="full">
+    <LStack gap="3" w="full">
       <Flex
         role="group"
         aria-labelledby={labelID}
@@ -433,10 +485,9 @@ function MultiField({
           );
         })}
       </Flex>
-      <Input
+      <input
         id={id}
-        size="sm"
-        css={inputStyle}
+        className={otherInput}
         aria-label={`${fieldLabel(field)}: ${t.examProtocols.other}`}
         readOnly={readOnly}
         maxLength={field.max_length}

@@ -319,16 +319,7 @@ function Editor({
         </Alert.Root>
       )}
 
-      <Box
-        w="full"
-        pt={{ base: "2", md: "6" }}
-        px={{ base: "0", md: "6" }}
-        bg={{ base: "transparent", md: "bg.default" }}
-        borderWidth={{ base: "none", md: "thin" }}
-        borderColor="border.default"
-        borderRadius={{ md: "lg" }}
-        boxShadow={{ md: "sm" }}
-      >
+      <Box w="full" pt={{ base: "4", md: "8" }} pb="8">
         <ExamProtocolForm
           surveyID={survey.id}
           subjectID={subject.id}
@@ -527,7 +518,9 @@ function SubmitHint({
 
   const text = (
     <>
-      <styled.span display={{ base: "inline", md: "none" }}>{short}</styled.span>
+      <styled.span display={{ base: "inline", md: "none" }}>
+        {short}
+      </styled.span>
       <styled.span display={{ base: "none", md: "inline" }}>{long}</styled.span>
     </>
   );

@@ -23,6 +23,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/pagination"
 	"github.com/Southclaws/storyden/internal/ent"
 	ent_account "github.com/Southclaws/storyden/internal/ent/account"
+	ent_asset "github.com/Southclaws/storyden/internal/ent/asset"
 	ent_listing "github.com/Southclaws/storyden/internal/ent/listing"
 	"github.com/Southclaws/storyden/internal/ent/listingfavourite"
 	"github.com/Southclaws/storyden/internal/ent/listingoffer"
@@ -65,6 +66,14 @@ func WithCondition(v listing.Condition) Option {
 
 func WithStatus(v listing.Status) Option {
 	return func(m *ent.ListingMutation) { m.SetStatus(ent_listing.Status(v.String())) }
+}
+
+func WithSoldAt(t time.Time) Option {
+	return func(m *ent.ListingMutation) { m.SetSoldAt(t) }
+}
+
+func WithoutSoldAt() Option {
+	return func(m *ent.ListingMutation) { m.ClearSoldAt() }
 }
 
 func WithLocation(v opt.Optional[string]) Option {
@@ -417,6 +426,60 @@ func (r *Repository) MarkExpiryNotified(ctx context.Context, id listing.ID, at t
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 	return nil
+}
+
+func (r *Repository) ListSoldBefore(ctx context.Context, cutoff time.Time) ([]listing.ID, error) {
+	ids, err := r.db.Listing.Query().
+		Where(
+			ent_listing.StatusEQ(ent_listing.StatusSold),
+			ent_listing.Or(
+				ent_listing.SoldAtLTE(cutoff),
+				ent_listing.And(ent_listing.SoldAtIsNil(), ent_listing.UpdatedAtLTE(cutoff)),
+			),
+		).
+		IDs(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return dt.Map(ids, func(id xid.ID) listing.ID { return listing.ID(id) }), nil
+}
+
+func (r *Repository) Purge(ctx context.Context, id listing.ID) ([]asset.AssetID, error) {
+	tx, err := r.db.Tx(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	lid := xid.ID(id)
+
+	assetIDs, err := tx.Asset.Query().Where(ent_asset.HasListingsWith(ent_listing.ID(lid))).IDs(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if _, err := tx.ListingOffer.Delete().Where(listingoffer.ListingID(lid)).Exec(ctx); err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if _, err := tx.ListingFavourite.Delete().Where(listingfavourite.ListingID(lid)).Exec(ctx); err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if err := tx.Listing.UpdateOneID(lid).ClearAssets().Exec(ctx); err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if err := tx.Listing.DeleteOneID(lid).Exec(ctx); err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if err := tx.Commit(); err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return assetIDs, nil
 }
 
 func (r *Repository) UpsertOffer(ctx context.Context, id listing.ID, buyer account.AccountID, amountCents int, message string) (*listing.Offer, error) {

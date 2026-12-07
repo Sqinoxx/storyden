@@ -258,6 +258,26 @@ func (_u *ListingUpdate) ClearExpiryNotifiedAt() *ListingUpdate {
 	return _u
 }
 
+// SetSoldAt sets the "sold_at" field.
+func (_u *ListingUpdate) SetSoldAt(v time.Time) *ListingUpdate {
+	_u.mutation.SetSoldAt(v)
+	return _u
+}
+
+// SetNillableSoldAt sets the "sold_at" field if the given value is not nil.
+func (_u *ListingUpdate) SetNillableSoldAt(v *time.Time) *ListingUpdate {
+	if v != nil {
+		_u.SetSoldAt(*v)
+	}
+	return _u
+}
+
+// ClearSoldAt clears the value of the "sold_at" field.
+func (_u *ListingUpdate) ClearSoldAt() *ListingUpdate {
+	_u.mutation.ClearSoldAt()
+	return _u
+}
+
 // SetAccountID sets the "account_id" field.
 func (_u *ListingUpdate) SetAccountID(v xid.ID) *ListingUpdate {
 	_u.mutation.SetAccountID(v)
@@ -543,6 +563,12 @@ func (_u *ListingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.ExpiryNotifiedAtCleared() {
 		_spec.ClearField(listing.FieldExpiryNotifiedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SoldAt(); ok {
+		_spec.SetField(listing.FieldSoldAt, field.TypeTime, value)
+	}
+	if _u.mutation.SoldAtCleared() {
+		_spec.ClearField(listing.FieldSoldAt, field.TypeTime)
 	}
 	if _u.mutation.OwnerCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -953,6 +979,26 @@ func (_u *ListingUpdateOne) ClearExpiryNotifiedAt() *ListingUpdateOne {
 	return _u
 }
 
+// SetSoldAt sets the "sold_at" field.
+func (_u *ListingUpdateOne) SetSoldAt(v time.Time) *ListingUpdateOne {
+	_u.mutation.SetSoldAt(v)
+	return _u
+}
+
+// SetNillableSoldAt sets the "sold_at" field if the given value is not nil.
+func (_u *ListingUpdateOne) SetNillableSoldAt(v *time.Time) *ListingUpdateOne {
+	if v != nil {
+		_u.SetSoldAt(*v)
+	}
+	return _u
+}
+
+// ClearSoldAt clears the value of the "sold_at" field.
+func (_u *ListingUpdateOne) ClearSoldAt() *ListingUpdateOne {
+	_u.mutation.ClearSoldAt()
+	return _u
+}
+
 // SetAccountID sets the "account_id" field.
 func (_u *ListingUpdateOne) SetAccountID(v xid.ID) *ListingUpdateOne {
 	_u.mutation.SetAccountID(v)
@@ -1268,6 +1314,12 @@ func (_u *ListingUpdateOne) sqlSave(ctx context.Context) (_node *Listing, err er
 	}
 	if _u.mutation.ExpiryNotifiedAtCleared() {
 		_spec.ClearField(listing.FieldExpiryNotifiedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SoldAt(); ok {
+		_spec.SetField(listing.FieldSoldAt, field.TypeTime, value)
+	}
+	if _u.mutation.SoldAtCleared() {
+		_spec.ClearField(listing.FieldSoldAt, field.TypeTime)
 	}
 	if _u.mutation.OwnerCleared() {
 		edge := &sqlgraph.EdgeSpec{

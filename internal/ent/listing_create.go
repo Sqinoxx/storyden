@@ -206,6 +206,20 @@ func (_c *ListingCreate) SetNillableExpiryNotifiedAt(v *time.Time) *ListingCreat
 	return _c
 }
 
+// SetSoldAt sets the "sold_at" field.
+func (_c *ListingCreate) SetSoldAt(v time.Time) *ListingCreate {
+	_c.mutation.SetSoldAt(v)
+	return _c
+}
+
+// SetNillableSoldAt sets the "sold_at" field if the given value is not nil.
+func (_c *ListingCreate) SetNillableSoldAt(v *time.Time) *ListingCreate {
+	if v != nil {
+		_c.SetSoldAt(*v)
+	}
+	return _c
+}
+
 // SetAccountID sets the "account_id" field.
 func (_c *ListingCreate) SetAccountID(v xid.ID) *ListingCreate {
 	_c.mutation.SetAccountID(v)
@@ -504,6 +518,10 @@ func (_c *ListingCreate) createSpec() (*Listing, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ExpiryNotifiedAt(); ok {
 		_spec.SetField(listing.FieldExpiryNotifiedAt, field.TypeTime, value)
 		_node.ExpiryNotifiedAt = &value
+	}
+	if value, ok := _c.mutation.SoldAt(); ok {
+		_spec.SetField(listing.FieldSoldAt, field.TypeTime, value)
+		_node.SoldAt = &value
 	}
 	if nodes := _c.mutation.OwnerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -826,6 +844,24 @@ func (u *ListingUpsert) ClearExpiryNotifiedAt() *ListingUpsert {
 	return u
 }
 
+// SetSoldAt sets the "sold_at" field.
+func (u *ListingUpsert) SetSoldAt(v time.Time) *ListingUpsert {
+	u.Set(listing.FieldSoldAt, v)
+	return u
+}
+
+// UpdateSoldAt sets the "sold_at" field to the value that was provided on create.
+func (u *ListingUpsert) UpdateSoldAt() *ListingUpsert {
+	u.SetExcluded(listing.FieldSoldAt)
+	return u
+}
+
+// ClearSoldAt clears the value of the "sold_at" field.
+func (u *ListingUpsert) ClearSoldAt() *ListingUpsert {
+	u.SetNull(listing.FieldSoldAt)
+	return u
+}
+
 // SetAccountID sets the "account_id" field.
 func (u *ListingUpsert) SetAccountID(v xid.ID) *ListingUpsert {
 	u.Set(listing.FieldAccountID, v)
@@ -1124,6 +1160,27 @@ func (u *ListingUpsertOne) UpdateExpiryNotifiedAt() *ListingUpsertOne {
 func (u *ListingUpsertOne) ClearExpiryNotifiedAt() *ListingUpsertOne {
 	return u.Update(func(s *ListingUpsert) {
 		s.ClearExpiryNotifiedAt()
+	})
+}
+
+// SetSoldAt sets the "sold_at" field.
+func (u *ListingUpsertOne) SetSoldAt(v time.Time) *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.SetSoldAt(v)
+	})
+}
+
+// UpdateSoldAt sets the "sold_at" field to the value that was provided on create.
+func (u *ListingUpsertOne) UpdateSoldAt() *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.UpdateSoldAt()
+	})
+}
+
+// ClearSoldAt clears the value of the "sold_at" field.
+func (u *ListingUpsertOne) ClearSoldAt() *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.ClearSoldAt()
 	})
 }
 
@@ -1594,6 +1651,27 @@ func (u *ListingUpsertBulk) UpdateExpiryNotifiedAt() *ListingUpsertBulk {
 func (u *ListingUpsertBulk) ClearExpiryNotifiedAt() *ListingUpsertBulk {
 	return u.Update(func(s *ListingUpsert) {
 		s.ClearExpiryNotifiedAt()
+	})
+}
+
+// SetSoldAt sets the "sold_at" field.
+func (u *ListingUpsertBulk) SetSoldAt(v time.Time) *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.SetSoldAt(v)
+	})
+}
+
+// UpdateSoldAt sets the "sold_at" field to the value that was provided on create.
+func (u *ListingUpsertBulk) UpdateSoldAt() *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.UpdateSoldAt()
+	})
+}
+
+// ClearSoldAt clears the value of the "sold_at" field.
+func (u *ListingUpsertBulk) ClearSoldAt() *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.ClearSoldAt()
 	})
 }
 

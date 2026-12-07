@@ -65,7 +65,7 @@ const textareaStyle = {
   py: "3",
   fontSize: { base: "md", md: "sm" },
   lineHeight: "relaxed",
-  _placeholder: { color: "fg.subtle" },
+  _placeholder: { color: "fg.muted" },
   _focusVisible: {
     outlineWidth: "medium",
     outlineStyle: "solid",
@@ -101,7 +101,7 @@ const otherInput = css({
   bg: "transparent",
   color: "fg.default",
   fontSize: { base: "md", md: "sm" },
-  _placeholder: { color: "fg.subtle" },
+  _placeholder: { color: "fg.muted" },
   _focusVisible: {
     outline: "none",
     borderColor: "border.outline",

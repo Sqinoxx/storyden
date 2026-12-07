@@ -18,7 +18,7 @@ import { DriveAnchor, useHasDriveFolders } from "../Anchors/Drive";
 import { LatestAnchor } from "../Anchors/Latest";
 import { LinksAnchor } from "../Anchors/Link";
 import {
-  MarketplaceAnchor,
+  MarketplaceHeader,
   MarketplaceSpotlight,
   useMarketplaceVisible,
 } from "../Anchors/Marketplace";
@@ -99,7 +99,7 @@ export function ContentNavigationList(props: Props) {
       <LStack gap="1">
         {marketplaceVisible && !props.hideMarketplace && (
           <MarketplaceSpotlight placement="right">
-            <MarketplaceAnchor />
+            <MarketplaceHeader />
           </MarketplaceSpotlight>
         )}
         <LatestAnchor />

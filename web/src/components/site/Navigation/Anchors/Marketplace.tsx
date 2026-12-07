@@ -14,6 +14,9 @@ import {
 } from "@/lib/marketplace/visibility";
 import { useSettings } from "@/lib/settings/settings-client";
 import { spotlightConfig, spotlightStorageId } from "@/lib/settings/spotlights";
+import { HStack } from "@/styled-system/jsx";
+
+import { NavigationHeader } from "../ContentNavigationList/NavigationHeader";
 
 import { Anchor, AnchorProps, MenuItem } from "./Anchor";
 
@@ -50,6 +53,18 @@ export function MarketplaceAnchor(props: AnchorProps & LinkButtonStyleProps) {
       icon={<MarketplaceIcon />}
       {...props}
     />
+  );
+}
+
+export function MarketplaceHeader() {
+  const label = useMarketplaceLabel();
+  return (
+    <NavigationHeader href={MarketplaceRoute} size="sm">
+      <HStack gap="2">
+        <MarketplaceIcon w="5" h="5" />
+        {label}
+      </HStack>
+    </NavigationHeader>
   );
 }
 

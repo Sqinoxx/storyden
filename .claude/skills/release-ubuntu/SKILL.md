@@ -59,10 +59,27 @@ git fetch origin main; git status -sb
 **On the Mac** (darwin, repo at `/Volumes/Martin1TB/Coden/Forum/storyden`): Docker runs in a
 Colima VM on the external drive, set up per `docker/compose/mac/README.md`. Use the Bash
 equivalents instead of the PowerShell commands in steps 2-3:
-`source /Volumes/Martin1TB/DockerMac/env.sh && (docker info >/dev/null 2>&1 || dockermac_start)`,
-then `docker/compose/ubuntuserver/build-image.sh` (prebuilds the Go stage itself) and
+build with `.claude/skills/release-ubuntu/mac-build.sh` (run_in_background, ~10 min), then
 `docker/compose/ubuntuserver/copy-to-server.sh --image-only`. Step 4's BOM/CRLF stripping
 is not needed there: `printf '%s\n' "$PW" | ssh ... "sudo -S -p '' bash -c '... </dev/null'"`.
+
+The Mac has only 8 GB RAM; the Colima VM takes 5 GB. With many Claude sessions open the
+Mac swaps (internal SSD writing 400-900 MB/s with no build running), everything in the VM
+runs 10-20x slower, and Next.js fails with `Node.js subprocess crashed while evaluating
+loaders [postcss] ... timeout while receiving message from process` on `src/app/global.css`
+(Panda extraction: 90 s healthy, 450-1600 s when swapping). Turbopack then stores that
+failure in the `/storyden/.next/cache` build cache mount and replays it on every later build
+(identical `Extracted in (...ms)` number = replay). `mac-build.sh` handles all of it: restarts
+the VM, refuses to build when more than 6 `claude` processes run or Mac swap is above 3.5 GB
+(exit 3: ask the user to close other Claude sessions/browsers, then rerun), deletes that
+cache mount, builds, and prints the diagnosis if the timeout still happens. `--check` runs
+only the preflight. Do not "fix" this with background priority (`taskpolicy -b`) or lower Go
+parallelism: that only makes the VM slower (tried and reverted 2026-12-07).
+
+Image-only transfer never updates the server's `docker-compose.yml`. In preflight, diff it:
+`ssh ... 'cat ~/storyden/docker-compose.yml' | diff - docker/compose/ubuntuserver/docker-compose.yml`.
+If the repo version changed (e.g. new env vars), ask the user before copying it (back up the
+old one to `backups/` first, then `docker compose config -q`).
 
 Docker Desktop has only ~6 GB RAM. Building Go and Next.js in parallel crashed the daemon
 (`failed to receive status: rpc error: code = Unavailable desc = error reading from server: EOF`).

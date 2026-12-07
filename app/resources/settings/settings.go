@@ -103,6 +103,8 @@ type AIServiceSettings struct {
 	PDFSummaryBackground opt.Optional[bool]
 	PDFSummaryNightOnly  opt.Optional[bool]
 	PDFSummaryLargeModel opt.Optional[bool]
+	PDFSummaryNightStart opt.Optional[int]
+	PDFSummaryNightEnd   opt.Optional[int]
 }
 
 type MarketServiceSettings struct {

@@ -1,5 +1,6 @@
-import { Control, Controller } from "react-hook-form";
+import { Control, Controller, UseFormRegisterReturn } from "react-hook-form";
 
+import { FormErrorText } from "@/components/ui/FormErrorText";
 import { Button } from "@/components/ui/button";
 import { FormControl } from "@/components/ui/form/FormControl";
 import { FormHelperText } from "@/components/ui/form/FormHelperText";
@@ -15,7 +16,16 @@ import { SemesterBackfill } from "./SemesterBackfill";
 import { TagBackfill } from "./TagBackfill";
 import { Form, Props, useAISettings } from "./useAISettings";
 
-type ToggleName = Exclude<keyof Form, "tagMeanings">;
+type ToggleName = Exclude<
+  keyof Form,
+  "tagMeanings" | "pdfSummaryNightStart" | "pdfSummaryNightEnd"
+>;
+
+const HOURS = Array.from({ length: 24 }, (_, h) => h);
+
+function formatHour(h: number) {
+  return `${String(h).padStart(2, "0")}:00`;
+}
 
 function Toggle(props: {
   control: Control<Form>;
@@ -41,6 +51,32 @@ function Toggle(props: {
       />
       <FormHelperText>{props.help}</FormHelperText>
     </FormControl>
+  );
+}
+
+function HourSelect({
+  disabled,
+  ...field
+}: UseFormRegisterReturn & { disabled?: boolean }) {
+  return (
+    <styled.select
+      height="9"
+      px="2"
+      borderWidth="thin"
+      borderStyle="solid"
+      borderColor="border.default"
+      borderRadius="l2"
+      bg="bg.default"
+      color="fg.default"
+      disabled={disabled}
+      {...field}
+    >
+      {HOURS.map((h) => (
+        <option key={h} value={h}>
+          {formatHour(h)}
+        </option>
+      ))}
+    </styled.select>
   );
 }
 
@@ -120,6 +156,33 @@ export function AISettingsForm(props: Props) {
               help={t.aiSettings.pdfSummaryNightOnlyHelp}
               disabled={!configured || !watch("pdfSummaryBackground")}
             />
+            <FormControl>
+              <FormLabel>{t.aiSettings.pdfSummaryNightWindowLabel}</FormLabel>
+              <HStack gap="2" flexWrap="wrap">
+                <styled.span color="fg.muted">
+                  {t.aiSettings.pdfSummaryNightFrom}
+                </styled.span>
+                <HourSelect
+                  disabled={!configured || !watch("pdfSummaryBackground")}
+                  {...register("pdfSummaryNightStart", { valueAsNumber: true })}
+                />
+                <styled.span color="fg.muted">
+                  {t.aiSettings.pdfSummaryNightUntil}
+                </styled.span>
+                <HourSelect
+                  disabled={!configured || !watch("pdfSummaryBackground")}
+                  {...register("pdfSummaryNightEnd", { valueAsNumber: true })}
+                />
+              </HStack>
+              {formState.errors.pdfSummaryNightEnd && (
+                <FormErrorText>
+                  {t.aiSettings.pdfSummaryNightSameHour}
+                </FormErrorText>
+              )}
+              <FormHelperText>
+                {t.aiSettings.pdfSummaryNightWindowHelp}
+              </FormHelperText>
+            </FormControl>
             <Toggle
               control={control}
               name="pdfSummaryLargeModel"

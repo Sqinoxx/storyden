@@ -523,7 +523,7 @@ Limit bleibt; sonst in `.env` `OLLAMA_MAX_LOADED_MODELS=2` und
        verteilte Abschnitte) und fasst danach alles zusammen. Ohne GPU dauert
        das je nach Laenge und Modell 2-25 min pro PDF. Nutzt jemand die KI,
        wird pausiert und spaeter beim naechsten Abschnitt weitergemacht.
-     - "Nur nachts (01-07 Uhr)" ist standardmaessig an.
+     - "Nur nachts (23-05 Uhr, Ortszeit ueber `TZ`)" ist standardmaessig an.
      - Besseres Modell fuer die Nacht: in `.env`
        `LANGUAGE_MODEL_BACKGROUND_MODEL=qwen2.5:7b` setzen,
        `docker compose exec ollama ollama pull qwen2.5:7b` ausfuehren und
@@ -531,9 +531,10 @@ Limit bleibt; sonst in `.env` `OLLAMA_MAX_LOADED_MODELS=2` und
        ca. 5 GB RAM. Bei 8 GB Gesamt-RAM vorher mit `free -h` pruefen, ob
        genug frei ist, sonst leer lassen (dann wird `qwen2.5:3b` genutzt).
        Danach im KI-Reiter "Groesseres KI-Modell nutzen (nur nachts)"
-       einschalten (standardmaessig aus). Es laeuft nur 01-07 Uhr, ein
-       angefangenes PDF wird um 07 Uhr pausiert und in der naechsten Nacht
-       fortgesetzt. Meldet das Modell einen Fehler (z. B. zu wenig RAM), wird
+       einschalten (standardmaessig aus). Es laeuft nur 23-05 Uhr, ein
+       angefangenes PDF wird um 05 Uhr pausiert und in der naechsten Nacht
+       fortgesetzt. Ist die Warteschlange leer oder die Nacht vorbei, wird
+       das Modell sofort aus dem RAM entladen. Meldet das Modell einen Fehler (z. B. zu wenig RAM), wird
        fuer eine Stunde automatisch `qwen2.5:3b` genutzt.
      - Faellt der KI-Server aus, bleibt das PDF in der Warteschlange und wird
        spaeter erneut versucht (5 min, dann immer laenger bis 1 h). Erst nach

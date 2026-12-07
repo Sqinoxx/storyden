@@ -25,8 +25,6 @@ const (
 	maxRetryWait = time.Hour
 	maxAttempts  = 3
 	jobTimeout   = 90 * time.Minute
-	nightStart   = 1
-	nightEnd     = 7
 )
 
 type Worker struct {
@@ -36,6 +34,8 @@ type Worker struct {
 	wake     chan struct{}
 	attempts map[asset.AssetID]int
 	streak   int
+	// largeLoaded is set while the larger model may still sit in memory.
+	largeLoaded bool
 }
 
 func newWorker(ctx context.Context, lc fx.Lifecycle, svc *Service, settingsRepo *settings.SettingsRepository, bus *pubsub.Bus) *Worker {
@@ -85,9 +85,25 @@ func (w *Worker) onOCRCompleted(ctx context.Context, id xid.ID) error {
 	return nil
 }
 
-func inNight(t time.Time) bool {
+// night is the hour window from start up to end, which may cross midnight.
+type night struct {
+	start, end int
+}
+
+func (n night) contains(t time.Time) bool {
 	h := t.Hour()
-	return h >= nightStart && h < nightEnd
+	if n.start < n.end {
+		return h >= n.start && h < n.end
+	}
+	return h >= n.start || h < n.end
+}
+
+func (n night) endAfter(t time.Time) time.Time {
+	end := time.Date(t.Year(), t.Month(), t.Day(), n.end, 0, 0, 0, t.Location())
+	if !end.After(t) {
+		end = end.AddDate(0, 0, 1)
+	}
+	return end
 }
 
 type plan struct {
@@ -100,18 +116,18 @@ type plan struct {
 
 // planJob decides whether a job may start now, which model it uses and when
 // it must stop. The larger model only runs at night and never past it.
-func planJob(now time.Time, nightOnly, wantLarge, largeUsable bool) plan {
-	night := inNight(now)
-	if nightOnly && !night {
+func planJob(now time.Time, n night, nightOnly, wantLarge, largeUsable bool) plan {
+	isNight := n.contains(now)
+	if nightOnly && !isNight {
 		return plan{}
 	}
 	p := plan{
 		run:      true,
-		large:    night && wantLarge && largeUsable,
+		large:    isNight && wantLarge && largeUsable,
 		deadline: now.Add(jobTimeout),
 	}
-	if night && (nightOnly || p.large) {
-		end := time.Date(now.Year(), now.Month(), now.Day(), nightEnd, 0, 0, 0, now.Location())
+	if isNight && (nightOnly || p.large) {
+		end := n.endAfter(now)
 		if end.Before(p.deadline) {
 			p.deadline = end
 			p.night = true
@@ -148,9 +164,14 @@ func (w *Worker) step(ctx context.Context) time.Duration {
 		return idlePoll
 	}
 	if !set.AIPDFSummaryBackgroundEnabled() {
+		w.releaseLarge(ctx)
 		return idlePoll
 	}
-	p := planJob(w.svc.now(), set.AIPDFSummaryNightOnly(), set.AIPDFSummaryLargeModel(), w.svc.largeUsable())
+	from, until := set.AIPDFSummaryNight()
+	p := planJob(w.svc.now(), night{from, until}, set.AIPDFSummaryNightOnly(), set.AIPDFSummaryLargeModel(), w.svc.largeUsable())
+	if !p.large {
+		w.releaseLarge(ctx)
+	}
 	if !p.run {
 		return idlePoll
 	}
@@ -175,6 +196,7 @@ func (w *Worker) step(ctx context.Context) time.Duration {
 
 	a, err := w.svc.assetQ.NextQueuedSummary(ctx)
 	if err != nil || a == nil {
+		w.releaseLarge(ctx)
 		return idlePoll
 	}
 
@@ -182,6 +204,7 @@ func (w *Worker) step(ctx context.Context) time.Duration {
 	defer cancel()
 
 	j := &job{large: p.large}
+	w.largeLoaded = w.largeLoaded || p.large
 	start := w.svc.now()
 	err = w.svc.summariseFull(jctx, a, j)
 	switch {
@@ -201,6 +224,20 @@ func (w *Worker) step(ctx context.Context) time.Duration {
 	default:
 		return w.failed(ctx, a, err)
 	}
+}
+
+// releaseLarge frees the larger model's memory as soon as it has nothing left
+// to do, instead of leaving it loaded for the model server's keep-alive.
+func (w *Worker) releaseLarge(ctx context.Context) {
+	if !w.largeLoaded {
+		return
+	}
+	w.largeLoaded = false
+	if err := w.svc.unloadLarge(ctx); err != nil {
+		w.svc.logger.Warn("failed to unload large pdf summary model", slog.String("model", w.svc.LargeModel()), slog.String("error", err.Error()))
+		return
+	}
+	w.svc.logger.Info("unloaded large pdf summary model", slog.String("model", w.svc.LargeModel()))
 }
 
 // failed keeps the PDF queued for a few attempts, because most errors come

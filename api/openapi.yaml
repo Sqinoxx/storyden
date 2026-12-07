@@ -10268,13 +10268,29 @@ components:
           description: PDF summaries are prepared in the background after upload.
         pdf_summary_night_only:
           type: boolean
-          description: Background PDF summaries only run between 01:00 and 07:00.
+          description: |
+            Background PDF summaries only run inside the night window set by
+            pdf_summary_night_start and pdf_summary_night_end.
         pdf_summary_large_model:
           type: boolean
           description: |
-            Background PDF summaries use the larger model between 01:00 and
-            07:00. Outside the night and after a failure of the larger model
-            the regular chat model is used. Off by default.
+            Background PDF summaries use the larger model inside the night
+            window. Outside it and after a failure of the larger model the
+            regular chat model is used. Off by default.
+        pdf_summary_night_start:
+          type: integer
+          minimum: 0
+          maximum: 23
+          description: |
+            Hour of the server's local time the night window starts, 23 by
+            default. The window may run past midnight.
+        pdf_summary_night_end:
+          type: integer
+          minimum: 0
+          maximum: 23
+          description: |
+            Hour of the server's local time the night window ends, 5 by
+            default. Must differ from pdf_summary_night_start.
 
     ExamServiceSettings:
       type: object

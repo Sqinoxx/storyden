@@ -707,6 +707,8 @@ func (a *Admin) AdminSettingsUpdate(ctx context.Context, request openapi.AdminSe
 				PDFSummaryBackground: opt.NewPtr(b.PdfSummaryBackground),
 				PDFSummaryNightOnly:  opt.NewPtr(b.PdfSummaryNightOnly),
 				PDFSummaryLargeModel: opt.NewPtr(b.PdfSummaryLargeModel),
+				PDFSummaryNightStart: opt.NewPtr(b.PdfSummaryNightStart),
+				PDFSummaryNightEnd:   opt.NewPtr(b.PdfSummaryNightEnd),
 			})
 		}
 
@@ -1580,6 +1582,8 @@ func serialiseAISettings(in settings.AIServiceSettings) openapi.AIServiceSetting
 		PdfSummaryBackground: in.PDFSummaryBackground.Ptr(),
 		PdfSummaryNightOnly:  in.PDFSummaryNightOnly.Ptr(),
 		PdfSummaryLargeModel: in.PDFSummaryLargeModel.Ptr(),
+		PdfSummaryNightStart: in.PDFSummaryNightStart.Ptr(),
+		PdfSummaryNightEnd:   in.PDFSummaryNightEnd.Ptr(),
 	}
 }
 

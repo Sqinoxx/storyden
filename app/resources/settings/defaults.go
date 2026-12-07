@@ -137,6 +137,24 @@ func (s *Settings) AIPDFSummaryNightOnly() bool {
 	return s.aiSettings().PDFSummaryNightOnly.Or(true)
 }
 
+const (
+	DefaultPDFSummaryNightStart = 23
+	DefaultPDFSummaryNightEnd   = 5
+)
+
+// AIPDFSummaryNight is the hour window, in server local time, for background
+// PDF summaries and the larger model. An invalid or empty window falls back to
+// the defaults.
+func (s *Settings) AIPDFSummaryNight() (start, end int) {
+	ai := s.aiSettings()
+	start = ai.PDFSummaryNightStart.Or(DefaultPDFSummaryNightStart)
+	end = ai.PDFSummaryNightEnd.Or(DefaultPDFSummaryNightEnd)
+	if start < 0 || start > 23 || end < 0 || end > 23 || start == end {
+		return DefaultPDFSummaryNightStart, DefaultPDFSummaryNightEnd
+	}
+	return start, end
+}
+
 func (s *Settings) AIPDFSummaryLargeModel() bool {
 	return s.aiSettings().PDFSummaryLargeModel.Or(false)
 }

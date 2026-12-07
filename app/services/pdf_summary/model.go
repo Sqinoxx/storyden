@@ -33,6 +33,14 @@ func (s *Service) largeUsable() bool {
 	return !s.now().Before(s.largeBlockedUntil)
 }
 
+func (s *Service) unloadLarge(ctx context.Context) error {
+	m := s.LargeModel()
+	if m == "" || s.cfg.OpenAIBaseURL == "" {
+		return nil
+	}
+	return ai.UnloadModel(ctx, s.cfg.OpenAIBaseURL, m)
+}
+
 func (s *Service) largeFailed(err error) {
 	s.mu.Lock()
 	s.largeBlockedUntil = s.now().Add(largeCooldown)

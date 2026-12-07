@@ -363,7 +363,16 @@ func (m *Manager) Update(ctx context.Context, key listing.QueryKey, partial Part
 
 	previous := l
 
-	l, err = m.repo.Update(ctx, l.ID, partial.Opts()...)
+	opts := partial.Opts()
+	if status, ok := partial.Status.Get(); ok && status != previous.Status {
+		if status == listing.StatusSold {
+			opts = append(opts, listing_repo.WithSoldAt(time.Now()))
+		} else {
+			opts = append(opts, listing_repo.WithoutSoldAt())
+		}
+	}
+
+	l, err = m.repo.Update(ctx, l.ID, opts...)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}

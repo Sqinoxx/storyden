@@ -30,6 +30,7 @@ func (Listing) Fields() []ent.Field {
 		field.Enum("status").Values("active", "reserved", "sold").Default("active"),
 		field.JSON("asset_order", []string{}).Optional(),
 		field.Time("expiry_notified_at").Optional().Nillable(),
+		field.Time("sold_at").Optional().Nillable(),
 		field.String("account_id").GoType(xid.ID{}),
 	}
 }

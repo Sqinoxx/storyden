@@ -46,6 +46,8 @@ const (
 	FieldAssetOrder = "asset_order"
 	// FieldExpiryNotifiedAt holds the string denoting the expiry_notified_at field in the database.
 	FieldExpiryNotifiedAt = "expiry_notified_at"
+	// FieldSoldAt holds the string denoting the sold_at field in the database.
+	FieldSoldAt = "sold_at"
 	// FieldAccountID holds the string denoting the account_id field in the database.
 	FieldAccountID = "account_id"
 	// EdgeOwner holds the string denoting the owner edge name in mutations.
@@ -104,6 +106,7 @@ var Columns = []string{
 	FieldStatus,
 	FieldAssetOrder,
 	FieldExpiryNotifiedAt,
+	FieldSoldAt,
 	FieldAccountID,
 }
 
@@ -298,6 +301,11 @@ func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 // ByExpiryNotifiedAt orders the results by the expiry_notified_at field.
 func ByExpiryNotifiedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExpiryNotifiedAt, opts...).ToFunc()
+}
+
+// BySoldAt orders the results by the sold_at field.
+func BySoldAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSoldAt, opts...).ToFunc()
 }
 
 // ByAccountID orders the results by the account_id field.

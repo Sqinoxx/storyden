@@ -1573,7 +1573,7 @@ export const de: Translations = {
       noInterests: "Noch niemand hat Interesse bekundet.",
       interested: "Interessiert",
       soldHint:
-        "Verkaufte Inserate erscheinen nicht mehr unter „Alle Inserate“, bleiben aber für dich und Interessenten erreichbar.",
+        "Verkaufte Inserate erscheinen nicht mehr unter „Alle Inserate“, bleiben aber für dich und Interessenten erreichbar. 100 Tage nach dem Verkauf werden sie samt Bildern automatisch gelöscht.",
       offerFrom: "{amount} von {name}",
     },
   },

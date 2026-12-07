@@ -29054,6 +29054,7 @@ type ListingMutation struct {
 	asset_order        *[]string
 	appendasset_order  []string
 	expiry_notified_at *time.Time
+	sold_at            *time.Time
 	clearedFields      map[string]struct{}
 	owner              *xid.ID
 	clearedowner       bool
@@ -29816,6 +29817,55 @@ func (m *ListingMutation) ResetExpiryNotifiedAt() {
 	delete(m.clearedFields, listing.FieldExpiryNotifiedAt)
 }
 
+// SetSoldAt sets the "sold_at" field.
+func (m *ListingMutation) SetSoldAt(t time.Time) {
+	m.sold_at = &t
+}
+
+// SoldAt returns the value of the "sold_at" field in the mutation.
+func (m *ListingMutation) SoldAt() (r time.Time, exists bool) {
+	v := m.sold_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSoldAt returns the old "sold_at" field's value of the Listing entity.
+// If the Listing object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ListingMutation) OldSoldAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSoldAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSoldAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSoldAt: %w", err)
+	}
+	return oldValue.SoldAt, nil
+}
+
+// ClearSoldAt clears the value of the "sold_at" field.
+func (m *ListingMutation) ClearSoldAt() {
+	m.sold_at = nil
+	m.clearedFields[listing.FieldSoldAt] = struct{}{}
+}
+
+// SoldAtCleared returns if the "sold_at" field was cleared in this mutation.
+func (m *ListingMutation) SoldAtCleared() bool {
+	_, ok := m.clearedFields[listing.FieldSoldAt]
+	return ok
+}
+
+// ResetSoldAt resets all changes to the "sold_at" field.
+func (m *ListingMutation) ResetSoldAt() {
+	m.sold_at = nil
+	delete(m.clearedFields, listing.FieldSoldAt)
+}
+
 // SetAccountID sets the "account_id" field.
 func (m *ListingMutation) SetAccountID(x xid.ID) {
 	m.owner = &x
@@ -30088,7 +30138,7 @@ func (m *ListingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ListingMutation) Fields() []string {
-	fields := make([]string, 0, 16)
+	fields := make([]string, 0, 17)
 	if m.created_at != nil {
 		fields = append(fields, listing.FieldCreatedAt)
 	}
@@ -30134,6 +30184,9 @@ func (m *ListingMutation) Fields() []string {
 	if m.expiry_notified_at != nil {
 		fields = append(fields, listing.FieldExpiryNotifiedAt)
 	}
+	if m.sold_at != nil {
+		fields = append(fields, listing.FieldSoldAt)
+	}
 	if m.owner != nil {
 		fields = append(fields, listing.FieldAccountID)
 	}
@@ -30175,6 +30228,8 @@ func (m *ListingMutation) Field(name string) (ent.Value, bool) {
 		return m.AssetOrder()
 	case listing.FieldExpiryNotifiedAt:
 		return m.ExpiryNotifiedAt()
+	case listing.FieldSoldAt:
+		return m.SoldAt()
 	case listing.FieldAccountID:
 		return m.AccountID()
 	}
@@ -30216,6 +30271,8 @@ func (m *ListingMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldAssetOrder(ctx)
 	case listing.FieldExpiryNotifiedAt:
 		return m.OldExpiryNotifiedAt(ctx)
+	case listing.FieldSoldAt:
+		return m.OldSoldAt(ctx)
 	case listing.FieldAccountID:
 		return m.OldAccountID(ctx)
 	}
@@ -30332,6 +30389,13 @@ func (m *ListingMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetExpiryNotifiedAt(v)
 		return nil
+	case listing.FieldSoldAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSoldAt(v)
+		return nil
 	case listing.FieldAccountID:
 		v, ok := value.(xid.ID)
 		if !ok {
@@ -30399,6 +30463,9 @@ func (m *ListingMutation) ClearedFields() []string {
 	if m.FieldCleared(listing.FieldExpiryNotifiedAt) {
 		fields = append(fields, listing.FieldExpiryNotifiedAt)
 	}
+	if m.FieldCleared(listing.FieldSoldAt) {
+		fields = append(fields, listing.FieldSoldAt)
+	}
 	return fields
 }
 
@@ -30427,6 +30494,9 @@ func (m *ListingMutation) ClearField(name string) error {
 		return nil
 	case listing.FieldExpiryNotifiedAt:
 		m.ClearExpiryNotifiedAt()
+		return nil
+	case listing.FieldSoldAt:
+		m.ClearSoldAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Listing nullable field %s", name)
@@ -30480,6 +30550,9 @@ func (m *ListingMutation) ResetField(name string) error {
 		return nil
 	case listing.FieldExpiryNotifiedAt:
 		m.ResetExpiryNotifiedAt()
+		return nil
+	case listing.FieldSoldAt:
+		m.ResetSoldAt()
 		return nil
 	case listing.FieldAccountID:
 		m.ResetAccountID()

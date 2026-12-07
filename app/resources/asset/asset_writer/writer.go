@@ -12,6 +12,10 @@ import (
 	"github.com/Southclaws/storyden/app/resources/asset"
 	"github.com/Southclaws/storyden/internal/ent"
 	ent_asset "github.com/Southclaws/storyden/internal/ent/asset"
+	ent_category "github.com/Southclaws/storyden/internal/ent/category"
+	ent_collection "github.com/Southclaws/storyden/internal/ent/collection"
+	ent_link "github.com/Southclaws/storyden/internal/ent/link"
+	ent_node "github.com/Southclaws/storyden/internal/ent/node"
 	"github.com/Southclaws/storyden/internal/mime"
 )
 
@@ -99,6 +103,75 @@ func (w *Writer) Remove(ctx context.Context, accountID xid.ID, id asset.Filename
 	}
 
 	return nil
+}
+
+func (w *Writer) DeleteUnreferenced(ctx context.Context, ids ...asset.AssetID) ([]*asset.Asset, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+
+	rows, err := w.db.Asset.Query().
+		Where(
+			ent_asset.IDIn(ids...),
+			ent_asset.Not(ent_asset.HasPosts()),
+			ent_asset.Not(ent_asset.HasNodes()),
+			ent_asset.Not(ent_asset.HasLinks()),
+			ent_asset.Not(ent_asset.HasListings()),
+			ent_asset.Not(ent_asset.HasAssets()),
+			ent_asset.Not(ent_asset.HasEvent()),
+			ent_asset.Not(ent_asset.HasBugReports()),
+		).
+		All(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	deleted := make([]*asset.Asset, 0, len(rows))
+	for _, row := range rows {
+		used, err := w.usedElsewhere(ctx, row.ID)
+		if err != nil {
+			return deleted, fault.Wrap(err, fctx.With(ctx))
+		}
+		if used {
+			continue
+		}
+
+		if err := w.db.Asset.DeleteOneID(row.ID).Exec(ctx); err != nil {
+			return deleted, fault.Wrap(err, fctx.With(ctx))
+		}
+		deleted = append(deleted, asset.Map(row))
+	}
+
+	return deleted, nil
+}
+
+func (w *Writer) usedElsewhere(ctx context.Context, id xid.ID) (bool, error) {
+	checks := []func() (bool, error){
+		func() (bool, error) {
+			return w.db.Node.Query().Where(ent_node.PrimaryAssetID(id)).Exist(ctx)
+		},
+		func() (bool, error) {
+			return w.db.Link.Query().Where(ent_link.Or(ent_link.PrimaryAssetID(id), ent_link.FaviconAssetID(id))).Exist(ctx)
+		},
+		func() (bool, error) {
+			return w.db.Category.Query().Where(ent_category.CoverImageAssetID(id)).Exist(ctx)
+		},
+		func() (bool, error) {
+			return w.db.Collection.Query().Where(ent_collection.CoverAssetID(id)).Exist(ctx)
+		},
+	}
+
+	for _, check := range checks {
+		used, err := check()
+		if err != nil {
+			return false, err
+		}
+		if used {
+			return true, nil
+		}
+	}
+
+	return false, nil
 }
 
 func (w *Writer) UpdateOCRCompleted(ctx context.Context, id xid.ID, text string) (*asset.Asset, error) {

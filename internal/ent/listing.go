@@ -50,6 +50,8 @@ type Listing struct {
 	AssetOrder []string `json:"asset_order,omitempty"`
 	// ExpiryNotifiedAt holds the value of the "expiry_notified_at" field.
 	ExpiryNotifiedAt *time.Time `json:"expiry_notified_at,omitempty"`
+	// SoldAt holds the value of the "sold_at" field.
+	SoldAt *time.Time `json:"sold_at,omitempty"`
 	// AccountID holds the value of the "account_id" field.
 	AccountID xid.ID `json:"account_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -122,7 +124,7 @@ func (*Listing) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case listing.FieldTitle, listing.FieldSlug, listing.FieldDescription, listing.FieldPriceType, listing.FieldCategory, listing.FieldCondition, listing.FieldLocation, listing.FieldStatus:
 			values[i] = new(sql.NullString)
-		case listing.FieldCreatedAt, listing.FieldUpdatedAt, listing.FieldDeletedAt, listing.FieldExpiresAt, listing.FieldExpiryNotifiedAt:
+		case listing.FieldCreatedAt, listing.FieldUpdatedAt, listing.FieldDeletedAt, listing.FieldExpiresAt, listing.FieldExpiryNotifiedAt, listing.FieldSoldAt:
 			values[i] = new(sql.NullTime)
 		case listing.FieldID, listing.FieldAccountID:
 			values[i] = new(xid.ID)
@@ -243,6 +245,13 @@ func (_m *Listing) assignValues(columns []string, values []any) error {
 				_m.ExpiryNotifiedAt = new(time.Time)
 				*_m.ExpiryNotifiedAt = value.Time
 			}
+		case listing.FieldSoldAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field sold_at", values[i])
+			} else if value.Valid {
+				_m.SoldAt = new(time.Time)
+				*_m.SoldAt = value.Time
+			}
 		case listing.FieldAccountID:
 			if value, ok := values[i].(*xid.ID); !ok {
 				return fmt.Errorf("unexpected type %T for field account_id", values[i])
@@ -355,6 +364,11 @@ func (_m *Listing) String() string {
 	builder.WriteString(", ")
 	if v := _m.ExpiryNotifiedAt; v != nil {
 		builder.WriteString("expiry_notified_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.SoldAt; v != nil {
+		builder.WriteString("sold_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

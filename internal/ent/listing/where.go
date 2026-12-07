@@ -111,6 +111,11 @@ func ExpiryNotifiedAt(v time.Time) predicate.Listing {
 	return predicate.Listing(sql.FieldEQ(FieldExpiryNotifiedAt, v))
 }
 
+// SoldAt applies equality check predicate on the "sold_at" field. It's identical to SoldAtEQ.
+func SoldAt(v time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldEQ(FieldSoldAt, v))
+}
+
 // AccountID applies equality check predicate on the "account_id" field. It's identical to AccountIDEQ.
 func AccountID(v xid.ID) predicate.Listing {
 	return predicate.Listing(sql.FieldEQ(FieldAccountID, v))
@@ -789,6 +794,56 @@ func ExpiryNotifiedAtIsNil() predicate.Listing {
 // ExpiryNotifiedAtNotNil applies the NotNil predicate on the "expiry_notified_at" field.
 func ExpiryNotifiedAtNotNil() predicate.Listing {
 	return predicate.Listing(sql.FieldNotNull(FieldExpiryNotifiedAt))
+}
+
+// SoldAtEQ applies the EQ predicate on the "sold_at" field.
+func SoldAtEQ(v time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldEQ(FieldSoldAt, v))
+}
+
+// SoldAtNEQ applies the NEQ predicate on the "sold_at" field.
+func SoldAtNEQ(v time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldNEQ(FieldSoldAt, v))
+}
+
+// SoldAtIn applies the In predicate on the "sold_at" field.
+func SoldAtIn(vs ...time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldIn(FieldSoldAt, vs...))
+}
+
+// SoldAtNotIn applies the NotIn predicate on the "sold_at" field.
+func SoldAtNotIn(vs ...time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldNotIn(FieldSoldAt, vs...))
+}
+
+// SoldAtGT applies the GT predicate on the "sold_at" field.
+func SoldAtGT(v time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldGT(FieldSoldAt, v))
+}
+
+// SoldAtGTE applies the GTE predicate on the "sold_at" field.
+func SoldAtGTE(v time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldGTE(FieldSoldAt, v))
+}
+
+// SoldAtLT applies the LT predicate on the "sold_at" field.
+func SoldAtLT(v time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldLT(FieldSoldAt, v))
+}
+
+// SoldAtLTE applies the LTE predicate on the "sold_at" field.
+func SoldAtLTE(v time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldLTE(FieldSoldAt, v))
+}
+
+// SoldAtIsNil applies the IsNil predicate on the "sold_at" field.
+func SoldAtIsNil() predicate.Listing {
+	return predicate.Listing(sql.FieldIsNull(FieldSoldAt))
+}
+
+// SoldAtNotNil applies the NotNil predicate on the "sold_at" field.
+func SoldAtNotNil() predicate.Listing {
+	return predicate.Listing(sql.FieldNotNull(FieldSoldAt))
 }
 
 // AccountIDEQ applies the EQ predicate on the "account_id" field.

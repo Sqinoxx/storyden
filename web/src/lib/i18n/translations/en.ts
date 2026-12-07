@@ -1574,7 +1574,7 @@ export const en = {
       noInterests: "Nobody has expressed interest yet.",
       interested: "Interested",
       soldHint:
-        "Sold listings no longer appear under \"All listings\" but stay reachable for you and interested buyers.",
+        "Sold listings no longer appear under \"All listings\" but stay reachable for you and interested buyers. They are deleted automatically, including images, 100 days after the sale.",
       offerFrom: "{amount} from {name}",
     },
   },

@@ -130,11 +130,16 @@ services:
       # Kleineres Modell fuer Live-Antworten, ca. doppelt so schnell.
       # Leer lassen = LANGUAGE_MODEL_CHAT_MODEL.
       - LANGUAGE_MODEL_FAST_MODEL=${LANGUAGE_MODEL_FAST_MODEL:-qwen2.5:1.5b}
-      # Groesseres Modell fuer PDF-Zusammenfassungen in der Nacht, z. B.
-      # qwen2.5:7b (ca. 5 GB RAM, vorher pullen). Leer = Chat-Modell.
+      # Groesseres Modell fuer PDF-Zusammenfassungen in der Nacht (23-05 Uhr),
+      # z. B. qwen2.5:7b (ca. 5 GB RAM, vorher pullen). Leer = Chat-Modell.
+      # Wird nach getaner Arbeit sofort aus dem RAM entladen.
       - LANGUAGE_MODEL_BACKGROUND_MODEL=${LANGUAGE_MODEL_BACKGROUND_MODEL:-}
       - LANGUAGE_MODEL_EMBEDDING_MODEL=${LANGUAGE_MODEL_EMBEDDING_MODEL:-bge-m3}
       - SEMDEX_PROVIDER=${SEMDEX_PROVIDER:-}
+
+      # Ortszeit fuer das Nachtfenster der PDF-Zusammenfassungen (23-05 Uhr).
+      # Ohne TZ laeuft der Container auf UTC und alles verschiebt sich um 1-2 h.
+      - TZ=${TZ:-Europe/Vienna}
 
       - LOG_LEVEL=${LOG_LEVEL:-info}
       - LOG_FORMAT=${LOG_FORMAT:-json}

@@ -324,9 +324,13 @@ func TestPDFSummaryPreview(t *testing.T) {
 				PdfSummary:           opt.New(true).Ptr(),
 				PdfSummaryBackground: opt.New(false).Ptr(),
 				PdfSummaryLargeModel: opt.New(true).Ptr(),
+				PdfSummaryNightStart: opt.New(22).Ptr(),
+				PdfSummaryNightEnd:   opt.New(4).Ptr(),
 			})
 			res = tests.AssertRequest(e.cl.AdminSettingsGetWithResponse(e.root, e.admin))(t, http.StatusOK)
 			require.True(t, *res.JSON200.Services.Ai.PdfSummaryLargeModel)
+			require.Equal(t, 22, *res.JSON200.Services.Ai.PdfSummaryNightStart)
+			require.Equal(t, 4, *res.JSON200.Services.Ai.PdfSummaryNightEnd)
 		})
 
 		t.Run("preview_has_computed_facts_without_model", func(t *testing.T) {

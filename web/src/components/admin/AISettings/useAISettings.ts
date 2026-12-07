@@ -17,17 +17,25 @@ export type Props = {
   settings: AdminSettings;
 };
 
-export const FormSchema = z.object({
-  threadSummary: z.boolean(),
-  tagSuggestion: z.boolean(),
-  semesterSuggestion: z.boolean(),
-  libraryAssist: z.boolean(),
-  pdfSummary: z.boolean(),
-  pdfSummaryBackground: z.boolean(),
-  pdfSummaryNightOnly: z.boolean(),
-  pdfSummaryLargeModel: z.boolean(),
-  tagMeanings: z.string().max(10000),
-});
+const hour = z.number().int().min(0).max(23);
+
+export const FormSchema = z
+  .object({
+    threadSummary: z.boolean(),
+    tagSuggestion: z.boolean(),
+    semesterSuggestion: z.boolean(),
+    libraryAssist: z.boolean(),
+    pdfSummary: z.boolean(),
+    pdfSummaryBackground: z.boolean(),
+    pdfSummaryNightOnly: z.boolean(),
+    pdfSummaryLargeModel: z.boolean(),
+    pdfSummaryNightStart: hour,
+    pdfSummaryNightEnd: hour,
+    tagMeanings: z.string().max(10000),
+  })
+  .refine((v) => v.pdfSummaryNightStart !== v.pdfSummaryNightEnd, {
+    path: ["pdfSummaryNightEnd"],
+  });
 export type Form = z.infer<typeof FormSchema>;
 
 export function useAISettings({ settings }: Props) {
@@ -50,6 +58,8 @@ export function useAISettings({ settings }: Props) {
       pdfSummaryBackground: ai?.pdf_summary_background ?? true,
       pdfSummaryNightOnly: ai?.pdf_summary_night_only ?? true,
       pdfSummaryLargeModel: ai?.pdf_summary_large_model ?? false,
+      pdfSummaryNightStart: ai?.pdf_summary_night_start ?? 23,
+      pdfSummaryNightEnd: ai?.pdf_summary_night_end ?? 5,
       tagMeanings: settings.metadata.ai.tagMeanings,
     },
   });
@@ -74,6 +84,8 @@ export function useAISettings({ settings }: Props) {
               pdf_summary_background: data.pdfSummaryBackground,
               pdf_summary_night_only: data.pdfSummaryNightOnly,
               pdf_summary_large_model: data.pdfSummaryLargeModel,
+              pdf_summary_night_start: data.pdfSummaryNightStart,
+              pdf_summary_night_end: data.pdfSummaryNightEnd,
             },
           },
         });

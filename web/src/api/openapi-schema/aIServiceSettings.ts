@@ -15,13 +15,31 @@ export interface AIServiceSettings {
   pdf_summary?: boolean;
   /** PDF summaries are prepared in the background after upload. */
   pdf_summary_background?: boolean;
-  /** Background PDF summaries use the larger model between 01:00 and
-07:00. Outside the night and after a failure of the larger model
-the regular chat model is used. Off by default.
+  /** Background PDF summaries use the larger model inside the night
+window. Outside it and after a failure of the larger model the
+regular chat model is used. Off by default.
  */
   pdf_summary_large_model?: boolean;
-  /** Background PDF summaries only run between 01:00 and 07:00. */
+  /**
+   * Hour of the server's local time the night window ends, 5 by
+default. Must differ from pdf_summary_night_start.
+
+   * @minimum 0
+   * @maximum 23
+   */
+  pdf_summary_night_end?: number;
+  /** Background PDF summaries only run inside the night window set by
+pdf_summary_night_start and pdf_summary_night_end.
+ */
   pdf_summary_night_only?: boolean;
+  /**
+   * Hour of the server's local time the night window starts, 23 by
+default. The window may run past midnight.
+
+   * @minimum 0
+   * @maximum 23
+   */
+  pdf_summary_night_start?: number;
   /** The semester is suggested while a thread is written. */
   semester_suggestion?: boolean;
   /** Tags are suggested while a thread is written. */

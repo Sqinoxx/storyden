@@ -58,9 +58,7 @@ export function ListingFavouriteButton({ listing, onChange, overlay }: Props) {
       size="sm"
       variant={overlay ? "ghost" : "outline"}
       borderRadius="full"
-      bg={overlay ? "bg.default/85" : undefined}
-      backdropBlur={overlay ? "sm" : undefined}
-      backdropFilter={overlay ? "auto" : undefined}
+      bg={overlay ? "bg.default/90" : undefined}
       shadow={overlay ? "xs" : undefined}
       color={favourite ? "fg.error" : "fg.default"}
       _hover={overlay ? { bg: "bg.default" } : undefined}

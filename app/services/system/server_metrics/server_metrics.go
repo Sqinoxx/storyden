@@ -65,6 +65,7 @@ type Current struct {
 	ProcessRSS      uint64
 	HostUptime      uint64
 	TemperatureC    *float64
+	Fans            []Fan
 	DBOpen          int
 	DBInUse         int
 	DBActive        *int
@@ -165,6 +166,7 @@ func (s *Service) Get(r Range) Snapshot {
 	cur := s.current
 	cur.CPUPerCore = append([]float64(nil), s.current.CPUPerCore...)
 	cur.AIModels = append([]AIModel(nil), s.current.AIModels...)
+	cur.Fans = append([]Fan(nil), s.current.Fans...)
 
 	return Snapshot{
 		Static:  s.static,
@@ -312,6 +314,8 @@ func (s *Service) sample(ctx context.Context, now time.Time) {
 			c.TemperatureC = &t
 		}
 	}
+
+	c.Fans = readFans(sysRoot())
 
 	stats := s.db.Stats()
 	c.DBOpen, c.DBInUse = stats.OpenConnections, stats.InUse

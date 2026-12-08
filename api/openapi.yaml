@@ -10109,6 +10109,9 @@ components:
         process_rss: { type: integer, format: int64 }
         host_uptime_seconds: { type: integer, format: int64 }
         temperature_c: { type: number }
+        fans:
+          type: array
+          items: { $ref: "#/components/schemas/ServerMetricsFan" }
         db_open: { type: integer }
         db_in_use: { type: integer }
         db_active: { type: integer }
@@ -10121,6 +10124,13 @@ components:
         ai_models:
           type: array
           items: { $ref: "#/components/schemas/ServerMetricsAIModel" }
+
+    ServerMetricsFan:
+      type: object
+      required: [name, rpm]
+      properties:
+        name: { type: string }
+        rpm: { type: integer }
 
     ServerMetricsAIModel:
       type: object

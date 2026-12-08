@@ -44,6 +44,11 @@ func serialiseServerMetrics(s server_metrics.Snapshot) openapi.ServerMetrics {
 		temperature = &t
 	}
 
+	fans := make([]openapi.ServerMetricsFan, len(c.Fans))
+	for i, f := range c.Fans {
+		fans[i] = openapi.ServerMetricsFan{Name: f.Name, Rpm: f.RPM}
+	}
+
 	aiEnabled := c.AIEnabled
 
 	history := make([]openapi.ServerMetricsPoint, len(s.History))
@@ -98,6 +103,7 @@ func serialiseServerMetrics(s server_metrics.Snapshot) openapi.ServerMetrics {
 			ProcessRss:        int64(c.ProcessRSS),
 			HostUptimeSeconds: int64(c.HostUptime),
 			TemperatureC:      temperature,
+			Fans:              &fans,
 			DbOpen:            c.DBOpen,
 			DbInUse:           c.DBInUse,
 			DbActive:          c.DBActive,

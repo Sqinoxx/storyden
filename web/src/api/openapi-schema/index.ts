@@ -1182,6 +1182,7 @@ export * from "./semesterBackfillStatus";
 export * from "./serverMetrics";
 export * from "./serverMetricsAIModel";
 export * from "./serverMetricsCurrent";
+export * from "./serverMetricsFan";
 export * from "./serverMetricsPoint";
 export * from "./serverMetricsStatic";
 export * from "./sessionInfo";

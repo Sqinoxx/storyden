@@ -8,6 +8,7 @@ The Storyden API does not adhere to semantic versioning but instead applies a ro
  * OpenAPI spec version: v1.26.13-post
  */
 import type { ServerMetricsAIModel } from "./serverMetricsAIModel";
+import type { ServerMetricsFan } from "./serverMetricsFan";
 
 export interface ServerMetricsCurrent {
   /** Whether a local Ollama server answered the last check. */
@@ -27,6 +28,7 @@ export interface ServerMetricsCurrent {
   disk_write_bps: number;
   /** Server errors (5xx) in the latest 5 second window. */
   errors: number;
+  fans?: ServerMetricsFan[];
   goroutines: number;
   heap_bytes: number;
   host_uptime_seconds: number;

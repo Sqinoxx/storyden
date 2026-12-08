@@ -530,6 +530,16 @@ function DetailSection({ data }: { data: ServerMetrics | undefined }) {
           },
         ]
       : []),
+    ...(c.fans?.length
+      ? [
+          {
+            label: "Lüfter",
+            value: c.fans
+              .map((f) => `${f.name}: ${f.rpm.toLocaleString("de-DE")} U/min`)
+              .join(" · "),
+          },
+        ]
+      : []),
     { label: "Server läuft seit", value: formatUptime(c.host_uptime_seconds) },
     { label: "Forum läuft seit", value: formatUptime(Math.max(0, appUptime)) },
     {

@@ -1,6 +1,8 @@
 package server_metrics
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -152,4 +154,31 @@ func TestOllamaURL(t *testing.T) {
 		s.cfg.OpenAIBaseURL = base
 		assert.Equal(t, want, s.ollamaURL(), base)
 	}
+}
+
+func TestReadFans(t *testing.T) {
+	r := require.New(t)
+	sys := t.TempDir()
+
+	write := func(path, content string) {
+		full := filepath.Join(sys, "class", "hwmon", path)
+		r.NoError(os.MkdirAll(filepath.Dir(full), 0o755))
+		r.NoError(os.WriteFile(full, []byte(content+"\n"), 0o644))
+	}
+
+	write("hwmon2/name", "nct6798")
+	write("hwmon2/fan1_input", "1180")
+	write("hwmon2/fan1_label", "CPU Fan")
+	write("hwmon2/fan2_input", "640")
+	write("hwmon2/fan3_input", "0")
+	write("hwmon3/name", "coretemp")
+	write("hwmon3/temp1_input", "45000")
+
+	fans := readFans(sys)
+	r.Equal([]Fan{
+		{Name: "CPU Fan", RPM: 1180},
+		{Name: "nct6798 Lüfter 2", RPM: 640},
+	}, fans)
+
+	r.Empty(readFans(filepath.Join(sys, "missing")))
 }

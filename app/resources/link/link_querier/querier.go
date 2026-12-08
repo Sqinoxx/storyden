@@ -10,12 +10,16 @@ import (
 	"github.com/Southclaws/opt"
 	"github.com/rs/xid"
 
+	"github.com/Southclaws/storyden/app/resources/account"
 	"github.com/Southclaws/storyden/app/resources/account/role/role_hydrate"
 	"github.com/Southclaws/storyden/app/resources/library"
 	"github.com/Southclaws/storyden/app/resources/link"
 	"github.com/Southclaws/storyden/app/resources/link/link_ref"
 	"github.com/Southclaws/storyden/internal/ent"
 	link_ent "github.com/Southclaws/storyden/internal/ent/link"
+	ent_node "github.com/Southclaws/storyden/internal/ent/node"
+	ent_post "github.com/Southclaws/storyden/internal/ent/post"
+	"github.com/Southclaws/storyden/internal/ent/predicate"
 )
 
 type LinkQuerier struct {
@@ -57,18 +61,74 @@ func WithKeyword(s string) Filter {
 	}
 }
 
-func (d *LinkQuerier) Get(ctx context.Context, slug string) (*link.Link, error) {
+type Viewer struct {
+	AccountID      opt.Optional[account.AccountID]
+	CanReviewNodes bool
+	CanReviewPosts bool
+}
+
+func (v Viewer) nodePredicate() predicate.Node {
+	visible := ent_node.VisibilityEQ(ent_node.VisibilityPublished)
+
+	if id, ok := v.AccountID.Get(); ok {
+		if v.CanReviewNodes {
+			visible = ent_node.Or(
+				ent_node.AccountID(xid.ID(id)),
+				ent_node.VisibilityIn(ent_node.VisibilityPublished, ent_node.VisibilityReview),
+			)
+		} else {
+			visible = ent_node.Or(
+				ent_node.AccountID(xid.ID(id)),
+				ent_node.VisibilityEQ(ent_node.VisibilityPublished),
+			)
+		}
+	}
+
+	return ent_node.And(ent_node.DeletedAtIsNil(), visible)
+}
+
+func (v Viewer) postPredicate() predicate.Post {
+	visible := ent_post.VisibilityEQ(ent_post.VisibilityPublished)
+
+	if id, ok := v.AccountID.Get(); ok {
+		if v.CanReviewPosts {
+			visible = ent_post.Or(
+				ent_post.AccountPosts(xid.ID(id)),
+				ent_post.VisibilityIn(ent_post.VisibilityPublished, ent_post.VisibilityReview),
+			)
+		} else {
+			visible = ent_post.Or(
+				ent_post.AccountPosts(xid.ID(id)),
+				ent_post.VisibilityEQ(ent_post.VisibilityPublished),
+			)
+		}
+	}
+
+	return ent_post.And(ent_post.DeletedAtIsNil(), visible)
+}
+
+func (d *LinkQuerier) Get(ctx context.Context, slug string, viewer Viewer) (*link.Link, error) {
+	postVisible := viewer.postPredicate()
+
 	query := d.db.Link.Query().
 		Where(link_ent.SlugEqualFold(slug)).
 		WithAssets().
 		WithPrimaryImage().
 		WithFaviconImage().
 		WithPosts(func(pq *ent.PostQuery) {
+			pq.Where(
+				postVisible,
+				ent_post.Or(
+					ent_post.RootPostIDIsNil(),
+					ent_post.HasRootWith(postVisible),
+				),
+			)
 			pq.WithAuthor()
 			pq.WithCategory()
 			pq.WithRoot()
 		}).
 		WithNodes(func(nq *ent.NodeQuery) {
+			nq.Where(viewer.nodePredicate())
 			nq.WithOwner()
 		})
 

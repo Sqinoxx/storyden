@@ -11,6 +11,7 @@ import { passkeyLogin } from "@/components/auth/webauthn/utils";
 import { ExistingPasswordSchema, UsernameSchema } from "@/lib/auth/schemas";
 import { isWebauthnAvailable } from "@/lib/auth/webauthn";
 import { deriveError } from "@/utils/error";
+import { safeReturnURL } from "@/utils/safe-return-url";
 
 export type Props = {
   webauthn: boolean;
@@ -43,7 +44,7 @@ export function useLoginHandleForm() {
     defaultValues: { remember_me: false },
   });
   const searchParams = useSearchParams();
-  const returnURL = searchParams.get("return_url") ?? "/";
+  const returnURL = safeReturnURL(searchParams.get("return_url"));
 
   const isWebauthnEnabled = isWebauthnAvailable();
 

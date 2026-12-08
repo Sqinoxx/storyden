@@ -1,6 +1,7 @@
 import { getServerSession } from "@/auth/server-session";
 import { UnreadyBanner } from "@/components/site/Unready";
 import { EmailVerificationScreen } from "@/screens/auth/EmailVerificationScreen/EmailVerificationScreen";
+import { safeReturnURL } from "@/utils/safe-return-url";
 
 type Props = {
   searchParams: Promise<{
@@ -19,7 +20,11 @@ export default async function Page(props: Props) {
     return (
       <EmailVerificationScreen
         initialAccount={account}
-        returnURL={searchParams.returnURL}
+        returnURL={
+          searchParams.returnURL
+            ? safeReturnURL(searchParams.returnURL)
+            : undefined
+        }
       />
     );
   } catch (e) {

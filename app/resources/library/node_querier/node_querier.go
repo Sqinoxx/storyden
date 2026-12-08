@@ -207,6 +207,8 @@ func (q *Querier) Get(ctx context.Context, qk library.QueryKey, opts ...Option) 
 				Order(link.ByCreatedAt(sql.OrderDesc()))
 		}).
 		WithParent(func(cq *ent.NodeQuery) {
+			applyTargetVisibilityRulesPredicate(cq)
+
 			cq.
 				WithAssets().
 				WithOwner()

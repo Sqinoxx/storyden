@@ -58,6 +58,12 @@ func (s *service) Update(ctx context.Context, threadID post.ID, partial Partial)
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
+	isManager := session.Authorise(ctx, nil, rbac.PermissionManagePosts) == nil
+
+	if err := authoriseVisibilityChange(ctx, thr.Visibility, partial, isManager); err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
 	if err := s.authoriseCategoryForUpdate(ctx, thr, partial); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -92,10 +98,16 @@ func (s *service) Update(ctx context.Context, threadID post.ID, partial Partial)
 	opts := partial.Opts()
 	opts = s.appendDerivedAssetOpts(ctx, opts, partial)
 
-	newContent, contentChanged := partial.Content.Get()
-	newTitle, titleChanged := partial.Title.Get()
-	if contentChanged || titleChanged {
-		result, err := s.cpm.CheckContent(ctx, xid.ID(threadID), datagraph.KindThread, newTitle, newContent)
+	targetVisibility := partial.Visibility.Or(oldVisibility)
+	publishing := targetVisibility == visibility.VisibilityPublished && oldVisibility != visibility.VisibilityPublished
+	moderatorDecision := isManager && partial.Visibility.Ok() && (oldVisibility == visibility.VisibilityReview || thr.Author.ID != aid)
+	contentChanged := partial.Content.Ok() || partial.Title.Ok()
+
+	if targetVisibility != visibility.VisibilityDraft && !moderatorDecision && (contentChanged || publishing) {
+		title := partial.Title.Or(thr.Title)
+		content := partial.Content.Or(thr.Content)
+
+		result, err := s.cpm.CheckContent(ctx, xid.ID(threadID), datagraph.KindThread, title, content)
 		if err != nil {
 			return nil, fault.Wrap(err, fctx.With(ctx))
 		}
@@ -169,6 +181,27 @@ func (s *service) Update(ctx context.Context, threadID post.ID, partial Partial)
 	}
 
 	return thr, nil
+}
+
+func authoriseVisibilityChange(ctx context.Context, current visibility.Visibility, partial Partial, isManager bool) error {
+	v, ok := partial.Visibility.Get()
+	if !ok || isManager || v == current {
+		return nil
+	}
+
+	if current == visibility.VisibilityReview {
+		return fault.Wrap(rbac.ErrPermissions,
+			fctx.With(ctx),
+			fmsg.WithDesc("visibility change denied", "This thread is awaiting review. Only users with Manage Posts permission can change its visibility."))
+	}
+
+	if v != visibility.VisibilityDraft && v != visibility.VisibilityPublished {
+		return fault.Wrap(rbac.ErrPermissions,
+			fctx.With(ctx),
+			fmsg.WithDesc("visibility change denied", "Only users with Manage Posts permission can set this visibility."))
+	}
+
+	return nil
 }
 
 // authoriseCategoryForUpdate enforces the same category rule as thread

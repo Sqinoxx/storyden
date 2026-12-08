@@ -11,6 +11,7 @@ import (
 	"github.com/rs/xid"
 
 	"github.com/Southclaws/storyden/app/resources/library"
+	"github.com/Southclaws/storyden/app/resources/library/node_querier"
 	"github.com/Southclaws/storyden/app/resources/library/node_version"
 	"github.com/Southclaws/storyden/app/resources/library/node_writer"
 	"github.com/Southclaws/storyden/app/resources/rbac"
@@ -127,6 +128,11 @@ func (s *Manager) update(ctx context.Context, qk library.QueryKey, p Partial, ap
 				})
 			}
 		}
+	}
+
+	n, err = s.nodeQuerier.Get(ctx, library.NewQueryKey(n.Mark), node_querier.WithVisibilityRulesApplied(&accountID))
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
 	return n, nil

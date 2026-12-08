@@ -18,7 +18,9 @@ import (
 	"github.com/Southclaws/storyden/app/resources/link/link_ref"
 	"github.com/Southclaws/storyden/app/resources/link/link_writer"
 	"github.com/Southclaws/storyden/app/resources/post"
+	"github.com/Southclaws/storyden/app/resources/rbac"
 	"github.com/Southclaws/storyden/app/services/access/access_check"
+	"github.com/Southclaws/storyden/app/services/authentication/session"
 	"github.com/Southclaws/storyden/app/services/link/fetcher"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
 )
@@ -116,7 +118,7 @@ func (i *Links) LinkList(ctx context.Context, request openapi.LinkListRequestObj
 }
 
 func (i *Links) LinkGet(ctx context.Context, request openapi.LinkGetRequestObject) (openapi.LinkGetResponseObject, error) {
-	l, err := i.linkQuerier.Get(ctx, request.LinkSlug)
+	l, err := i.linkQuerier.Get(ctx, request.LinkSlug, linkViewer(ctx))
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -128,6 +130,19 @@ func (i *Links) LinkGet(ctx context.Context, request openapi.LinkGetRequestObjec
 	return openapi.LinkGet200JSONResponse{
 		LinkGetOKJSONResponse: openapi.LinkGetOKJSONResponse(serialiseLink(l)),
 	}, nil
+}
+
+func linkViewer(ctx context.Context) link_querier.Viewer {
+	accountID := session.GetOptAccountID(ctx)
+	if !accountID.Ok() {
+		return link_querier.Viewer{}
+	}
+
+	return link_querier.Viewer{
+		AccountID:      accountID,
+		CanReviewNodes: session.Authorise(ctx, nil, rbac.PermissionManageLibrary) == nil,
+		CanReviewPosts: session.Authorise(ctx, nil, rbac.PermissionManagePosts) == nil,
+	}
 }
 
 // withhold hides links found only in locked posts and drops locked posts from

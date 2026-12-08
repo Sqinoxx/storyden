@@ -94,5 +94,10 @@ func (m *Controller) ChangeVisibility(ctx context.Context, qk library.QueryKey, 
 		}
 	}
 
+	n, err = m.nodeQuerier.Get(ctx, library.NewQueryKey(n.Mark), node_querier.WithVisibilityRulesApplied(&accountID))
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
 	return n, nil
 }

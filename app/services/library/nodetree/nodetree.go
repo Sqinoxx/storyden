@@ -71,29 +71,24 @@ func (s *service) Move(ctx context.Context, child library.QueryKey, parent libra
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	cnode, err := s.nodeQuerier.Get(ctx, child)
-	if err != nil {
-		return nil, fault.Wrap(err, fctx.With(ctx))
-	}
-
-	pnode, err := s.nodeQuerier.Get(ctx, parent)
+	cnode, err := s.nodeQuerier.Get(ctx, child, node_querier.WithVisibilityRulesApplied(&accountID))
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
 	if err := session.Authorise(ctx, func() error {
-		ownsChild := cnode.Owner.ID == accountID
-		ownsParent := pnode.Owner.ID == accountID
-		ownsNeither := !ownsChild && !ownsParent
-
-		if ownsNeither {
+		if cnode.Owner.ID != accountID {
 			return fault.Wrap(rbac.ErrPermissions,
 				fctx.With(ctx),
-				fmsg.WithDesc("not owner", "You are not the owner of both of the pages being affected and do not have the Manage Library permission."))
+				fmsg.WithDesc("not owner", "You are not the owner of the page being moved and do not have the Manage Library permission."))
 		}
-
 		return nil
 	}, rbac.PermissionManageLibrary); err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	pnode, err := ResolveParent(ctx, s.nodeQuerier, parent)
+	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
@@ -141,7 +136,7 @@ func (s *service) Sever(ctx context.Context, child library.QueryKey, parent libr
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	cnode, err := s.nodeQuerier.Get(ctx, child)
+	cnode, err := s.nodeQuerier.Get(ctx, child, node_querier.WithVisibilityRulesApplied(&accountID))
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -176,7 +171,7 @@ func (s *service) Sever(ctx context.Context, child library.QueryKey, parent libr
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	result, err := s.nodeQuerier.Get(ctx, child)
+	result, err := s.nodeQuerier.Get(ctx, child, node_querier.WithVisibilityRulesApplied(&accountID))
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}

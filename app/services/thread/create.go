@@ -99,9 +99,12 @@ func (s *service) Create(ctx context.Context,
 		return nil, fault.Wrap(err, fctx.With(ctx), fmsg.With("failed to create thread"))
 	}
 
-	if content, ok := partial.Content.Get(); ok && thr.Visibility == visibility.VisibilityPublished {
-		result, err := s.cpm.CheckContent(ctx, xid.ID(thr.ID), datagraph.KindThread, title, content)
+	if thr.Visibility != visibility.VisibilityDraft {
+		result, err := s.cpm.CheckContent(ctx, xid.ID(thr.ID), datagraph.KindThread, title, thr.Content)
 		if err != nil {
+			if derr := s.threadWriter.Delete(ctx, thr.ID); derr != nil {
+				return nil, fault.Wrap(derr, fctx.With(ctx))
+			}
 			return nil, fault.Wrap(err, fctx.With(ctx))
 		}
 

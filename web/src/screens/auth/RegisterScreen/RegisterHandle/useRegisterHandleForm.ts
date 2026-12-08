@@ -13,6 +13,7 @@ import { PasswordSchema, UsernameSchema } from "@/lib/auth/schemas";
 import { isWebauthnAvailable } from "@/lib/auth/webauthn";
 import { ACADEMIC_META_KEY, SemesterSchema } from "@/lib/profile/academic";
 import { deriveError } from "@/utils/error";
+import { safeReturnURL } from "@/utils/safe-return-url";
 
 export type Props = {
   webauthn: boolean;
@@ -44,7 +45,7 @@ export function useRegisterHandleForm({ invitationID }: Props) {
     resolver: zodResolver(FormSchema),
   });
   const searchParams = useSearchParams();
-  const returnURL = searchParams.get("return_url") ?? "/";
+  const returnURL = safeReturnURL(searchParams.get("return_url"));
 
   const isWebauthnEnabled = isWebauthnAvailable();
 

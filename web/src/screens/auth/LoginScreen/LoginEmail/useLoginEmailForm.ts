@@ -14,6 +14,7 @@ import {
   ExistingPasswordSchema,
   UsernameOrEmailSchema,
 } from "@/lib/auth/schemas";
+import { safeReturnURL } from "@/utils/safe-return-url";
 
 const FormSchema = z.object({
   identifier: UsernameOrEmailSchema,
@@ -24,7 +25,7 @@ type Form = z.infer<typeof FormSchema>;
 
 export function useLoginEmailForm() {
   const searchParams = useSearchParams();
-  const returnURL = searchParams.get("return_url") ?? "/";
+  const returnURL = safeReturnURL(searchParams.get("return_url"));
 
   const form = useForm<Form>({
     resolver: zodResolver(FormSchema),

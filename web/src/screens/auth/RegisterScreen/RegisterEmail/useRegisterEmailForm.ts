@@ -11,6 +11,7 @@ import { authEmailPasswordSignup } from "@/api/openapi-client/auth";
 import { PasswordSchema, UsernameSchema } from "@/lib/auth/schemas";
 import { ACADEMIC_META_KEY, SemesterSchema } from "@/lib/profile/academic";
 import { deriveError } from "@/utils/error";
+import { safeReturnURL } from "@/utils/safe-return-url";
 
 const FormSchema = z.object({
   handle: UsernameSchema,
@@ -26,7 +27,7 @@ type Props = {
 
 export function useRegisterEmailForm({ invitationID }: Props) {
   const searchParams = useSearchParams();
-  const returnURL = searchParams.get("return_url") ?? "/";
+  const returnURL = safeReturnURL(searchParams.get("return_url"));
 
   const form = useForm<Form>({
     resolver: zodResolver(FormSchema),

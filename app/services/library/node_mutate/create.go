@@ -10,6 +10,7 @@ import (
 
 	"github.com/Southclaws/storyden/app/resources/account"
 	"github.com/Southclaws/storyden/app/resources/library"
+	"github.com/Southclaws/storyden/app/resources/library/node_querier"
 	"github.com/Southclaws/storyden/app/resources/mark"
 	"github.com/Southclaws/storyden/app/resources/rbac"
 	"github.com/Southclaws/storyden/app/resources/visibility"
@@ -66,6 +67,11 @@ func (s *Manager) Create(ctx context.Context,
 			ID:   library.NodeID(n.Mark.ID()),
 			Slug: n.GetSlug(),
 		})
+	}
+
+	n, err = s.nodeQuerier.Get(ctx, library.NewQueryKey(n.Mark), node_querier.WithVisibilityRulesApplied(&owner))
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
 	return n, nil

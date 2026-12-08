@@ -9,8 +9,10 @@ import (
 	"github.com/Southclaws/opt"
 
 	"github.com/Southclaws/storyden/app/resources/library"
+	"github.com/Southclaws/storyden/app/resources/library/node_querier"
 	"github.com/Southclaws/storyden/app/resources/rbac"
 	"github.com/Southclaws/storyden/app/services/authentication/session"
+	"github.com/Southclaws/storyden/app/services/library/nodetree"
 	"github.com/Southclaws/storyden/lib/plugin/rpc"
 )
 
@@ -41,7 +43,17 @@ func (s *Manager) Delete(ctx context.Context, qk library.QueryKey, d DeleteOptio
 	}
 
 	destination, err := opt.MapErr(d.NewParent, func(target library.QueryKey) (library.Node, error) {
-		destination, err := s.nc.Move(ctx, qk, target)
+		targetNode, err := nodetree.ResolveParent(ctx, s.nodeQuerier, target)
+		if err != nil {
+			return library.Node{}, fault.Wrap(err, fctx.With(ctx))
+		}
+
+		_, err = s.nc.Move(ctx, qk, library.NewQueryKey(targetNode.Mark))
+		if err != nil {
+			return library.Node{}, fault.Wrap(err, fctx.With(ctx))
+		}
+
+		destination, err := s.nodeQuerier.Get(ctx, library.NewQueryKey(targetNode.Mark), node_querier.WithVisibilityRulesApplied(&accountID))
 		if err != nil {
 			return library.Node{}, fault.Wrap(err, fctx.With(ctx))
 		}

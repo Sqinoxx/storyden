@@ -18,6 +18,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/mark"
 	"github.com/Southclaws/storyden/app/resources/tag/tag_ref"
 	"github.com/Southclaws/storyden/app/resources/visibility"
+	"github.com/Southclaws/storyden/app/services/library/nodetree"
 )
 
 type preMutationResult struct {
@@ -62,15 +63,13 @@ func (s *Manager) preMutation(ctx context.Context, p Partial, current opt.Option
 		}
 	}
 
-	// If the mutation includes a parent node, we need to query it because the
-	// WithParent API only accepts a node ID, not a node mark (slug or ID).
 	if parentSlug, ok := p.Parent.Get(); ok {
-		parent, err := s.nodeQuerier.Get(ctx, parentSlug)
+		parentID, err := s.resolveParent(ctx, parentSlug, current)
 		if err != nil {
 			return nil, fault.Wrap(err, fctx.With(ctx))
 		}
 
-		opts = append(opts, node_writer.WithParent(library.NodeID(parent.Mark.ID())))
+		opts = append(opts, node_writer.WithParent(parentID))
 	}
 
 	// If the mutation includes asset sources (so, URLs to assets to be added)
@@ -123,6 +122,21 @@ func (s *Manager) preMutation(ctx context.Context, p Partial, current opt.Option
 	return &preMutationResult{
 		opts: opts,
 	}, nil
+}
+
+func (s *Manager) resolveParent(ctx context.Context, qk library.QueryKey, current opt.Optional[library.Node]) (library.NodeID, error) {
+	if n, ok := current.Get(); ok {
+		if cp, ok := n.Parent.Get(); ok && qk.Equal(library.NewQueryKey(cp.Mark).Queryable) {
+			return library.NodeID(cp.Mark.ID()), nil
+		}
+	}
+
+	parent, err := nodetree.ResolveParent(ctx, s.nodeQuerier, qk)
+	if err != nil {
+		return library.NodeID{}, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return library.NodeID(parent.Mark.ID()), nil
 }
 
 func contentWithStableBlocks(previous opt.Optional[datagraph.Content], next datagraph.Content, logger *slog.Logger) datagraph.Content {

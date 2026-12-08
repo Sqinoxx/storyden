@@ -9,6 +9,7 @@ import (
 	"github.com/Southclaws/fault/ftag"
 	"github.com/Southclaws/opt"
 
+	"github.com/Southclaws/storyden/app/resources/account"
 	"github.com/Southclaws/storyden/app/resources/library"
 	"github.com/Southclaws/storyden/app/resources/library/node_cache"
 	"github.com/Southclaws/storyden/app/resources/library/node_children"
@@ -62,6 +63,16 @@ func (p *Position) Move(ctx context.Context, nm library.QueryKey, opts Options) 
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
+
+	n, err := p.move(ctx, accountID, nm, opts)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return p.nodeQuerier.Get(ctx, library.NewQueryKey(n.Mark), node_querier.WithVisibilityRulesApplied(&accountID))
+}
+
+func (p *Position) move(ctx context.Context, accountID account.AccountID, nm library.QueryKey, opts Options) (*library.Node, error) {
 
 	n, err := p.nodeQuerier.Get(ctx, nm)
 	if err != nil {

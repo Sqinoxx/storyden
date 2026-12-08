@@ -117,9 +117,13 @@ export function DraftsSidebarSection() {
       {!isCollapsed && (
         <LStack gap="0.5" pl="5" w="full">
           {threadDrafts.map((thread) => {
-            const href = `/new?id=${thread.id}`;
-            const isSelected =
-              pathname === "/new" && searchParams?.get("id") === thread.id;
+            const inReview = thread.visibility === Visibility.review;
+            const href = inReview
+              ? `/t/${thread.slug}`
+              : `/new?id=${thread.id}`;
+            const isSelected = inReview
+              ? pathname === href
+              : pathname === "/new" && searchParams?.get("id") === thread.id;
             return (
               <Link
                 key={thread.id}

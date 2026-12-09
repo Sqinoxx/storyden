@@ -56,11 +56,11 @@ const tokens = {
     "variable": "var(--animations-spotlight-ping)"
   },
   "animations.spotlight-nudge-y": {
-    "value": "spotlightNudgeY 1.6s var(--easings-pulse) infinite",
+    "value": "spotlightNudgeY 1.6s var(--easings-pulse) 3",
     "variable": "var(--animations-spotlight-nudge-y)"
   },
   "animations.spotlight-nudge-x": {
-    "value": "spotlightNudgeX 1.6s var(--easings-pulse) infinite",
+    "value": "spotlightNudgeX 1.6s var(--easings-pulse) 3",
     "variable": "var(--animations-spotlight-nudge-x)"
   },
   "animations.target-pulse": {

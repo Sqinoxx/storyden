@@ -92,14 +92,22 @@ export function ListingScreen({ slug, initialListing }: Props) {
         }}
         gridTemplateAreas={{
           base: `"gallery" "buy" "details"`,
-          lg: `"gallery buy" "details buy"`,
+          lg: `"main buy"`,
         }}
-        gridTemplateRows={{ lg: "auto 1fr" }}
         alignItems="start"
       >
-        <Box gridArea="gallery" minW="0">
-          <ListingGallery assets={listing.assets} title={listing.title} />
-        </Box>
+        <LStack
+          gridArea="main"
+          display={{ base: "contents", lg: "flex" }}
+          gap="6"
+          minW="0"
+        >
+          <Box gridArea="gallery" w="full" minW="0">
+            <ListingGallery assets={listing.assets} title={listing.title} />
+          </Box>
+
+          <ListingDetails listing={listing} onReport={report.onOpen} />
+        </LStack>
 
         <LStack
           gridArea="buy"
@@ -210,39 +218,6 @@ export function ListingScreen({ slug, initialListing }: Props) {
               {t.marketplace.detail.seller}
             </styled.span>
           </HStack>
-        </LStack>
-
-        <LStack gridArea="details" gap="4" w="full" minW="0">
-          {listing.description && (
-            <LStack gap="2" w="full">
-              <Heading size="lg" fontWeight="semibold">
-                {t.marketplace.detail.description}
-              </Heading>
-              <styled.p
-                whiteSpace="pre-wrap"
-                wordBreak="break-word"
-                lineHeight="relaxed"
-                maxW="prose"
-              >
-                {listing.description}
-              </styled.p>
-            </LStack>
-          )}
-
-          {!listing.is_own && (
-            <Button
-              type="button"
-              size="xs"
-              variant="ghost"
-              alignSelf="start"
-              color="fg.muted"
-              ml="-2"
-              onClick={report.onOpen}
-            >
-              <ReportIcon />
-              {t.marketplace.detail.report}
-            </Button>
-          )}
         </LStack>
       </Grid>
 
@@ -364,6 +339,50 @@ function MobileOffer({
             {label}
           </Button>
         </HStack>
+      )}
+    </LStack>
+  );
+}
+
+function ListingDetails({
+  listing,
+  onReport,
+}: {
+  listing: Listing;
+  onReport: () => void;
+}) {
+  const t = useTranslation();
+  return (
+    <LStack gridArea="details" gap="4" w="full" minW="0">
+      {listing.description && (
+        <LStack gap="2" w="full">
+          <Heading size="lg" fontWeight="semibold">
+            {t.marketplace.detail.description}
+          </Heading>
+          <styled.p
+            whiteSpace="pre-wrap"
+            wordBreak="break-word"
+            lineHeight="relaxed"
+            maxW="prose"
+          >
+            {listing.description}
+          </styled.p>
+        </LStack>
+      )}
+
+      {!listing.is_own && (
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          alignSelf="start"
+          color="fg.muted"
+          ml="-2"
+          onClick={onReport}
+        >
+          <ReportIcon />
+          {t.marketplace.detail.report}
+        </Button>
       )}
     </LStack>
   );

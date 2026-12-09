@@ -90,27 +90,19 @@ export function ListingScreen({ slug, initialListing }: Props) {
           base: "minmax(0, 1fr)",
           lg: "minmax(0, 7fr) minmax(0, 5fr)",
         }}
-        gridTemplateAreas={{
-          base: `"gallery" "buy" "details"`,
-          lg: `"main buy"`,
-        }}
         alignItems="start"
       >
-        <LStack
-          gridArea="main"
-          display={{ base: "contents", lg: "flex" }}
-          gap="6"
-          minW="0"
-        >
-          <Box gridArea="gallery" w="full" minW="0">
+        <LStack gap="6" w="full" minW="0">
+          <Box w="full" minW="0">
             <ListingGallery assets={listing.assets} title={listing.title} />
           </Box>
 
-          <ListingDetails listing={listing} onReport={report.onOpen} />
+          <Box hideBelow="lg" w="full">
+            <ListingDetails listing={listing} onReport={report.onOpen} />
+          </Box>
         </LStack>
 
         <LStack
-          gridArea="buy"
           gap="5"
           w="full"
           minW="0"
@@ -219,6 +211,10 @@ export function ListingScreen({ slug, initialListing }: Props) {
             </styled.span>
           </HStack>
         </LStack>
+
+        <Box hideFrom="lg" w="full">
+          <ListingDetails listing={listing} onReport={report.onOpen} />
+        </Box>
       </Grid>
 
       {canOffer && compact && (
@@ -353,7 +349,7 @@ function ListingDetails({
 }) {
   const t = useTranslation();
   return (
-    <LStack gridArea="details" gap="4" w="full" minW="0">
+    <LStack gap="4" w="full" minW="0">
       {listing.description && (
         <LStack gap="2" w="full">
           <Heading size="lg" fontWeight="semibold">

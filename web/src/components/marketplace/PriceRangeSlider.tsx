@@ -122,6 +122,7 @@ export function PriceRangeSlider({
                   style={{
                     left: `${l.pct}%`,
                     transform: `translate(-${l.pct}%, -100%)`,
+                    transformOrigin: `${l.pct}% 100%`,
                   }}
                 >
                   {l.text}
@@ -173,7 +174,7 @@ const MERGE_DISTANCE = 30;
 
 const styles = slider({ size: "md" });
 
-const rootStyle = css({ pt: "12" });
+const rootStyle = css({ pt: "10" });
 
 const trackStyle = css({ h: "2.5" });
 
@@ -206,27 +207,32 @@ const labelStyle = css({
   position: "absolute",
   top: "0",
   mt: "-1",
-  px: "3",
-  py: "1",
+  px: "2",
+  py: "0.5",
   borderRadius: "l2",
   borderWidth: "thin",
   borderColor: "border.default",
   bg: "bg.default",
   color: "fg.default",
-  fontSize: "md",
-  fontWeight: "bold",
+  fontSize: "sm",
+  fontWeight: "semibold",
   fontVariantNumeric: "tabular-nums",
   whiteSpace: "nowrap",
   pointerEvents: "none",
   boxShadow: "xs",
-  transitionProperty: "common",
+  transitionProperty:
+    "[background-color, border-color, color, box-shadow, scale, translate]",
   transitionDuration: "fast",
+  transitionTimingFunction: "default",
   "&[data-active]": {
     bg: "fg.default",
     borderColor: "fg.default",
     color: "bg.default",
     boxShadow: "md",
+    scale: "[1.45]",
+    translate: "[0 calc(var(--spacing-3) * -1)]",
   },
+  _motionReduce: { transitionDuration: "[0s]" },
 });
 
 function PriceBox(props: ComponentProps<typeof Input>) {

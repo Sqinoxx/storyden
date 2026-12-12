@@ -19,7 +19,7 @@ func TestParentGrantsChildren(t *testing.T) {
 		PermissionManageExamSettings,
 	))
 	a.NoError(list.Authorise(context.Background(), nil, PermissionManageDrive))
-	a.False(list.HasAny(PermissionManageAccess, PermissionCreateAccessPass, PermissionViewAuditLog))
+	a.False(list.HasAny(PermissionManageAccess, PermissionManageAccessMembers, PermissionViewAuditLog))
 	a.Equal(PermissionList{PermissionManageSettings}, list.List())
 }
 
@@ -36,8 +36,8 @@ func TestChildDoesNotGrantParent(t *testing.T) {
 func TestAccessPassHierarchy(t *testing.T) {
 	a := assert.New(t)
 
-	a.True(NewList(PermissionManageAccess).HasAny(PermissionCreateAccessPass))
-	a.False(NewList(PermissionCreateAccessPass).HasAny(PermissionManageAccess))
+	a.True(NewList(PermissionManageAccess).HasAny(PermissionManageAccessMembers))
+	a.False(NewList(PermissionManageAccessMembers).HasAny(PermissionManageAccess))
 }
 
 func TestHierarchyIsFlat(t *testing.T) {
@@ -53,4 +53,12 @@ func TestHierarchyIsFlat(t *testing.T) {
 		a.Equal(parent, p)
 		a.Contains(Children(parent), child)
 	}
+}
+
+func TestRetiredPermissionsAreIgnored(t *testing.T) {
+	a := assert.New(t)
+
+	list, err := NewPermissions([]string{"CREATE_ACCESS_PASS", PermissionManageAccessMembers.String()})
+	a.NoError(err)
+	a.Equal(PermissionList{PermissionManageAccessMembers}, list.List())
 }

@@ -3,8 +3,8 @@
 import { Permission } from "@/api/openapi-schema";
 import { useSession } from "@/auth";
 import { useOpenRequests } from "@/components/access/manage/RequestsTab";
-import { AccessIcon } from "@/components/ui/icons/Access";
 import { Badge } from "@/components/ui/badge";
+import { AccessIcon } from "@/components/ui/icons/Access";
 import { LinkButtonStyleProps } from "@/components/ui/link-button";
 import { useAccessPasses } from "@/lib/access/useAccess";
 import { useTranslation } from "@/lib/i18n";
@@ -20,11 +20,7 @@ export function useHasAccessPasses() {
   const { passes } = useAccessPasses();
   return (
     passes.length > 0 ||
-    hasPermission(
-      session,
-      Permission.MANAGE_ACCESS,
-      Permission.CREATE_ACCESS_PASS,
-    )
+    hasPermission(session, Permission.MANAGE_ACCESS_MEMBERS)
   );
 }
 
@@ -33,7 +29,7 @@ export function useHasAccessPasses() {
 export function AccessAnchor(props: AnchorProps & LinkButtonStyleProps) {
   const t = useTranslation();
   const session = useSession();
-  const canManage = hasPermission(session, Permission.MANAGE_ACCESS);
+  const canManage = hasPermission(session, Permission.MANAGE_ACCESS_MEMBERS);
   const { data } = useOpenRequests(canManage);
   const open = data?.grants.length ?? 0;
 

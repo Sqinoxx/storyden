@@ -283,7 +283,7 @@ func (m *Mapping) AccessPassList() (bool, *rbac.Permission) {
 }
 
 func (m *Mapping) AccessPassCreate() (bool, *rbac.Permission) {
-	return true, nil
+	return true, &rbac.PermissionManageAccess
 }
 
 func (m *Mapping) AccessPassUpdate() (bool, *rbac.Permission) {
@@ -303,19 +303,19 @@ func (m *Mapping) AccessPassRequestWithdraw() (bool, *rbac.Permission) {
 }
 
 func (m *Mapping) AccessGrantSet() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManageAccess
+	return true, &rbac.PermissionManageAccessMembers
 }
 
 func (m *Mapping) AccessGrantRemove() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManageAccess
+	return true, &rbac.PermissionManageAccessMembers
 }
 
 func (m *Mapping) AccessGrantList() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManageAccess
+	return true, &rbac.PermissionManageAccessMembers
 }
 
 func (m *Mapping) AccessGrantHistory() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionManageAccess
+	return true, &rbac.PermissionManageAccessMembers
 }
 
 func (m *Mapping) RoleCreate() (bool, *rbac.Permission) {

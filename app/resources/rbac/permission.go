@@ -9,6 +9,7 @@ import (
 	"github.com/Southclaws/fault"
 	"github.com/Southclaws/fault/fctx"
 	"github.com/Southclaws/fault/ftag"
+	"github.com/samber/lo"
 )
 
 var ErrPermissions = fault.New("invalid permissions", ftag.With(ftag.PermissionDenied))
@@ -57,7 +58,7 @@ var writePermissions = []Permission{
 	PermissionViewModerationNotes,
 	PermissionManageModerationNotes,
 	PermissionManageAccess,
-	PermissionCreateAccessPass,
+	PermissionManageAccessMembers,
 	PermissionManageFeedback,
 	PermissionViewStatistics,
 	PermissionViewAuditLog,
@@ -84,7 +85,15 @@ type Permissions struct {
 	m map[Permission]struct{}
 }
 
+var retired = map[string]struct{}{
+	"CREATE_ACCESS_PASS": {},
+}
+
 func NewPermissions(s []string) (*Permissions, error) {
+	s = lo.Reject(s, func(v string, _ int) bool {
+		_, gone := retired[v]
+		return gone
+	})
 	ps, err := dt.MapErr(s, NewPermission)
 	if err != nil {
 		return nil, err

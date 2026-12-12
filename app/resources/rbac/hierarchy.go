@@ -6,7 +6,7 @@ var parents = map[Permission]Permission{
 	PermissionManageDrive:          PermissionManageSettings,
 	PermissionManageMarketSettings: PermissionManageSettings,
 	PermissionManageExamSettings:   PermissionManageSettings,
-	PermissionCreateAccessPass:     PermissionManageAccess,
+	PermissionManageAccessMembers:  PermissionManageAccess,
 }
 
 var children = func() map[Permission][]Permission {

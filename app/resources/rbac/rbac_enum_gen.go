@@ -53,7 +53,7 @@ var (
 	PermissionViewModerationNotes      = Permission{`VIEW_MODERATION_NOTES`}
 	PermissionManageModerationNotes    = Permission{`MANAGE_MODERATION_NOTES`}
 	PermissionManageAccess             = Permission{`MANAGE_ACCESS`}
-	PermissionCreateAccessPass         = Permission{`CREATE_ACCESS_PASS`}
+	PermissionManageAccessMembers      = Permission{`MANAGE_ACCESS_MEMBERS`}
 	PermissionManageFeedback           = Permission{`MANAGE_FEEDBACK`}
 	PermissionViewStatistics           = Permission{`VIEW_STATISTICS`}
 	PermissionViewAuditLog             = Permission{`VIEW_AUDIT_LOG`}
@@ -181,8 +181,8 @@ func NewPermission(__iNpUt__ string) (Permission, error) {
 		return PermissionManageModerationNotes, nil
 	case string(`MANAGE_ACCESS`):
 		return PermissionManageAccess, nil
-	case string(`CREATE_ACCESS_PASS`):
-		return PermissionCreateAccessPass, nil
+	case string(`MANAGE_ACCESS_MEMBERS`):
+		return PermissionManageAccessMembers, nil
 	case string(`MANAGE_FEEDBACK`):
 		return PermissionManageFeedback, nil
 	case string(`VIEW_STATISTICS`):

@@ -357,7 +357,7 @@ func (m *Manager) lookup(ctx context.Context, handle string) (account.AccountID,
 }
 
 func (m *Manager) notifyManagers(ctx context.Context, requester account.AccountID) error {
-	managers, err := m.accountQuerier.ListByHeldPermission(ctx, rbac.PermissionAdministrator, rbac.PermissionManageAccess)
+	managers, err := m.accountQuerier.ListByHeldPermission(ctx, rbac.PermissionAdministrator, rbac.PermissionManageAccess, rbac.PermissionManageAccessMembers)
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx))
 	}
@@ -408,7 +408,7 @@ const (
 )
 
 func (m *Manager) CreatePass(ctx context.Context, name string, opts ...access_repo.PassOption) (*access.Pass, error) {
-	if err := session.Authorise(ctx, nil, rbac.PermissionManageAccess, rbac.PermissionCreateAccessPass); err != nil {
+	if err := session.Authorise(ctx, nil, rbac.PermissionManageAccess); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 

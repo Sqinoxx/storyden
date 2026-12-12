@@ -3,9 +3,8 @@ import Link from "next/link";
 import { PropsWithChildren } from "react";
 import { toast } from "sonner";
 
-import { useSession } from "@/auth";
-
 import { Permission, ProfileReference } from "@/api/openapi-schema";
+import { useSession } from "@/auth";
 import {
   MemberAccessHistoryTrigger,
   MemberAccessTrigger,
@@ -13,13 +12,13 @@ import {
 import { ReportMemberMenuItem } from "@/components/report/ReportMemberMenuItem";
 import * as Menu from "@/components/ui/menu";
 import { WEB_ADDRESS } from "@/config";
+import { useTranslation } from "@/lib/i18n";
 import { hasPermission } from "@/utils/permissions";
 import { useCopyToClipboard } from "@/utils/useCopyToClipboard";
-import { useTranslation } from "@/lib/i18n";
 
 import { MemberIdent } from "../MemberBadge/MemberIdent";
-import { MemberPasswordResetTrigger } from "../MemberPasswordReset/MemberPasswordResetTrigger";
 import { MemberDeletionTrigger } from "../MemberDeletion/MemberDeletionTrigger";
+import { MemberPasswordResetTrigger } from "../MemberPasswordReset/MemberPasswordResetTrigger";
 import { MemberRoleMenu } from "../MemberRoleMenu/MemberRoleMenu";
 import { MemberSuspensionTrigger } from "../MemberSuspension/MemberSuspensionTrigger";
 import { MemberWarningTrigger } from "../MemberWarning/MemberWarningTrigger";
@@ -48,11 +47,15 @@ export function MemberOptionsMenu({
   const canResetPassword =
     !isSelf && hasPermission(session, Permission.MANAGE_ACCOUNTS);
 
-  const isAdmin = session?.admin === true || hasPermission(session, Permission.ADMINISTRATOR);
+  const isAdmin =
+    session?.admin === true || hasPermission(session, Permission.ADMINISTRATOR);
   const canDelete = !isSelf && isAdmin && profile.suspended;
 
   const isRoleChangeEnabled = hasPermission(session, "MANAGE_ROLES");
-  const canManageAccess = hasPermission(session, Permission.MANAGE_ACCESS);
+  const canManageAccess = hasPermission(
+    session,
+    Permission.MANAGE_ACCESS_MEMBERS,
+  );
 
   function handleSelect(value: MenuSelectionDetails) {
     switch (value.value) {
@@ -115,7 +118,9 @@ export function MemberOptionsMenu({
 
               {canResetPassword && (
                 <MemberPasswordResetTrigger profile={profile}>
-                  <Menu.Item value="reset-password">{t.actions.resetPassword}</Menu.Item>
+                  <Menu.Item value="reset-password">
+                    {t.actions.resetPassword}
+                  </Menu.Item>
                 </MemberPasswordResetTrigger>
               )}
 
@@ -141,7 +146,9 @@ export function MemberOptionsMenu({
                       background: "bg.destructive",
                     }}
                   >
-                    {profile.suspended ? t.actions.unsuspend : t.actions.suspend}
+                    {profile.suspended
+                      ? t.actions.unsuspend
+                      : t.actions.suspend}
                   </Menu.Item>
                 </MemberSuspensionTrigger>
               )}

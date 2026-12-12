@@ -2040,9 +2040,9 @@ export const de: Translations = {
         name: "Zugänge verwalten",
         description: "Zugangspakete anlegen, bearbeiten und löschen sowie Mitgliedern Zugang zu kostenpflichtigen Kategorien geben oder entziehen.",
       },
-      CREATE_ACCESS_PASS: {
-        name: "Pakete anlegen",
-        description: "Neue Zugangspakete anlegen, ohne bestehende Pakete bearbeiten oder Teilnehmer freischalten zu können.",
+      MANAGE_ACCESS_MEMBERS: {
+        name: "Teilnehmer verwalten",
+        description: "Mitglieder für bestehende Pakete freischalten oder ihnen den Zugang entziehen, Anfragen bearbeiten und die Teilnehmerliste einsehen, ohne Pakete anlegen, bearbeiten oder löschen zu können.",
       },
       MANAGE_FEEDBACK: {
         name: "Feedback & Vorschläge bearbeiten",

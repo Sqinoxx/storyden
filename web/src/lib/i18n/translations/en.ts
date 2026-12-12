@@ -2041,9 +2041,9 @@ export const en = {
         name: "Manage access passes",
         description: "Create, edit and delete access passes and grant or revoke members' access to paid categories.",
       },
-      CREATE_ACCESS_PASS: {
-        name: "Create access passes",
-        description: "Create new access passes without being able to edit existing passes or grant access to members.",
+      MANAGE_ACCESS_MEMBERS: {
+        name: "Manage access members",
+        description: "Grant or revoke members' access to existing passes, handle requests and see the participant list, without creating, editing or deleting passes.",
       },
       MANAGE_FEEDBACK: {
         name: "Manage feedback and suggestions",

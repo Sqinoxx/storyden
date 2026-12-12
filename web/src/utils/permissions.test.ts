@@ -81,7 +81,7 @@ test("hasPermission grants narrower permissions through their parent", () => {
   assert.not.ok(hasPermission(settings, Permission.VIEW_AUDIT_LOG));
 
   const access = accountWithPermissions(Permission.MANAGE_ACCESS);
-  assert.ok(hasPermission(access, Permission.CREATE_ACCESS_PASS));
+  assert.ok(hasPermission(access, Permission.MANAGE_ACCESS_MEMBERS));
 });
 
 test("hasPermission does not grant a parent through its child", () => {

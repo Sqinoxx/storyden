@@ -34,7 +34,7 @@ func (e PushCatalogEntry) Permitted(perms rbac.Permissions) bool {
 }
 
 var (
-	managersOfAccess  = []rbac.Permission{rbac.PermissionAdministrator, rbac.PermissionManageAccess}
+	managersOfAccess  = []rbac.Permission{rbac.PermissionAdministrator, rbac.PermissionManageAccess, rbac.PermissionManageAccessMembers}
 	managersOfReports = []rbac.Permission{rbac.PermissionAdministrator, rbac.PermissionManageReports}
 	administrators    = []rbac.Permission{rbac.PermissionAdministrator}
 )

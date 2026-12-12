@@ -6,7 +6,7 @@ export const PermissionParent: Partial<Record<Permission, Permission>> = {
   [Permission.MANAGE_DRIVE]: Permission.MANAGE_SETTINGS,
   [Permission.MANAGE_MARKET_SETTINGS]: Permission.MANAGE_SETTINGS,
   [Permission.MANAGE_EXAM_SETTINGS]: Permission.MANAGE_SETTINGS,
-  [Permission.CREATE_ACCESS_PASS]: Permission.MANAGE_ACCESS,
+  [Permission.MANAGE_ACCESS_MEMBERS]: Permission.MANAGE_ACCESS,
 };
 
 export function permissionChildren(permission: Permission): Permission[] {
@@ -104,7 +104,7 @@ export const PermissionGroups: PermissionGroup[] = [
   },
   {
     key: "access",
-    permissions: [Permission.MANAGE_ACCESS, Permission.CREATE_ACCESS_PASS],
+    permissions: [Permission.MANAGE_ACCESS, Permission.MANAGE_ACCESS_MEMBERS],
   },
   {
     key: "moderation",

@@ -11671,7 +11671,7 @@ components:
         - "VIEW_MODERATION_NOTES"
         - "MANAGE_MODERATION_NOTES"
         - "MANAGE_ACCESS"
-        - "CREATE_ACCESS_PASS"
+        - "MANAGE_ACCESS_MEMBERS"
         - "MANAGE_FEEDBACK"
         - "VIEW_STATISTICS"
         - "VIEW_AUDIT_LOG"

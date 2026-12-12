@@ -9,6 +9,10 @@ The Storyden API does not adhere to semantic versioning but instead applies a ro
  */
 
 export interface ServerMetricsFan {
+  /** Reference speed for the bar (sensor maximum or highest speed seen). */
+  max_rpm: number;
   name: string;
+  /** How fast the fan spins, from its PWM duty cycle or relative to max_rpm. */
+  percent: number;
   rpm: number;
 }

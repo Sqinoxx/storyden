@@ -170,15 +170,29 @@ func TestReadFans(t *testing.T) {
 	write("hwmon2/fan1_input", "1180")
 	write("hwmon2/fan1_label", "CPU Fan")
 	write("hwmon2/fan2_input", "640")
+	write("hwmon2/fan2_max", "2000")
+	write("hwmon2/pwm1", "51")
 	write("hwmon2/fan3_input", "0")
 	write("hwmon3/name", "coretemp")
 	write("hwmon3/temp1_input", "45000")
 
 	fans := readFans(sys)
 	r.Equal([]Fan{
-		{Name: "CPU Fan", RPM: 1180},
-		{Name: "nct6798 Lüfter 2", RPM: 640},
+		{Name: "CPU Fan", RPM: 1180, Percent: 20},
+		{Name: "nct6798 Lüfter 2", RPM: 640, MaxRPM: 2000, Percent: -1},
 	}, fans)
+
+	scaleFans(fans, map[string]int{})
+	r.Equal(fanFallbackMaxRPM, fans[0].MaxRPM)
+	r.InDelta(20, fans[0].Percent, 0.01)
+	r.InDelta(32, fans[1].Percent, 0.01)
+
+	peaks := map[string]int{}
+	scaleFans([]Fan{{Name: "x", RPM: 3000, Percent: -1}}, peaks)
+	slow := []Fan{{Name: "x", RPM: 750, Percent: -1}}
+	scaleFans(slow, peaks)
+	r.Equal(3000, slow[0].MaxRPM)
+	r.InDelta(25, slow[0].Percent, 0.01)
 
 	r.Empty(readFans(filepath.Join(sys, "missing")))
 }

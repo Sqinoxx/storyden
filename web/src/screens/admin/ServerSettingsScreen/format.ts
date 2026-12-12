@@ -31,6 +31,10 @@ export function formatPercent(value: number | undefined): string {
   return `${Math.round(value ?? 0)} %`;
 }
 
+export function formatRpm(rpm: number): string {
+  return `${rpm.toLocaleString("de-DE")} U/min`;
+}
+
 export function formatUptime(seconds: number): string {
   const days = Math.floor(seconds / 86400);
   const hours = Math.floor((seconds % 86400) / 3600);

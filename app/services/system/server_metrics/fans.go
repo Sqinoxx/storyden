@@ -9,9 +9,13 @@ import (
 	"strings"
 )
 
+const fanFallbackMaxRPM = 1500
+
 type Fan struct {
-	Name string
-	RPM  int
+	Name    string
+	RPM     int
+	MaxRPM  int
+	Percent float64
 }
 
 func sysRoot() string {
@@ -39,12 +43,34 @@ func readFans(sys string) []Fan {
 			name = strings.TrimSpace(readString(filepath.Join(dir, "name")) + " " + strings.Replace(id, "fan", "Lüfter ", 1))
 		}
 
-		fans = append(fans, Fan{Name: name, RPM: rpm})
+		fan := Fan{Name: name, RPM: rpm, Percent: -1}
+		if max, ok := readInt(filepath.Join(dir, id+"_max")); ok && max > rpm {
+			fan.MaxRPM = max
+		}
+		if pwm, ok := readInt(filepath.Join(dir, strings.Replace(id, "fan", "pwm", 1))); ok && pwm >= 0 && pwm <= 255 {
+			fan.Percent = float64(pwm) / 255 * 100
+		}
+
+		fans = append(fans, fan)
 	}
 
 	slices.SortFunc(fans, func(a, b Fan) int { return cmp.Compare(a.Name, b.Name) })
 
 	return fans
+}
+
+func scaleFans(fans []Fan, peaks map[string]int) {
+	for i := range fans {
+		f := &fans[i]
+		peaks[f.Name] = max(peaks[f.Name], f.RPM)
+
+		if f.MaxRPM == 0 {
+			f.MaxRPM = max(peaks[f.Name], fanFallbackMaxRPM)
+		}
+		if f.Percent < 0 {
+			f.Percent = min(100, float64(f.RPM)/float64(f.MaxRPM)*100)
+		}
+	}
 }
 
 func readString(path string) string {

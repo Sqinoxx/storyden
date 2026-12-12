@@ -38,42 +38,42 @@ type Static struct {
 }
 
 type Current struct {
-	Time            time.Time
-	CPUPercent      float64
-	CPUPerCore      []float64
-	Load1           float64
-	Load5           float64
-	Load15          float64
-	MemTotal        uint64
-	MemUsed         uint64
-	MemAvailable    uint64
-	SwapTotal       uint64
-	SwapUsed        uint64
-	DiskTotal       uint64
-	DiskUsed        uint64
-	DiskReadBps     float64
-	DiskWriteBps    float64
-	NetInBps        float64
-	NetOutBps       float64
-	RequestsPerSec  float64
-	AvgLatencyMs    float64
-	P95LatencyMs    float64
-	Errors          uint64
-	Goroutines      int
-	HeapBytes       uint64
-	ProcessCPU      float64
-	ProcessRSS      uint64
-	HostUptime      uint64
-	TemperatureC    *float64
-	Fans            []Fan
-	DBOpen          int
-	DBInUse         int
-	DBActive        *int
-	DBTotal         *int
-	DBSizeBytes     *int64
-	OCRQueue        *int
-	AIModels        []AIModel
-	AIEnabled       bool
+	Time           time.Time
+	CPUPercent     float64
+	CPUPerCore     []float64
+	Load1          float64
+	Load5          float64
+	Load15         float64
+	MemTotal       uint64
+	MemUsed        uint64
+	MemAvailable   uint64
+	SwapTotal      uint64
+	SwapUsed       uint64
+	DiskTotal      uint64
+	DiskUsed       uint64
+	DiskReadBps    float64
+	DiskWriteBps   float64
+	NetInBps       float64
+	NetOutBps      float64
+	RequestsPerSec float64
+	AvgLatencyMs   float64
+	P95LatencyMs   float64
+	Errors         uint64
+	Goroutines     int
+	HeapBytes      uint64
+	ProcessCPU     float64
+	ProcessRSS     uint64
+	HostUptime     uint64
+	TemperatureC   *float64
+	Fans           []Fan
+	DBOpen         int
+	DBInUse        int
+	DBActive       *int
+	DBTotal        *int
+	DBSizeBytes    *int64
+	OCRQueue       *int
+	AIModels       []AIModel
+	AIEnabled      bool
 }
 
 type AIModel struct {
@@ -111,6 +111,7 @@ type Service struct {
 	prevRecv  uint64
 	prevSent  uint64
 	ticks     int
+	fanPeaks  map[string]int
 }
 
 func Build() fx.Option {
@@ -140,6 +141,7 @@ func New(
 		client:   &http.Client{Timeout: 2 * time.Second},
 		diskPath: cfg.AssetStorageLocalPath,
 		static:   Static{AppStartedAt: time.Now()},
+		fanPeaks: map[string]int{},
 	}
 	if s.diskPath == "" {
 		s.diskPath = "./data"
@@ -316,6 +318,7 @@ func (s *Service) sample(ctx context.Context, now time.Time) {
 	}
 
 	c.Fans = readFans(sysRoot())
+	scaleFans(c.Fans, s.fanPeaks)
 
 	stats := s.db.Stats()
 	c.DBOpen, c.DBInUse = stats.OpenConnections, stats.InUse

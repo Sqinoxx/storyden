@@ -46,7 +46,7 @@ func serialiseServerMetrics(s server_metrics.Snapshot) openapi.ServerMetrics {
 
 	fans := make([]openapi.ServerMetricsFan, len(c.Fans))
 	for i, f := range c.Fans {
-		fans[i] = openapi.ServerMetricsFan{Name: f.Name, Rpm: f.RPM}
+		fans[i] = openapi.ServerMetricsFan{Name: f.Name, Rpm: f.RPM, MaxRpm: f.MaxRPM, Percent: float32(f.Percent)}
 	}
 
 	aiEnabled := c.AIEnabled

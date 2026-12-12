@@ -14,6 +14,7 @@ import { useAdminServerMetrics } from "@/api/openapi-client/admin";
 import {
   AdminServerMetricsRange,
   type ServerMetrics,
+  type ServerMetricsFan,
   type ServerMetricsPoint,
 } from "@/api/openapi-schema";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ import {
   formatDecimal,
   formatPercent,
   formatRate,
+  formatRpm,
   formatUptime,
   loadLevel,
   percentOf,
@@ -211,6 +213,7 @@ function OverviewSection({ data }: { data: ServerMetrics | undefined }) {
       </Grid>
 
       {c && c.cpu_per_core.length > 1 && <CoreBars values={c.cpu_per_core} />}
+      {c && <FanBars fans={c.fans ?? []} />}
     </StatSection>
   );
 }
@@ -345,6 +348,60 @@ function CoreBars({ values }: { values: number[] }) {
           </Flex>
         ))}
       </Grid>
+    </Flex>
+  );
+}
+
+function FanBars({ fans }: { fans: ServerMetricsFan[] }) {
+  return (
+    <Flex
+      direction="column"
+      gap="2"
+      p="4"
+      borderRadius="lg"
+      borderWidth="thin"
+      borderColor="border.subtle"
+      bgColor="bg.default"
+      data-testid="server-fans"
+    >
+      <styled.span fontSize="sm" fontWeight="medium" color="fg.muted">
+        Lüfter
+      </styled.span>
+      {fans.length === 0 ? (
+        <styled.span fontSize="xs" color="fg.muted">
+          Keine Lüftersensoren gefunden. Der Server meldet keine Drehzahlen
+          (Sensortreiber nicht geladen oder Lüfter ohne Tacho-Signal).
+        </styled.span>
+      ) : (
+        <Grid columns={{ base: 1, md: 2 }} columnGap="6" rowGap="2">
+          {fans.map((f) => (
+            <Flex key={f.name} alignItems="center" gap="2" minW="0">
+              <styled.span
+                fontSize="xs"
+                color="fg.muted"
+                w="32"
+                flexShrink="0"
+                truncate
+                title={f.name}
+              >
+                {f.name}
+              </styled.span>
+              <LoadBar percent={f.percent} />
+              <styled.span
+                fontSize="xs"
+                color="fg.default"
+                w="24"
+                textAlign="right"
+                flexShrink="0"
+                fontVariantNumeric="tabular-nums"
+                title={`${formatPercent(f.percent)} von ${formatRpm(f.max_rpm)}`}
+              >
+                {formatRpm(f.rpm)}
+              </styled.span>
+            </Flex>
+          ))}
+        </Grid>
+      )}
     </Flex>
   );
 }
@@ -527,16 +584,6 @@ function DetailSection({ data }: { data: ServerMetrics | undefined }) {
           {
             label: "CPU-Temperatur",
             value: `${Math.round(c.temperature_c)} °C`,
-          },
-        ]
-      : []),
-    ...(c.fans?.length
-      ? [
-          {
-            label: "Lüfter",
-            value: c.fans
-              .map((f) => `${f.name}: ${f.rpm.toLocaleString("de-DE")} U/min`)
-              .join(" · "),
           },
         ]
       : []),

@@ -10127,10 +10127,16 @@ components:
 
     ServerMetricsFan:
       type: object
-      required: [name, rpm]
+      required: [name, rpm, max_rpm, percent]
       properties:
         name: { type: string }
         rpm: { type: integer }
+        max_rpm:
+          type: integer
+          description: Reference speed for the bar (sensor maximum or highest speed seen).
+        percent:
+          type: number
+          description: How fast the fan spins, from its PWM duty cycle or relative to max_rpm.
 
     ServerMetricsAIModel:
       type: object

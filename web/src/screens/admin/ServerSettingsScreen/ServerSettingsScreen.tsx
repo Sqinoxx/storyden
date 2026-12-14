@@ -409,7 +409,7 @@ function FanBars({ fans }: { fans: ServerMetricsFan[] }) {
                   fontVariantNumeric="tabular-nums"
                   title="Geschätzt in etwa 1 m Abstand"
                 >
-                  ≈ {formatNoise(f.noise_db)}, {noiseDescription(f.noise_db)}
+                  ≈ {formatNoise(f.noise_db)} ({noiseDescription(f.noise_db)})
                 </styled.span>
               )}
             </Flex>

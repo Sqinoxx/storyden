@@ -47,10 +47,10 @@ export function formatNoise(db: number): string {
 }
 
 export function noiseDescription(db: number): string {
-  if (db < 20) return "kaum hörbar";
+  if (db < 20) return "unhörbar";
   if (db < 25) return "sehr leise";
-  if (db < 30) return "leise hörbar";
-  if (db < 35) return "deutlich hörbar";
+  if (db < 30) return "leise";
+  if (db < 35) return "hörbar";
   return "laut";
 }
 

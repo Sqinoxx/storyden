@@ -57,8 +57,8 @@ export function ServerLoadBadge({ active }: { active: boolean }) {
           <Meter
             label="Lärm"
             percent={noisePercent(fan.noise_db)}
-            text={formatNoise(fan.noise_db)}
-            title={`Geschätzt in etwa 1 m Abstand: ${noiseDescription(fan.noise_db)} (${formatRpm(fan.rpm)})`}
+            text={`${formatNoise(fan.noise_db)} (${noiseDescription(fan.noise_db)})`}
+            title={`Geschätzt in etwa 1 m Abstand, ${formatRpm(fan.rpm)}`}
           />
         )}
         {fan && fan.noise_db === undefined && (
@@ -109,8 +109,9 @@ function Meter({
         />
       </Box>
       <styled.span
-        w="10"
+        minW="10"
         textAlign="right"
+        whiteSpace="nowrap"
         color="fg.default"
         flexShrink="0"
         fontVariantNumeric="tabular-nums"

@@ -18,6 +18,10 @@ const (
 	estimatedFanFullC  = 85.0
 	estimatedFanIdle   = 30.0
 	estimatedFanSmooth = 0.3
+
+	noiseIdleDB   = 29.5
+	noiseFullDB   = 41.5
+	noiseRoomDrop = 10.0
 )
 
 type Fan struct {
@@ -25,6 +29,7 @@ type Fan struct {
 	RPM     int
 	MaxRPM  int
 	Percent float64
+	NoiseDB float64
 }
 
 func sysRoot() string {
@@ -93,7 +98,12 @@ func estimateFan(tempC, prevPercent float64) Fan {
 
 	rpm := int(percent/100*estimatedFanMaxRPM/50+0.5) * 50
 
-	return Fan{Name: estimatedFanName, RPM: rpm, MaxRPM: estimatedFanMaxRPM, Percent: percent}
+	return Fan{Name: estimatedFanName, RPM: rpm, MaxRPM: estimatedFanMaxRPM, Percent: percent, NoiseDB: estimateNoise(percent)}
+}
+
+func estimateNoise(percent float64) float64 {
+	ramp := min(1, max(0, (percent-estimatedFanIdle)/(100-estimatedFanIdle)))
+	return noiseIdleDB + ramp*(noiseFullDB-noiseIdleDB) - noiseRoomDrop
 }
 
 func readString(path string) string {

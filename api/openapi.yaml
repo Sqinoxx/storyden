@@ -10137,6 +10137,9 @@ components:
         percent:
           type: number
           description: How fast the fan spins, from its PWM duty cycle or relative to max_rpm.
+        noise_db:
+          type: number
+          description: Estimated noise in dB(A) at about one metre, only for fans without a speed sensor.
 
     ServerMetricsAIModel:
       type: object

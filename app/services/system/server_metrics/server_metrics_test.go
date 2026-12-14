@@ -205,6 +205,8 @@ func TestEstimateFan(t *testing.T) {
 	r.InDelta(estimatedFanIdle, idle.Percent, 0.01)
 	r.Equal(1650, idle.RPM)
 	r.Equal(estimatedFanMaxRPM, idle.MaxRPM)
+	r.InDelta(19.5, idle.NoiseDB, 0.01)
+	r.InDelta(31.5, estimateFan(95, 0).NoiseDB, 0.01)
 
 	r.InDelta(100, estimateFan(95, 0).Percent, 0.01)
 	r.InDelta(65, estimateFan(65, 0).Percent, 0.01)

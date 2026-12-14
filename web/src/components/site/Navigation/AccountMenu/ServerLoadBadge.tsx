@@ -6,9 +6,12 @@ import { useAdminServerMetrics } from "@/api/openapi-client/admin";
 import {
   LOAD_COLOR,
   formatDecimal,
+  formatNoise,
   formatPercent,
   formatRpm,
   loadLevel,
+  noiseDescription,
+  noisePercent,
   percentOf,
 } from "@/screens/admin/ServerSettingsScreen/format";
 import { Box, Flex, styled } from "@/styled-system/jsx";
@@ -50,7 +53,15 @@ export function ServerLoadBadge({ active }: { active: boolean }) {
         </Flex>
         <Meter label="CPU" percent={cpu} />
         <Meter label="RAM" percent={mem} />
-        {fan && (
+        {fan?.noise_db !== undefined && (
+          <Meter
+            label="Lärm"
+            percent={noisePercent(fan.noise_db)}
+            text={formatNoise(fan.noise_db)}
+            title={`Geschätzt in etwa 1 m Abstand: ${noiseDescription(fan.noise_db)} (${formatRpm(fan.rpm)})`}
+          />
+        )}
+        {fan && fan.noise_db === undefined && (
           <Meter
             label="Lüfter"
             percent={fan.percent}

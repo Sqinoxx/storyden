@@ -12,6 +12,8 @@ export interface ServerMetricsFan {
   /** Reference speed for the bar (sensor maximum or highest speed seen). */
   max_rpm: number;
   name: string;
+  /** Estimated noise in dB(A) at about one metre, only for fans without a speed sensor. */
+  noise_db?: number;
   /** How fast the fan spins, from its PWM duty cycle or relative to max_rpm. */
   percent: number;
   rpm: number;

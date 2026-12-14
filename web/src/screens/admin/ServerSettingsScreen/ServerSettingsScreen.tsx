@@ -29,11 +29,13 @@ import {
   formatBytes,
   formatClock,
   formatDecimal,
+  formatNoise,
   formatPercent,
   formatRate,
   formatRpm,
   formatUptime,
   loadLevel,
+  noiseDescription,
   percentOf,
 } from "./format";
 
@@ -369,8 +371,8 @@ function FanBars({ fans }: { fans: ServerMetricsFan[] }) {
       </styled.span>
       {fans.length === 0 ? (
         <styled.span fontSize="xs" color="fg.muted">
-          Keine Lüftersensoren und keine CPU-Temperatur gefunden, daher
-          auch keine Schätzung möglich.
+          Keine Lüftersensoren und keine CPU-Temperatur gefunden, daher auch
+          keine Schätzung möglich.
         </styled.span>
       ) : (
         <Grid columns={{ base: 1, md: 2 }} columnGap="6" rowGap="2">
@@ -398,6 +400,18 @@ function FanBars({ fans }: { fans: ServerMetricsFan[] }) {
               >
                 {formatRpm(f.rpm)}
               </styled.span>
+              {f.noise_db !== undefined && (
+                <styled.span
+                  fontSize="xs"
+                  color="fg.muted"
+                  w="32"
+                  flexShrink="0"
+                  fontVariantNumeric="tabular-nums"
+                  title="Geschätzt in etwa 1 m Abstand"
+                >
+                  ≈ {formatNoise(f.noise_db)}, {noiseDescription(f.noise_db)}
+                </styled.span>
+              )}
             </Flex>
           ))}
         </Grid>

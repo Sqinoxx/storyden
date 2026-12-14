@@ -35,6 +35,25 @@ export function formatRpm(rpm: number): string {
   return `${rpm.toLocaleString("de-DE")} U/min`;
 }
 
+const NOISE_FLOOR_DB = 15;
+const NOISE_LOUD_DB = 40;
+
+export function noisePercent(db: number): number {
+  return ((db - NOISE_FLOOR_DB) / (NOISE_LOUD_DB - NOISE_FLOOR_DB)) * 100;
+}
+
+export function formatNoise(db: number): string {
+  return `${Math.round(db)} dB`;
+}
+
+export function noiseDescription(db: number): string {
+  if (db < 20) return "kaum hörbar";
+  if (db < 25) return "sehr leise";
+  if (db < 30) return "leise hörbar";
+  if (db < 35) return "deutlich hörbar";
+  return "laut";
+}
+
 export function formatUptime(seconds: number): string {
   const days = Math.floor(seconds / 86400);
   const hours = Math.floor((seconds % 86400) / 3600);

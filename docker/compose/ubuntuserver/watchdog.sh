@@ -98,7 +98,10 @@ check_container() {
         notify "Container abgestuerzt" high warning "$name $reason Neustarts insgesamt: $restarts."
     fi
 
-    if [ "$health" = "unhealthy" ]; then
+    # Docker meldet auch gestoppte Container als "unhealthy". Wer einen
+    # Container absichtlich stoppt (Wartung, Restore), will ihn nicht
+    # zurueckbekommen.
+    if [ "$status" = "running" ] && [ "$health" = "unhealthy" ]; then
         state_set "problem_$name" unhealthy
         count=$(recent_restarts "$name")
         if [ "$count" -lt "$MAX_RESTARTS" ]; then

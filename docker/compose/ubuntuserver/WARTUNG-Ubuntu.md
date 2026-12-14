@@ -375,9 +375,31 @@ Solange alles läuft, kommt nichts. Die Entwarnung lässt sich mit
    ```
 
 **Grenze:** Fällt der ganze Server oder der Internetanschluss aus, kann er
-auch nichts mehr melden. Dafür zusätzlich einen kostenlosen externen Dienst
-wie UptimeRobot auf `https://<domain>/healthz` zeigen lassen (alle 5 Minuten,
-Alarm per App oder E-Mail).
+auch nichts mehr melden. Dafür prüft UptimeRobot von außen.
+
+### UptimeRobot einrichten (einmalig, kostenlos)
+
+1. Auf <https://uptimerobot.com> „Register for FREE“, mit E-Mail und
+   Passwort ein Konto anlegen und die Bestätigungsmail anklicken.
+2. Im Dashboard **„+ New monitor“** (bzw. „Add New Monitor“).
+3. **Monitor type:** `HTTP(s)`.
+4. **URL:** `https://unidentists.de/healthz`
+   **Friendly name:** `Forum`.
+5. **Monitoring interval:** 5 Minuten (Minimum im Gratis-Tarif).
+6. **Alert contacts / „How will we notify you?“:** die eigene E-Mail
+   anhaken. Wer Push will: App „UptimeRobot“ aufs Handy, dort einloggen, dann
+   erscheint das Handy ebenfalls als Kontakt zum Anhaken.
+7. **„Create monitor“.** Nach ein paar Minuten steht der Monitor auf grün
+   „Up“.
+
+UptimeRobot meldet „Down“, wenn `/healthz` nicht mit `200` antwortet: Server
+aus, Internet weg, Caddy kaputt, oder der Health-Check selbst meldet `503`
+(Datenbank/Frontend). Ist es wieder erreichbar, kommt ein „Up“. Sonst kommt
+nichts.
+
+**Test:** in UptimeRobot den Monitor kurz pausieren und wieder starten, oder
+auf dem Server `docker compose stop caddy` → nach spätestens 5–10 Minuten
+kommt „Down“ → `docker compose start caddy` → „Up“.
 
 ---
 

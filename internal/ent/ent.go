@@ -70,6 +70,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/robotworkspace"
 	"github.com/Southclaws/storyden/internal/ent/robotworkspaceinstance"
 	"github.com/Southclaws/storyden/internal/ent/role"
+	"github.com/Southclaws/storyden/internal/ent/servererror"
 	"github.com/Southclaws/storyden/internal/ent/session"
 	"github.com/Southclaws/storyden/internal/ent/setting"
 	"github.com/Southclaws/storyden/internal/ent/tag"
@@ -192,6 +193,7 @@ func checkColumn(t, c string) error {
 			robotworkspace.Table:               robotworkspace.ValidColumn,
 			robotworkspaceinstance.Table:       robotworkspaceinstance.ValidColumn,
 			role.Table:                         role.ValidColumn,
+			servererror.Table:                  servererror.ValidColumn,
 			session.Table:                      session.ValidColumn,
 			setting.Table:                      setting.ValidColumn,
 			tag.Table:                          tag.ValidColumn,

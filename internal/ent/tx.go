@@ -130,6 +130,8 @@ type Tx struct {
 	RobotWorkspaceInstance *RobotWorkspaceInstanceClient
 	// Role is the client for interacting with the Role builders.
 	Role *RoleClient
+	// ServerError is the client for interacting with the ServerError builders.
+	ServerError *ServerErrorClient
 	// Session is the client for interacting with the Session builders.
 	Session *SessionClient
 	// Setting is the client for interacting with the Setting builders.
@@ -327,6 +329,7 @@ func (tx *Tx) init() {
 	tx.RobotWorkspace = NewRobotWorkspaceClient(tx.config)
 	tx.RobotWorkspaceInstance = NewRobotWorkspaceInstanceClient(tx.config)
 	tx.Role = NewRoleClient(tx.config)
+	tx.ServerError = NewServerErrorClient(tx.config)
 	tx.Session = NewSessionClient(tx.config)
 	tx.Setting = NewSettingClient(tx.config)
 	tx.Tag = NewTagClient(tx.config)

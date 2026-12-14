@@ -74,6 +74,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/robotworkspace"
 	"github.com/Southclaws/storyden/internal/ent/robotworkspaceinstance"
 	"github.com/Southclaws/storyden/internal/ent/role"
+	"github.com/Southclaws/storyden/internal/ent/servererror"
 	"github.com/Southclaws/storyden/internal/ent/session"
 	"github.com/Southclaws/storyden/internal/ent/setting"
 	"github.com/Southclaws/storyden/internal/ent/tag"
@@ -203,6 +204,8 @@ type Client struct {
 	RobotWorkspaceInstance *RobotWorkspaceInstanceClient
 	// Role is the client for interacting with the Role builders.
 	Role *RoleClient
+	// ServerError is the client for interacting with the ServerError builders.
+	ServerError *ServerErrorClient
 	// Session is the client for interacting with the Session builders.
 	Session *SessionClient
 	// Setting is the client for interacting with the Setting builders.
@@ -280,6 +283,7 @@ func (c *Client) init() {
 	c.RobotWorkspace = NewRobotWorkspaceClient(c.config)
 	c.RobotWorkspaceInstance = NewRobotWorkspaceInstanceClient(c.config)
 	c.Role = NewRoleClient(c.config)
+	c.ServerError = NewServerErrorClient(c.config)
 	c.Session = NewSessionClient(c.config)
 	c.Setting = NewSettingClient(c.config)
 	c.Tag = NewTagClient(c.config)
@@ -434,6 +438,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		RobotWorkspace:               NewRobotWorkspaceClient(cfg),
 		RobotWorkspaceInstance:       NewRobotWorkspaceInstanceClient(cfg),
 		Role:                         NewRoleClient(cfg),
+		ServerError:                  NewServerErrorClient(cfg),
 		Session:                      NewSessionClient(cfg),
 		Setting:                      NewSettingClient(cfg),
 		Tag:                          NewTagClient(cfg),
@@ -515,6 +520,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		RobotWorkspace:               NewRobotWorkspaceClient(cfg),
 		RobotWorkspaceInstance:       NewRobotWorkspaceInstanceClient(cfg),
 		Role:                         NewRoleClient(cfg),
+		ServerError:                  NewServerErrorClient(cfg),
 		Session:                      NewSessionClient(cfg),
 		Setting:                      NewSettingClient(cfg),
 		Tag:                          NewTagClient(cfg),
@@ -561,7 +567,7 @@ func (c *Client) Use(hooks ...Hook) {
 		c.PropertySchemaField, c.PushSubscription, c.React, c.Report, c.Robot,
 		c.RobotMCPServer, c.RobotMCPTool, c.RobotProviderModel, c.RobotSession,
 		c.RobotSessionMessage, c.RobotWorkspace, c.RobotWorkspaceInstance, c.Role,
-		c.Session, c.Setting, c.Tag, c.Warning,
+		c.ServerError, c.Session, c.Setting, c.Tag, c.Warning,
 	} {
 		n.Use(hooks...)
 	}
@@ -584,7 +590,7 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.PropertySchemaField, c.PushSubscription, c.React, c.Report, c.Robot,
 		c.RobotMCPServer, c.RobotMCPTool, c.RobotProviderModel, c.RobotSession,
 		c.RobotSessionMessage, c.RobotWorkspace, c.RobotWorkspaceInstance, c.Role,
-		c.Session, c.Setting, c.Tag, c.Warning,
+		c.ServerError, c.Session, c.Setting, c.Tag, c.Warning,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -709,6 +715,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.RobotWorkspaceInstance.mutate(ctx, m)
 	case *RoleMutation:
 		return c.Role.mutate(ctx, m)
+	case *ServerErrorMutation:
+		return c.ServerError.mutate(ctx, m)
 	case *SessionMutation:
 		return c.Session.mutate(ctx, m)
 	case *SettingMutation:
@@ -11858,6 +11866,139 @@ func (c *RoleClient) mutate(ctx context.Context, m *RoleMutation) (Value, error)
 	}
 }
 
+// ServerErrorClient is a client for the ServerError schema.
+type ServerErrorClient struct {
+	config
+}
+
+// NewServerErrorClient returns a client for the ServerError from the given config.
+func NewServerErrorClient(c config) *ServerErrorClient {
+	return &ServerErrorClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `servererror.Hooks(f(g(h())))`.
+func (c *ServerErrorClient) Use(hooks ...Hook) {
+	c.hooks.ServerError = append(c.hooks.ServerError, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `servererror.Intercept(f(g(h())))`.
+func (c *ServerErrorClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ServerError = append(c.inters.ServerError, interceptors...)
+}
+
+// Create returns a builder for creating a ServerError entity.
+func (c *ServerErrorClient) Create() *ServerErrorCreate {
+	mutation := newServerErrorMutation(c.config, OpCreate)
+	return &ServerErrorCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ServerError entities.
+func (c *ServerErrorClient) CreateBulk(builders ...*ServerErrorCreate) *ServerErrorCreateBulk {
+	return &ServerErrorCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ServerErrorClient) MapCreateBulk(slice any, setFunc func(*ServerErrorCreate, int)) *ServerErrorCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ServerErrorCreateBulk{err: fmt.Errorf("calling to ServerErrorClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ServerErrorCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ServerErrorCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ServerError.
+func (c *ServerErrorClient) Update() *ServerErrorUpdate {
+	mutation := newServerErrorMutation(c.config, OpUpdate)
+	return &ServerErrorUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ServerErrorClient) UpdateOne(_m *ServerError) *ServerErrorUpdateOne {
+	mutation := newServerErrorMutation(c.config, OpUpdateOne, withServerError(_m))
+	return &ServerErrorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ServerErrorClient) UpdateOneID(id xid.ID) *ServerErrorUpdateOne {
+	mutation := newServerErrorMutation(c.config, OpUpdateOne, withServerErrorID(id))
+	return &ServerErrorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ServerError.
+func (c *ServerErrorClient) Delete() *ServerErrorDelete {
+	mutation := newServerErrorMutation(c.config, OpDelete)
+	return &ServerErrorDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ServerErrorClient) DeleteOne(_m *ServerError) *ServerErrorDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ServerErrorClient) DeleteOneID(id xid.ID) *ServerErrorDeleteOne {
+	builder := c.Delete().Where(servererror.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ServerErrorDeleteOne{builder}
+}
+
+// Query returns a query builder for ServerError.
+func (c *ServerErrorClient) Query() *ServerErrorQuery {
+	return &ServerErrorQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeServerError},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ServerError entity by its id.
+func (c *ServerErrorClient) Get(ctx context.Context, id xid.ID) (*ServerError, error) {
+	return c.Query().Where(servererror.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ServerErrorClient) GetX(ctx context.Context, id xid.ID) *ServerError {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ServerErrorClient) Hooks() []Hook {
+	return c.hooks.ServerError
+}
+
+// Interceptors returns the client interceptors.
+func (c *ServerErrorClient) Interceptors() []Interceptor {
+	return c.inters.ServerError
+}
+
+func (c *ServerErrorClient) mutate(ctx context.Context, m *ServerErrorMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ServerErrorCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ServerErrorUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ServerErrorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ServerErrorDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ServerError mutation op: %q", m.Op())
+	}
+}
+
 // SessionClient is a client for the Session schema.
 type SessionClient struct {
 	config
@@ -12500,7 +12641,8 @@ type (
 		Plugin, Post, PostRead, Property, PropertySchema, PropertySchemaField,
 		PushSubscription, React, Report, Robot, RobotMCPServer, RobotMCPTool,
 		RobotProviderModel, RobotSession, RobotSessionMessage, RobotWorkspace,
-		RobotWorkspaceInstance, Role, Session, Setting, Tag, Warning []ent.Hook
+		RobotWorkspaceInstance, Role, ServerError, Session, Setting, Tag,
+		Warning []ent.Hook
 	}
 	inters struct {
 		AccessGrant, AccessPass, Account, AccountFollow, AccountRoles, Asset, AuditLog,
@@ -12514,7 +12656,8 @@ type (
 		Plugin, Post, PostRead, Property, PropertySchema, PropertySchemaField,
 		PushSubscription, React, Report, Robot, RobotMCPServer, RobotMCPTool,
 		RobotProviderModel, RobotSession, RobotSessionMessage, RobotWorkspace,
-		RobotWorkspaceInstance, Role, Session, Setting, Tag, Warning []ent.Interceptor
+		RobotWorkspaceInstance, Role, ServerError, Session, Setting, Tag,
+		Warning []ent.Interceptor
 	}
 )
 

@@ -41,6 +41,10 @@ var (
 	OperationIDAdminSemesterBackfillApply             = OperationID{`AdminSemesterBackfillApply`}
 	OperationIDAdminStatistics                        = OperationID{`AdminStatistics`}
 	OperationIDAdminServerMetrics                     = OperationID{`AdminServerMetrics`}
+	OperationIDAdminServerErrorList                   = OperationID{`AdminServerErrorList`}
+	OperationIDAdminServerErrorResolveAll             = OperationID{`AdminServerErrorResolveAll`}
+	OperationIDAdminServerErrorUpdate                 = OperationID{`AdminServerErrorUpdate`}
+	OperationIDAdminServerErrorDelete                 = OperationID{`AdminServerErrorDelete`}
 	OperationIDAdminDriveFolderList                   = OperationID{`AdminDriveFolderList`}
 	OperationIDAdminDriveFolderCreate                 = OperationID{`AdminDriveFolderCreate`}
 	OperationIDAdminDriveFolderUpdate                 = OperationID{`AdminDriveFolderUpdate`}
@@ -441,6 +445,14 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDAdminStatistics, nil
 	case string(`AdminServerMetrics`):
 		return OperationIDAdminServerMetrics, nil
+	case string(`AdminServerErrorList`):
+		return OperationIDAdminServerErrorList, nil
+	case string(`AdminServerErrorResolveAll`):
+		return OperationIDAdminServerErrorResolveAll, nil
+	case string(`AdminServerErrorUpdate`):
+		return OperationIDAdminServerErrorUpdate, nil
+	case string(`AdminServerErrorDelete`):
+		return OperationIDAdminServerErrorDelete, nil
 	case string(`AdminDriveFolderList`):
 		return OperationIDAdminDriveFolderList, nil
 	case string(`AdminDriveFolderCreate`):

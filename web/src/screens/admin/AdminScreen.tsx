@@ -31,6 +31,7 @@ import { OAuthSettingsScreen } from "./OAuthSettingsScreen";
 import { OCRSettingsScreen } from "./OCRSettingsScreen/OCRSettingsScreen";
 import { PluginSettingsScreen } from "./PluginSettingsScreen";
 import { RobotsSettingsScreen } from "./RobotsSettingsScreen/RobotsSettingsScreen";
+import { ServerErrorSettingsScreen } from "./ServerErrorSettingsScreen/ServerErrorSettingsScreen";
 import { ServerSettingsScreen } from "./ServerSettingsScreen/ServerSettingsScreen";
 import { SessionSettingsScreen } from "./SessionSettingsScreen";
 import { SpotlightSettingsScreen } from "./SpotlightSettingsScreen";
@@ -132,6 +133,12 @@ export function AdminScreen() {
       render: () => <ServerSettingsScreen />,
     },
     {
+      value: "errors",
+      label: "Serverfehler",
+      permission: Permission.ADMINISTRATOR,
+      render: () => <ServerErrorSettingsScreen />,
+    },
+    {
       value: "bug_reports",
       label: "Feedback",
       permission: Permission.MANAGE_FEEDBACK,
@@ -202,7 +209,8 @@ export function AdminScreen() {
   ];
 
   const tabs = allTabs.filter(
-    (entry) => entry.enabled !== false && hasPermission(session, entry.permission),
+    (entry) =>
+      entry.enabled !== false && hasPermission(session, entry.permission),
   );
   const visibleKey = tabs.map((entry) => entry.value).join(",");
   const firstTab = tabs[0]?.value;

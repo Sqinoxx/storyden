@@ -42,6 +42,7 @@ import (
 	"github.com/samber/lo"
 	"go.uber.org/fx"
 
+	"github.com/Southclaws/storyden/app/services/system/error_tracker"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
 	"github.com/Southclaws/storyden/internal/config"
 )
@@ -79,6 +80,7 @@ type Bindings struct {
 	NotificationPush
 	Reports
 	BugReports
+	ServerErrors
 	Profiles
 	Categories
 	Tags
@@ -124,6 +126,7 @@ func bindingsProviders() fx.Option {
 		NewNotificationPush,
 		NewReports,
 		NewBugReports,
+		NewServerErrors,
 		NewProfiles,
 		NewCategories,
 		NewTags,
@@ -346,9 +349,9 @@ func mount(
 	return nil
 }
 
-func newRouter(logger *slog.Logger) *echo.Echo {
+func newRouter(logger *slog.Logger, tracker *error_tracker.Tracker) *echo.Echo {
 	router := echo.New()
-	router.HTTPErrorHandler = openapi.HTTPErrorHandler(logger)
+	router.HTTPErrorHandler = openapi.HTTPErrorHandler(logger, tracker)
 
 	return router
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/Southclaws/storyden/internal/infrastructure/instrumentation"
 	"github.com/Southclaws/storyden/internal/infrastructure/logger"
 	"github.com/Southclaws/storyden/internal/infrastructure/mailer"
+	"github.com/Southclaws/storyden/internal/infrastructure/ntfy"
 	"github.com/Southclaws/storyden/internal/infrastructure/object"
 	"github.com/Southclaws/storyden/internal/infrastructure/pubsub"
 	"github.com/Southclaws/storyden/internal/infrastructure/rate"
@@ -38,5 +39,6 @@ func Build() fx.Option {
 		fx.Provide(ai.New),
 		jwt.Build(),
 		pubsub.Build(),
+		fx.Provide(ntfy.New),
 	)
 }

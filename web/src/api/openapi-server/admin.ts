@@ -21,6 +21,7 @@ import type {
   AdminOCRStats200,
   AdminSemesterBackfillApplyBody,
   AdminSemesterBackfillOKResponse,
+  AdminServerErrorListParams,
   AdminServerMetricsParams,
   AdminSettingsGetOKResponse,
   AdminSettingsUpdateBody,
@@ -52,6 +53,9 @@ import type {
   OAuthRemoteConnectionOKResponse,
   OAuthRemoteDiscoverBody,
   OAuthRemoteDiscoverOKResponse,
+  ServerErrorListOKResponse,
+  ServerErrorUpdateBody,
+  ServerErrorUpdateOKResponse,
   ServerMetrics,
 } from "../openapi-schema";
 import { fetcher } from "../server";
@@ -517,6 +521,125 @@ export const adminServerMetrics = async (
     {
       ...options,
       method: "GET",
+    },
+  );
+};
+
+/**
+ * Server errors (HTTP 500 responses and crashes) grouped by route and
+message, most recently seen first. Each group counts how often it
+happened. Admin only.
+
+ */
+export type adminServerErrorListResponse = {
+  data: ServerErrorListOKResponse;
+  status: number;
+};
+
+export const getAdminServerErrorListUrl = (
+  params?: AdminServerErrorListParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  return normalizedParams.size
+    ? `/admin/server/errors?${normalizedParams.toString()}`
+    : `/admin/server/errors`;
+};
+
+export const adminServerErrorList = async (
+  params?: AdminServerErrorListParams,
+  options?: RequestInit,
+): Promise<adminServerErrorListResponse> => {
+  return fetcher<Promise<adminServerErrorListResponse>>(
+    getAdminServerErrorListUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Mark every open server error as resolved. Admin only.
+ */
+export type adminServerErrorResolveAllResponse = {
+  data: NoContentResponse;
+  status: number;
+};
+
+export const getAdminServerErrorResolveAllUrl = () => {
+  return `/admin/server/errors/resolve-all`;
+};
+
+export const adminServerErrorResolveAll = async (
+  options?: RequestInit,
+): Promise<adminServerErrorResolveAllResponse> => {
+  return fetcher<Promise<adminServerErrorResolveAllResponse>>(
+    getAdminServerErrorResolveAllUrl(),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+};
+
+/**
+ * Mark a server error as resolved or open it again. A resolved error that
+happens again is reopened automatically. Admin only.
+
+ */
+export type adminServerErrorUpdateResponse = {
+  data: ServerErrorUpdateOKResponse;
+  status: number;
+};
+
+export const getAdminServerErrorUpdateUrl = (serverErrorId: string) => {
+  return `/admin/server/errors/${serverErrorId}`;
+};
+
+export const adminServerErrorUpdate = async (
+  serverErrorId: string,
+  serverErrorUpdateBody: ServerErrorUpdateBody,
+  options?: RequestInit,
+): Promise<adminServerErrorUpdateResponse> => {
+  return fetcher<Promise<adminServerErrorUpdateResponse>>(
+    getAdminServerErrorUpdateUrl(serverErrorId),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(serverErrorUpdateBody),
+    },
+  );
+};
+
+/**
+ * Permanently delete a server error group. Admin only.
+ */
+export type adminServerErrorDeleteResponse = {
+  data: NoContentResponse;
+  status: number;
+};
+
+export const getAdminServerErrorDeleteUrl = (serverErrorId: string) => {
+  return `/admin/server/errors/${serverErrorId}`;
+};
+
+export const adminServerErrorDelete = async (
+  serverErrorId: string,
+  options?: RequestInit,
+): Promise<adminServerErrorDeleteResponse> => {
+  return fetcher<Promise<adminServerErrorDeleteResponse>>(
+    getAdminServerErrorDeleteUrl(serverErrorId),
+    {
+      ...options,
+      method: "DELETE",
     },
   );
 };

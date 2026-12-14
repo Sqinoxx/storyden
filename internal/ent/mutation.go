@@ -72,6 +72,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/robotworkspaceinstance"
 	"github.com/Southclaws/storyden/internal/ent/role"
 	"github.com/Southclaws/storyden/internal/ent/schema"
+	"github.com/Southclaws/storyden/internal/ent/servererror"
 	"github.com/Southclaws/storyden/internal/ent/session"
 	"github.com/Southclaws/storyden/internal/ent/setting"
 	"github.com/Southclaws/storyden/internal/ent/tag"
@@ -146,6 +147,7 @@ const (
 	TypeRobotWorkspace               = "RobotWorkspace"
 	TypeRobotWorkspaceInstance       = "RobotWorkspaceInstance"
 	TypeRole                         = "Role"
+	TypeServerError                  = "ServerError"
 	TypeSession                      = "Session"
 	TypeSetting                      = "Setting"
 	TypeTag                          = "Tag"
@@ -64250,6 +64252,1096 @@ func (m *RoleMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown Role edge %s", name)
+}
+
+// ServerErrorMutation represents an operation that mutates the ServerError nodes in the graph.
+type ServerErrorMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *xid.ID
+	created_at    *time.Time
+	updated_at    *time.Time
+	fingerprint   *string
+	method        *string
+	route         *string
+	status        *int
+	addstatus     *int
+	message       *string
+	panic         *bool
+	count         *int
+	addcount      *int
+	first_seen_at *time.Time
+	last_seen_at  *time.Time
+	last_trace_id *string
+	resolved_at   *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*ServerError, error)
+	predicates    []predicate.ServerError
+}
+
+var _ ent.Mutation = (*ServerErrorMutation)(nil)
+
+// servererrorOption allows management of the mutation configuration using functional options.
+type servererrorOption func(*ServerErrorMutation)
+
+// newServerErrorMutation creates new mutation for the ServerError entity.
+func newServerErrorMutation(c config, op Op, opts ...servererrorOption) *ServerErrorMutation {
+	m := &ServerErrorMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeServerError,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withServerErrorID sets the ID field of the mutation.
+func withServerErrorID(id xid.ID) servererrorOption {
+	return func(m *ServerErrorMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ServerError
+		)
+		m.oldValue = func(ctx context.Context) (*ServerError, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ServerError.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withServerError sets the old ServerError of the mutation.
+func withServerError(node *ServerError) servererrorOption {
+	return func(m *ServerErrorMutation) {
+		m.oldValue = func(context.Context) (*ServerError, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ServerErrorMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ServerErrorMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ServerError entities.
+func (m *ServerErrorMutation) SetID(id xid.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ServerErrorMutation) ID() (id xid.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ServerErrorMutation) IDs(ctx context.Context) ([]xid.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []xid.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ServerError.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ServerErrorMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ServerErrorMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ServerError entity.
+// If the ServerError object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerErrorMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ServerErrorMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ServerErrorMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ServerErrorMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ServerError entity.
+// If the ServerError object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerErrorMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ServerErrorMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetFingerprint sets the "fingerprint" field.
+func (m *ServerErrorMutation) SetFingerprint(s string) {
+	m.fingerprint = &s
+}
+
+// Fingerprint returns the value of the "fingerprint" field in the mutation.
+func (m *ServerErrorMutation) Fingerprint() (r string, exists bool) {
+	v := m.fingerprint
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFingerprint returns the old "fingerprint" field's value of the ServerError entity.
+// If the ServerError object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerErrorMutation) OldFingerprint(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFingerprint is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFingerprint requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFingerprint: %w", err)
+	}
+	return oldValue.Fingerprint, nil
+}
+
+// ResetFingerprint resets all changes to the "fingerprint" field.
+func (m *ServerErrorMutation) ResetFingerprint() {
+	m.fingerprint = nil
+}
+
+// SetMethod sets the "method" field.
+func (m *ServerErrorMutation) SetMethod(s string) {
+	m.method = &s
+}
+
+// Method returns the value of the "method" field in the mutation.
+func (m *ServerErrorMutation) Method() (r string, exists bool) {
+	v := m.method
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMethod returns the old "method" field's value of the ServerError entity.
+// If the ServerError object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerErrorMutation) OldMethod(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMethod is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMethod requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMethod: %w", err)
+	}
+	return oldValue.Method, nil
+}
+
+// ResetMethod resets all changes to the "method" field.
+func (m *ServerErrorMutation) ResetMethod() {
+	m.method = nil
+}
+
+// SetRoute sets the "route" field.
+func (m *ServerErrorMutation) SetRoute(s string) {
+	m.route = &s
+}
+
+// Route returns the value of the "route" field in the mutation.
+func (m *ServerErrorMutation) Route() (r string, exists bool) {
+	v := m.route
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRoute returns the old "route" field's value of the ServerError entity.
+// If the ServerError object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerErrorMutation) OldRoute(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRoute is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRoute requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRoute: %w", err)
+	}
+	return oldValue.Route, nil
+}
+
+// ResetRoute resets all changes to the "route" field.
+func (m *ServerErrorMutation) ResetRoute() {
+	m.route = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *ServerErrorMutation) SetStatus(i int) {
+	m.status = &i
+	m.addstatus = nil
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *ServerErrorMutation) Status() (r int, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the ServerError entity.
+// If the ServerError object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerErrorMutation) OldStatus(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// AddStatus adds i to the "status" field.
+func (m *ServerErrorMutation) AddStatus(i int) {
+	if m.addstatus != nil {
+		*m.addstatus += i
+	} else {
+		m.addstatus = &i
+	}
+}
+
+// AddedStatus returns the value that was added to the "status" field in this mutation.
+func (m *ServerErrorMutation) AddedStatus() (r int, exists bool) {
+	v := m.addstatus
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *ServerErrorMutation) ResetStatus() {
+	m.status = nil
+	m.addstatus = nil
+}
+
+// SetMessage sets the "message" field.
+func (m *ServerErrorMutation) SetMessage(s string) {
+	m.message = &s
+}
+
+// Message returns the value of the "message" field in the mutation.
+func (m *ServerErrorMutation) Message() (r string, exists bool) {
+	v := m.message
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMessage returns the old "message" field's value of the ServerError entity.
+// If the ServerError object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerErrorMutation) OldMessage(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMessage is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMessage requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMessage: %w", err)
+	}
+	return oldValue.Message, nil
+}
+
+// ResetMessage resets all changes to the "message" field.
+func (m *ServerErrorMutation) ResetMessage() {
+	m.message = nil
+}
+
+// SetPanic sets the "panic" field.
+func (m *ServerErrorMutation) SetPanic(b bool) {
+	m.panic = &b
+}
+
+// Panic returns the value of the "panic" field in the mutation.
+func (m *ServerErrorMutation) Panic() (r bool, exists bool) {
+	v := m.panic
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPanic returns the old "panic" field's value of the ServerError entity.
+// If the ServerError object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerErrorMutation) OldPanic(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPanic is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPanic requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPanic: %w", err)
+	}
+	return oldValue.Panic, nil
+}
+
+// ResetPanic resets all changes to the "panic" field.
+func (m *ServerErrorMutation) ResetPanic() {
+	m.panic = nil
+}
+
+// SetCount sets the "count" field.
+func (m *ServerErrorMutation) SetCount(i int) {
+	m.count = &i
+	m.addcount = nil
+}
+
+// Count returns the value of the "count" field in the mutation.
+func (m *ServerErrorMutation) Count() (r int, exists bool) {
+	v := m.count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCount returns the old "count" field's value of the ServerError entity.
+// If the ServerError object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerErrorMutation) OldCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCount: %w", err)
+	}
+	return oldValue.Count, nil
+}
+
+// AddCount adds i to the "count" field.
+func (m *ServerErrorMutation) AddCount(i int) {
+	if m.addcount != nil {
+		*m.addcount += i
+	} else {
+		m.addcount = &i
+	}
+}
+
+// AddedCount returns the value that was added to the "count" field in this mutation.
+func (m *ServerErrorMutation) AddedCount() (r int, exists bool) {
+	v := m.addcount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCount resets all changes to the "count" field.
+func (m *ServerErrorMutation) ResetCount() {
+	m.count = nil
+	m.addcount = nil
+}
+
+// SetFirstSeenAt sets the "first_seen_at" field.
+func (m *ServerErrorMutation) SetFirstSeenAt(t time.Time) {
+	m.first_seen_at = &t
+}
+
+// FirstSeenAt returns the value of the "first_seen_at" field in the mutation.
+func (m *ServerErrorMutation) FirstSeenAt() (r time.Time, exists bool) {
+	v := m.first_seen_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFirstSeenAt returns the old "first_seen_at" field's value of the ServerError entity.
+// If the ServerError object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerErrorMutation) OldFirstSeenAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFirstSeenAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFirstSeenAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFirstSeenAt: %w", err)
+	}
+	return oldValue.FirstSeenAt, nil
+}
+
+// ResetFirstSeenAt resets all changes to the "first_seen_at" field.
+func (m *ServerErrorMutation) ResetFirstSeenAt() {
+	m.first_seen_at = nil
+}
+
+// SetLastSeenAt sets the "last_seen_at" field.
+func (m *ServerErrorMutation) SetLastSeenAt(t time.Time) {
+	m.last_seen_at = &t
+}
+
+// LastSeenAt returns the value of the "last_seen_at" field in the mutation.
+func (m *ServerErrorMutation) LastSeenAt() (r time.Time, exists bool) {
+	v := m.last_seen_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastSeenAt returns the old "last_seen_at" field's value of the ServerError entity.
+// If the ServerError object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerErrorMutation) OldLastSeenAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastSeenAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastSeenAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastSeenAt: %w", err)
+	}
+	return oldValue.LastSeenAt, nil
+}
+
+// ResetLastSeenAt resets all changes to the "last_seen_at" field.
+func (m *ServerErrorMutation) ResetLastSeenAt() {
+	m.last_seen_at = nil
+}
+
+// SetLastTraceID sets the "last_trace_id" field.
+func (m *ServerErrorMutation) SetLastTraceID(s string) {
+	m.last_trace_id = &s
+}
+
+// LastTraceID returns the value of the "last_trace_id" field in the mutation.
+func (m *ServerErrorMutation) LastTraceID() (r string, exists bool) {
+	v := m.last_trace_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastTraceID returns the old "last_trace_id" field's value of the ServerError entity.
+// If the ServerError object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerErrorMutation) OldLastTraceID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastTraceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastTraceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastTraceID: %w", err)
+	}
+	return oldValue.LastTraceID, nil
+}
+
+// ClearLastTraceID clears the value of the "last_trace_id" field.
+func (m *ServerErrorMutation) ClearLastTraceID() {
+	m.last_trace_id = nil
+	m.clearedFields[servererror.FieldLastTraceID] = struct{}{}
+}
+
+// LastTraceIDCleared returns if the "last_trace_id" field was cleared in this mutation.
+func (m *ServerErrorMutation) LastTraceIDCleared() bool {
+	_, ok := m.clearedFields[servererror.FieldLastTraceID]
+	return ok
+}
+
+// ResetLastTraceID resets all changes to the "last_trace_id" field.
+func (m *ServerErrorMutation) ResetLastTraceID() {
+	m.last_trace_id = nil
+	delete(m.clearedFields, servererror.FieldLastTraceID)
+}
+
+// SetResolvedAt sets the "resolved_at" field.
+func (m *ServerErrorMutation) SetResolvedAt(t time.Time) {
+	m.resolved_at = &t
+}
+
+// ResolvedAt returns the value of the "resolved_at" field in the mutation.
+func (m *ServerErrorMutation) ResolvedAt() (r time.Time, exists bool) {
+	v := m.resolved_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResolvedAt returns the old "resolved_at" field's value of the ServerError entity.
+// If the ServerError object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerErrorMutation) OldResolvedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResolvedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResolvedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResolvedAt: %w", err)
+	}
+	return oldValue.ResolvedAt, nil
+}
+
+// ClearResolvedAt clears the value of the "resolved_at" field.
+func (m *ServerErrorMutation) ClearResolvedAt() {
+	m.resolved_at = nil
+	m.clearedFields[servererror.FieldResolvedAt] = struct{}{}
+}
+
+// ResolvedAtCleared returns if the "resolved_at" field was cleared in this mutation.
+func (m *ServerErrorMutation) ResolvedAtCleared() bool {
+	_, ok := m.clearedFields[servererror.FieldResolvedAt]
+	return ok
+}
+
+// ResetResolvedAt resets all changes to the "resolved_at" field.
+func (m *ServerErrorMutation) ResetResolvedAt() {
+	m.resolved_at = nil
+	delete(m.clearedFields, servererror.FieldResolvedAt)
+}
+
+// Where appends a list predicates to the ServerErrorMutation builder.
+func (m *ServerErrorMutation) Where(ps ...predicate.ServerError) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ServerErrorMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ServerErrorMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ServerError, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ServerErrorMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ServerErrorMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ServerError).
+func (m *ServerErrorMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ServerErrorMutation) Fields() []string {
+	fields := make([]string, 0, 13)
+	if m.created_at != nil {
+		fields = append(fields, servererror.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, servererror.FieldUpdatedAt)
+	}
+	if m.fingerprint != nil {
+		fields = append(fields, servererror.FieldFingerprint)
+	}
+	if m.method != nil {
+		fields = append(fields, servererror.FieldMethod)
+	}
+	if m.route != nil {
+		fields = append(fields, servererror.FieldRoute)
+	}
+	if m.status != nil {
+		fields = append(fields, servererror.FieldStatus)
+	}
+	if m.message != nil {
+		fields = append(fields, servererror.FieldMessage)
+	}
+	if m.panic != nil {
+		fields = append(fields, servererror.FieldPanic)
+	}
+	if m.count != nil {
+		fields = append(fields, servererror.FieldCount)
+	}
+	if m.first_seen_at != nil {
+		fields = append(fields, servererror.FieldFirstSeenAt)
+	}
+	if m.last_seen_at != nil {
+		fields = append(fields, servererror.FieldLastSeenAt)
+	}
+	if m.last_trace_id != nil {
+		fields = append(fields, servererror.FieldLastTraceID)
+	}
+	if m.resolved_at != nil {
+		fields = append(fields, servererror.FieldResolvedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ServerErrorMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case servererror.FieldCreatedAt:
+		return m.CreatedAt()
+	case servererror.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case servererror.FieldFingerprint:
+		return m.Fingerprint()
+	case servererror.FieldMethod:
+		return m.Method()
+	case servererror.FieldRoute:
+		return m.Route()
+	case servererror.FieldStatus:
+		return m.Status()
+	case servererror.FieldMessage:
+		return m.Message()
+	case servererror.FieldPanic:
+		return m.Panic()
+	case servererror.FieldCount:
+		return m.Count()
+	case servererror.FieldFirstSeenAt:
+		return m.FirstSeenAt()
+	case servererror.FieldLastSeenAt:
+		return m.LastSeenAt()
+	case servererror.FieldLastTraceID:
+		return m.LastTraceID()
+	case servererror.FieldResolvedAt:
+		return m.ResolvedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ServerErrorMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case servererror.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case servererror.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case servererror.FieldFingerprint:
+		return m.OldFingerprint(ctx)
+	case servererror.FieldMethod:
+		return m.OldMethod(ctx)
+	case servererror.FieldRoute:
+		return m.OldRoute(ctx)
+	case servererror.FieldStatus:
+		return m.OldStatus(ctx)
+	case servererror.FieldMessage:
+		return m.OldMessage(ctx)
+	case servererror.FieldPanic:
+		return m.OldPanic(ctx)
+	case servererror.FieldCount:
+		return m.OldCount(ctx)
+	case servererror.FieldFirstSeenAt:
+		return m.OldFirstSeenAt(ctx)
+	case servererror.FieldLastSeenAt:
+		return m.OldLastSeenAt(ctx)
+	case servererror.FieldLastTraceID:
+		return m.OldLastTraceID(ctx)
+	case servererror.FieldResolvedAt:
+		return m.OldResolvedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ServerError field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ServerErrorMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case servererror.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case servererror.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case servererror.FieldFingerprint:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFingerprint(v)
+		return nil
+	case servererror.FieldMethod:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMethod(v)
+		return nil
+	case servererror.FieldRoute:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRoute(v)
+		return nil
+	case servererror.FieldStatus:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case servererror.FieldMessage:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMessage(v)
+		return nil
+	case servererror.FieldPanic:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPanic(v)
+		return nil
+	case servererror.FieldCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCount(v)
+		return nil
+	case servererror.FieldFirstSeenAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFirstSeenAt(v)
+		return nil
+	case servererror.FieldLastSeenAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastSeenAt(v)
+		return nil
+	case servererror.FieldLastTraceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastTraceID(v)
+		return nil
+	case servererror.FieldResolvedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResolvedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ServerError field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ServerErrorMutation) AddedFields() []string {
+	var fields []string
+	if m.addstatus != nil {
+		fields = append(fields, servererror.FieldStatus)
+	}
+	if m.addcount != nil {
+		fields = append(fields, servererror.FieldCount)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ServerErrorMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case servererror.FieldStatus:
+		return m.AddedStatus()
+	case servererror.FieldCount:
+		return m.AddedCount()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ServerErrorMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case servererror.FieldStatus:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddStatus(v)
+		return nil
+	case servererror.FieldCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ServerError numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ServerErrorMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(servererror.FieldLastTraceID) {
+		fields = append(fields, servererror.FieldLastTraceID)
+	}
+	if m.FieldCleared(servererror.FieldResolvedAt) {
+		fields = append(fields, servererror.FieldResolvedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ServerErrorMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ServerErrorMutation) ClearField(name string) error {
+	switch name {
+	case servererror.FieldLastTraceID:
+		m.ClearLastTraceID()
+		return nil
+	case servererror.FieldResolvedAt:
+		m.ClearResolvedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ServerError nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ServerErrorMutation) ResetField(name string) error {
+	switch name {
+	case servererror.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case servererror.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case servererror.FieldFingerprint:
+		m.ResetFingerprint()
+		return nil
+	case servererror.FieldMethod:
+		m.ResetMethod()
+		return nil
+	case servererror.FieldRoute:
+		m.ResetRoute()
+		return nil
+	case servererror.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case servererror.FieldMessage:
+		m.ResetMessage()
+		return nil
+	case servererror.FieldPanic:
+		m.ResetPanic()
+		return nil
+	case servererror.FieldCount:
+		m.ResetCount()
+		return nil
+	case servererror.FieldFirstSeenAt:
+		m.ResetFirstSeenAt()
+		return nil
+	case servererror.FieldLastSeenAt:
+		m.ResetLastSeenAt()
+		return nil
+	case servererror.FieldLastTraceID:
+		m.ResetLastTraceID()
+		return nil
+	case servererror.FieldResolvedAt:
+		m.ResetResolvedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ServerError field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ServerErrorMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ServerErrorMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ServerErrorMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ServerErrorMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ServerErrorMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ServerErrorMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ServerErrorMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown ServerError unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ServerErrorMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown ServerError edge %s", name)
 }
 
 // SessionMutation represents an operation that mutates the Session nodes in the graph.

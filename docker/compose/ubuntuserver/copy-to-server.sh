@@ -50,7 +50,7 @@ echo ""
 ssh "$TARGET" "mkdir -p '$REMOTE_DIR'"
 
 if [ "$IMAGE_ONLY" -eq 0 ]; then
-    for f in docker-compose.yml Caddyfile backup.sh restore-db.sh menu.sh ddns-config.example.json .env; do
+    for f in docker-compose.yml Caddyfile backup.sh restore-db.sh menu.sh watchdog.sh ddns-config.example.json .env; do
         send_file "$SCRIPT_DIR/$f" "$f"
     done
     send_file "$TRANSFER/db.sql" "db.sql"

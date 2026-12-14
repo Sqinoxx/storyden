@@ -27,6 +27,7 @@ import type {
   AdminOCRStats200,
   AdminSemesterBackfillApplyBody,
   AdminSemesterBackfillOKResponse,
+  AdminServerErrorListParams,
   AdminServerMetricsParams,
   AdminSettingsGetOKResponse,
   AdminSettingsUpdateBody,
@@ -62,6 +63,9 @@ import type {
   OAuthRemoteConnectionOKResponse,
   OAuthRemoteDiscoverBody,
   OAuthRemoteDiscoverOKResponse,
+  ServerErrorListOKResponse,
+  ServerErrorUpdateBody,
+  ServerErrorUpdateOKResponse,
   ServerMetrics,
   UnauthorisedResponse,
 } from "../openapi-schema";
@@ -995,6 +999,250 @@ export const useAdminServerMetrics = <
     swrFn,
     swrOptions,
   );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Server errors (HTTP 500 responses and crashes) grouped by route and
+message, most recently seen first. Each group counts how often it
+happened. Admin only.
+
+ */
+export const adminServerErrorList = (params?: AdminServerErrorListParams) => {
+  return fetcher<ServerErrorListOKResponse>({
+    url: `/admin/server/errors`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminServerErrorListKey = (
+  params?: AdminServerErrorListParams,
+) => [`/admin/server/errors`, ...(params ? [params] : [])] as const;
+
+export type AdminServerErrorListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminServerErrorList>>
+>;
+export type AdminServerErrorListQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminServerErrorList = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminServerErrorListParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminServerErrorList>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminServerErrorListKey(params) : null));
+  const swrFn = () => adminServerErrorList(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Mark every open server error as resolved. Admin only.
+ */
+export const adminServerErrorResolveAll = () => {
+  return fetcher<NoContentResponse>({
+    url: `/admin/server/errors/resolve-all`,
+    method: "POST",
+  });
+};
+
+export const getAdminServerErrorResolveAllMutationFetcher = () => {
+  return (_: Key, __: { arg: Arguments }): Promise<NoContentResponse> => {
+    return adminServerErrorResolveAll();
+  };
+};
+export const getAdminServerErrorResolveAllMutationKey = () =>
+  [`/admin/server/errors/resolve-all`] as const;
+
+export type AdminServerErrorResolveAllMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminServerErrorResolveAll>>
+>;
+export type AdminServerErrorResolveAllMutationError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminServerErrorResolveAll = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof adminServerErrorResolveAll>>,
+    TError,
+    Key,
+    Arguments,
+    Awaited<ReturnType<typeof adminServerErrorResolveAll>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminServerErrorResolveAllMutationKey();
+  const swrFn = getAdminServerErrorResolveAllMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Mark a server error as resolved or open it again. A resolved error that
+happens again is reopened automatically. Admin only.
+
+ */
+export const adminServerErrorUpdate = (
+  serverErrorId: string,
+  serverErrorUpdateBody: ServerErrorUpdateBody,
+) => {
+  return fetcher<ServerErrorUpdateOKResponse>({
+    url: `/admin/server/errors/${serverErrorId}`,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    data: serverErrorUpdateBody,
+  });
+};
+
+export const getAdminServerErrorUpdateMutationFetcher = (
+  serverErrorId: string,
+) => {
+  return (
+    _: Key,
+    { arg }: { arg: ServerErrorUpdateBody },
+  ): Promise<ServerErrorUpdateOKResponse> => {
+    return adminServerErrorUpdate(serverErrorId, arg);
+  };
+};
+export const getAdminServerErrorUpdateMutationKey = (serverErrorId: string) =>
+  [`/admin/server/errors/${serverErrorId}`] as const;
+
+export type AdminServerErrorUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminServerErrorUpdate>>
+>;
+export type AdminServerErrorUpdateMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useAdminServerErrorUpdate = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  serverErrorId: string,
+  options?: {
+    swr?: SWRMutationConfiguration<
+      Awaited<ReturnType<typeof adminServerErrorUpdate>>,
+      TError,
+      Key,
+      ServerErrorUpdateBody,
+      Awaited<ReturnType<typeof adminServerErrorUpdate>>
+    > & { swrKey?: string };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminServerErrorUpdateMutationKey(serverErrorId);
+  const swrFn = getAdminServerErrorUpdateMutationFetcher(serverErrorId);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Permanently delete a server error group. Admin only.
+ */
+export const adminServerErrorDelete = (serverErrorId: string) => {
+  return fetcher<NoContentResponse>({
+    url: `/admin/server/errors/${serverErrorId}`,
+    method: "DELETE",
+  });
+};
+
+export const getAdminServerErrorDeleteMutationFetcher = (
+  serverErrorId: string,
+) => {
+  return (_: Key, __: { arg: Arguments }): Promise<NoContentResponse> => {
+    return adminServerErrorDelete(serverErrorId);
+  };
+};
+export const getAdminServerErrorDeleteMutationKey = (serverErrorId: string) =>
+  [`/admin/server/errors/${serverErrorId}`] as const;
+
+export type AdminServerErrorDeleteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminServerErrorDelete>>
+>;
+export type AdminServerErrorDeleteMutationError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useAdminServerErrorDelete = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  serverErrorId: string,
+  options?: {
+    swr?: SWRMutationConfiguration<
+      Awaited<ReturnType<typeof adminServerErrorDelete>>,
+      TError,
+      Key,
+      Arguments,
+      Awaited<ReturnType<typeof adminServerErrorDelete>>
+    > & { swrKey?: string };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminServerErrorDeleteMutationKey(serverErrorId);
+  const swrFn = getAdminServerErrorDeleteMutationFetcher(serverErrorId);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
 
   return {
     swrKey,

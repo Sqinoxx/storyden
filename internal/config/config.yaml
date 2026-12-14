@@ -259,6 +259,22 @@
       description: |-
         When `OTEL_PROVIDER` is set to `sentry`, this is the DSN for the Sentry project.
 
+    - env: "NTFY_URL"
+      name: NtfyURL
+      type: string
+      default: ""
+      description: |-
+        Full URL of an [ntfy](https://ntfy.sh) topic, for example `https://ntfy.sh/my-secret-topic`. When set, Storyden sends an alert to this topic when a new kind of server error appears, a resolved one comes back, or errors suddenly pile up. Nothing is sent while everything is healthy.
+
+        Alerts contain only the route and a count, never error details, but anyone who knows a topic name on the public ntfy.sh server can read it, so pick a long random name or use an access token.
+
+    - env: "NTFY_TOKEN"
+      name: NtfyToken
+      type: string
+      default: ""
+      description: |-
+        Optional access token for a protected ntfy topic, sent as a bearer token.
+
 - section: Push notifications
   description: |-
     Web Push notifications for browsers and installed home screen apps (Android, iOS 16.4+ when added to the home screen). No external service is required: a VAPID key pair is generated on first start and stored in the database, encrypted with `JWT_SECRET` when it is set.

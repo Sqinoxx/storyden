@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/Southclaws/storyden/app/services/reqinfo"
+	"github.com/Southclaws/storyden/app/services/system/error_tracker"
 	"github.com/Southclaws/storyden/app/services/system/server_metrics"
 	"github.com/Southclaws/storyden/app/transports/http/middleware/origin"
 	"github.com/Southclaws/storyden/internal/infrastructure/instrumentation/kv"
@@ -53,12 +54,14 @@ func redactedQuery(u *url.URL) string {
 type Middleware struct {
 	ins      spanner.Instrumentation
 	requests *server_metrics.Requests
+	tracker  *error_tracker.Tracker
 }
 
-func New(ins spanner.Builder, requests *server_metrics.Requests) *Middleware {
+func New(ins spanner.Builder, requests *server_metrics.Requests, tracker *error_tracker.Tracker) *Middleware {
 	return &Middleware{
 		ins:      ins.Build(),
 		requests: requests,
+		tracker:  tracker,
 	}
 }
 
@@ -168,6 +171,15 @@ func (m *Middleware) WithLogger() func(http.Handler) http.Handler {
 						slog.String("error", err.Error()),
 						slog.Any("trace", trace),
 					)
+
+					m.tracker.Record(error_tracker.Event{
+						Method:  r.Method,
+						Route:   r.URL.Path,
+						Status:  http.StatusInternalServerError,
+						Message: fmt.Sprintf("%v", recovery),
+						Panic:   true,
+						TraceID: spanner.TraceID(ctx),
+					})
 
 					w.WriteHeader(http.StatusInternalServerError)
 					return

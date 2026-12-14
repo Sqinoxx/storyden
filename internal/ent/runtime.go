@@ -65,6 +65,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/robotworkspaceinstance"
 	"github.com/Southclaws/storyden/internal/ent/role"
 	"github.com/Southclaws/storyden/internal/ent/schema"
+	"github.com/Southclaws/storyden/internal/ent/servererror"
 	"github.com/Southclaws/storyden/internal/ent/session"
 	"github.com/Southclaws/storyden/internal/ent/setting"
 	"github.com/Southclaws/storyden/internal/ent/tag"
@@ -2531,6 +2532,61 @@ func init() {
 	// role.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	role.IDValidator = func() func(string) error {
 		validators := roleDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	servererrorMixin := schema.ServerError{}.Mixin()
+	servererrorMixinFields0 := servererrorMixin[0].Fields()
+	_ = servererrorMixinFields0
+	servererrorMixinFields1 := servererrorMixin[1].Fields()
+	_ = servererrorMixinFields1
+	servererrorMixinFields2 := servererrorMixin[2].Fields()
+	_ = servererrorMixinFields2
+	servererrorFields := schema.ServerError{}.Fields()
+	_ = servererrorFields
+	// servererrorDescCreatedAt is the schema descriptor for created_at field.
+	servererrorDescCreatedAt := servererrorMixinFields1[0].Descriptor()
+	// servererror.DefaultCreatedAt holds the default value on creation for the created_at field.
+	servererror.DefaultCreatedAt = servererrorDescCreatedAt.Default.(func() time.Time)
+	// servererrorDescUpdatedAt is the schema descriptor for updated_at field.
+	servererrorDescUpdatedAt := servererrorMixinFields2[0].Descriptor()
+	// servererror.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	servererror.DefaultUpdatedAt = servererrorDescUpdatedAt.Default.(func() time.Time)
+	// servererror.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	servererror.UpdateDefaultUpdatedAt = servererrorDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// servererrorDescPanic is the schema descriptor for panic field.
+	servererrorDescPanic := servererrorFields[5].Descriptor()
+	// servererror.DefaultPanic holds the default value on creation for the panic field.
+	servererror.DefaultPanic = servererrorDescPanic.Default.(bool)
+	// servererrorDescCount is the schema descriptor for count field.
+	servererrorDescCount := servererrorFields[6].Descriptor()
+	// servererror.DefaultCount holds the default value on creation for the count field.
+	servererror.DefaultCount = servererrorDescCount.Default.(int)
+	// servererrorDescFirstSeenAt is the schema descriptor for first_seen_at field.
+	servererrorDescFirstSeenAt := servererrorFields[7].Descriptor()
+	// servererror.DefaultFirstSeenAt holds the default value on creation for the first_seen_at field.
+	servererror.DefaultFirstSeenAt = servererrorDescFirstSeenAt.Default.(func() time.Time)
+	// servererrorDescLastSeenAt is the schema descriptor for last_seen_at field.
+	servererrorDescLastSeenAt := servererrorFields[8].Descriptor()
+	// servererror.DefaultLastSeenAt holds the default value on creation for the last_seen_at field.
+	servererror.DefaultLastSeenAt = servererrorDescLastSeenAt.Default.(func() time.Time)
+	// servererrorDescID is the schema descriptor for id field.
+	servererrorDescID := servererrorMixinFields0[0].Descriptor()
+	// servererror.DefaultID holds the default value on creation for the id field.
+	servererror.DefaultID = servererrorDescID.Default.(func() xid.ID)
+	// servererror.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	servererror.IDValidator = func() func(string) error {
+		validators := servererrorDescID.Validators
 		fns := [...]func(string) error{
 			validators[0].(func(string) error),
 			validators[1].(func(string) error),

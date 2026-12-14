@@ -2204,6 +2204,41 @@ var (
 		Columns:    RolesColumns,
 		PrimaryKey: []*schema.Column{RolesColumns[0]},
 	}
+	// ServerErrorsColumns holds the columns for the "server_errors" table.
+	ServerErrorsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 20},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "fingerprint", Type: field.TypeString, Unique: true},
+		{Name: "method", Type: field.TypeString},
+		{Name: "route", Type: field.TypeString, Size: 2147483647},
+		{Name: "status", Type: field.TypeInt},
+		{Name: "message", Type: field.TypeString, Size: 2147483647},
+		{Name: "panic", Type: field.TypeBool, Default: false},
+		{Name: "count", Type: field.TypeInt, Default: 1},
+		{Name: "first_seen_at", Type: field.TypeTime},
+		{Name: "last_seen_at", Type: field.TypeTime},
+		{Name: "last_trace_id", Type: field.TypeString, Nullable: true},
+		{Name: "resolved_at", Type: field.TypeTime, Nullable: true},
+	}
+	// ServerErrorsTable holds the schema information for the "server_errors" table.
+	ServerErrorsTable = &schema.Table{
+		Name:       "server_errors",
+		Columns:    ServerErrorsColumns,
+		PrimaryKey: []*schema.Column{ServerErrorsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "servererror_last_seen_at",
+				Unique:  false,
+				Columns: []*schema.Column{ServerErrorsColumns[11]},
+			},
+			{
+				Name:    "servererror_resolved_at",
+				Unique:  false,
+				Columns: []*schema.Column{ServerErrorsColumns[13]},
+			},
+		},
+	}
 	// SessionsColumns holds the columns for the "sessions" table.
 	SessionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Size: 20},
@@ -2649,6 +2684,7 @@ var (
 		RobotWorkspacesTable,
 		RobotWorkspaceInstancesTable,
 		RolesTable,
+		ServerErrorsTable,
 		SessionsTable,
 		SettingsTable,
 		TagsTable,

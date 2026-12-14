@@ -32,6 +32,10 @@ type OperationPermissions interface {
 	AdminSemesterBackfillApply() (bool, *rbac.Permission)
 	AdminStatistics() (bool, *rbac.Permission)
 	AdminServerMetrics() (bool, *rbac.Permission)
+	AdminServerErrorList() (bool, *rbac.Permission)
+	AdminServerErrorResolveAll() (bool, *rbac.Permission)
+	AdminServerErrorUpdate() (bool, *rbac.Permission)
+	AdminServerErrorDelete() (bool, *rbac.Permission)
 	AdminDriveFolderList() (bool, *rbac.Permission)
 	AdminDriveFolderCreate() (bool, *rbac.Permission)
 	AdminDriveFolderUpdate() (bool, *rbac.Permission)
@@ -397,6 +401,14 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.AdminStatistics()
 	case "AdminServerMetrics":
 		return optable.AdminServerMetrics()
+	case "AdminServerErrorList":
+		return optable.AdminServerErrorList()
+	case "AdminServerErrorResolveAll":
+		return optable.AdminServerErrorResolveAll()
+	case "AdminServerErrorUpdate":
+		return optable.AdminServerErrorUpdate()
+	case "AdminServerErrorDelete":
+		return optable.AdminServerErrorDelete()
 	case "AdminDriveFolderList":
 		return optable.AdminDriveFolderList()
 	case "AdminDriveFolderCreate":

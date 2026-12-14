@@ -59,6 +59,8 @@ import (
 	"github.com/Southclaws/storyden/app/services/semdex/semdexer"
 	"github.com/Southclaws/storyden/app/services/semester_backfill"
 	"github.com/Southclaws/storyden/app/services/semester_suggest"
+	"github.com/Southclaws/storyden/app/services/system/error_tracker"
+	"github.com/Southclaws/storyden/app/services/system/health"
 	"github.com/Southclaws/storyden/app/services/system/instance_info"
 	"github.com/Southclaws/storyden/app/services/system/server_metrics"
 	"github.com/Southclaws/storyden/app/services/tag/autotagger"
@@ -127,6 +129,8 @@ func Build() fx.Option {
 		fx.Provide(tag_create.New),
 		fx.Provide(instance_info.New),
 		server_metrics.Build(),
+		error_tracker.Build(),
+		fx.Provide(health.New),
 		ocr.Build(),
 		semester.Build(),
 		drive_credentials.Build(),

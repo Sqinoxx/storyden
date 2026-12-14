@@ -144,6 +144,37 @@ services:
       - LOG_LEVEL=${LOG_LEVEL:-info}
       - LOG_FORMAT=${LOG_FORMAT:-json}
 
+      # --- Alarm per ntfy (optional, siehe WARTUNG-Ubuntu.md "Selbstheilung") ---
+      # Neue oder wiederkehrende Serverfehler landen als Push auf dem Handy.
+      # Leer = keine Push-Nachrichten, die Fehler-Uebersicht im Admin gibt es
+      # trotzdem.
+      - NTFY_URL=${NTFY_URL:-}
+      - NTFY_TOKEN=${NTFY_TOKEN:-}
+
+  # Startet Container neu, die "unhealthy" sind - das macht Docker selbst
+  # nicht, "restart: unless-stopped" greift nur bei einem Absturz. Warnt per
+  # ntfy bei Neustarts, Abstuerzen, voller Platte und fehlendem Backup.
+  # Braucht den Docker-Socket, darf also Container steuern.
+  watchdog:
+    image: docker:cli
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 64m
+    entrypoint: ["/bin/sh", "/watchdog/watchdog.sh"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./watchdog.sh:/watchdog/watchdog.sh:ro
+      - ./data:/watch/data:ro
+      - ./backups:/watch/backups:ro
+    environment:
+      - NTFY_URL=${NTFY_URL:-}
+      - NTFY_TOKEN=${NTFY_TOKEN:-}
+      - WATCHDOG_PROJECT=storyden
+      - WATCHDOG_MAX_RESTARTS=${WATCHDOG_MAX_RESTARTS:-3}
+      - WATCHDOG_DISK_WARN_PERCENT=${WATCHDOG_DISK_WARN_PERCENT:-90}
+      - WATCHDOG_BACKUP_MAX_AGE_HOURS=${WATCHDOG_BACKUP_MAX_AGE_HOURS:-26}
+      - WATCHDOG_NOTIFY_RECOVERY=${WATCHDOG_NOTIFY_RECOVERY:-true}
+
   # Lokale KI (kostenlos, keine Daten verlassen den Server). Startet nur mit
   # "docker compose --profile ai up -d". 8 GB RAM ohne GPU: kleine Modelle,
   # Speicher begrenzt, damit Postgres und Storyden Luft behalten.

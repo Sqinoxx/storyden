@@ -853,6 +853,68 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ServerMetrics" }
 
+  /admin/server/errors:
+    get:
+      operationId: AdminServerErrorList
+      description: |
+        Server errors (HTTP 500 responses and crashes) grouped by route and
+        message, most recently seen first. Each group counts how often it
+        happened. Admin only.
+      tags: [admin]
+      parameters:
+        - $ref: "#/components/parameters/PaginationQuery"
+        - name: resolved
+          in: query
+          required: false
+          description: |
+            `false` lists only open errors, `true` only resolved ones. Omit to
+            list both.
+          schema: { type: boolean }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200": { $ref: "#/components/responses/ServerErrorListOK" }
+
+  /admin/server/errors/resolve-all:
+    post:
+      operationId: AdminServerErrorResolveAll
+      description: Mark every open server error as resolved. Admin only.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "204": { $ref: "#/components/responses/NoContent" }
+
+  /admin/server/errors/{server_error_id}:
+    patch:
+      operationId: AdminServerErrorUpdate
+      description: |
+        Mark a server error as resolved or open it again. A resolved error that
+        happens again is reopened automatically. Admin only.
+      tags: [admin]
+      parameters: [$ref: "#/components/parameters/ServerErrorIDParam"]
+      requestBody: { $ref: "#/components/requestBodies/ServerErrorUpdate" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/ServerErrorUpdateOK" }
+    delete:
+      operationId: AdminServerErrorDelete
+      description: Permanently delete a server error group. Admin only.
+      tags: [admin]
+      parameters: [$ref: "#/components/parameters/ServerErrorIDParam"]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "204": { $ref: "#/components/responses/NoContent" }
+
   /admin/drive/folders:
     get:
       operationId: AdminDriveFolderList
@@ -6243,6 +6305,14 @@ components:
       schema:
         $ref: "#/components/schemas/Identifier"
 
+    ServerErrorIDParam:
+      description: Unique server error ID.
+      name: server_error_id
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/Identifier"
+
     BugReportIDParam:
       description: Unique bug report ID.
       name: bug_report_id
@@ -7325,6 +7395,11 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/BugReportInitialProps" }
 
+    ServerErrorUpdate:
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ServerErrorMutableProps" }
+
     BugReportUpdate:
       content:
         application/json:
@@ -8269,6 +8344,20 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/BugReportListResult"
+
+    ServerErrorListOK:
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ServerErrorListResult"
+
+    ServerErrorUpdateOK:
+      description: OK
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ServerError"
 
     BugReportUpdateOK:
       description: OK
@@ -13616,6 +13705,48 @@ components:
         - BugReportCategoryBug
         - BugReportCategorySuggestion
         - BugReportCategoryOther
+
+    ServerError:
+      type: object
+      required:
+        [id, method, route, status, message, panic, count, first_seen_at, last_seen_at]
+      properties:
+        id: { $ref: "#/components/schemas/Identifier" }
+        method: { type: string }
+        route:
+          type: string
+          description: Route pattern, with IDs and numbers replaced by placeholders.
+        status: { type: integer }
+        message:
+          type: string
+          description: Internal error message of the latest occurrence.
+        panic:
+          type: boolean
+          description: Whether the latest occurrence was a crash (Go panic).
+        count: { type: integer }
+        first_seen_at: { type: string, format: date-time }
+        last_seen_at: { type: string, format: date-time }
+        last_trace_id: { type: string }
+        resolved_at: { type: string, format: date-time }
+
+    ServerErrorList:
+      type: array
+      items: { $ref: "#/components/schemas/ServerError" }
+
+    ServerErrorListResult:
+      type: object
+      allOf:
+        - { $ref: "#/components/schemas/PaginatedResult" }
+        - type: object
+          required: [server_errors]
+          properties:
+            server_errors: { $ref: "#/components/schemas/ServerErrorList" }
+
+    ServerErrorMutableProps:
+      type: object
+      required: [resolved]
+      properties:
+        resolved: { type: boolean }
 
     BugReportStatus:
       type: string

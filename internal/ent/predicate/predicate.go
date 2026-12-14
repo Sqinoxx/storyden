@@ -180,6 +180,9 @@ type RobotWorkspaceInstance func(*sql.Selector)
 // Role is the predicate function for role builders.
 type Role func(*sql.Selector)
 
+// ServerError is the predicate function for servererror builders.
+type ServerError func(*sql.Selector)
+
 // Session is the predicate function for session builders.
 type Session func(*sql.Selector)
 

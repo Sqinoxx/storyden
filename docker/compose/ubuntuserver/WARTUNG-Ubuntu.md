@@ -22,8 +22,9 @@ man sich die Befehle nicht merken will. Die Befehle unten bleiben als
 Referenz stehen und funktionieren weiterhin einzeln, z. B. für Cron oder wenn
 kein interaktives Menü gewünscht ist.
 
-Drei Container immer aktiv unter dem Compose-Projekt `storyden`: `postgres`,
-`storyden` (Backend+Frontend in einem Image), `caddy` (HTTPS). Ein vierter,
+Vier Container immer aktiv unter dem Compose-Projekt `storyden`: `postgres`,
+`storyden` (Backend+Frontend in einem Image), `caddy` (HTTPS) und `watchdog`
+(startet hängende Container neu, siehe „Selbstheilung und Alarm“). Ein fünfter,
 `ddns`, ist optional und läuft nur nach `docker compose --profile ddns up -d`
 (siehe Anleitung.md, Abschnitt 2d) — mit `docker compose ps` prüfen, ob er
 gerade mitläuft. Alle haben `restart: unless-stopped` — nach `sudo reboot`
@@ -312,6 +313,71 @@ sudo apt update && sudo apt full-upgrade -y
 ```
 
 Nach einem Kernel-Update: `sudo reboot`.
+
+---
+
+## Selbstheilung und Alarm aufs Handy
+
+Drei Bausteine passen von selbst auf das Forum auf:
+
+1. **Echter Health-Check:** `/healthz` prüft die Datenbank (`SELECT 1`) und
+   ob das Next.js-Frontend im Container noch läuft. Klappt etwas nicht, kommt
+   `503` statt `200` und Docker markiert den Container als `unhealthy`.
+   ```bash
+   docker compose exec storyden wget -qO- http://127.0.0.1:8000/healthz
+   ```
+2. **Watchdog-Container** (`watchdog.sh`, Service `watchdog`): Docker selbst
+   startet einen `unhealthy` Container **nicht** neu, `restart:
+   unless-stopped` greift nur bei einem Absturz. Das übernimmt der Watchdog:
+   jede Minute prüfen, `unhealthy` → neu starten, höchstens 3-mal pro
+   Stunde, danach nur noch Alarm. Außerdem warnt er bei Abstürzen (auch
+   „zu wenig Arbeitsspeicher“), bei mehr als 90 % belegter Platte und wenn
+   seit über 26 Stunden kein neues `backups/db-*.sql.gz` entstanden ist.
+   ```bash
+   docker compose logs --tail 50 watchdog
+   ```
+3. **Fehler-Übersicht:** jeder interne Serverfehler (HTTP 500) und jeder
+   Absturz eines Requests landet im Admin-Bereich unter **Serverfehler**,
+   gleiche Fehler zusammengefasst mit Anzahl. Ein erledigter Fehler, der
+   wiederkommt, wird automatisch wieder geöffnet.
+
+**Push-Nachrichten gibt es nur, wenn etwas nicht stimmt** (neuer oder
+wiederkehrender Serverfehler, viele Fehler auf einmal, Neustart, Absturz,
+Platte voll, Backup fehlt) plus eine leise Entwarnung, wenn es wieder passt.
+Solange alles läuft, kommt nichts. Die Entwarnung lässt sich mit
+`WATCHDOG_NOTIFY_RECOVERY=false` in `.env` abschalten.
+
+### ntfy einrichten (einmalig)
+
+1. App **ntfy** aufs Handy (iOS/Android), dort „Thema abonnieren“ mit einem
+   langen, zufälligen Namen, z. B. `forum-alarm-7f3k9q2m8x`. Jeder, der den
+   Namen kennt, kann mitlesen — die Nachrichten enthalten aber nur Route und
+   Anzahl, keine Fehlerdetails oder Nutzerdaten.
+2. In `~/storyden/.env` auf dem Server ergänzen:
+   ```
+   NTFY_URL=https://ntfy.sh/forum-alarm-7f3k9q2m8x
+   ```
+   (Optional `NTFY_TOKEN=...` für ein geschütztes Thema bzw. eigenen
+   ntfy-Server.)
+3. Beim ersten Mal `docker-compose.yml` und `watchdog.sh` auf den Server
+   kopieren — **nicht** `copy-to-server.sh` ohne `--image-only`, das würde
+   auch `.env` und die Datenbank-Dateien überschreiben:
+   ```bash
+   scp docker-compose.yml watchdog.sh unidentist@192.168.178.105:~/storyden/
+   ```
+4. Auf dem Server:
+   ```bash
+   cd ~/storyden && docker compose up -d
+   ```
+5. Testnachricht:
+   ```bash
+   curl -d "Test vom Forum-Server" https://ntfy.sh/forum-alarm-7f3k9q2m8x
+   ```
+
+**Grenze:** Fällt der ganze Server oder der Internetanschluss aus, kann er
+auch nichts mehr melden. Dafür zusätzlich einen kostenlosen externen Dienst
+wie UptimeRobot auf `https://<domain>/healthz` zeigen lassen (alle 5 Minuten,
+Alarm per App oder E-Mail).
 
 ---
 

@@ -11,7 +11,6 @@ import (
 	"strings"
 	"syscall"
 
-
 	"github.com/Southclaws/fault"
 	"github.com/Southclaws/fault/fctx"
 	"github.com/Southclaws/fault/fmsg"
@@ -21,6 +20,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/Southclaws/storyden/app/resources/account/loginguard"
+	"github.com/Southclaws/storyden/app/services/system/error_tracker"
 	"github.com/Southclaws/storyden/internal/ent"
 	"github.com/Southclaws/storyden/internal/infrastructure/ai"
 )
@@ -33,7 +33,7 @@ const UnknownTraceID = "unknown"
 // to HTTP status codes. This is achieved (currently) with the use of a library
 // called "ftag" which enables the decoration of error chains with a basic kind
 // of category which helps organise the kind of errors that occur within an app.
-func HTTPErrorHandler(logger *slog.Logger) func(err error, c echo.Context) {
+func HTTPErrorHandler(logger *slog.Logger, tracker *error_tracker.Tracker) func(err error, c echo.Context) {
 	return func(err error, c echo.Context) {
 		errmsg := err.Error()
 		errtag, status := categorise(err)
@@ -68,6 +68,14 @@ func HTTPErrorHandler(logger *slog.Logger) func(err error, c echo.Context) {
 				slog.Any("metadata", errctx),
 				slog.Any("trace", chain),
 			)
+
+			tracker.Record(error_tracker.Event{
+				Method:  c.Request().Method,
+				Route:   lo.Ternary(c.Path() != "", c.Path(), c.Request().URL.Path),
+				Status:  status,
+				Message: lo.Ternary(title != "", title+": "+errmsg, errmsg),
+				TraceID: problem.TraceId,
+			})
 		}
 
 		//nolint:errcheck

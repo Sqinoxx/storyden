@@ -20,8 +20,8 @@ import (
 	"github.com/Southclaws/storyden/app/resources/account/notification/notify_querier"
 	"github.com/Southclaws/storyden/app/resources/account/notification/notify_writer"
 	"github.com/Southclaws/storyden/app/resources/account/notification/push_pref"
-	"github.com/Southclaws/storyden/app/resources/account/push_subscription"
 	"github.com/Southclaws/storyden/app/resources/account/password_reset_token"
+	"github.com/Southclaws/storyden/app/resources/account/push_subscription"
 	"github.com/Southclaws/storyden/app/resources/account/role/role_assign"
 	"github.com/Southclaws/storyden/app/resources/account/role/role_hydrate"
 	"github.com/Southclaws/storyden/app/resources/account/role/role_querier"
@@ -46,6 +46,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/event/event_writer"
 	"github.com/Southclaws/storyden/app/resources/event/participation/participant_querier"
 	"github.com/Southclaws/storyden/app/resources/event/participation/participant_writer"
+	"github.com/Southclaws/storyden/app/resources/exam_protocol/exam_protocol_repo"
 	"github.com/Southclaws/storyden/app/resources/library/node_cache"
 	"github.com/Southclaws/storyden/app/resources/library/node_children"
 	"github.com/Southclaws/storyden/app/resources/library/node_properties"
@@ -59,7 +60,6 @@ import (
 	"github.com/Southclaws/storyden/app/resources/like/like_writer"
 	"github.com/Southclaws/storyden/app/resources/link/link_querier"
 	"github.com/Southclaws/storyden/app/resources/link/link_writer"
-	"github.com/Southclaws/storyden/app/resources/exam_protocol/exam_protocol_repo"
 	"github.com/Southclaws/storyden/app/resources/listing/listing_repo"
 	"github.com/Southclaws/storyden/app/resources/oauth/oauth_querier"
 	"github.com/Southclaws/storyden/app/resources/oauth/oauth_writer"
@@ -93,6 +93,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/robot/robot_session"
 	"github.com/Southclaws/storyden/app/resources/robot/robot_workspace"
 	"github.com/Southclaws/storyden/app/resources/robot/robot_writer"
+	"github.com/Southclaws/storyden/app/resources/server_error"
 	"github.com/Southclaws/storyden/app/resources/settings"
 	"github.com/Southclaws/storyden/app/resources/statistics/statistics_querier"
 	"github.com/Southclaws/storyden/app/resources/tag/tag_querier"
@@ -188,6 +189,7 @@ func Build() fx.Option {
 			report_writer.New,
 			bug_report_querier.New,
 			bug_report_writer.New,
+			server_error.New,
 			plugin_reader.New,
 			plugin_writer.New,
 			llm_provider.New,

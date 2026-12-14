@@ -1,11 +1,13 @@
 package http
 
 import (
+	"encoding/json"
 	"net/http"
 
 	"github.com/labstack/echo/v4"
 	"go.uber.org/fx"
 
+	"github.com/Southclaws/storyden/app/services/system/health"
 	"github.com/Southclaws/storyden/app/transports/http/middleware/chaos"
 	"github.com/Southclaws/storyden/app/transports/http/middleware/frontend"
 	"github.com/Southclaws/storyden/app/transports/http/middleware/headers"
@@ -34,6 +36,8 @@ func MountOpenAPI(
 	cj *session_cookie.Jar,
 	rl *limiter.Middleware,
 	cm *chaos.Middleware,
+
+	hc *health.Checker,
 ) {
 	lc.Append(fx.StartHook(func() {
 		applied := httpserver.Apply(router,
@@ -49,7 +53,15 @@ func MountOpenAPI(
 
 		// Health check endpoint does not need any middleware, mounted directly.
 		mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
-			w.WriteHeader(http.StatusOK)
+			report := hc.Check(r.Context())
+
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Cache-Control", "no-store")
+			if report.Status != health.StatusOK {
+				w.WriteHeader(http.StatusServiceUnavailable)
+			}
+			//nolint:errcheck
+			json.NewEncoder(w).Encode(report)
 		})
 
 		// Mounting the Echo router must happen after all Echo's middleware and

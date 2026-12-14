@@ -30,7 +30,7 @@ func TestHTTPErrorHandlerWritesProblemDetails(t *testing.T) {
 	rec := httptest.NewRecorder()
 	c := e.NewContext(req, rec)
 
-	handler := HTTPErrorHandler(slog.New(slog.NewTextHandler(io.Discard, nil)))
+	handler := HTTPErrorHandler(slog.New(slog.NewTextHandler(io.Discard, nil)), nil)
 	handler(err, c)
 
 	if rec.Code != http.StatusBadRequest {
@@ -71,7 +71,7 @@ func problemFor(t *testing.T, err error) APIError {
 	rec := httptest.NewRecorder()
 	c := e.NewContext(httptest.NewRequest(http.MethodGet, "/", nil), rec)
 
-	HTTPErrorHandler(slog.New(slog.NewTextHandler(io.Discard, nil)))(err, c)
+	HTTPErrorHandler(slog.New(slog.NewTextHandler(io.Discard, nil)), nil)(err, c)
 
 	var problem APIError
 	if err := json.Unmarshal(rec.Body.Bytes(), &problem); err != nil {

@@ -203,6 +203,14 @@ type Config struct {
 	OTELEndpoint url.URL `default:"" envconfig:"OTEL_EXPORTER_OTLP_ENDPOINT"`
 	// When `OTEL_PROVIDER` is set to `sentry`, this is the DSN for the Sentry project.
 	SentryDSN string `default:"" envconfig:"SENTRY_DSN"`
+	/*
+	   Full URL of an [ntfy](https://ntfy.sh) topic, for example `https://ntfy.sh/my-secret-topic`. When set, Storyden sends an alert to this topic when a new kind of server error appears, a resolved one comes back, or errors suddenly pile up. Nothing is sent while everything is healthy.
+
+	   Alerts contain only the route and a count, never error details, but anyone who knows a topic name on the public ntfy.sh server can read it, so pick a long random name or use an access token.
+	*/
+	NtfyURL string `default:"" envconfig:"NTFY_URL"`
+	// Optional access token for a protected ntfy topic, sent as a bearer token.
+	NtfyToken string `default:"" envconfig:"NTFY_TOKEN"`
 
 	// -
 	// Push notifications

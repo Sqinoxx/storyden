@@ -1,7 +1,6 @@
 "use client";
 
 import { PropsWithChildren } from "react";
-import { Toaster } from "sonner";
 import { SWRConfig } from "swr";
 
 import { AuthProvider } from "@/auth/AuthProvider";
@@ -10,6 +9,7 @@ import { CookieNotice } from "@/components/site/CookieNotice/CookieNotice";
 import { PushPromptProvider } from "@/components/notifications/PushPrompt/PushPromptProvider";
 import { KonamiEasterEgg } from "@/components/site/KonamiEasterEgg/KonamiEasterEgg";
 import { RouteProgress } from "@/components/site/RouteProgress/RouteProgress";
+import { SiteToaster } from "@/components/site/SiteToaster/SiteToaster";
 import { DndProvider } from "@/lib/dragdrop/provider";
 import { LanguageProvider } from "@/lib/i18n";
 import { PushServiceWorker } from "@/lib/push/PushServiceWorker";
@@ -29,7 +29,7 @@ export function Providers({ children }: PropsWithChildren) {
             <DndProvider>
               <PushPromptProvider>
                 <RouteProgress />
-                <Toaster />
+                <SiteToaster />
                 <CookieNotice />
                 <KonamiEasterEgg />
                 <PushServiceWorker />

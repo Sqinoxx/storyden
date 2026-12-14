@@ -416,8 +416,13 @@ test.describe("Flea market", () => {
     const y = box.y + box.height / 2;
     await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(track.x + track.width * 0.5, y, { steps: 8 });
+    const pointerX = track.x + track.width * 0.47;
+    await page.mouse.move(pointerX, y, { steps: 8 });
     await expect(thumb).toHaveAttribute("data-dragging", "");
+    const draggingBox = (await thumb.boundingBox())!;
+    expect(
+      Math.abs(draggingBox.x + draggingBox.width / 2 - pointerX),
+    ).toBeLessThan(3);
     if (process.env["SLIDER_SHOTS"]) {
       await sheet.screenshot({
         path: `${process.env["SLIDER_SHOTS"]}/dragging.png`,
@@ -428,7 +433,7 @@ test.describe("Flea market", () => {
 
     await expect(labels.last()).not.toHaveText(/\+$/);
     expect(dragged).not.toMatch(/\+$/);
-    await expect(page).toHaveURL(/price_max=\d+/);
+    await expect(page).toHaveURL(/price_max=\d+0(&|$)/);
 
     await context.close();
   });

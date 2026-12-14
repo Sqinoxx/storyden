@@ -10,6 +10,7 @@ import { slider } from "@/styled-system/recipes";
 
 const STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
 const TARGET_STEPS = 50;
+const FINE_DIVISIONS = 20;
 
 function stepFor(span: number) {
   return (
@@ -39,6 +40,7 @@ export function PriceRangeSlider({
   const upper = Math.max(Math.ceil(boundsMax / step) * step, lower + step);
 
   const clamp = (v: number) => Math.min(Math.max(v, lower), upper);
+  const snap = (v: number) => clamp(Math.round(v / step) * step);
   const [value, setValue] = useState([
     clamp(min ?? lower),
     clamp(max ?? upper),
@@ -48,7 +50,9 @@ export function PriceRangeSlider({
   const [hiText, setHiText] = useState<string | null>(null);
   const [active, setActive] = useState(-1);
 
-  const [lo = lower, hi = upper] = value;
+  const [rawLo = lower, rawHi = upper] = value;
+  const lo = snap(rawLo);
+  const hi = snap(rawHi);
 
   const commit = (a = lower, b = upper) => {
     onChange(a <= lower ? null : a, b >= upper ? null : b);
@@ -71,10 +75,30 @@ export function PriceRangeSlider({
   };
   const format = (euros: number) => formatCents(euros * 100);
   const percent = (v: number) => ((v - lower) / (upper - lower)) * 100;
-  const loPct = percent(lo);
-  const hiPct = percent(hi);
+  const loPct = percent(rawLo);
+  const hiPct = percent(rawHi);
   const hiLabel = `${format(hi)}${hi >= upper ? "+" : ""}`;
   const merged = hiPct - loPct < MERGE_DISTANCE;
+
+  const nudge = (key: string, shift: boolean) => {
+    const dir = {
+      ArrowRight: 1,
+      ArrowUp: 1,
+      PageUp: 10,
+      ArrowLeft: -1,
+      ArrowDown: -1,
+      PageDown: -10,
+    }[key];
+    if (dir === undefined || (active !== 0 && active !== 1)) return false;
+    const delta = dir * step * (shift ? 10 : 1);
+    const next =
+      active === 0
+        ? [Math.min(snap(lo + delta), hi), hi]
+        : [lo, Math.max(snap(hi + delta), lo)];
+    setValue(next);
+    commit(next[0], next[1]);
+    return true;
+  };
 
   const labels = merged
     ? [
@@ -101,11 +125,18 @@ export function PriceRangeSlider({
         className={cx(styles.root, rootStyle)}
         min={lower}
         max={upper}
-        step={step}
+        step={step / FINE_DIVISIONS}
         value={value}
         aria-label={[t.marketplace.priceFrom, t.marketplace.priceTo]}
         onValueChange={(d) => setValue(d.value)}
-        onValueChangeEnd={(d) => commit(d.value[0], d.value[1])}
+        onValueChangeEnd={(d) => {
+          const next = d.value.map(snap);
+          setValue(next);
+          commit(next[0], next[1]);
+        }}
+        onKeyDownCapture={(e) => {
+          if (nudge(e.key, e.shiftKey)) e.preventDefault();
+        }}
         onFocusChange={(d) => setActive(d.focusedIndex)}
       >
         <ArkSlider.Context>

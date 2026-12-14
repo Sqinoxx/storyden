@@ -66,8 +66,14 @@ Fertig ist es bei:
 
 ```
 Build fertig in 11:00 min
-Fertig: .../transfer/storyden-amd64.tar (195M)
+Aufraeumen (aeltere storyden-server-Tags, verwaiste Images, Build-Cache ueber 15gb) ...
+Weiter mit: ./copy-to-server.sh --image-only
 ```
+
+Nach dem Build räumt das Skript den Mac automatisch auf: ältere
+`storyden-server`-Images, verwaiste Images und Build-Cache über 15 GB werden
+gelöscht. Abschalten mit `./build-image.sh --no-cleanup`, Grenze ändern mit
+`DOCKER_CACHE_MAX=20gb ./build-image.sh`.
 
 Ganz oben stehen außerdem die **Tags**, z. B.
 `storyden-server:2026-11-29-b3518`. Diesen Tag notieren, er ist später der
@@ -89,11 +95,40 @@ dockermac_swap
 ./copy-to-server.sh --image-only
 ```
 
-- Kopiert `storyden-amd64.tar` (~195 MB) per SSH und lädt es auf dem Server
-  mit `docker load`.
+- Startet auf dem Server kurz eine kleine Registry (Container
+  `storyden-registry`), die nur über einen SSH-Tunnel vom Mac erreichbar ist,
+  und schickt das Image dorthin. Docker überträgt dabei **nur die Schichten,
+  die der Server noch nicht hat**, meist nur den geänderten Forum-Code.
+  LibreOffice, Node usw. gehen nur beim allerersten Mal über die Leitung.
+- Der Server holt sich das Image dann aus der Registry und gibt ihm die Tags
+  `storyden-server:latest` und `storyden-server:<Tag aus Schritt 3>`. Danach
+  wird die Registry wieder gestoppt.
+- Anschließend räumt das Skript den Server auf: Es bleiben die **3 neuesten
+  Versionen** zum Zurückrollen, ältere werden gelöscht. Eine Version, die
+  gerade läuft, wird nie gelöscht. Mehr behalten: `--keep 5`, gar nicht
+  aufräumen: `--no-cleanup`.
 - Das laufende Forum merkt davon nichts.
-- Am Ende steht `Loaded image: storyden-server:latest` und
-  `Uebertragung fertig.`
+- Am Ende steht z. B. `Image uebertragen in 25s: storyden-server:latest und
+  storyden-server:2026-12-14-b3614` und `Uebertragung fertig.`
+
+> **Einmalige Einrichtung auf dem Mac:** Docker in der Colima-VM muss an den
+> Tunnel ohne HTTPS schicken dürfen. In
+> `/Volumes/Martin1TB/DockerMac/colima/default/colima.yaml` steht dafür:
+>
+> ```yaml
+> docker:
+>   insecure-registries:
+>     - host.lima.internal:5055
+> ```
+>
+> Nach einer Änderung dort `dockermac_stop && dockermac_start`. Fehlt der
+> Eintrag, bricht `copy-to-server.sh` mit genau diesem Hinweis ab. Die
+> Registry ist trotzdem nicht offen: Sie hört auf dem Server nur auf
+> `127.0.0.1`, und der Mac erreicht sie nur über SSH.
+
+> **Notfall – alter Weg mit tar:** `./build-image.sh --save-tar` und dann
+> `./copy-to-server.sh --image-only --tar`. Das überträgt wieder das ganze
+> Image (mit LibreOffice ca. 600 MB).
 
 > **Immer mit `--image-only`.** Ohne den Schalter werden `.env`, `db.sql` und
 > `data.tar.gz` vom Mac auf den Server kopiert und überschreiben dort die
@@ -208,8 +243,8 @@ dockermac_stop
 Das gibt die 5 GB RAM wieder frei. **Vor dem Abziehen der externen Platte
 immer `dockermac_stop`.**
 
-Das `.tar` in `transfer/` kann liegen bleiben. Es wird beim nächsten Build
-überschrieben und ist nicht im Git.
+Alte Images und Build-Cache räumen `build-image.sh` und `copy-to-server.sh`
+selbst auf, auf dem Mac und auf dem Server.
 
 ---
 
@@ -223,7 +258,8 @@ docker images storyden-server
 tail -3 release-history.log
 ```
 
-Den Tag der **vorherigen** Version in `.env` eintragen (`nano .env`):
+Es sind immer die 3 neuesten Versionen da (siehe Schritt 4). Den Tag der
+**vorherigen** Version in `.env` eintragen (`nano .env`):
 
 ```
 STORYDEN_IMAGE=storyden-server:2026-11-20-b3480
@@ -293,4 +329,6 @@ dockermac_stop
 | Build hängt > 10 min ohne Ausgabe | VM festgefahren | `Strg+C`, `dockermac_stop`, `dockermac_start`, neu bauen |
 | `Permission denied (publickey)` bei ssh/scp | SSH-Schlüssel fehlt auf diesem Mac | `ssh-copy-id unidentist@192.168.178.105` |
 | Server: `pull access denied` / `404` | Image nicht geladen | Schritt 4 wiederholen |
-| Kein Platz mehr in der VM | Build-Cache voll | `docker builder prune` und `docker image prune -a` |
+| `Docker erlaubt keinen Push an host.lima.internal:5055` | Eintrag in `colima.yaml` fehlt | Siehe Kasten in Schritt 4 |
+| `SSH-Tunnel konnte nicht aufgebaut werden` | Port 5055 auf dem Mac belegt (alter Tunnel) | `lsof -i :5055`, Prozess beenden, Schritt 4 wiederholen |
+| Kein Platz mehr in der VM | Build-Cache voll | `DOCKER_CACHE_MAX=8gb ./build-image.sh` oder `docker builder prune` |

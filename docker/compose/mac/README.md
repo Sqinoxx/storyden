@@ -35,9 +35,25 @@ Ersetzt `build-image.ps1` / `copy-to-server.ps1` vom Windows-PC.
 
 ```bash
 cd /Volumes/Martin1TB/Coden/Forum/storyden/docker/compose/ubuntuserver
-./build-image.sh                    # baut linux/amd64 -> transfer/storyden-amd64.tar
-./copy-to-server.sh --image-only    # nur das Image auf den Server + docker load
+./build-image.sh                    # baut linux/amd64 als storyden-server:latest
+./copy-to-server.sh --image-only    # nur geaenderte Schichten per SSH-Tunnel zum Server
 ```
+
+`copy-to-server.sh` schickt das Image an eine Registry auf dem Server, die nur
+während der Übertragung läuft und nur über einen SSH-Tunnel erreichbar ist.
+Damit Docker in der VM dorthin ohne HTTPS schicken darf, steht in
+`colima/default/colima.yaml` (seit 2026-12-14 eingetragen; nach Änderungen
+`dockermac_stop && dockermac_start`):
+
+```yaml
+docker:
+  insecure-registries:
+    - host.lima.internal:5055
+```
+
+Beide Skripte räumen danach selbst auf (alte Images, Build-Cache über 15 GB,
+auf dem Server alles außer den 3 neuesten Versionen). Ablauf im Detail:
+`../ubuntuserver/MACOS-Ubuntu-Release.md`.
 
 Danach wie gewohnt: Backup auf dem Server, dann `docker compose up -d`
 (siehe `UPDATE-ohne-DB.md`). **Nie ohne `--image-only`** bei Updates – sonst

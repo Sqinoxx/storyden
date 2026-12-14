@@ -15,88 +15,141 @@ angefasst.
 Neue Tabellen und Spalten legt die App beim Start selbst an. Ein eigener
 Migrationsschritt ist nicht nötig.
 
-Dauer: etwa 15–30 Minuten, der Server ist davon nur 1–2 Minuten offline.
+Dauer: etwa 10–20 Minuten, der Server ist davon nur 1–2 Minuten offline.
 
-> **Vom Mac aus statt vom Windows-PC:** Schritte 2 und 3 gehen dort mit
-> `./build-image.sh` und `./copy-to-server.sh --image-only` (gleiche Optionen
-> in Kleinbuchstaben). Einrichtung und Start der Docker-VM: `../mac/README.md`.
-> Vom Mac geht das Image nicht als tar, sondern über eine Registry per
-> SSH-Tunnel: Es werden nur geänderte Schichten übertragen, und alte Versionen
-> werden auf Mac und Server automatisch aufgeräumt. Details:
-> [MACOS-Ubuntu-Release.md](MACOS-Ubuntu-Release.md), Schritt 4.
+Der Hauptweg läuft **vom Mac** aus. Einrichtung und Start der Docker-VM
+stehen in `../mac/README.md`, Hintergründe zu Speicher und Fehlern in
+[MACOS-Ubuntu-Release.md](MACOS-Ubuntu-Release.md). Der alte Weg vom
+Windows-PC steht im [Anhang](#anhang-vom-windows-pc).
+
+Reihenfolge: **Code holen → bauen → übertragen → Backup → neu starten → prüfen.**
 
 ---
 
-## Schritt 0 – Code auf dem PC aktualisieren
+## Schritt 0 – Code auf dem Mac aktualisieren
 
-In PowerShell auf dem Windows-PC:
+Im Terminal auf dem Mac:
 
-```powershell
-cd F:\Zahnmedizin\Forum\storyden
+```bash
+source /Volumes/Martin1TB/DockerMac/env.sh
+cd /Volumes/Martin1TB/Coden/Forum/storyden
 git checkout main
 git pull
 ```
 
-`build-image.ps1` baut aus genau diesem Stand. Was hier nicht aktuell ist,
-landet auch nicht auf dem Server.
+Gebaut wird genau dieser Stand. Was hier nicht aktuell ist, landet auch nicht
+auf dem Server. Ist der Server nicht erreichbar, erst das Heimnetz-VPN
+verbinden: `scutil --nc start "Heimnetzwerk verbinden"`.
 
 ---
 
-## Schritt 1 – Backup auf dem Server (Pflicht)
+## Schritt 1 – Image auf dem Mac bauen
 
-Auch wenn die Datenbank nicht übertragen wird: Beim Start passt die neue
-Version das Datenbankschema an. Deshalb vorher sichern.
-
-```powershell
-ssh unidentist@192.168.178.105
-```
+Vorher andere Claude-Sitzungen, Browser und Editoren schließen. Der Mac hat
+nur 8 GB RAM, und wenn er auslagert, bricht der Build mit einem
+postcss-Timeout ab.
 
 ```bash
-cd ~/storyden && bash backup.sh
-ls -lh backups | tail -2
+.claude/skills/release-ubuntu/mac-build.sh
 ```
 
-Es müssen zwei frische Dateien mit dem heutigen Datum da sein:
-`db-<datum>.sql.gz` und `assets-<datum>.tar.gz`.
+- Das Skript startet die Docker-VM neu, prüft den Speicher, leert den
+  Turbopack-Cache und baut dann für `linux/amd64` (etwa 4–10 Minuten).
+- Meldet es zu viele Claude-Sitzungen oder zu viel Swap, Programme schließen
+  und neu starten.
+- Ohne die Prüfungen geht es auch direkt: `docker/compose/ubuntuserver/build-image.sh`.
+- Vergibt zusätzlich einen Tag aus Datum und Build-Nummer (z. B.
+  `storyden-server:2026-12-14-b3621`), damit man später zurückrollen kann.
+  Auf dem Mac bleibt nur die neueste Version, älteres wird aufgeräumt.
 
-Danach die Sicherung zusätzlich auf den PC holen (neues PowerShell-Fenster):
+---
 
-```powershell
-scp -r unidentist@192.168.178.105:~/storyden/backups F:\Storyden-Backups\
+## Schritt 2 – Nur das Image übertragen
+
+```bash
+docker/compose/ubuntuserver/copy-to-server.sh --image-only
+```
+
+`--image-only` ist der entscheidende Schalter: **Es werden weder `db.sql` noch
+`data.tar.gz` noch `.env` übertragen.**
+
+> **Niemals ohne `--image-only` aufrufen**, wenn der Server schon läuft. Sonst
+> werden `.env` und alte Dumps vom Mac mitkopiert.
+
+So funktioniert die Übertragung:
+
+1. Auf dem Server startet eine kleine Registry (`storyden-registry`), die nur
+   lokal auf dem Server erreichbar ist.
+2. Der Mac baut einen SSH-Tunnel dorthin auf und schiebt das Image hinein.
+   Dabei gehen **nur die geänderten Schichten** über das Netz, meist nur der
+   Forum-Code. Normal dauert das 5–30 Sekunden.
+3. Der Server holt das Image aus der Registry und nennt es
+   `storyden-server:latest` und `storyden-server:<tag>`.
+4. Die Registry wird wieder gestoppt. Auf dem Server bleiben die 3 neuesten
+   Versionen zum Zurückrollen, ältere werden gelöscht.
+
+Der laufende Container wird dabei nicht angefasst. Beim allerersten Mal (oder
+wenn das Volume `storyden-registry` gelöscht wurde) muss das ganze Image
+einmal hinüber, das dauert etwa 4 Minuten.
+
+Funktioniert die Registry nicht, geht der alte Weg mit dem ganzen Image als
+tar:
+
+```bash
+docker/compose/ubuntuserver/build-image.sh --save-tar
+docker/compose/ubuntuserver/copy-to-server.sh --image-only --tar
 ```
 
 ---
 
-## Schritt 2 – Image auf dem PC bauen
+## Schritt 3 – Geänderte Server-Dateien prüfen
 
-```powershell
-cd F:\Zahnmedizin\Forum\storyden\docker\compose\ubuntuserver
-.\build-image.ps1
+`--image-only` überträgt nur das Programm. Hat sich im Repo z. B.
+`docker-compose.yml` geändert (neue Variablen), muss die Datei separat auf den
+Server:
+
+```bash
+ssh unidentist@192.168.178.105 'cat ~/storyden/docker-compose.yml' | diff - docker/compose/ubuntuserver/docker-compose.yml
 ```
 
-- Baut für `linux/amd64`. Falls `uname -m` auf dem Server `aarch64` zeigt:
-  `.\build-image.ps1 -Platform linux/arm64`
-- Vergibt zusätzlich einen Datums-Tag (z. B. `storyden-server:2026-09-29`),
-  damit man später zurückrollen kann.
+Keine Ausgabe heißt: gleich. Sonst die alte Datei auf dem Server nach
+`backups/` sichern, die neue mit `scp` hinüberkopieren und mit
+`docker compose config -q` prüfen. Dasselbe gilt für `watchdog.sh`,
+`backup.sh` und `Caddyfile`.
 
 ---
 
-## Schritt 3 – Nur das Image übertragen
+## Schritt 4 – Backup auf dem Server (Pflicht)
 
-```powershell
-.\copy-to-server.ps1 -ServerUser unidentist -ImageOnly
+Auch wenn die Datenbank nicht übertragen wird: Beim Start passt die neue
+Version das Datenbankschema an. Deshalb vorher sichern. Das Backup darf auch
+schon laufen, während der Mac noch baut.
+
+```bash
+ssh unidentist@192.168.178.105
+cd ~/storyden && sudo bash backup.sh
 ```
 
-`-ImageOnly` ist der entscheidende Schalter: **Es werden weder `db.sql` noch
-`data.tar.gz` noch `.env` übertragen.** Das Skript kopiert nur das Image und
-lädt es auf dem Server mit `docker load`.
+Dauert etwa 2 Minuten. Am Ende steht
+`Backup fertig: ./backups/db-<stempel>.sql.gz, ./backups/assets-<stempel>.tar.gz`.
+Prüfen:
 
-> **Niemals ohne `-ImageOnly` aufrufen**, wenn der Server schon läuft. Sonst
-> werden `.env` und alte Dumps vom PC mitkopiert.
+```bash
+cd ~/storyden/backups
+ls -lh *<stempel>*
+gzip -t db-<stempel>.sql.gz && gzip -t assets-<stempel>.tar.gz && echo GZIP_OK
+zcat db-<stempel>.sql.gz | tail -3
+```
+
+Beide Dateien müssen da sein (DB einige MB, Assets einige GB), `GZIP_OK`
+erscheinen und die letzte Zeile des Dumps mit `\unrestrict` beginnen.
+
+> Meldet `backup.sh` `Datei hat sich beim Lesen geändert`, hat jemand während
+> des Backups etwas hochgeladen. Das Archiv ist trotzdem vollständig.
 
 ---
 
-## Schritt 4 – Auf dem Server neu starten
+## Schritt 5 – Auf dem Server neu starten und prüfen
 
 ```bash
 cd ~/storyden
@@ -104,27 +157,27 @@ docker compose up -d
 docker compose ps
 ```
 
-Alle Container sollten nach etwa einer Minute `Up` bzw. `healthy` zeigen. Die
-Logs beim ersten Start beobachten (Beenden mit `Strg+C`):
+Alle Container sollten nach etwa einer Minute `Up` bzw. `healthy` zeigen. Zeigt
+`storyden-storyden-1` immer wieder `Up Less than a second`, startet er in einer
+Schleife neu: sofort zurückrollen (siehe unten). Die Logs beim ersten Start
+beobachten (Beenden mit `Strg+C`):
 
 ```bash
 docker compose logs -f storyden
 ```
 
-Alternativ im Menü: `./menu.sh` → Health-Check.
+Alternativ im Menü: `./menu.sh` → Health-Check. Von außen:
+`https://unidentists.de/healthz` muss `"status":"ok"` liefern.
 
----
+Dann kurz im Browser prüfen:
 
-## Schritt 5 – Kurz prüfen
+1. Das Forum öffnen, mit dem Admin-Konto einloggen.
+2. Einen Beitrag öffnen, ein Bild ansehen.
+3. Läuft alles flüssig, das Release festhalten:
+   `echo "$(date -Is) storyden-server:<tag> <commit>" >> ~/storyden/release-history.log`
 
-1. Das Forum im Browser öffnen, mit dem Admin-Konto einloggen.
-   Nach diesem Update müssen sich **alle Nutzer einmal neu anmelden**. Die
-   Sitzungen werden jetzt sicherer gespeichert, alte Sitzungen gelten nicht
-   mehr. Das ist gewollt.
-2. Einen Beitrag öffnen, ein Bild ansehen. Bilder sind jetzt nur noch für
-   eingeloggte Nutzer abrufbar.
-3. Weiter mit Schritt 6 (nur beim ersten Update mit den Sicherheitsfixes
-   nötig).
+Schritt 6 ist nur einmalig nach dem ersten Update mit den Sicherheitsfixes
+nötig.
 
 ---
 
@@ -208,22 +261,25 @@ geändert werden.
 docker images storyden-server
 ```
 
-Den Datums-Tag der Vorversion in `~/storyden/.env` eintragen:
+Den Tag der Vorversion in `~/storyden/.env` eintragen:
 
 ```
-STORYDEN_IMAGE=storyden-server:2026-08-22
+STORYDEN_IMAGE=storyden-server:2026-12-14-b3614
 ```
+
+Nach dem nächsten erfolgreichen Update wieder auf `storyden-server:latest`
+zurückstellen.
 
 **2. Datenbank auf den Stand vor dem Update zurücksetzen.** Die neue Version
 hat das Schema erweitert. Die alte Version kommt mit dem erweiterten Schema
-nicht sicher zurecht, deshalb das Backup aus Schritt 1 einspielen:
+nicht sicher zurecht, deshalb das Backup aus Schritt 4 einspielen:
 
 ```bash
 cd ~/storyden
 docker compose stop storyden
 docker compose exec -T postgres psql -U storyden -d postgres -c "DROP DATABASE storyden WITH (FORCE);"
 docker compose exec -T postgres psql -U storyden -d postgres -c "CREATE DATABASE storyden OWNER storyden;"
-gunzip -c backups/db-<datum-aus-schritt-1>.sql.gz | docker compose exec -T postgres psql -U storyden storyden
+gunzip -c backups/db-<stempel-aus-schritt-4>.sql.gz | docker compose exec -T postgres psql -U storyden storyden
 docker compose up -d storyden
 ```
 
@@ -232,23 +288,74 @@ wurde, geht dabei verloren. Deshalb nach dem Update zügig prüfen (Schritt 5).
 
 ---
 
-## Kurzfassung
+## Kurzfassung (Mac)
 
-```powershell
-# PC
-cd F:\Zahnmedizin\Forum\storyden; git pull
+```bash
+source /Volumes/Martin1TB/DockerMac/env.sh
+cd /Volumes/Martin1TB/Coden/Forum/storyden && git pull
+.claude/skills/release-ubuntu/mac-build.sh
+docker/compose/ubuntuserver/copy-to-server.sh --image-only
 ```
 ```bash
 # Server
-cd ~/storyden && bash backup.sh
+cd ~/storyden && sudo bash backup.sh      # Backup prüfen!
+docker compose up -d && docker compose ps
 ```
+
+---
+
+## Anhang: vom Windows-PC
+
+Auf dem Windows-PC gibt es keine Registry-Übertragung: Das ganze Image geht
+als tar hinüber und wird mit `docker load` geladen. Das dauert einige Minuten,
+und alte Versionen werden auf dem Server nicht automatisch aufgeräumt.
+
+**Code aktualisieren** (PowerShell):
+
 ```powershell
-# PC
+cd F:\Zahnmedizin\Forum\storyden
+git checkout main
+git pull
+```
+
+**Backup** auf dem Server wie in Schritt 4. Zusätzlich lässt es sich auf den
+PC holen:
+
+```powershell
+scp -r unidentist@192.168.178.105:~/storyden/backups F:\Storyden-Backups\
+```
+
+**Image bauen:**
+
+```powershell
 cd F:\Zahnmedizin\Forum\storyden\docker\compose\ubuntuserver
+.\build-image.ps1
+```
+
+- Baut für `linux/amd64`. Falls `uname -m` auf dem Server `aarch64` zeigt:
+  `.\build-image.ps1 -Platform linux/arm64`
+- Vergibt zusätzlich einen Datums-Tag zum Zurückrollen.
+
+**Nur das Image übertragen:**
+
+```powershell
+.\copy-to-server.ps1 -ServerUser unidentist -ImageOnly
+```
+
+**Niemals ohne `-ImageOnly`**, sonst werden `.env` und alte Dumps vom PC
+mitkopiert.
+
+**Neu starten und prüfen** wie in Schritt 5.
+
+Kurzfassung Windows:
+
+```powershell
+cd F:\Zahnmedizin\Forum\storyden; git pull
+cd docker\compose\ubuntuserver
 .\build-image.ps1
 .\copy-to-server.ps1 -ServerUser unidentist -ImageOnly
 ```
 ```bash
 # Server
-cd ~/storyden && docker compose up -d && docker compose ps
+cd ~/storyden && sudo bash backup.sh && docker compose up -d && docker compose ps
 ```

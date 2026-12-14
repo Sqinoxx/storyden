@@ -375,20 +375,22 @@ function FanBars({ fans }: { fans: ServerMetricsFan[] }) {
           keine Schätzung möglich.
         </styled.span>
       ) : (
-        <Grid columns={{ base: 1, md: 2 }} columnGap="6" rowGap="2">
+        <Flex direction="column" gap="2">
           {fans.map((f) => (
-            <Flex key={f.name} alignItems="center" gap="2" minW="0">
+            <Flex key={f.name} alignItems="center" gap="3" minW="0">
               <styled.span
                 fontSize="xs"
                 color="fg.muted"
-                w="32"
+                w={{ base: "28", md: "40" }}
                 flexShrink="0"
                 truncate
                 title={f.name}
               >
                 {f.name}
               </styled.span>
-              <LoadBar percent={f.percent} />
+              <Box flex="1" minW="12">
+                <LoadBar percent={f.percent} />
+              </Box>
               <styled.span
                 fontSize="xs"
                 color="fg.default"
@@ -404,8 +406,9 @@ function FanBars({ fans }: { fans: ServerMetricsFan[] }) {
                 <styled.span
                   fontSize="xs"
                   color="fg.muted"
-                  w="32"
+                  w="36"
                   flexShrink="0"
+                  whiteSpace="nowrap"
                   fontVariantNumeric="tabular-nums"
                   title="Geschätzt in etwa 1 m Abstand"
                 >
@@ -414,7 +417,7 @@ function FanBars({ fans }: { fans: ServerMetricsFan[] }) {
               )}
             </Flex>
           ))}
-        </Grid>
+        </Flex>
       )}
     </Flex>
   );

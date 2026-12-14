@@ -2151,6 +2151,10 @@ export const de: Translations = {
     noPreview: "Keine Vorschau verfügbar",
     sessionExpired: "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an, um die Datei zu öffnen.",
     signIn: "Anmelden",
+    converting: "Vorschau wird erstellt…",
+    convertFailed: "Für diese Datei konnte keine Vorschau erstellt werden. Du kannst sie trotzdem herunterladen.",
+    downloadOriginal: "Original herunterladen",
+    downloadPdf: "Als PDF herunterladen",
   },
   featureSpotlight: {
     badge: "Neu",

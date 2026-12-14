@@ -150,7 +150,7 @@ export const useAssetImport = <
   };
 };
 /**
- * Download an asset by its ID.
+ * Download an asset by its ID, optionally converted to PDF for previewing.
  */
 export const assetGet = (assetFilename: string, params?: AssetGetParams) => {
   return fetcher<AssetDownloadOKResponse | AssetDownloadPartialResponse>({

@@ -2152,6 +2152,10 @@ export const en = {
     noPreview: "No preview available",
     sessionExpired: "Your session has expired. Please sign in again to open this file.",
     signIn: "Sign in",
+    converting: "Creating preview…",
+    convertFailed: "No preview could be created for this file. You can still download it.",
+    downloadOriginal: "Download original",
+    downloadPdf: "Download as PDF",
   },
   featureSpotlight: {
     badge: "New",

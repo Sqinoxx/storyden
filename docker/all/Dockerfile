@@ -97,6 +97,15 @@ RUN apk add --no-cache \
     tesseract-ocr-data-eng \
     poppler-utils
 
+# Word and PowerPoint previews are rendered to PDF by a headless LibreOffice.
+# Carlito and Liberation are metric-compatible with Calibri, Arial and Times.
+RUN apk add --no-cache \
+    libreoffice-writer \
+    libreoffice-impress \
+    font-liberation \
+    font-dejavu \
+    font-carlito
+
 RUN addgroup --system --gid 1001 storyden && \
     adduser --system --uid 1001 storyden && \
     chown storyden:storyden /storyden

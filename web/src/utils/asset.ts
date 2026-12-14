@@ -17,6 +17,12 @@ export function getAssetURL(filename?: string, downloadName?: string) {
   return `${url}${separator}filename=${encodeURIComponent(downloadName)}`;
 }
 
+export function getAssetPreviewPDFURL(url: string) {
+  if (!url) return "";
+  const separator = url.includes("?") ? "&" : "?";
+  return `${url}${separator}format=pdf`;
+}
+
 const ASSET_PATH_PREFIX = "/api/assets/";
 
 /**

@@ -1,26 +1,48 @@
 "use client";
 
-import React, { PropsWithChildren, useEffect, useState } from "react";
 import { Portal } from "@ark-ui/react";
-import { X, Download, FileText } from "lucide-react";
+import { Download, FileText, X } from "lucide-react";
+import React, { PropsWithChildren, useEffect, useState } from "react";
 
 import { recheckSession } from "@/api/client";
 import { LinkButton } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
 import { styled } from "@/styled-system/jsx";
+import { downloadAsset, getAssetPreviewPDFURL } from "@/utils/asset";
 
 import { PdfPageViewer, canFramePdf } from "./pdf/PdfPageViewer";
+
+const OFFICE_MIMES = new Set([
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
+  "application/vnd.oasis.opendocument.text",
+  "application/vnd.oasis.opendocument.presentation",
+]);
+
+const OFFICE_EXTENSION = /\.(docx?|pptx?|ppsx?|odt|odp)$/i;
+
+export function isOfficeDocument(
+  mimeType?: string,
+  filename?: string,
+): boolean {
+  const mime = (mimeType ?? "").toLowerCase();
+  return OFFICE_MIMES.has(mime) || OFFICE_EXTENSION.test(filename ?? "");
+}
 
 /** Mime types / extensions that can be previewed inline in the browser. */
 export function isPreviewableAsset(
   mimeType?: string,
-  filename?: string
+  filename?: string,
 ): boolean {
   if (!mimeType && !filename) return false;
 
   const mime = (mimeType ?? "").toLowerCase();
   const name = (filename ?? "").toLowerCase();
 
+  if (isOfficeDocument(mime, name)) return true;
   if (mime.startsWith("image/")) return true;
   if (mime === "application/pdf") return true;
   if (mime.startsWith("text/")) return true;
@@ -29,18 +51,17 @@ export function isPreviewableAsset(
   // Fallback: check extension in filename
   if (/\.(png|jpe?g|gif|webp|svg|bmp|ico|avif)$/i.test(name)) return true;
   if (/\.(pdf)$/i.test(name)) return true;
-  if (/\.(txt|csv|json|md|log|js|ts|jsx|tsx|html|css|xml|yaml|yml)$/i.test(name))
+  if (
+    /\.(txt|csv|json|md|log|js|ts|jsx|tsx|html|css|xml|yaml|yml)$/i.test(name)
+  )
     return true;
 
   return false;
 }
 
-type PreviewType = "pdf" | "image" | "text" | null;
+type PreviewType = "pdf" | "office" | "image" | "text" | null;
 
-function detectPreviewType(
-  mimeType?: string,
-  filename?: string
-): PreviewType {
+function detectPreviewType(mimeType?: string, filename?: string): PreviewType {
   const mime = (mimeType ?? "").toLowerCase();
   const name = (filename ?? "").toLowerCase();
 
@@ -50,6 +71,7 @@ function detectPreviewType(
   )
     return "image";
   if (mime === "application/pdf" || /\.pdf$/i.test(name)) return "pdf";
+  if (isOfficeDocument(mime, name)) return "office";
   if (
     mime.startsWith("text/") ||
     mime === "application/json" ||
@@ -117,6 +139,8 @@ export function FilePreviewModal({
 }: FilePreviewModalProps) {
   const t = useTranslation();
   const previewType = detectPreviewType(mimeType, displayName);
+  const isOffice = previewType === "office";
+  const previewUrl = isOffice ? getAssetPreviewPDFURL(url) : url;
   const [probe, setProbe] = useState<AssetProbe>({ access: "checking" });
   const [showOcr, setShowOcr] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -137,12 +161,12 @@ export function FilePreviewModal({
   }, []);
 
   useEffect(() => {
-    if (!previewType || !url) return;
+    if (!previewType || !previewUrl) return;
 
     const controller = new AbortController();
     setProbe({ access: "checking" });
 
-    probeAsset(url, previewType === "text", controller.signal).then(
+    probeAsset(previewUrl, previewType === "text", controller.signal).then(
       (result) => {
         if (controller.signal.aborted) return;
         if (result.access === "unauthenticated") recheckSession();
@@ -151,7 +175,7 @@ export function FilePreviewModal({
     );
 
     return () => controller.abort();
-  }, [previewType, url]);
+  }, [previewType, previewUrl]);
 
   // Close on Escape
   useEffect(() => {
@@ -164,7 +188,7 @@ export function FilePreviewModal({
 
   if (!mounted) return null;
 
-  const isMobilePdf = isMobile && previewType === "pdf";
+  const isMobilePdf = isMobile && (previewType === "pdf" || isOffice);
 
   return (
     <Portal>
@@ -206,17 +230,28 @@ export function FilePreviewModal({
           height: isMobilePdf ? "72vh" : "90vh",
           maxHeight:
             "calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--spacing-8))",
-          animation: "previewZoomIn 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+          animation:
+            "previewZoomIn 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards",
         }}
       >
         <style jsx global>{`
           @keyframes previewFadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
+            from {
+              opacity: 0;
+            }
+            to {
+              opacity: 1;
+            }
           }
           @keyframes previewZoomIn {
-            from { opacity: 0; transform: translate(-50%, -48%) scale(0.97) translateZ(0); }
-            to { opacity: 1; transform: translate(-50%, -50%) scale(1) translateZ(0); }
+            from {
+              opacity: 0;
+              transform: translate(-50%, -48%) scale(0.97) translateZ(0);
+            }
+            to {
+              opacity: 1;
+              transform: translate(-50%, -50%) scale(1) translateZ(0);
+            }
           }
         `}</style>
         {/* Header */}
@@ -249,7 +284,11 @@ export function FilePreviewModal({
               <styled.button
                 type="button"
                 onClick={() => setShowOcr((prev) => !prev)}
-                title={showOcr ? t.filePreview.showImage : t.filePreview.showImageText}
+                title={
+                  showOcr
+                    ? t.filePreview.showImage
+                    : t.filePreview.showImageText
+                }
                 display="inline-flex"
                 alignItems="center"
                 gap="1.5"
@@ -266,27 +305,47 @@ export function FilePreviewModal({
                 style={{ transition: "all 0.15s ease" }}
               >
                 <FileText size={14} />
-                <span>{showOcr ? t.filePreview.showImage : t.filePreview.imageText}</span>
+                <span>
+                  {showOcr ? t.filePreview.showImage : t.filePreview.imageText}
+                </span>
               </styled.button>
             )}
 
-            {/* Download button */}
-            <styled.button
-              type="button"
-              onClick={onDownload}
-              title={t.filePreview.download}
-              display="inline-flex"
-              alignItems="center"
-              justifyContent="center"
-              w="8"
-              h="8"
-              borderRadius="md"
-              color="fg.muted"
-              _hover={{ bgColor: "bg.muted", color: "fg.default" }}
-              style={{ transition: "background 0.15s, color 0.15s" }}
-            >
-              <Download size={16} />
-            </styled.button>
+            {isOffice ? (
+              <>
+                <DownloadLabelButton
+                  label={fileExtensionLabel(displayName)}
+                  title={`${t.filePreview.downloadOriginal} (${displayName})`}
+                  onClick={onDownload}
+                />
+                {probe.access === "ok" && (
+                  <DownloadLabelButton
+                    label="PDF"
+                    title={t.filePreview.downloadPdf}
+                    onClick={() =>
+                      downloadAsset(previewUrl, pdfDownloadName(displayName))
+                    }
+                  />
+                )}
+              </>
+            ) : (
+              <styled.button
+                type="button"
+                onClick={onDownload}
+                title={t.filePreview.download}
+                display="inline-flex"
+                alignItems="center"
+                justifyContent="center"
+                w="8"
+                h="8"
+                borderRadius="md"
+                color="fg.muted"
+                _hover={{ bgColor: "bg.muted", color: "fg.default" }}
+                style={{ transition: "background 0.15s, color 0.15s" }}
+              >
+                <Download size={16} />
+              </styled.button>
+            )}
 
             {/* Close button */}
             <styled.button
@@ -318,7 +377,13 @@ export function FilePreviewModal({
               p="6"
               bgColor="bg.subtle"
             >
-              <styled.h4 fontSize="xs" fontWeight="bold" textTransform="uppercase" color="fg.muted" mb="3">
+              <styled.h4
+                fontSize="xs"
+                fontWeight="bold"
+                textTransform="uppercase"
+                color="fg.muted"
+                mb="3"
+              >
                 {t.filePreview.ocrHeading}
               </styled.h4>
               <styled.pre
@@ -340,7 +405,7 @@ export function FilePreviewModal({
             <PreviewBody
               previewType={previewType}
               probe={probe}
-              url={url}
+              url={previewUrl}
               displayName={displayName}
               framePdf={framePdf}
             />
@@ -370,9 +435,15 @@ function PreviewBody({
     return <PreviewNotice>{t.filePreview.noPreview}</PreviewNotice>;
   }
 
+  const isOffice = previewType === "office";
+
   switch (probe.access) {
     case "checking":
-      return <PreviewNotice>{t.filePreview.loading}</PreviewNotice>;
+      return (
+        <PreviewNotice>
+          {isOffice ? t.filePreview.converting : t.filePreview.loading}
+        </PreviewNotice>
+      );
 
     case "unauthenticated":
       return (
@@ -385,11 +456,16 @@ function PreviewBody({
       );
 
     case "failed":
-      return <PreviewNotice>{t.filePreview.loadFailed}</PreviewNotice>;
+      return (
+        <PreviewNotice>
+          {isOffice ? t.filePreview.convertFailed : t.filePreview.loadFailed}
+        </PreviewNotice>
+      );
   }
 
   switch (previewType) {
     case "pdf":
+    case "office":
       if (!framePdf) {
         return (
           <PdfPageViewer
@@ -468,5 +544,51 @@ function PreviewNotice({ children }: PropsWithChildren) {
     >
       {children}
     </styled.div>
+  );
+}
+
+function fileExtensionLabel(name: string): string {
+  const match = /\.([a-z0-9]{1,5})$/i.exec(name);
+  return match ? match[1]!.toUpperCase() : "Original";
+}
+
+function pdfDownloadName(name: string): string {
+  const base = name.replace(/\.[a-z0-9]{1,5}$/i, "");
+  return `${base || "Datei"}.pdf`;
+}
+
+function DownloadLabelButton({
+  label,
+  title,
+  onClick,
+}: {
+  label: string;
+  title: string;
+  onClick: () => void;
+}) {
+  return (
+    <styled.button
+      type="button"
+      onClick={onClick}
+      title={title}
+      aria-label={title}
+      display="inline-flex"
+      alignItems="center"
+      gap="1.5"
+      px="2.5"
+      h="8"
+      borderRadius="md"
+      fontSize="xs"
+      fontWeight="medium"
+      color="fg.muted"
+      borderWidth="thin"
+      borderColor="border.default"
+      bgColor="bg.subtle"
+      _hover={{ bgColor: "bg.muted", color: "fg.default" }}
+      style={{ transition: "background 0.15s, color 0.15s" }}
+    >
+      <Download size={14} />
+      <span>{label}</span>
+    </styled.button>
   );
 }

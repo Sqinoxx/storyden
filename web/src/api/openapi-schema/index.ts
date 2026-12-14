@@ -154,6 +154,7 @@ export * from "./assetDownloadPartialResponse";
 export * from "./assetDuplicateInfo";
 export * from "./assetDuplicateLocation";
 export * from "./assetDuplicateLocationKind";
+export * from "./assetFormatQueryParameter";
 export * from "./assetGetOKResponse";
 export * from "./assetGetParams";
 export * from "./assetID";

@@ -8,6 +8,7 @@ The Storyden API does not adhere to semantic versioning but instead applies a ro
  * OpenAPI spec version: v1.26.13-post
  */
 import type { AssetDownloadNameQueryParameter } from "./assetDownloadNameQueryParameter";
+import type { AssetFormatQueryParameter } from "./assetFormatQueryParameter";
 
 export type AssetGetParams = {
   /**
@@ -18,4 +19,12 @@ derived from the stored filename.
 
  */
   filename?: AssetDownloadNameQueryParameter;
+  /**
+ * Serve the asset converted to another format instead of as uploaded.
+`pdf` renders Word, PowerPoint and OpenDocument files to a PDF for
+previewing. Assets that cannot be converted, or a server without a
+converter, answer 404.
+
+ */
+  format?: AssetFormatQueryParameter;
 };

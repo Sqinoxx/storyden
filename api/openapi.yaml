@@ -4058,11 +4058,12 @@ paths:
   /assets/{asset_filename}:
     get:
       operationId: AssetGet
-      description: Download an asset by its ID.
+      description: Download an asset by its ID, optionally converted to PDF for previewing.
       tags: [assets]
       parameters:
         - $ref: "#/components/parameters/AssetPathParam"
         - $ref: "#/components/parameters/AssetDownloadNameQuery"
+        - $ref: "#/components/parameters/AssetFormatQuery"
       responses:
         default: { $ref: "#/components/responses/InternalServerError" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -6565,6 +6566,19 @@ components:
       required: false
       schema:
         type: string
+
+    AssetFormatQuery:
+      description: |
+        Serve the asset converted to another format instead of as uploaded.
+        `pdf` renders Word, PowerPoint and OpenDocument files to a PDF for
+        previewing. Assets that cannot be converted, or a server without a
+        converter, answer 404.
+      name: format
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [pdf]
 
     AssetPathParam:
       description: Asset ID.

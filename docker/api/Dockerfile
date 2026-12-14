@@ -30,6 +30,7 @@ RUN --mount=type=cache,target=/go/pkg/mod/ \
 FROM alpine:3.22
 
 RUN apk add --no-cache ca-certificates tesseract-ocr tesseract-ocr-data-deu tesseract-ocr-data-eng poppler-utils
+RUN apk add --no-cache libreoffice-writer libreoffice-impress font-liberation font-dejavu font-carlito
 
 WORKDIR /storyden
 

@@ -1,12 +1,17 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { recheckSession } from "@/api/client";
 import { de } from "@/lib/i18n/translations/de";
+import { downloadAsset } from "@/utils/asset";
 
-import { FilePreviewModal } from "./FilePreviewModal";
+import { FilePreviewModal, isPreviewableAsset } from "./FilePreviewModal";
 
 vi.mock("@/api/client", () => ({ recheckSession: vi.fn() }));
+vi.mock("@/utils/asset", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/utils/asset")>()),
+  downloadAsset: vi.fn(),
+}));
 
 const url = "http://localhost:8000/api/assets/z1-protokolle.pdf";
 
@@ -107,5 +112,73 @@ describe("FilePreviewModal", () => {
 
     expect(await screen.findByText(de.filePreview.sessionExpired)).toBeInTheDocument();
     expect(screen.queryByText(/nope/)).toBeNull();
+  });
+
+  describe("office documents", () => {
+    const pptxUrl = "http://localhost:8000/api/assets/z1-vortrag-pptx";
+    const pptxMime =
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+
+    function renderOffice(onDownload = vi.fn()) {
+      render(
+        <FilePreviewModal
+          url={pptxUrl}
+          displayName="Endo Vorlesung.pptx"
+          mimeType={pptxMime}
+          onClose={() => {}}
+          onDownload={onDownload}
+        />,
+      );
+      return onDownload;
+    }
+
+    it("counts Word and PowerPoint files as previewable", () => {
+      expect(isPreviewableAsset(pptxMime, "a.pptx")).toBe(true);
+      expect(isPreviewableAsset("application/octet-stream", "Befund.docx")).toBe(true);
+      expect(isPreviewableAsset("application/octet-stream", "Alt.ppt")).toBe(true);
+      expect(isPreviewableAsset("application/zip", "tabelle.zip")).toBe(false);
+    });
+
+    it("shows the converted PDF and offers both the original and the PDF", async () => {
+      const fetchMock = stubFetch(new Response("%", { status: 206 }));
+      const onDownload = renderOffice();
+
+      expect(await screen.findByTitle("Endo Vorlesung.pptx")).toHaveAttribute(
+        "src",
+        `${pptxUrl}?format=pdf`,
+      );
+      expect(fetchMock).toHaveBeenCalledWith(
+        `${pptxUrl}?format=pdf`,
+        expect.objectContaining({ headers: { Range: "bytes=0-0" } }),
+      );
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: `${de.filePreview.downloadOriginal} (Endo Vorlesung.pptx)`,
+        }),
+      );
+      expect(onDownload).toHaveBeenCalledTimes(1);
+      expect(screen.getByText("PPTX")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: de.filePreview.downloadPdf }));
+      expect(downloadAsset).toHaveBeenCalledWith(
+        `${pptxUrl}?format=pdf`,
+        "Endo Vorlesung.pdf",
+      );
+    });
+
+    it("keeps the original download when no preview can be created", async () => {
+      stubFetch(problem(404));
+      renderOffice();
+
+      expect(await screen.findByText(de.filePreview.convertFailed)).toBeInTheDocument();
+      expect(document.querySelector("iframe")).toBeNull();
+      expect(
+        screen.getByRole("button", {
+          name: `${de.filePreview.downloadOriginal} (Endo Vorlesung.pptx)`,
+        }),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: de.filePreview.downloadPdf })).toBeNull();
+    });
   });
 });

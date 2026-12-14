@@ -85,7 +85,7 @@ export const assetImport = async (
 };
 
 /**
- * Download an asset by its ID.
+ * Download an asset by its ID, optionally converted to PDF for previewing.
  */
 export type assetGetResponse = {
   data: AssetDownloadOKResponse | AssetDownloadPartialResponse;

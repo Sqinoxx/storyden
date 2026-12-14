@@ -18,6 +18,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/cachecontrol"
 	"github.com/Southclaws/storyden/app/services/asset/asset_download"
 	"github.com/Southclaws/storyden/app/services/asset/asset_import"
+	"github.com/Southclaws/storyden/app/services/asset/asset_preview"
 	"github.com/Southclaws/storyden/app/services/asset/asset_upload"
 	"github.com/Southclaws/storyden/app/services/reqinfo"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
@@ -27,10 +28,11 @@ type Assets struct {
 	uploader   *asset_upload.Uploader
 	downloader *asset_download.Downloader
 	importer   *asset_import.Importer
+	previewer  *asset_preview.Previewer
 }
 
-func NewAssets(uploader *asset_upload.Uploader, downloader *asset_download.Downloader, importer *asset_import.Importer) Assets {
-	return Assets{uploader, downloader, importer}
+func NewAssets(uploader *asset_upload.Uploader, downloader *asset_download.Downloader, importer *asset_import.Importer, previewer *asset_preview.Previewer) Assets {
+	return Assets{uploader, downloader, importer, previewer}
 }
 
 // assetCacheControl is "private" because this endpoint now requires a
@@ -65,9 +67,19 @@ func (i *Assets) AssetGet(ctx context.Context, request openapi.AssetGetRequestOb
 		}, nil
 	}
 
-	r, err := i.downloader.Open(ctx, a)
-	if err != nil {
-		return nil, fault.Wrap(err, fctx.With(ctx))
+	var r io.Reader
+	if request.Params.Format != nil && *request.Params.Format == openapi.AssetGetParamsFormatPdf {
+		pdf, size, err := i.previewer.Open(ctx, a)
+		if err != nil {
+			return nil, fault.Wrap(err, fctx.With(ctx))
+		}
+		r = pdf
+		a = asset_preview.PreviewAsset(a, int(size))
+	} else {
+		r, err = i.downloader.Open(ctx, a)
+		if err != nil {
+			return nil, fault.Wrap(err, fctx.With(ctx))
+		}
 	}
 
 	headers := assetDownloadHeaders(a, etag, request.Params.Filename)

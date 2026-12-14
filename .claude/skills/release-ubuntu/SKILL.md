@@ -60,7 +60,14 @@ git fetch origin main; git status -sb
 Colima VM on the external drive, set up per `docker/compose/mac/README.md`. Use the Bash
 equivalents instead of the PowerShell commands in steps 2-3:
 build with `.claude/skills/release-ubuntu/mac-build.sh` (run_in_background, ~10 min), then
-`docker/compose/ubuntuserver/copy-to-server.sh --image-only`. Step 4's BOM/CRLF stripping
+`docker/compose/ubuntuserver/copy-to-server.sh --image-only`. That pushes through a
+`registry:2` container on the server (`storyden-registry`, bound to 127.0.0.1:5055, only
+running during the transfer) over an SSH tunnel, so only changed layers travel (~5-30 s
+instead of a full tar); it needs `host.lima.internal:5055` under `docker.insecure-registries`
+in the Colima `colima.yaml`. Both scripts clean up afterwards: the Mac keeps only the newest
+tag and <=15 GB build cache, the server keeps the 3 newest `storyden-server` tags (never the
+running one). Old tar way: `build-image.sh --save-tar` + `copy-to-server.sh --image-only --tar`.
+Step 4's BOM/CRLF stripping
 is not needed there: `printf '%s\n' "$PW" | ssh ... "sudo -S -p '' bash -c '... </dev/null'"`.
 
 The Mac has only 8 GB RAM; the Colima VM takes 5 GB. With many Claude sessions open the

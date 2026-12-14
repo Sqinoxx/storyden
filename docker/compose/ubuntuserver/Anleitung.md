@@ -5,6 +5,12 @@ Gebaut wird auf dem **Windows-PC**, laufen tut es auf dem **Ubuntu-Server**
 uebertragen und mit `docker load` eingespielt — genau wie beim
 Raspberry-Pi-Setup, nur fuer `amd64` statt `arm64`.
 
+> **Vom Mac aus** laeuft die Uebertragung anders: `copy-to-server.sh` schickt
+> das Image ueber eine Registry per SSH-Tunnel und uebertraegt nur geaenderte
+> Schichten statt des ganzen tar. Alte Versionen werden dabei automatisch
+> aufgeraeumt (die 3 neuesten bleiben). Siehe
+> [MACOS-Ubuntu-Release.md](MACOS-Ubuntu-Release.md).
+
 > **Hinweis:** Diese Anleitung beschreibt den urspruenglichen Umzug vom Pi und nennt deshalb noch `unidentists.social`. Die aktuelle Domain ist `unidentists.de`, `unidentists.social` leitet nur noch weiter (siehe Abschnitt "Domain ändern" in [WARTUNG-Ubuntu.md](WARTUNG-Ubuntu.md)).
 
 **Dieser Server ersetzt den Raspberry Pi** (`192.168.178.30`) als Host fuer

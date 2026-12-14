@@ -20,6 +20,10 @@ Dauer: etwa 15–30 Minuten, der Server ist davon nur 1–2 Minuten offline.
 > **Vom Mac aus statt vom Windows-PC:** Schritte 2 und 3 gehen dort mit
 > `./build-image.sh` und `./copy-to-server.sh --image-only` (gleiche Optionen
 > in Kleinbuchstaben). Einrichtung und Start der Docker-VM: `../mac/README.md`.
+> Vom Mac geht das Image nicht als tar, sondern über eine Registry per
+> SSH-Tunnel: Es werden nur geänderte Schichten übertragen, und alte Versionen
+> werden auf Mac und Server automatisch aufgeräumt. Details:
+> [MACOS-Ubuntu-Release.md](MACOS-Ubuntu-Release.md), Schritt 4.
 
 ---
 

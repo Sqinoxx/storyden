@@ -63,7 +63,9 @@ build with `.claude/skills/release-ubuntu/mac-build.sh` (run_in_background, ~10 
 `docker/compose/ubuntuserver/copy-to-server.sh --image-only`. That pushes through a
 `registry:2` container on the server (`storyden-registry`, bound to 127.0.0.1:5055, only
 running during the transfer) over an SSH tunnel, so only changed layers travel (~5-30 s
-instead of a full tar); it needs `host.lima.internal:5055` under `docker.insecure-registries`
+instead of a full tar; a push with no new layers takes ~2 s). The registry's volume keeps the
+layers (~600 MB); if it is ever deleted, the next push sends everything once (~4 min,
+first run 2026-12-14). It needs `host.lima.internal:5055` under `docker.insecure-registries`
 in the Colima `colima.yaml`. Both scripts clean up afterwards: the Mac keeps only the newest
 tag and <=15 GB build cache, the server keeps the 3 newest `storyden-server` tags (never the
 running one). Old tar way: `build-image.sh --save-tar` + `copy-to-server.sh --image-only --tar`.

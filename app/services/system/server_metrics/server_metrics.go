@@ -112,6 +112,7 @@ type Service struct {
 	prevSent  uint64
 	ticks     int
 	fanPeaks  map[string]int
+	fanGuess  float64
 }
 
 func Build() fx.Option {
@@ -319,6 +320,11 @@ func (s *Service) sample(ctx context.Context, now time.Time) {
 
 	c.Fans = readFans(sysRoot())
 	scaleFans(c.Fans, s.fanPeaks)
+	if len(c.Fans) == 0 && c.TemperatureC != nil {
+		est := estimateFan(*c.TemperatureC, s.fanGuess)
+		s.fanGuess = est.Percent
+		c.Fans = []Fan{est}
+	}
 
 	stats := s.db.Stats()
 	c.DBOpen, c.DBInUse = stats.OpenConnections, stats.InUse

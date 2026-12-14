@@ -9,7 +9,16 @@ import (
 	"strings"
 )
 
-const fanFallbackMaxRPM = 1500
+const (
+	fanFallbackMaxRPM = 1500
+
+	estimatedFanName   = "CPU-Lüfter (geschätzt)"
+	estimatedFanMaxRPM = 5500
+	estimatedFanIdleC  = 45.0
+	estimatedFanFullC  = 85.0
+	estimatedFanIdle   = 30.0
+	estimatedFanSmooth = 0.3
+)
 
 type Fan struct {
 	Name    string
@@ -71,6 +80,20 @@ func scaleFans(fans []Fan, peaks map[string]int) {
 			f.Percent = min(100, float64(f.RPM)/float64(f.MaxRPM)*100)
 		}
 	}
+}
+
+func estimateFan(tempC, prevPercent float64) Fan {
+	ramp := min(1, max(0, (tempC-estimatedFanIdleC)/(estimatedFanFullC-estimatedFanIdleC)))
+	target := estimatedFanIdle + ramp*(100-estimatedFanIdle)
+
+	percent := target
+	if prevPercent > 0 {
+		percent = prevPercent + (target-prevPercent)*estimatedFanSmooth
+	}
+
+	rpm := int(percent/100*estimatedFanMaxRPM/50+0.5) * 50
+
+	return Fan{Name: estimatedFanName, RPM: rpm, MaxRPM: estimatedFanMaxRPM, Percent: percent}
 }
 
 func readString(path string) string {

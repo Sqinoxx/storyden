@@ -196,3 +196,20 @@ func TestReadFans(t *testing.T) {
 
 	r.Empty(readFans(filepath.Join(sys, "missing")))
 }
+
+func TestEstimateFan(t *testing.T) {
+	r := require.New(t)
+
+	idle := estimateFan(40, 0)
+	r.Equal(estimatedFanName, idle.Name)
+	r.InDelta(estimatedFanIdle, idle.Percent, 0.01)
+	r.Equal(1650, idle.RPM)
+	r.Equal(estimatedFanMaxRPM, idle.MaxRPM)
+
+	r.InDelta(100, estimateFan(95, 0).Percent, 0.01)
+	r.InDelta(65, estimateFan(65, 0).Percent, 0.01)
+
+	smoothed := estimateFan(95, 30)
+	r.InDelta(51, smoothed.Percent, 0.01)
+	r.Equal(0, smoothed.RPM%50)
+}

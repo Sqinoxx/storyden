@@ -369,8 +369,8 @@ function FanBars({ fans }: { fans: ServerMetricsFan[] }) {
       </styled.span>
       {fans.length === 0 ? (
         <styled.span fontSize="xs" color="fg.muted">
-          Keine Lüftersensoren gefunden. Der Server meldet keine Drehzahlen
-          (Sensortreiber nicht geladen oder Lüfter ohne Tacho-Signal).
+          Keine Lüftersensoren und keine CPU-Temperatur gefunden, daher
+          auch keine Schätzung möglich.
         </styled.span>
       ) : (
         <Grid columns={{ base: 1, md: 2 }} columnGap="6" rowGap="2">

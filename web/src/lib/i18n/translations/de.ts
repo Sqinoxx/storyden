@@ -846,8 +846,8 @@ export const de: Translations = {
     deviceOn: "Dieses Gerät erhält Push-Benachrichtigungen.",
     deviceOff: "Dieses Gerät erhält keine Push-Benachrichtigungen.",
     unsupported: "Dieser Browser unterstützt keine Push-Benachrichtigungen.",
-    installHint: "Auf iPhone und iPad funktionieren Push-Benachrichtigungen nur, wenn du die Seite zum Home-Bildschirm hinzufügst: Tippe auf „Teilen“, wähle „Zum Home-Bildschirm“ und öffne die Seite von dort.",
-    blocked: "Benachrichtigungen sind für diese Seite blockiert. Erlaube sie in den Browser- bzw. Systemeinstellungen.",
+    installHint: "Auf iPhone und iPad zuerst zum Home-Bildschirm hinzufügen.",
+    blocked: "Benachrichtigungen sind für diese Seite blockiert.",
     serverDisabled: "Push-Benachrichtigungen sind in dieser Community deaktiviert.",
     enable: "Aktivieren",
     later: "Später",
@@ -856,7 +856,57 @@ export const de: Translations = {
     disabledToast: "Push-Benachrichtigungen für dieses Gerät deaktiviert",
     failed: "Push-Benachrichtigungen konnten nicht aktiviert werden",
     saved: "Einstellungen gespeichert",
-    promptFootnote: "Welche Benachrichtigungen du genau bekommst, kannst du jederzeit unter Einstellungen → Benachrichtigungen festlegen.",
+    promptFootnote: "Jederzeit in den Einstellungen änderbar.",
+    help: {
+      label: "Anleitung anzeigen",
+      platforms: {
+        ios: "iPhone/iPad",
+        android: "Android",
+        mac: "Mac (Safari)",
+        desktop: "Computer",
+      },
+      enable: {
+        ios: [
+          "Seite in Safari öffnen und auf „Teilen“ tippen.",
+          "„Zum Home-Bildschirm“ wählen und hinzufügen.",
+          "Seite über das neue Symbol am Home-Bildschirm öffnen.",
+          "Dort auf „Aktivieren“ tippen und Mitteilungen erlauben.",
+        ],
+        android: [
+          "Auf „Aktivieren“ tippen.",
+          "Im Browser-Fenster „Zulassen“ wählen.",
+        ],
+        mac: [
+          "Auf „Aktivieren“ klicken.",
+          "Im Safari-Fenster „Erlauben“ wählen.",
+        ],
+        desktop: [
+          "Auf „Aktivieren“ klicken.",
+          "Im Browser-Fenster oben links „Zulassen“ wählen.",
+        ],
+      },
+      unblock: {
+        ios: [
+          "iPhone-Einstellungen öffnen → „Mitteilungen“.",
+          "Die Forum-App auswählen und „Mitteilungen erlauben“ einschalten.",
+        ],
+        android: [
+          "In Chrome links neben der Adresse auf das Symbol tippen.",
+          "„Berechtigungen“ → „Benachrichtigungen“ → „Zulassen“.",
+          "Seite neu laden und erneut aktivieren.",
+        ],
+        mac: [
+          "Safari → Einstellungen → Websites → Mitteilungen.",
+          "Diese Seite auf „Erlauben“ stellen.",
+          "Seite neu laden und erneut aktivieren.",
+        ],
+        desktop: [
+          "Links neben der Adresse auf das Schloss- bzw. Einstellungssymbol klicken.",
+          "Benachrichtigungen auf „Zulassen“ stellen.",
+          "Seite neu laden und erneut aktivieren.",
+        ],
+      },
+    },
     preferencesTitle: "Was möchtest du erhalten?",
     preferencesHint: "Diese Einstellungen gelten nur für Push-Benachrichtigungen. In der App siehst du weiterhin alle Benachrichtigungen.",
     locked: "Immer aktiv",
@@ -904,20 +954,20 @@ export const de: Translations = {
     prompt: {
       listing_create: {
         title: "Kein Angebot verpassen",
-        body: "Möchtest du eine Push-Benachrichtigung bekommen, sobald jemand ein Angebot für dein Inserat macht?",
+        body: "Wir sagen dir Bescheid, sobald jemand ein Angebot macht.",
       },
       listing_offer: {
         title: "Auf dem Laufenden bleiben",
-        body: "Möchtest du Push-Benachrichtigungen zu deinen Angeboten und Inseraten am Flohmarkt bekommen?",
+        body: "Wir sagen dir Bescheid, wenn sich bei deinen Angeboten etwas tut.",
       },
       access_request: {
         title: "Über deine Anfrage informiert werden",
-        body: "Möchtest du eine Push-Benachrichtigung bekommen, sobald deine Zugangsanfrage freigeschaltet oder abgelehnt wurde?",
+        body: "Wir sagen dir Bescheid, sobald über deine Anfrage entschieden ist.",
       },
     },
     managerHint: {
       title: "Bei neuen Anfragen benachrichtigen",
-      body: "Erhalte auf diesem Gerät eine Push-Benachrichtigung, sobald jemand einen Zugang anfragt. Standardmäßig ist das ausgeschaltet.",
+      body: "Push-Nachricht auf diesem Gerät bei neuen Anfragen.",
       action: "Benachrichtigungen aktivieren",
       enabled: "Du wirst über neue Zugangsanfragen benachrichtigt.",
     },

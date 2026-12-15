@@ -847,8 +847,8 @@ export const en = {
     deviceOn: "This device receives push notifications.",
     deviceOff: "This device does not receive push notifications.",
     unsupported: "This browser does not support push notifications.",
-    installHint: "On iPhone and iPad, push notifications only work after adding this site to your home screen: tap Share, choose “Add to Home Screen” and open the site from there.",
-    blocked: "Notifications are blocked for this site. Allow them in your browser or system settings.",
+    installHint: "On iPhone and iPad, add this site to your home screen first.",
+    blocked: "Notifications are blocked for this site.",
     serverDisabled: "Push notifications are disabled on this community.",
     enable: "Enable",
     later: "Later",
@@ -857,7 +857,57 @@ export const en = {
     disabledToast: "Push notifications disabled for this device",
     failed: "Push notifications could not be enabled",
     saved: "Preferences saved",
-    promptFootnote: "You can choose exactly which notifications you receive at any time in Settings → Notifications.",
+    promptFootnote: "You can change this any time in settings.",
+    help: {
+      label: "Show instructions",
+      platforms: {
+        ios: "iPhone/iPad",
+        android: "Android",
+        mac: "Mac (Safari)",
+        desktop: "Computer",
+      },
+      enable: {
+        ios: [
+          "Open the site in Safari and tap “Share”.",
+          "Choose “Add to Home Screen” and confirm.",
+          "Open the site from the new home screen icon.",
+          "Tap “Enable” there and allow notifications.",
+        ],
+        android: [
+          "Tap “Enable”.",
+          "Choose “Allow” in the browser dialog.",
+        ],
+        mac: [
+          "Click “Enable”.",
+          "Choose “Allow” in the Safari dialog.",
+        ],
+        desktop: [
+          "Click “Enable”.",
+          "Choose “Allow” in the browser dialog at the top left.",
+        ],
+      },
+      unblock: {
+        ios: [
+          "Open iPhone Settings → “Notifications”.",
+          "Select the forum app and turn on “Allow Notifications”.",
+        ],
+        android: [
+          "In Chrome, tap the icon left of the address.",
+          "“Permissions” → “Notifications” → “Allow”.",
+          "Reload the page and enable again.",
+        ],
+        mac: [
+          "Safari → Settings → Websites → Notifications.",
+          "Set this site to “Allow”.",
+          "Reload the page and enable again.",
+        ],
+        desktop: [
+          "Click the lock or settings icon left of the address.",
+          "Set notifications to “Allow”.",
+          "Reload the page and enable again.",
+        ],
+      },
+    },
     preferencesTitle: "What do you want to receive?",
     preferencesHint: "These settings only apply to push notifications. In the app you still see all notifications.",
     locked: "Always on",
@@ -905,20 +955,20 @@ export const en = {
     prompt: {
       listing_create: {
         title: "Don't miss any offers",
-        body: "Do you want a push notification as soon as someone makes an offer on your listing?",
+        body: "We'll let you know as soon as someone makes an offer.",
       },
       listing_offer: {
         title: "Stay up to date",
-        body: "Do you want a push notification about your offers and listings at the flea market?",
+        body: "We'll let you know when something happens with your offers.",
       },
       access_request: {
         title: "Get notified about your request",
-        body: "Do you want a push notification as soon as your access request is approved or rejected?",
+        body: "We'll let you know as soon as your request is decided.",
       },
     },
     managerHint: {
       title: "Notify me about new requests",
-      body: "Get a push notification on this device whenever someone requests access. This is off by default.",
+      body: "Push notification on this device for new requests.",
       action: "Enable notifications",
       enabled: "You will be notified about new access requests.",
     },

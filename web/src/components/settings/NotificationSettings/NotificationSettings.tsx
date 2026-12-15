@@ -1,6 +1,7 @@
 "use client";
 
 import { NotificationPreferenceGroup } from "@/api/openapi-schema";
+import { PushHint } from "@/components/notifications/PushHelp/PushHint";
 import { Unready } from "@/components/site/Unready";
 import { Heading } from "@/components/ui/heading";
 import { Switch } from "@/components/ui/switch";
@@ -49,17 +50,13 @@ export function NotificationSettings() {
           {t.push.deviceLabel}
         </Switch>
 
-        {device.support === "needs_install" ||
-        device.permission === "denied" ? (
-          <styled.p
-            p="3"
-            borderRadius="l2"
-            bg="bg.subtle"
-            fontSize="sm"
-            data-testid="push-device-hint"
-          >
-            {deviceStatus()}
-          </styled.p>
+        {device.ready &&
+        device.serverEnabled &&
+        device.support !== "unsupported" &&
+        !device.subscribed ? (
+          <PushHint blocked={device.permission === "denied"}>
+            <span data-testid="push-device-hint">{deviceStatus()}</span>
+          </PushHint>
         ) : (
           <styled.p color="fg.muted" fontSize="sm">
             {deviceStatus()}

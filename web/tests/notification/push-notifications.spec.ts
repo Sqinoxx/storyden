@@ -108,6 +108,15 @@ test.describe("Push notification preferences", () => {
 
     const prompt = page.getByTestId("push-prompt");
     await expect(prompt).toBeVisible({ timeout: 10000 });
+    await expect(prompt.getByTestId("push-help")).toHaveCount(0);
+    await prompt.getByTestId("push-help-toggle").click();
+    const help = prompt.getByTestId("push-help");
+    await expect(help).toBeVisible();
+    await expect(
+      help.getByRole("button", { name: "Computer", pressed: true }),
+    ).toBeVisible();
+    await help.getByRole("button", { name: "iPhone/iPad" }).click();
+    await expect(help.getByText("Add to Home Screen")).toBeVisible();
     await prompt.getByRole("button", { name: "Later" }).click();
     await expect(prompt).toHaveCount(0);
 

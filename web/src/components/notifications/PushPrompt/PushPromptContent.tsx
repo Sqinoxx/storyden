@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { useSession } from "@/auth";
+import { PushHint } from "@/components/notifications/PushHelp/PushHint";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/lib/i18n";
 import { enablePush, getPushSupport } from "@/lib/push/push";
@@ -51,16 +52,14 @@ export function PushPromptContent({ reason, onDone }: Props) {
 
       {needsInstall ? (
         <>
-          <styled.p color="fg.muted">{t.push.installHint}</styled.p>
+          <PushHint>{t.push.installHint}</PushHint>
           <Button w="full" onClick={onDone}>
             {t.push.understood}
           </Button>
         </>
       ) : (
         <>
-          <styled.p color="fg.muted" fontSize="sm">
-            {t.push.promptFootnote}
-          </styled.p>
+          <PushHint>{t.push.promptFootnote}</PushHint>
           <HStack w="full">
             <Button flexGrow="1" variant="outline" onClick={onDone}>
               {t.push.later}

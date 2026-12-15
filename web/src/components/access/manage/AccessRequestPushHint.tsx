@@ -9,6 +9,7 @@ import {
   useNotificationPreferencesGet,
 } from "@/api/openapi-client/notifications";
 import { NotificationEvent } from "@/api/openapi-schema";
+import { PushHint } from "@/components/notifications/PushHelp/PushHint";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/lib/i18n";
 import { usePushDevice } from "@/lib/push/usePushDevice";
@@ -56,20 +57,17 @@ export function AccessRequestPushHint() {
     <CardBox w="full" data-testid="access-request-push-hint">
       <LStack gap="2">
         <styled.p fontWeight="semibold">{t.push.managerHint.title}</styled.p>
-        <styled.p color="fg.muted" fontSize="sm">
+        <PushHint blocked={device.permission === "denied"}>
           {device.support === "needs_install"
             ? t.push.installHint
-            : t.push.managerHint.body}
-        </styled.p>
+            : device.permission === "denied"
+              ? t.push.blocked
+              : t.push.managerHint.body}
+        </PushHint>
         {device.support === "supported" && device.permission !== "denied" && (
           <Button size="sm" loading={busy} onClick={handleEnable}>
             {t.push.managerHint.action}
           </Button>
-        )}
-        {device.permission === "denied" && (
-          <styled.p color="fg.muted" fontSize="sm">
-            {t.push.blocked}
-          </styled.p>
         )}
       </LStack>
     </CardBox>

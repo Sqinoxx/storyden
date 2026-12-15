@@ -45,6 +45,20 @@ function isStandalone() {
   );
 }
 
+export type PushPlatform = "ios" | "android" | "mac" | "desktop";
+
+export const PUSH_PLATFORMS: PushPlatform[] = ["ios", "android", "mac", "desktop"];
+
+export function detectPushPlatform(): PushPlatform {
+  if (typeof navigator === "undefined") return "desktop";
+  if (isIOS()) return "ios";
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) return "android";
+  const safari = /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|Firefox|OPR/.test(ua);
+  if (/Macintosh/.test(ua) && safari) return "mac";
+  return "desktop";
+}
+
 export function getPushSupport(): PushSupport {
   if (typeof window === "undefined") return "unsupported";
 

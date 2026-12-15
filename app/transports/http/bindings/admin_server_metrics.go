@@ -120,3 +120,48 @@ func serialiseServerMetrics(s server_metrics.Snapshot) openapi.ServerMetrics {
 		History: history,
 	}
 }
+
+func (a *Admin) AdminServerServices(ctx context.Context, request openapi.AdminServerServicesRequestObject) (openapi.AdminServerServicesResponseObject, error) {
+	if err := session.Authorise(ctx, nil, rbac.PermissionAdministrator); err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return openapi.AdminServerServices200JSONResponse(serialiseServerServices(a.serverMetrics.Services(ctx))), nil
+}
+
+func serialiseServerServices(s server_metrics.ServicesSnapshot) openapi.ServerServices {
+	part := func(p server_metrics.ServicePart) openapi.ServerServicePart {
+		return openapi.ServerServicePart{Name: p.Name, CpuPercent: float32(p.CPUPercent), MemBytes: int64(p.MemBytes)}
+	}
+
+	services := make([]openapi.ServerService, len(s.Services))
+	for i, svc := range s.Services {
+		out := openapi.ServerService{
+			Name:       svc.Name,
+			CpuPercent: float32(svc.CPUPercent),
+			MemBytes:   int64(svc.MemBytes),
+		}
+		if svc.MemLimit != nil {
+			limit := int64(*svc.MemLimit)
+			out.MemLimit = &limit
+		}
+		if len(svc.Parts) > 0 {
+			parts := make([]openapi.ServerServicePart, len(svc.Parts))
+			for j, p := range svc.Parts {
+				parts[j] = part(p)
+			}
+			out.Parts = &parts
+		}
+		services[i] = out
+	}
+
+	return openapi.ServerServices{
+		Available:  s.Available,
+		Time:       s.Time,
+		CpuPercent: float32(s.CPUPercent),
+		MemUsed:    int64(s.MemUsed),
+		MemTotal:   int64(s.MemTotal),
+		Services:   services,
+		Other:      part(s.Other),
+	}
+}

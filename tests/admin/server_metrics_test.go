@@ -78,3 +78,41 @@ func TestAdminServerMetrics(t *testing.T) {
 		}))
 	}))
 }
+
+func TestAdminServerServices(t *testing.T) {
+	t.Parallel()
+
+	integration.Test(t, nil, e2e.Setup(), fx.Invoke(func(
+		lc fx.Lifecycle,
+		root context.Context,
+		cl *openapi.ClientWithResponses,
+		sh *e2e.SessionHelper,
+		aw *account_writer.Writer,
+	) {
+		lc.Append(fx.StartHook(func() {
+			adminCtx, _ := e2e.WithAccount(root, aw, seed.Account_001_Odin)
+
+			t.Run("admin_gets_unavailable_without_host_cgroups", func(t *testing.T) {
+				resp, err := cl.AdminServerServicesWithResponse(adminCtx, sh.WithSession(adminCtx))
+				require.NoError(t, err)
+				require.Equal(t, http.StatusOK, resp.StatusCode(), "%s", string(resp.Body))
+				require.NotNil(t, resp.JSON200)
+				assert.False(t, resp.JSON200.Available)
+				assert.Empty(t, resp.JSON200.Services)
+			})
+
+			t.Run("member_is_forbidden", func(t *testing.T) {
+				memberCtx, _ := e2e.WithAccount(root, aw, seed.Account_004_Loki)
+				resp, err := cl.AdminServerServicesWithResponse(memberCtx, sh.WithSession(memberCtx))
+				require.NoError(t, err)
+				require.Equal(t, http.StatusForbidden, resp.StatusCode())
+			})
+
+			t.Run("guest_is_unauthorised", func(t *testing.T) {
+				resp, err := cl.AdminServerServicesWithResponse(root)
+				require.NoError(t, err)
+				require.Equal(t, http.StatusUnauthorized, resp.StatusCode())
+			})
+		}))
+	}))
+}

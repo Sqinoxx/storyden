@@ -9,6 +9,10 @@
 #   - Externe Platte fehlt   -> Alarm (nur wenn EXTERN_DISK=on in .env)
 #   - Backup zu alt          -> Alarm
 #
+# Ausserdem schreibt er die Liste "Container-ID Dienstname" nach
+# NAMES_FILE. Storyden liest daraus, welcher cgroup welcher Dienst ist,
+# fuer die CPU/RAM-Aufteilung pro Dienst im Admin-Bereich.
+#
 # Nachrichten gehen per ntfy an NTFY_URL - nur wenn etwas nicht stimmt, plus
 # eine leise Entwarnung, sobald es wieder passt. Solange alles laeuft, kommt
 # nichts.
@@ -31,6 +35,7 @@ BACKUP_MAX_AGE="${WATCHDOG_BACKUP_MAX_AGE_HOURS:-26}"
 NOTIFY_RECOVERY="${WATCHDOG_NOTIFY_RECOVERY:-true}"
 STATE="${WATCHDOG_STATE_DIR:-/tmp/watchdog}"
 NAME="${WATCHDOG_NAME:-Forum}"
+NAMES_FILE="${WATCHDOG_NAMES_FILE:-/watch/laufzeit/container-namen.txt}"
 
 mkdir -p "$STATE"
 
@@ -212,7 +217,18 @@ check_backup() {
     fi
 }
 
+write_container_names() {
+    dir=$(dirname "$NAMES_FILE")
+    [ -d "$dir" ] || return 0
+    docker ps --no-trunc \
+        --filter "label=com.docker.compose.project=$PROJECT" \
+        --format '{{.ID}} {{.Label "com.docker.compose.service"}}' > "$NAMES_FILE.tmp" 2>/dev/null &&
+        chmod 644 "$NAMES_FILE.tmp" &&
+        mv "$NAMES_FILE.tmp" "$NAMES_FILE"
+}
+
 run_once() {
+    write_container_names
     check_containers
     check_disk
     check_extern

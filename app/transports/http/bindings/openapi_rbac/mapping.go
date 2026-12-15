@@ -82,6 +82,10 @@ func (m *Mapping) AdminServerMetrics() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionAdministrator
 }
 
+func (m *Mapping) AdminServerServices() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
 func (m *Mapping) AdminStorageGet() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionAdministrator
 }

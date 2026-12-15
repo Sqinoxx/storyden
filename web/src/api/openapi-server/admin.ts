@@ -59,6 +59,7 @@ import type {
   ServerErrorUpdateBody,
   ServerErrorUpdateOKResponse,
   ServerMetrics,
+  ServerServices,
 } from "../openapi-schema";
 import { fetcher } from "../server";
 
@@ -520,6 +521,34 @@ export const adminServerMetrics = async (
 ): Promise<adminServerMetricsResponse> => {
   return fetcher<Promise<adminServerMetricsResponse>>(
     getAdminServerMetricsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * CPU and memory usage per service (Docker container) of the machine
+running the instance, read from the host's cgroups. Measured only when
+requested, so it costs nothing while nobody looks. Unavailable when the
+host cgroups or the container name list are not mounted.
+
+ */
+export type adminServerServicesResponse = {
+  data: ServerServices;
+  status: number;
+};
+
+export const getAdminServerServicesUrl = () => {
+  return `/admin/server/services`;
+};
+
+export const adminServerServices = async (
+  options?: RequestInit,
+): Promise<adminServerServicesResponse> => {
+  return fetcher<Promise<adminServerServicesResponse>>(
+    getAdminServerServicesUrl(),
     {
       ...options,
       method: "GET",

@@ -63,6 +63,11 @@ services:
       # Assets, Avatare und Uploads. Gehoert dem Container-User 1001:
       #   mkdir -p data && sudo chown -R 1001:1001 data
       - ./data:/storyden/data
+      # Nur lesend, fuer CPU/RAM pro Dienst im Admin-Bereich: die cgroups
+      # des Servers und die Liste "Container-ID Dienstname", die der
+      # watchdog schreibt. Gibt keine Kontrolle ueber andere Container.
+      - /sys/fs/cgroup:/host/cgroup:ro
+      - ./laufzeit:/host/laufzeit:ro
       # Optionale externe Festplatte fuer mehr Speicher, eingerichtet mit
       # "sudo bash externe-platte.sh einrichten". Sie haengt eine Ebene
       # tiefer (/mnt/storyden-extern/platte). rslave: Ein- und Aushaengen
@@ -184,6 +189,7 @@ services:
       - ./watchdog.sh:/watchdog/watchdog.sh:ro
       - ./data:/watch/data:ro
       - ./backups:/watch/backups:ro
+      - ./laufzeit:/watch/laufzeit
       - type: bind
         source: ${EXTERN_MOUNT:-/mnt/storyden-extern}
         target: /watch/extern

@@ -23,6 +23,8 @@ import { Box, Flex, Grid, HStack, Stack, styled } from "@/styled-system/jsx";
 import { MultiLineChart } from "../StatisticsSettingsScreen/charts";
 import { ChartCard, StatSection } from "../StatisticsSettingsScreen/layout";
 
+import { ServicesSection } from "./ServicesSection";
+
 import {
   LOAD_COLOR,
   RANGE_LABEL,
@@ -95,6 +97,7 @@ export function ServerSettingsScreen() {
       ) : (
         <>
           <OverviewSection data={data} />
+          <ServicesSection />
           <HistorySection data={data} range={range} />
           <DetailSection data={data} />
         </>

@@ -853,6 +853,24 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ServerMetrics" }
 
+  /admin/server/services:
+    get:
+      operationId: AdminServerServices
+      description: |
+        CPU and memory usage per service (Docker container) of the machine
+        running the instance, read from the host's cgroups. Measured only when
+        requested, so it costs nothing while nobody looks. Unavailable when the
+        host cgroups or the container name list are not mounted.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ServerServices" }
+
   /admin/storage:
     get:
       operationId: AdminStorageGet
@@ -10314,6 +10332,54 @@ components:
         ai_models:
           type: array
           items: { $ref: "#/components/schemas/ServerMetricsAIModel" }
+
+    ServerServices:
+      type: object
+      required: [available, time, cpu_percent, mem_used, mem_total, services, other]
+      properties:
+        available:
+          type: boolean
+          description: False when per-service figures cannot be read on this host.
+        time: { type: string, format: date-time }
+        cpu_percent:
+          type: number
+          description: Busy share of the whole machine, all cores together.
+        mem_used: { type: integer, format: int64 }
+        mem_total: { type: integer, format: int64 }
+        services:
+          type: array
+          items: { $ref: "#/components/schemas/ServerService" }
+        other: { $ref: "#/components/schemas/ServerServicePart" }
+
+    ServerService:
+      type: object
+      required: [name, cpu_percent, mem_bytes]
+      properties:
+        name:
+          type: string
+          description: The Docker Compose service name.
+        cpu_percent:
+          type: number
+          description: Share of the whole machine, all cores together.
+        mem_bytes:
+          type: integer
+          format: int64
+          description: Memory in use without reclaimable file cache.
+        mem_limit:
+          type: integer
+          format: int64
+          description: The container's memory limit, absent when unlimited.
+        parts:
+          type: array
+          items: { $ref: "#/components/schemas/ServerServicePart" }
+
+    ServerServicePart:
+      type: object
+      required: [name, cpu_percent, mem_bytes]
+      properties:
+        name: { type: string }
+        cpu_percent: { type: number }
+        mem_bytes: { type: integer, format: int64 }
 
     ServerMetricsFan:
       type: object

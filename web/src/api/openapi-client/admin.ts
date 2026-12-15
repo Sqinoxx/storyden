@@ -69,6 +69,7 @@ import type {
   ServerErrorUpdateBody,
   ServerErrorUpdateOKResponse,
   ServerMetrics,
+  ServerServices,
   UnauthorisedResponse,
 } from "../openapi-schema";
 
@@ -995,6 +996,57 @@ export const useAdminServerMetrics = <
     swrOptions?.swrKey ??
     (() => (isEnabled ? getAdminServerMetricsKey(params) : null));
   const swrFn = () => adminServerMetrics(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * CPU and memory usage per service (Docker container) of the machine
+running the instance, read from the host's cgroups. Measured only when
+requested, so it costs nothing while nobody looks. Unavailable when the
+host cgroups or the container name list are not mounted.
+
+ */
+export const adminServerServices = () => {
+  return fetcher<ServerServices>({
+    url: `/admin/server/services`,
+    method: "GET",
+  });
+};
+
+export const getAdminServerServicesKey = () =>
+  [`/admin/server/services`] as const;
+
+export type AdminServerServicesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminServerServices>>
+>;
+export type AdminServerServicesQueryError =
+  | UnauthorisedResponse
+  | InternalServerErrorResponse;
+
+export const useAdminServerServices = <
+  TError = UnauthorisedResponse | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof adminServerServices>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminServerServicesKey() : null));
+  const swrFn = () => adminServerServices();
 
   const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
     swrKey,

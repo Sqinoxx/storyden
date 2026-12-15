@@ -41,6 +41,7 @@ var (
 	OperationIDAdminSemesterBackfillApply             = OperationID{`AdminSemesterBackfillApply`}
 	OperationIDAdminStatistics                        = OperationID{`AdminStatistics`}
 	OperationIDAdminServerMetrics                     = OperationID{`AdminServerMetrics`}
+	OperationIDAdminServerServices                    = OperationID{`AdminServerServices`}
 	OperationIDAdminStorageGet                        = OperationID{`AdminStorageGet`}
 	OperationIDAdminStorageUpdate                     = OperationID{`AdminStorageUpdate`}
 	OperationIDAdminServerErrorList                   = OperationID{`AdminServerErrorList`}
@@ -447,6 +448,8 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDAdminStatistics, nil
 	case string(`AdminServerMetrics`):
 		return OperationIDAdminServerMetrics, nil
+	case string(`AdminServerServices`):
+		return OperationIDAdminServerServices, nil
 	case string(`AdminStorageGet`):
 		return OperationIDAdminStorageGet, nil
 	case string(`AdminStorageUpdate`):

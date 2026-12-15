@@ -113,6 +113,8 @@ type Service struct {
 	ticks     int
 	fanPeaks  map[string]int
 	fanGuess  float64
+
+	breakdown *breakdown
 }
 
 func Build() fx.Option {
@@ -143,6 +145,7 @@ func New(
 		static:   Static{AppStartedAt: time.Now()},
 		fanPeaks: map[string]int{},
 	}
+	s.breakdown = newBreakdown(s)
 
 	jobCtx, cancel := context.WithCancel(ctx)
 

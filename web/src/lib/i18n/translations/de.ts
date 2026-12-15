@@ -1686,7 +1686,9 @@ export const de: Translations = {
     description:
       "Deine Telefonnummer ist privat. Sie wird nur Mitgliedern angezeigt, mit denen du auf dem Flohmarkt handelst – nachdem ein Angebot gemacht wurde. Ein Klick darauf öffnet WhatsApp.",
     label: "Telefonnummer",
-    placeholder: "+49 151 12345678",
+    placeholder: "z. B. 0151 12345678",
+    current: "Gespeichert: {phone}",
+    none: "Noch keine Telefonnummer gespeichert.",
     help: "Nummern ohne Ländervorwahl werden als deutsch (+49) behandelt.",
     remove: "Entfernen",
     saving: "Telefonnummer wird gespeichert…",

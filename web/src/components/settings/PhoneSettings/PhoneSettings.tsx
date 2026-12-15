@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -46,13 +45,8 @@ export function PhoneSettings() {
   const form = useForm<Form>({
     resolver: zodResolver(FormSchema),
     defaultValues: { phone: "" },
+    values: { phone: data?.phone ?? "" },
   });
-
-  useEffect(() => {
-    if (data?.phone) {
-      form.reset({ phone: data.phone });
-    }
-  }, [data?.phone, form]);
 
   const onSubmit = form.handleSubmit(async ({ phone }) => {
     await handle(
@@ -95,6 +89,13 @@ export function PhoneSettings() {
         <LStack>
           <Heading size="md">{t.phoneSettings.title}</Heading>
           <styled.p color="fg.muted">{t.phoneSettings.description}</styled.p>
+          {data && (
+            <styled.p fontWeight="medium">
+              {data.phone
+                ? t.phoneSettings.current.replace("{phone}", data.phone)
+                : t.phoneSettings.none}
+            </styled.p>
+          )}
         </LStack>
 
         <FormControl>

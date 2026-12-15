@@ -1687,7 +1687,9 @@ export const en = {
     description:
       "Your phone number is private. It is only shown to members you trade with on the flea market – after an offer has been made. Clicking it opens WhatsApp.",
     label: "Phone number",
-    placeholder: "+49 151 12345678",
+    placeholder: "e.g. +49 151 12345678",
+    current: "Saved: {phone}",
+    none: "No phone number saved yet.",
     help: "Numbers without a country code are assumed to be German (+49).",
     remove: "Remove",
     saving: "Saving phone number…",

@@ -122,12 +122,13 @@ seconds: uploads go to a snapshot folder `assets-<STAMP>/` where unchanged files
 to the previous snapshot. Then verify with the stamp it printed (`db-YYYY-MM-DD-HHMM`):
 
 ```bash
-ssh -o BatchMode=yes unidentist@192.168.178.105 "cd ~/storyden/backups && ls -lh db-<STAMP>.sql.gz && gzip -t db-<STAMP>.sql.gz && echo GZIP_OK && zcat db-<STAMP>.sql.gz | tail -3 && du -sh assets-<STAMP> && ls assets-<STAMP>"
+ssh -o BatchMode=yes unidentist@192.168.178.105 "cd ~/storyden/backups && ls -lh db-<STAMP>.sql.gz && gzip -t db-<STAMP>.sql.gz && echo GZIP_OK && zcat db-<STAMP>.sql.gz | tail -3 && ls assets-<STAMP> && du -sh --exclude=semdex assets-<STAMP>"
 ```
 
 Required: DB ~3-5 MB (not tiny), `GZIP_OK`, the dump ends with a `\unrestrict ...` line
 (pg_dump finished), and `assets-<STAMP>/` exists with `assets` inside (`du -sh` on the folder
-alone shows the full ~3-4 GB, hardlinks included). The script's last line reports how many
+alone shows the full ~3-4 GB, hardlinks included). `semdex/` is `drwx------` and not readable
+without sudo, hence `--exclude=semdex`; otherwise `du` exits 1 with `Permission denied`. The script's last line reports how many
 files were new. Otherwise stop and report.
 
 ## 5. Release

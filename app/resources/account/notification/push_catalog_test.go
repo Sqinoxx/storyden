@@ -75,7 +75,7 @@ func TestPushPreferencesEnabled(t *testing.T) {
 	priceDropped, _ := LookupPushCatalog(EventListingPriceDropped)
 	reply, _ := LookupPushCatalog(EventThreadReply)
 	assert.False(t, empty.Enabled(expiring))
-	assert.False(t, empty.Enabled(priceDropped))
+	assert.True(t, empty.Enabled(priceDropped))
 	assert.True(t, empty.Enabled(reply))
 
 	custom := PushPreferences{

@@ -165,7 +165,7 @@ export function Card({
             )}
           </div>
           {attachments && (
-            <Box w="full" minW="0">
+            <Box w="full" minW="0" pb="2">
               {attachments}
             </Box>
           )}

@@ -47,8 +47,11 @@ test.describe("Push notification preferences", () => {
     await expect(page.getByTestId("push-group-admin")).toHaveCount(0);
 
     const market = await expandGroup(page, "marketplace");
-    const expiring = market.getByTestId("push-pref-listing_expiring");
-    await expect(expiring).toHaveAttribute("data-state", "checked");
+    await expect(
+      market.getByTestId("push-pref-listing_expiring"),
+    ).toHaveAttribute("data-state", "unchecked");
+    const offer = market.getByTestId("push-pref-listing_offer_received");
+    await expect(offer).toHaveAttribute("data-state", "checked");
 
     const saved = page.waitForResponse(
       (r) =>
@@ -56,18 +59,18 @@ test.describe("Push notification preferences", () => {
         r.request().method() === "PATCH" &&
         r.ok(),
     );
-    await expiring.click();
+    await offer.click();
     await saved;
-    await expect(expiring).toHaveAttribute("data-state", "unchecked");
+    await expect(offer).toHaveAttribute("data-state", "unchecked");
 
     await openNotificationSettings(page);
     const reloaded = await expandGroup(page, "marketplace");
     await expect(
-      reloaded.getByTestId("push-pref-listing_expiring"),
+      reloaded.getByTestId("push-pref-listing_offer_received"),
     ).toHaveAttribute("data-state", "unchecked");
     await expect(
-      reloaded.getByTestId("push-pref-listing_offer_received"),
-    ).toHaveAttribute("data-state", "checked");
+      reloaded.getByTestId("push-pref-listing_expiring"),
+    ).toHaveAttribute("data-state", "unchecked");
   });
 
   test("admins also see staff groups and access requests start disabled", async ({
@@ -115,6 +118,10 @@ test.describe("Push notification preferences", () => {
     await expect(
       help.getByRole("button", { name: "Computer", pressed: true }),
     ).toBeVisible();
+    const androidBox = await help
+      .getByRole("button", { name: "Android" })
+      .boundingBox();
+    expect(androidBox?.width ?? 0).toBeGreaterThan(60);
     await help.getByRole("button", { name: "iPhone/iPad" }).click();
     await expect(help.getByText("Add to Home Screen")).toBeVisible();
     await prompt.getByRole("button", { name: "Later" }).click();

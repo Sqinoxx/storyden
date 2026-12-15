@@ -4,6 +4,7 @@ import { NotificationPreferenceGroup } from "@/api/openapi-schema";
 import { PushHint } from "@/components/notifications/PushHelp/PushHint";
 import { Unready } from "@/components/site/Unready";
 import { Heading } from "@/components/ui/heading";
+import { ChevronRightIcon } from "@/components/ui/icons/Chevron";
 import { Switch } from "@/components/ui/switch";
 import { useTranslation } from "@/lib/i18n";
 import { CardBox, HStack, LStack, WStack, styled } from "@/styled-system/jsx";
@@ -103,6 +104,7 @@ function PreferenceGroup({ group, onChange }: GroupProps) {
       borderStyle="solid"
       borderColor="border.subtle"
       borderRadius="l2"
+      css={{ "&[open] [data-chevron]": { transform: "rotate(90deg)" } }}
       data-testid={`push-group-${group.id}`}
     >
       <styled.summary
@@ -111,9 +113,23 @@ function PreferenceGroup({ group, onChange }: GroupProps) {
         py="2"
         listStyle="none"
         _hover={{ bg: "bg.subtle" }}
+        css={{ "&::-webkit-details-marker": { display: "none" } }}
       >
         <WStack>
-          <styled.span fontWeight="medium">{t.push.groups[group.id]}</styled.span>
+          <HStack gap="2">
+            <ChevronRightIcon
+              data-chevron
+              w="4"
+              h="4"
+              color="fg.muted"
+              flexShrink="0"
+              transition="transform"
+              transitionDuration="normal"
+            />
+            <styled.span fontWeight="medium">
+              {t.push.groups[group.id]}
+            </styled.span>
+          </HStack>
           <styled.span color="fg.muted" fontSize="sm">
             {enabled}/{group.preferences.length}
           </styled.span>

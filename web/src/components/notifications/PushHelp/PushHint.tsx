@@ -64,7 +64,11 @@ function PushGuide({ blocked }: { blocked: boolean }) {
       fontSize="sm"
       data-testid="push-help"
     >
-      <Grid gridTemplateColumns={{ base: "2", sm: "4" }} gap="1" w="full">
+      <Grid
+        gridTemplateColumns={{ base: "repeat(2, minmax(0, 1fr))", sm: "repeat(4, minmax(0, 1fr))" }}
+        gap="2"
+        w="full"
+      >
         {PUSH_PLATFORMS.map((p) => (
           <Button
             key={p}

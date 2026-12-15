@@ -41,28 +41,28 @@ var (
 
 var PushCatalog = []PushCatalogEntry{
 	{Event: EventListingOfferReceived, Group: PushGroupMarketplace, Default: true},
-	{Event: EventListingExpiring, Group: PushGroupMarketplace, Default: true},
-	{Event: EventListingPriceDropped, Group: PushGroupMarketplace, Default: true},
+	{Event: EventListingExpiring, Group: PushGroupMarketplace, Default: false},
+	{Event: EventListingPriceDropped, Group: PushGroupMarketplace, Default: false},
 
 	{Event: EventAccessGranted, Group: PushGroupAccess, Default: true},
 	{Event: EventAccessRejected, Group: PushGroupAccess, Default: true},
-	{Event: EventAccessRevoked, Group: PushGroupAccess, Default: true},
-	{Event: EventAccessExpiring, Group: PushGroupAccess, Default: true},
+	{Event: EventAccessRevoked, Group: PushGroupAccess, Default: false},
+	{Event: EventAccessExpiring, Group: PushGroupAccess, Default: false},
 
 	{Event: EventAccessRequested, Group: PushGroupAccessManage, Default: false, Requires: managersOfAccess},
 
 	{Event: EventThreadReply, Group: PushGroupDiscussion, Default: true},
-	{Event: EventReplyToReply, Group: PushGroupDiscussion, Default: true},
+	{Event: EventReplyToReply, Group: PushGroupDiscussion, Default: false},
 	{Event: EventProfileMention, Group: PushGroupDiscussion, Default: true},
 	{Event: EventPostLike, Group: PushGroupDiscussion, Default: false},
 	{Event: EventFollow, Group: PushGroupDiscussion, Default: false},
 
-	{Event: EventSuggestionPlanned, Group: PushGroupSuggestions, Default: true},
+	{Event: EventSuggestionPlanned, Group: PushGroupSuggestions, Default: false},
 	{Event: EventSuggestionImplemented, Group: PushGroupSuggestions, Default: true},
-	{Event: EventSuggestionDeclined, Group: PushGroupSuggestions, Default: true},
+	{Event: EventSuggestionDeclined, Group: PushGroupSuggestions, Default: false},
 
 	{Event: EventReportSubmitted, Group: PushGroupModeration, Default: true, Requires: managersOfReports},
-	{Event: EventReportUpdated, Group: PushGroupModeration, Default: true, Requires: managersOfReports},
+	{Event: EventReportUpdated, Group: PushGroupModeration, Default: false, Requires: managersOfReports},
 
 	{Event: EventBugReportSubmitted, Group: PushGroupAdmin, Default: true, Requires: administrators},
 

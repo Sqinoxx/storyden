@@ -86,7 +86,14 @@ export function SettingsScreen({ initialSettings }: Props) {
       value={activeTab}
       onValueChange={handleTabChange}
     >
-      <Tabs.List>
+      <Tabs.List
+        flexWrap="wrap"
+        overflow="visible"
+        height="auto!"
+        rowGap="1"
+        columnGap="1"
+        py="1"
+      >
         <Tabs.Trigger value="interface">
           {t.settings?.tabs?.interface || "Interface"}
         </Tabs.Trigger>

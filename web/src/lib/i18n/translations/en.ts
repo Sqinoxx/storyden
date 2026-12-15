@@ -874,8 +874,11 @@ export const en = {
           "Tap “Enable” there and allow notifications.",
         ],
         android: [
-          "Tap “Enable”.",
-          "Choose “Allow” in the browser dialog.",
+          "Open the page directly in Chrome, not in the WhatsApp or Instagram preview.",
+          "Tap “Enable” and choose “Allow” at the bottom.",
+          "No prompt? Chrome menu ⋮ → “Add to Home screen” or “Install app”.",
+          "Open the page from the new icon and enable again.",
+          "Still nothing? Android Settings → Apps → Chrome → allow notifications.",
         ],
         mac: [
           "Click “Enable”.",
@@ -894,6 +897,8 @@ export const en = {
         android: [
           "In Chrome, tap the icon left of the address.",
           "“Permissions” → “Notifications” → “Allow”.",
+          "Alternatively: Chrome menu ⋮ → Settings → Site settings → Notifications → allow this site.",
+          "Installed as an app? Long-press the icon → App info → turn on notifications.",
           "Reload the page and enable again.",
         ],
         mac: [

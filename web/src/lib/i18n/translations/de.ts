@@ -873,8 +873,11 @@ export const de: Translations = {
           "Dort auf „Aktivieren“ tippen und Mitteilungen erlauben.",
         ],
         android: [
-          "Auf „Aktivieren“ tippen.",
-          "Im Browser-Fenster „Zulassen“ wählen.",
+          "Seite direkt in Chrome öffnen, nicht in der Vorschau von WhatsApp oder Instagram.",
+          "Auf „Aktivieren“ tippen und unten „Zulassen“ wählen.",
+          "Keine Abfrage? Chrome-Menü ⋮ → „Zum Startbildschirm hinzufügen“ bzw. „App installieren“.",
+          "Seite über das neue Symbol öffnen und dort erneut aktivieren.",
+          "Kommt trotzdem nichts an: Android-Einstellungen → Apps → Chrome → Benachrichtigungen erlauben.",
         ],
         mac: [
           "Auf „Aktivieren“ klicken.",
@@ -893,6 +896,8 @@ export const de: Translations = {
         android: [
           "In Chrome links neben der Adresse auf das Symbol tippen.",
           "„Berechtigungen“ → „Benachrichtigungen“ → „Zulassen“.",
+          "Alternativ: Chrome-Menü ⋮ → Einstellungen → Website-Einstellungen → Benachrichtigungen → diese Seite erlauben.",
+          "Als App installiert? Symbol lange drücken → App-Info → Benachrichtigungen einschalten.",
           "Seite neu laden und erneut aktivieren.",
         ],
         mac: [

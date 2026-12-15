@@ -21,7 +21,12 @@ import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { ReportIcon } from "@/components/ui/icons/Report";
 import { useTranslation } from "@/lib/i18n";
-import { formatDate, formatRemaining } from "@/lib/marketplace/marketplace";
+import {
+  deletionDate,
+  formatDate,
+  formatRemaining,
+} from "@/lib/marketplace/marketplace";
+import { useSettings } from "@/lib/settings/settings-client";
 import { Box, Grid, HStack, LStack, WStack, styled } from "@/styled-system/jsx";
 import { Floating } from "@/styled-system/patterns";
 import { useDisclosure } from "@/utils/useDisclosure";
@@ -38,6 +43,7 @@ export function ListingScreen({ slug, initialListing }: Props) {
   const offerSheet = useDisclosure();
   const categories = useMarketCategories();
   const isWide = useMediaQuery("(min-width: 48em)");
+  const settings = useSettings();
   const { data, error, mutate } = useListingGet(slug, {
     swr: { fallbackData: initialListing },
   });
@@ -52,6 +58,9 @@ export function ListingScreen({ slug, initialListing }: Props) {
   const isFree = listing.price_type === ListingPriceType.free;
   const canOffer = !listing.is_own;
   const compact = isWide === false;
+  const retentionDays = settings.ready
+    ? settings.settings.marketplace_expired_retention_days
+    : undefined;
 
   const offerLabel = listing.has_offered
     ? isFree
@@ -79,6 +88,15 @@ export function ListingScreen({ slug, initialListing }: Props) {
           data-testid="listing-expired"
         >
           {t.marketplace.detail.expired}
+          {listing.is_own && retentionDays && (
+            <styled.span color="fg.muted" data-testid="listing-deletion">
+              {" "}
+              {t.marketplace.detail.expiredDeletion.replace(
+                "{date}",
+                formatDate(deletionDate(listing.expires_at, retentionDays)),
+              )}
+            </styled.span>
+          )}
         </styled.p>
       )}
 

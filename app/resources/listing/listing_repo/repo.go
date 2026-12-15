@@ -445,6 +445,20 @@ func (r *Repository) ListSoldBefore(ctx context.Context, cutoff time.Time) ([]li
 	return dt.Map(ids, func(id xid.ID) listing.ID { return listing.ID(id) }), nil
 }
 
+func (r *Repository) ListExpiredUnsoldBefore(ctx context.Context, cutoff time.Time) ([]listing.ID, error) {
+	ids, err := r.db.Listing.Query().
+		Where(
+			ent_listing.StatusNEQ(ent_listing.StatusSold),
+			ent_listing.ExpiresAtLTE(cutoff),
+		).
+		IDs(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return dt.Map(ids, func(id xid.ID) listing.ID { return listing.ID(id) }), nil
+}
+
 func (r *Repository) Purge(ctx context.Context, id listing.ID) ([]asset.AssetID, error) {
 	tx, err := r.db.Tx(ctx)
 	if err != nil {

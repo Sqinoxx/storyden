@@ -9,7 +9,9 @@ import (
 
 	"github.com/Southclaws/storyden/app/resources/asset"
 	"github.com/Southclaws/storyden/app/resources/asset/asset_writer"
+	"github.com/Southclaws/storyden/app/resources/listing"
 	"github.com/Southclaws/storyden/app/resources/listing/listing_repo"
+	"github.com/Southclaws/storyden/app/resources/settings"
 	"github.com/Southclaws/storyden/internal/infrastructure/object"
 )
 
@@ -26,10 +28,11 @@ func Build() fx.Option {
 }
 
 type Purger struct {
-	logger  *slog.Logger
-	repo    *listing_repo.Repository
-	assets  *asset_writer.Writer
-	objects object.Storer
+	logger   *slog.Logger
+	repo     *listing_repo.Repository
+	assets   *asset_writer.Writer
+	objects  object.Storer
+	settings *settings.SettingsRepository
 }
 
 func New(
@@ -39,12 +42,14 @@ func New(
 	repo *listing_repo.Repository,
 	assets *asset_writer.Writer,
 	objects object.Storer,
+	settings *settings.SettingsRepository,
 ) *Purger {
 	p := &Purger{
-		logger:  logger,
-		repo:    repo,
-		assets:  assets,
-		objects: objects,
+		logger:   logger,
+		repo:     repo,
+		assets:   assets,
+		objects:  objects,
+		settings: settings,
 	}
 
 	jobCtx, cancel := context.WithCancel(ctx)
@@ -79,37 +84,53 @@ func (p *Purger) run(ctx context.Context) {
 }
 
 func (p *Purger) Sweep(ctx context.Context, now time.Time) int {
-	ids, err := p.repo.ListSoldBefore(ctx, now.Add(-SoldRetention))
+	sold, err := p.repo.ListSoldBefore(ctx, now.Add(-SoldRetention))
 	if err != nil {
 		p.logger.Error("failed to list sold listings for purge", slog.String("error", err.Error()))
-		return 0
+	}
+
+	var expired []listing.ID
+	if s, err := p.settings.Get(ctx); err != nil {
+		p.logger.Error("failed to load settings for listing purge", slog.String("error", err.Error()))
+	} else {
+		expired, err = p.repo.ListExpiredUnsoldBefore(ctx, now.Add(-s.ExpiredListingRetention()))
+		if err != nil {
+			p.logger.Error("failed to list expired listings for purge", slog.String("error", err.Error()))
+		}
 	}
 
 	purged := 0
-	for _, id := range ids {
-		assetIDs, err := p.repo.Purge(ctx, id)
-		if err != nil {
-			p.logger.Error("failed to purge sold listing", slog.String("listing_id", id.String()), slog.String("error", err.Error()))
-			continue
-		}
-		purged++
-
-		deleted, err := p.assets.DeleteUnreferenced(ctx, assetIDs...)
-		if err != nil {
-			p.logger.Error("failed to delete assets of purged listing", slog.String("listing_id", id.String()), slog.String("error", err.Error()))
-		}
-
-		for _, a := range deleted {
-			path := asset.BuildAssetPath(a.Name)
-			if err := p.objects.Delete(ctx, path); err != nil {
-				p.logger.Warn("failed to delete stored object of purged listing asset", slog.String("path", path), slog.String("error", err.Error()))
-			}
+	for _, id := range append(sold, expired...) {
+		if p.purge(ctx, id) {
+			purged++
 		}
 	}
 
 	if purged > 0 {
-		p.logger.Info("purged sold listings", slog.Int("count", purged))
+		p.logger.Info("purged listings", slog.Int("sold", len(sold)), slog.Int("expired", len(expired)), slog.Int("count", purged))
 	}
 
 	return purged
+}
+
+func (p *Purger) purge(ctx context.Context, id listing.ID) bool {
+	assetIDs, err := p.repo.Purge(ctx, id)
+	if err != nil {
+		p.logger.Error("failed to purge listing", slog.String("listing_id", id.String()), slog.String("error", err.Error()))
+		return false
+	}
+
+	deleted, err := p.assets.DeleteUnreferenced(ctx, assetIDs...)
+	if err != nil {
+		p.logger.Error("failed to delete assets of purged listing", slog.String("listing_id", id.String()), slog.String("error", err.Error()))
+	}
+
+	for _, a := range deleted {
+		path := asset.BuildAssetPath(a.Name)
+		if err := p.objects.Delete(ctx, path); err != nil {
+			p.logger.Warn("failed to delete stored object of purged listing asset", slog.String("path", path), slog.String("error", err.Error()))
+		}
+	}
+
+	return true
 }

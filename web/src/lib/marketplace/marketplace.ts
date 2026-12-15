@@ -53,6 +53,12 @@ export function daysUntil(iso: string) {
   );
 }
 
+export function deletionDate(expiresAt: string, retentionDays: number) {
+  return new Date(
+    new Date(expiresAt).getTime() + retentionDays * DAY_MS,
+  ).toISOString();
+}
+
 export function addDays(days: number) {
   return new Date(Date.now() + days * DAY_MS).toISOString();
 }

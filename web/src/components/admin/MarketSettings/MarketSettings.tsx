@@ -72,6 +72,19 @@ export function MarketSettingsForm(props: Props) {
         </FormControl>
 
         <FormControl>
+          <FormLabel>{t.marketSettings.retentionLabel}</FormLabel>
+          <NumberInputField
+            control={control}
+            name="expiredRetentionDays"
+            scrubber={true}
+            min={1}
+            max={3650}
+            step={1}
+          />
+          <FormHelperText>{t.marketSettings.retentionHelp}</FormHelperText>
+        </FormControl>
+
+        <FormControl>
           <FormLabel>{t.marketSettings.categoriesLabel}</FormLabel>
           <FormHelperText>{t.marketSettings.categoriesHelp}</FormHelperText>
           <LStack gap="2" mt="2">

@@ -676,9 +676,10 @@ func (a *Admin) AdminSettingsUpdate(ctx context.Context, request openapi.AdminSe
 				return nil, fault.Wrap(err, fctx.With(ctx))
 			}
 			market = opt.New(settings.MarketServiceSettings{
-				Enabled:             opt.NewPtr(request.Body.Services.Market.Enabled),
-				ListingDurationDays: opt.NewPtr(request.Body.Services.Market.ListingDurationDays),
-				Categories:          categories,
+				Enabled:              opt.NewPtr(request.Body.Services.Market.Enabled),
+				ListingDurationDays:  opt.NewPtr(request.Body.Services.Market.ListingDurationDays),
+				ExpiredRetentionDays: opt.NewPtr(request.Body.Services.Market.ExpiredRetentionDays),
+				Categories:           categories,
 			})
 		}
 
@@ -1593,9 +1594,10 @@ func serialiseAISettings(in settings.AIServiceSettings) openapi.AIServiceSetting
 
 func serialiseMarketSettings(in settings.MarketServiceSettings) openapi.MarketServiceSettings {
 	return openapi.MarketServiceSettings{
-		Enabled:             in.Enabled.Ptr(),
-		ListingDurationDays: in.ListingDurationDays.Ptr(),
-		Categories:          opt.Map(in.Categories, serialiseMarketCategories).Ptr(),
+		Enabled:              in.Enabled.Ptr(),
+		ListingDurationDays:  in.ListingDurationDays.Ptr(),
+		ExpiredRetentionDays: in.ExpiredRetentionDays.Ptr(),
+		Categories:           opt.Map(in.Categories, serialiseMarketCategories).Ptr(),
 	}
 }
 

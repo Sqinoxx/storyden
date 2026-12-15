@@ -108,9 +108,10 @@ type AIServiceSettings struct {
 }
 
 type MarketServiceSettings struct {
-	Enabled             opt.Optional[bool]
-	ListingDurationDays opt.Optional[int]
-	Categories          opt.Optional[[]MarketCategory]
+	Enabled              opt.Optional[bool]
+	ListingDurationDays  opt.Optional[int]
+	ExpiredRetentionDays opt.Optional[int]
+	Categories           opt.Optional[[]MarketCategory]
 }
 
 type MarketCategory struct {

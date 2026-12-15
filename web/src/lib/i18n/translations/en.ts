@@ -1481,6 +1481,8 @@ export const en = {
       visibilityNotice:
         "Your listing stays visible on the flea market for {days} days – until {date}. You can renew it 7 days before it expires.",
       visibilityCurrent: "Visible until {date} ({remaining}).",
+      deletionNotice:
+        "Listings that aren't renewed are deleted automatically {days} days after they expire.",
       saving: "Saving listing…",
       saved: "Listing saved",
     },
@@ -1509,6 +1511,8 @@ export const en = {
       condition: "Condition",
       expired:
         "This listing has expired and is no longer visible on the flea market.",
+      expiredDeletion:
+        "Renew it by {date}, otherwise it will be deleted automatically.",
       share: "Share",
       linkCopied: "Link copied",
       favourite: "Watch – get notified about price drops",
@@ -1657,6 +1661,9 @@ export const en = {
     durationLabel: "Listing duration (days)",
     durationHelp:
       "How long a listing stays visible after it was created or renewed. Changes apply to new and renewed listings.",
+    retentionLabel: "Deletion after expiry (days)",
+    retentionHelp:
+      "How long expired, unsold listings are kept so the seller can renew them. After that they are deleted automatically together with their images. Sold listings are deleted 100 days after the sale regardless.",
     categoriesLabel: "Categories",
     categoriesHelp: "Which categories members can pick when posting and filtering. Renaming keeps existing listings in the category; removed categories stay visible on old listings but can no longer be selected.",
     categoryNamePlaceholder: "Category name",

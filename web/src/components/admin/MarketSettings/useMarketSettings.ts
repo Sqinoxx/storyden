@@ -12,10 +12,12 @@ export type Props = {
 };
 
 export const DEFAULT_LISTING_DURATION_DAYS = 90;
+export const DEFAULT_EXPIRED_RETENTION_DAYS = 120;
 
 export const FormSchema = z.object({
   enabled: z.boolean(),
   listingDurationDays: z.number().int().min(1).max(365),
+  expiredRetentionDays: z.number().int().min(1).max(3650),
   categories: z
     .array(
       z.object({
@@ -37,6 +39,9 @@ export function useMarketSettings({ settings }: Props) {
       listingDurationDays:
         settings.services?.market?.listing_duration_days ??
         DEFAULT_LISTING_DURATION_DAYS,
+      expiredRetentionDays:
+        settings.services?.market?.expired_retention_days ??
+        DEFAULT_EXPIRED_RETENTION_DAYS,
       categories: settings.services?.market?.categories ?? [],
     },
   });
@@ -55,6 +60,7 @@ export function useMarketSettings({ settings }: Props) {
             market: {
               enabled: data.enabled,
               listing_duration_days: data.listingDurationDays,
+              expired_retention_days: data.expiredRetentionDays,
               categories: withCategoryIDs(data.categories),
             },
           },

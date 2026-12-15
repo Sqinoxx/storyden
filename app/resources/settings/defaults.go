@@ -42,8 +42,9 @@ var DefaultSettings = Settings{
 			ThreadsPerPage: opt.New(DefaultThreadsPerPage),
 		}),
 		Market: opt.New(MarketServiceSettings{
-			ListingDurationDays: opt.New(DefaultListingDurationDays),
-			Categories:          opt.New(DefaultMarketCategories),
+			ListingDurationDays:  opt.New(DefaultListingDurationDays),
+			ExpiredRetentionDays: opt.New(DefaultExpiredRetentionDays),
+			Categories:           opt.New(DefaultMarketCategories),
 		}),
 		Session: opt.New(SessionServiceSettings{
 			IdleTimeout:       opt.New(DefaultSessionIdleTimeout),
@@ -59,6 +60,9 @@ const (
 
 	DefaultListingDurationDays = 90
 	MaxListingDurationDays     = 365
+
+	DefaultExpiredRetentionDays = 120
+	MaxExpiredRetentionDays     = 3650
 
 	DefaultSessionIdleTimeout = time.Hour
 	DefaultRememberMeDuration = time.Hour * 24 * 30
@@ -254,6 +258,11 @@ func (s *Settings) HasMarketCategory(id string) bool {
 // ListingDuration resolves how long a Flohmarkt listing stays visible.
 func (s *Settings) ListingDuration() time.Duration {
 	days := clampPageSize(s.Services.OrZero().Market.OrZero().ListingDurationDays, DefaultListingDurationDays, MaxListingDurationDays)
+	return time.Duration(days) * 24 * time.Hour
+}
+
+func (s *Settings) ExpiredListingRetention() time.Duration {
+	days := clampPageSize(s.Services.OrZero().Market.OrZero().ExpiredRetentionDays, DefaultExpiredRetentionDays, MaxExpiredRetentionDays)
 	return time.Duration(days) * 24 * time.Hour
 }
 

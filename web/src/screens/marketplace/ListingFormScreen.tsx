@@ -70,6 +70,9 @@ export function ListingFormScreen(props: Props) {
   const durationDays = settings.ready
     ? settings.settings.marketplace_listing_duration_days
     : undefined;
+  const retentionDays = settings.ready
+    ? settings.settings.marketplace_expired_retention_days
+    : undefined;
 
   const visibility = props.listing
     ? props.listing.is_expired
@@ -275,6 +278,15 @@ export function ListingFormScreen(props: Props) {
                 data-testid="listing-visibility"
               >
                 {visibility}
+                {visibility && retentionDays && (
+                  <>
+                    {" "}
+                    {t.marketplace.form.deletionNotice.replace(
+                      "{days}",
+                      String(retentionDays),
+                    )}
+                  </>
+                )}
               </styled.p>
               <Button
                 type="submit"

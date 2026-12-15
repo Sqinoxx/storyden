@@ -1479,6 +1479,8 @@ export const de: Translations = {
       visibilityNotice:
         "Dein Inserat bleibt {days} Tage auf dem Flohmarkt sichtbar – bis {date}. 7 Tage vor Ablauf kannst du es verlängern.",
       visibilityCurrent: "Sichtbar bis {date} ({remaining}).",
+      deletionNotice:
+        "Nicht verlängerte Inserate werden {days} Tage nach Ablauf automatisch gelöscht.",
       saving: "Inserat wird gespeichert…",
       saved: "Inserat gespeichert",
     },
@@ -1507,6 +1509,8 @@ export const de: Translations = {
       condition: "Zustand",
       expired:
         "Dieses Inserat ist abgelaufen und auf dem Flohmarkt nicht mehr sichtbar.",
+      expiredDeletion:
+        "Verlängere es bis {date}, sonst wird es automatisch gelöscht.",
       share: "Teilen",
       linkCopied: "Link kopiert",
       favourite: "Merken – bei Preissenkung benachrichtigen",
@@ -1656,6 +1660,9 @@ export const de: Translations = {
     durationLabel: "Laufzeit eines Inserats (Tage)",
     durationHelp:
       "Wie lange ein Inserat nach dem Erstellen oder Verlängern sichtbar bleibt. Gilt für neue und verlängerte Inserate.",
+    retentionLabel: "Löschfrist nach Ablauf (Tage)",
+    retentionHelp:
+      "So lange bleiben abgelaufene, nicht verkaufte Inserate für den Verkäufer zum Verlängern erhalten. Danach werden sie samt Bildern automatisch gelöscht. Verkaufte Inserate werden unabhängig davon 100 Tage nach dem Verkauf gelöscht.",
     categoriesLabel: "Kategorien",
     categoriesHelp: "Welche Kategorien Mitglieder beim Inserieren und Filtern wählen können. Umbenennen behält bestehende Inserate in der Kategorie; entfernte Kategorien bleiben an alten Inseraten sichtbar, sind aber nicht mehr wählbar.",
     categoryNamePlaceholder: "Name der Kategorie",

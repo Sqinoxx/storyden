@@ -9452,6 +9452,11 @@ components:
           description: |
             How many days a Flohmarkt listing stays visible after it was
             created or renewed.
+        marketplace_expired_retention_days:
+          type: integer
+          description: |
+            How many days an expired, unsold Flohmarkt listing is kept before
+            it is deleted automatically together with its images.
         web_address:
           type: string
           format: uri
@@ -10604,6 +10609,13 @@ components:
           description: |
             How many days a Flohmarkt listing stays visible after it was
             created or renewed.
+        expired_retention_days:
+          type: integer
+          minimum: 1
+          maximum: 3650
+          description: |
+            How many days an expired, unsold Flohmarkt listing is kept before
+            it is deleted automatically together with its images.
         categories:
           $ref: "#/components/schemas/MarketCategoryList"
 

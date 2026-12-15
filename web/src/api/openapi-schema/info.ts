@@ -39,6 +39,10 @@ admins and members who may manage exam protocols can use them.
 admins and listing moderators can access it.
  */
   marketplace_enabled?: boolean;
+  /** How many days an expired, unsold Flohmarkt listing is kept before
+it is deleted automatically together with its images.
+ */
+  marketplace_expired_retention_days?: number;
   /** How many days a Flohmarkt listing stays visible after it was
 created or renewed.
  */

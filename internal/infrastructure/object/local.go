@@ -99,29 +99,31 @@ func (s *localStorer) online() []volume {
 
 func (s *localStorer) locate(path string) (volume, bool, error) {
 	name := filepath.ToSlash(path)
+	var firstErr error
 	for _, v := range s.online() {
 		_, err := fs.Stat(v.fs, name)
 		if err == nil {
 			return v, true, nil
 		}
-		if !os.IsNotExist(err) {
-			return volume{}, false, err
+		if !os.IsNotExist(err) && firstErr == nil {
+			firstErr = err
 		}
 	}
-	return volume{}, false, nil
+	return volume{}, false, firstErr
 }
 
-func (s *localStorer) writeTarget(path string) (volume, error) {
-	existing, found, err := s.locate(path)
-	if err != nil {
-		return volume{}, err
-	}
-	if found {
-		return existing, nil
+func (s *localStorer) writeTarget(path string, size int64) volume {
+	if existing, found, _ := s.locate(path); found {
+		return existing
 	}
 
 	online := s.online()
 	ordered := append(online[1:len(online):len(online)], online[0])
+
+	need := s.minFree
+	if size > 0 {
+		need += uint64(size)
+	}
 
 	var best volume
 	var bestFree uint64
@@ -131,17 +133,17 @@ func (s *localStorer) writeTarget(path string) (volume, error) {
 		if err != nil {
 			continue
 		}
-		if free >= s.minFree {
-			return v, nil
+		if free >= need {
+			return v
 		}
 		if !haveBest || free > bestFree {
 			best, bestFree, haveBest = v, free, true
 		}
 	}
 	if haveBest {
-		return best, nil
+		return best
 	}
-	return online[0], nil
+	return online[0]
 }
 
 func (s *localStorer) Exists(ctx context.Context, path string) (bool, error) {
@@ -179,10 +181,7 @@ func (s *localStorer) Read(ctx context.Context, path string) (io.Reader, int64, 
 }
 
 func (s *localStorer) Write(ctx context.Context, path string, r io.Reader, size int64) error {
-	v, err := s.writeTarget(path)
-	if err != nil {
-		return fault.Wrap(err, fctx.With(ctx))
-	}
+	v := s.writeTarget(path, size)
 
 	fullpath := filepath.Join(v.root, path)
 

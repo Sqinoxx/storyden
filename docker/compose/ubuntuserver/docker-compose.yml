@@ -64,9 +64,10 @@ services:
       #   mkdir -p data && sudo chown -R 1001:1001 data
       - ./data:/storyden/data
       # Optionale externe Festplatte fuer mehr Speicher, eingerichtet mit
-      # "sudo bash externe-platte.sh einrichten". rslave: wird die Platte
-      # erst nach dem Containerstart eingehaengt, sieht der Container sie
-      # trotzdem. Ohne Platte bleibt der Ordner leer und wird ignoriert.
+      # "sudo bash externe-platte.sh einrichten". Sie haengt eine Ebene
+      # tiefer (/mnt/storyden-extern/platte). rslave: Ein- und Aushaengen
+      # kommt so auch im laufenden Container an. Ohne Platte bleibt der
+      # Ordner leer und wird ignoriert.
       - type: bind
         source: ${EXTERN_MOUNT:-/mnt/storyden-extern}
         target: /storyden/extern
@@ -110,7 +111,7 @@ services:
       # Neue Uploads landen dort, solange sie mindestens
       # ASSET_STORAGE_MIN_FREE_GB frei hat, sonst wieder in ./data. Genutzt
       # wird der Ordner nur, wenn darin die Datei .storyden-volume liegt.
-      - ASSET_STORAGE_EXTRA_PATHS=${ASSET_STORAGE_EXTRA_PATHS:-/storyden/extern/storyden-data}
+      - ASSET_STORAGE_EXTRA_PATHS=${ASSET_STORAGE_EXTRA_PATHS:-/storyden/extern/platte/storyden-data}
       - ASSET_STORAGE_MIN_FREE_GB=${ASSET_STORAGE_MIN_FREE_GB:-20}
 
       # --- Uploads ---
@@ -201,6 +202,7 @@ services:
       # "on", sobald externe-platte.sh eine Platte eingerichtet hat: dann
       # kommt ein Alarm, wenn sie fehlt oder fast voll ist.
       - WATCHDOG_EXTERN_EXPECTED=${EXTERN_DISK:-off}
+      - WATCHDOG_EXTERN_WARN_PERCENT=${WATCHDOG_EXTERN_WARN_PERCENT:-95}
 
   # Lokale KI (kostenlos, keine Daten verlassen den Server). Startet nur mit
   # "docker compose --profile ai up -d". 8 GB RAM ohne GPU: kleine Modelle,

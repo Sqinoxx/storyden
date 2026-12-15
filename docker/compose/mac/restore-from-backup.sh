@@ -36,13 +36,13 @@ if [ -n "$FETCH" ]; then
   rsync -rt --delete --exclude='/semdex/' -e "ssh -o BatchMode=yes" \
     "$SERVER:$REMOTE_DIR/data/" "$UPLOADS/"
   # Uploads auf der externen Platte des Servers (externe-platte.sh).
-  EXTERN_DATA=/mnt/storyden-extern/storyden-data
+  EXTERN_DATA=/mnt/storyden-extern/platte/storyden-data
   if ssh -o BatchMode=yes "$SERVER" "test -f $EXTERN_DATA/.storyden-volume"; then
     mkdir -p "$UPLOADS-extern"
     rsync -rt --delete -e "ssh -o BatchMode=yes" \
       "$SERVER:$EXTERN_DATA/" "$UPLOADS-extern/"
-  else
-    rm -rf "$UPLOADS-extern"
+  elif [ -d "$UPLOADS-extern" ]; then
+    echo "   Externe Platte am Server nicht eingehaengt, nehme den alten Stand aus $UPLOADS-extern."
   fi
 fi
 

@@ -165,3 +165,36 @@ func TestLocalVolumeRootsOnlyListsMarkedVolumes(t *testing.T) {
 
 	require.Equal(t, []string{primary, marked}, roots)
 }
+
+func TestLocalVolumesReserveCountsTheNewFile(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	primary, extra := t.TempDir(), t.TempDir()
+	markVolume(t, extra)
+
+	s := newLocalStorer(primary, []string{extra}, 10, fakeFree{primary: 100, extra: 15}.get)
+
+	require.NoError(t, s.Write(ctx, "assets/small", strings.NewReader("a"), 1))
+	require.FileExists(t, filepath.Join(extra, "assets", "small"))
+
+	require.NoError(t, s.Write(ctx, "assets/big", strings.NewReader("0123456789"), 10))
+	require.FileExists(t, filepath.Join(primary, "assets", "big"))
+}
+
+func TestLocalVolumesBrokenExtraDoesNotBlockPrimary(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	primary, extra := t.TempDir(), t.TempDir()
+	markVolume(t, extra)
+	require.NoError(t, os.WriteFile(filepath.Join(extra, "assets"), nil, 0o644))
+
+	s := newLocalStorer(primary, []string{extra}, 10, fakeFree{primary: 100, extra: 0}.get)
+
+	require.NoError(t, s.Write(ctx, "assets/a", strings.NewReader("a"), 1))
+	require.FileExists(t, filepath.Join(primary, "assets", "a"))
+	require.Equal(t, "a", readAll(t, s, "assets/a"))
+
+	exists, err := s.Exists(ctx, "assets/a")
+	require.NoError(t, err)
+	require.True(t, exists)
+}

@@ -38,7 +38,7 @@ rsync -rt --chmod=D755,F644 -e "$SSH" --delete --exclude='/semdex/' \
 
 # Uploads auf der externen Platte (externe-platte.sh). Nur wenn sie steckt,
 # sonst wuerde --delete den Spiegel leeren.
-EXTERN_DATA="${EXTERN_MOUNT:-/mnt/storyden-extern}/storyden-data"
+EXTERN_DATA="${EXTERN_MOUNT:-/mnt/storyden-extern}/platte/storyden-data"
 if [ -f "$EXTERN_DATA/.storyden-volume" ]; then
   rsync -rt --chmod=D755,F644 -e "$SSH" --delete \
     "$EXTERN_DATA/" "$OFFSITE_HOST:uploads-extern/"

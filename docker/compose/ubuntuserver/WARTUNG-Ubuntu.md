@@ -447,19 +447,21 @@ sudo bash externe-platte.sh einrichten /dev/sdb
 ext4, xfs oder btrfs, wird nichts gelöscht. Sonst (NTFS, exFAT, neu) fragt
 das Skript und formatiert erst nach Eingabe von `FORMATIEREN` als ext4. Es
 trägt die Platte mit `nofail` in `/etc/fstab` ein (fehlt sie beim Booten,
-startet der Server trotzdem), hängt sie unter `/mnt/storyden-extern` ein,
+startet der Server trotzdem), hängt sie unter `/mnt/storyden-extern/platte` ein,
 setzt `EXTERN_DISK=on` in `.env` und startet Storyden und den Watchdog neu.
 
 Wie es funktioniert:
 
-- Genutzt wird nur `/mnt/storyden-extern/storyden-data` und nur, wenn darin
+- Genutzt wird nur `/mnt/storyden-extern/platte/storyden-data` und nur, wenn darin
   die Datei `.storyden-volume` liegt. Steckt die Platte nicht, schreibt
   Storyden also nichts in den leeren Ordner auf der internen Platte.
 - Hat die externe Platte weniger als `ASSET_STORAGE_MIN_FREE_GB` (Default
-  20) frei, gehen neue Uploads wieder auf die interne.
+  20) plus die Dateigröße frei, gehen neue Uploads wieder auf die interne.
+- Hat die externe Platte Lesefehler, laufen Uploads und Dateien auf der
+  internen Platte trotzdem weiter.
 - Der Admin-Bereich (Server-Statistik) zeigt die Summe beider Platten.
-- Fehlt die Platte oder ist sie zu 90 % voll, meldet der Watchdog das per
-  ntfy.
+- Fehlt die Platte oder ist sie zu 95 % voll, meldet der Watchdog das per
+  ntfy (`WATCHDOG_EXTERN_WARN_PERCENT`).
 - `backup.sh` packt nur die interne Platte (tägliche Komplett-Archive wären
   für 2 TB zu groß). `offsite-sync.sh` spiegelt die externe zusätzlich nach
   `uploads-extern/` auf den Offsite-Rechner. Dort muss genug Platz sein.
@@ -474,9 +476,20 @@ sudo bash externe-platte.sh status
 sudo bash externe-platte.sh auswerfen
 ```
 
-Solange die Platte ab ist, liefert das Forum ihre Dateien nicht aus.
-Wieder anstecken, dann `sudo mount /mnt/storyden-extern`. Ein Neustart des
-Containers ist nicht nötig.
+`auswerfen` meldet erst „kann abgesteckt werden“, wenn die Platte auch im
+Container wirklich ausgehängt ist. Läuft gerade ein Upload, bricht es ab;
+dann kurz warten und nochmal.
+
+Solange die Platte ab ist, liefert das Forum ihre Dateien nicht aus. Nach
+dem Wiederanstecken:
+
+```bash
+sudo bash externe-platte.sh einhaengen
+```
+
+Ein Neustart ist nicht nötig. Beim Booten wird sie automatisch eingehängt.
+Dateien, die gelöscht werden, während die Platte ab ist, bleiben auf ihr
+liegen (nur Platz, keine Fehler).
 
 ---
 

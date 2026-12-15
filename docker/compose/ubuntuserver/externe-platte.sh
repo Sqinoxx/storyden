@@ -5,17 +5,22 @@
 #   sudo bash externe-platte.sh einrichten /dev/sdb   # Platte einbinden (fragt vor dem Formatieren)
 #   sudo bash externe-platte.sh status                # eingehaengt? wie voll?
 #   sudo bash externe-platte.sh auswerfen             # sicher aushaengen, bevor man sie absteckt
+#   sudo bash externe-platte.sh einhaengen            # nach dem Wiederanstecken
 #
 # Was "einrichten" macht:
 #   - nutzt eine vorhandene ext4/xfs/btrfs-Partition oder formatiert die Platte
 #     (nur nach Bestaetigung) als ext4
 #   - traegt sie per UUID mit "nofail" in /etc/fstab ein: fehlt die Platte
 #     beim Booten, startet der Server trotzdem
-#   - haengt sie unter /mnt/storyden-extern ein und legt darin
+#   - haengt sie unter /mnt/storyden-extern/platte ein und legt darin
 #     storyden-data/.storyden-volume an. Nur mit dieser Datei schreibt Storyden
 #     auf die Platte - steckt sie nicht, landet nichts im leeren Ordner auf der
 #     internen Platte
 #   - setzt EXTERN_DISK=on in .env, damit der Watchdog warnt, wenn sie fehlt
+#
+# Die Container binden /mnt/storyden-extern ein, die Platte haengt eine Ebene
+# tiefer. So kommt das Ein- und Aushaengen per Mount-Propagation in den
+# Containern an, und "auswerfen" haengt sie wirklich ueberall aus.
 #
 # Danach gehen neue Uploads auf die externe Platte, solange dort mindestens
 # ASSET_STORAGE_MIN_FREE_GB (Default 20) frei sind. Vorhandene Dateien bleiben,
@@ -24,9 +29,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-MOUNT="${EXTERN_MOUNT:-/mnt/storyden-extern}"
+BASE="${EXTERN_MOUNT:-/mnt/storyden-extern}"
+MOUNT="$BASE/platte"
 DATA="$MOUNT/storyden-data"
 MARKER="$DATA/.storyden-volume"
+IN_CONTAINER="/storyden/extern/platte/storyden-data/.storyden-volume"
 LABEL="storyden-extern"
 APP_UID=1001
 
@@ -42,16 +49,23 @@ confirm() {
   [ "$reply" = "$word" ]
 }
 
-root_disk() {
-  local src
-  src="$(findmnt -no SOURCE /)"
-  lsblk -no PKNAME "$src" 2>/dev/null | head -n1
+# Alle physischen Platten unter / (auch bei LVM oder RAID).
+root_disks() {
+  lsblk -nslo NAME,TYPE "$(findmnt -no SOURCE /)" 2>/dev/null | awk '$2 == "disk" { print $1 }'
+}
+
+is_mounted() { findmnt -rno TARGET "$MOUNT" >/dev/null 2>&1; }
+
+has_compose() { command -v docker >/dev/null 2>&1 && [ -f docker-compose.yml ]; }
+
+container_sees_disk() {
+  docker compose exec -T storyden test -f "$IN_CONTAINER" </dev/null 2>/dev/null
 }
 
 set_env() {
   local key="$1" value="$2" owner
   [ -f .env ] || touch .env
-  owner="$(stat -c %u:%g . )"
+  owner="$(stat -c %u:%g .)"
   if grep -qE "^$key=" .env; then
     sed -i "s|^$key=.*|$key=$value|" .env
   else
@@ -61,9 +75,9 @@ set_env() {
 }
 
 cmd_liste() {
-  echo "Angeschlossene Platten (die Systemplatte ist /dev/$(root_disk)):"
+  echo "Angeschlossene Platten (Systemplatte: $(root_disks | tr '\n' ' '))"
   echo
-  lsblk -o NAME,SIZE,TRAN,MODEL,FSTYPE,LABEL,MOUNTPOINTS
+  lsblk -o NAME,SIZE,TRAN,MODEL,FSTYPE,LABEL,MOUNTPOINT
   echo
   echo "Einrichten mit z. B.: sudo bash $0 einrichten /dev/sdb"
 }
@@ -81,6 +95,10 @@ format_disk() {
   } >&2
   confirm "FORMATIEREN" || die "abgebrochen"
 
+  local p
+  for p in $(lsblk -lnpo NAME,TYPE "$dev" | awk '$2 == "part" { print $1 }'); do
+    wipefs -a "$p" >/dev/null
+  done
   wipefs -a "$dev" >/dev/null
   parted -s "$dev" mklabel gpt mkpart "$LABEL" ext4 0% 100%
   udevadm settle
@@ -93,29 +111,47 @@ format_disk() {
   echo "$part"
 }
 
+# Startet die Container neu, falls sie die Platte nicht schon per
+# Propagation sehen (z. B. weil docker-compose.yml neu ist).
+sync_containers() {
+  has_compose || return 0
+  echo
+  echo "Container uebernehmen die Platte ..."
+  docker compose up -d storyden watchdog
+  if ! container_sees_disk; then
+    docker compose up -d --force-recreate storyden watchdog
+  fi
+  if container_sees_disk; then
+    echo "Storyden sieht die Platte. Neue Uploads landen ab jetzt dort."
+  else
+    echo "WARNUNG: Storyden sieht die Platte nicht. Ist docker-compose.yml aktuell (Mount /storyden/extern)?"
+  fi
+}
+
 cmd_einrichten() {
   need_root einrichten "$@"
   local dev="${1:-}"
   [ -n "$dev" ] || die "welche Platte? z. B. sudo bash $0 einrichten /dev/sdb (siehe: $0 liste)"
   [ -b "$dev" ] || die "$dev ist kein Laufwerk"
 
-  local disk
-  if [ "$(lsblk -no TYPE "$dev" | head -n1)" = "part" ]; then
-    disk="$(lsblk -no PKNAME "$dev" | head -n1)"
-  else
-    disk="$(basename "$dev")"
+  local type disk
+  type="$(lsblk -dno TYPE "$dev")"
+  case "$type" in
+    part) disk="$(lsblk -no PKNAME "$dev" | head -n1)" ;;
+    disk|loop) disk="$(basename "$dev")" ;;
+    *) die "$dev ist weder Platte noch Partition ($type)" ;;
+  esac
+  if root_disks | grep -qx "$disk"; then
+    die "$dev liegt auf der Systemplatte"
   fi
-  [ "$disk" != "$(root_disk)" ] || die "$dev ist die Systemplatte"
 
-  if findmnt -rno TARGET "$MOUNT" >/dev/null; then
-    die "unter $MOUNT ist schon etwas eingehaengt (siehe: $0 status)"
-  fi
-  if lsblk -no MOUNTPOINTS "$dev" | grep -q .; then
-    die "$dev ist schon eingehaengt, erst aushaengen (umount)"
+  is_mounted && die "unter $MOUNT ist schon etwas eingehaengt (siehe: $0 status)"
+  if lsblk -nro MOUNTPOINT "/dev/$disk" | grep -q .; then
+    die "auf /dev/$disk ist schon etwas eingehaengt, erst aushaengen (umount)"
   fi
 
   local part fstype
-  if [ "$(lsblk -no TYPE "$dev" | head -n1)" = "part" ]; then
+  if [ "$type" = "part" ]; then
     part="$dev"
   else
     part="$(first_partition "$dev")"
@@ -148,9 +184,13 @@ cmd_einrichten() {
   mkdir -p "$MOUNT"
   mount "$MOUNT"
 
-  mkdir -p "$DATA"
+  if [ -d "$DATA" ]; then
+    echo "Vorhandener Storyden-Ordner auf der Platte wird weiterverwendet."
+  else
+    mkdir -p "$DATA"
+  fi
   touch "$MARKER"
-  chown -R "$APP_UID:$APP_UID" "$DATA"
+  chown "$APP_UID:$APP_UID" "$DATA" "$MARKER"
 
   set_env EXTERN_DISK on
 
@@ -158,26 +198,24 @@ cmd_einrichten() {
   echo "Eingehaengt:"
   df -h "$MOUNT"
 
-  if command -v docker >/dev/null 2>&1 && [ -f docker-compose.yml ]; then
-    echo
-    echo "Container uebernehmen die Platte ..."
-    docker compose up -d storyden watchdog
-    if ! docker compose exec -T storyden test -f /storyden/extern/storyden-data/.storyden-volume 2>/dev/null; then
-      docker compose up -d --force-recreate storyden watchdog
-    fi
-    if docker compose exec -T storyden test -f /storyden/extern/storyden-data/.storyden-volume 2>/dev/null; then
-      echo "Storyden sieht die Platte. Neue Uploads landen ab jetzt dort."
-    else
-      echo "Storyden sieht die Platte noch nicht: docker-compose.yml aktuell? (Mount /storyden/extern)"
-    fi
-  fi
+  sync_containers
+}
+
+cmd_einhaengen() {
+  need_root einhaengen
+  is_mounted && { echo "Ist schon eingehaengt."; return 0; }
+  grep -qE "[[:space:]]$MOUNT[[:space:]]" /etc/fstab || die "keine Platte eingerichtet, erst: $0 einrichten /dev/sdX"
+  mount "$MOUNT" || die "Platte nicht gefunden. Angesteckt? (siehe: $0 liste)"
+  [ -f "$MARKER" ] || die "eingehaengt, aber $MARKER fehlt - ist es die richtige Platte?"
+  df -h "$MOUNT"
+  sync_containers
 }
 
 cmd_status() {
   echo "Interne Platte (./data):"
   df -h ./data 2>/dev/null || df -h /
   echo
-  if findmnt -rno TARGET "$MOUNT" >/dev/null; then
+  if is_mounted; then
     echo "Externe Platte ($MOUNT):"
     df -h "$MOUNT"
     if [ -f "$MARKER" ]; then
@@ -186,9 +224,12 @@ cmd_status() {
     else
       echo "Eingehaengt, aber ohne $MARKER: wird nicht genutzt."
     fi
+    if has_compose && ! container_sees_disk; then
+      echo "WARNUNG: der Storyden-Container sieht die Platte nicht. Beheben: sudo bash $0 einhaengen"
+    fi
   elif grep -qE "[[:space:]]$MOUNT[[:space:]]" /etc/fstab 2>/dev/null; then
     echo "Externe Platte ist eingetragen, aber NICHT eingehaengt."
-    echo "Angesteckt? Dann: sudo mount $MOUNT"
+    echo "Angesteckt? Dann: sudo bash $0 einhaengen"
   else
     echo "Keine externe Platte eingerichtet."
   fi
@@ -196,22 +237,26 @@ cmd_status() {
 
 cmd_auswerfen() {
   need_root auswerfen
-  findmnt -rno TARGET "$MOUNT" >/dev/null || die "unter $MOUNT ist nichts eingehaengt"
+  is_mounted || die "unter $MOUNT ist nichts eingehaengt"
   echo "Dateien auf der externen Platte sind danach im Forum nicht abrufbar,"
-  echo "bis sie wieder steckt (sudo mount $MOUNT). Neue Uploads gehen solange auf die interne Platte."
+  echo "bis sie wieder steckt (sudo bash $0 einhaengen). Neue Uploads gehen solange auf die interne Platte."
   confirm "AUSWERFEN" || die "abgebrochen"
   sync
-  umount "$MOUNT"
+  umount "$MOUNT" || die "die Platte wird gerade benutzt (z. B. laufender Upload oder Backup). Kurz warten und nochmal versuchen."
+  if has_compose && container_sees_disk; then
+    die "der Storyden-Container haelt die Platte noch fest. NICHT abstecken. Erst: docker compose up -d --force-recreate storyden watchdog, dann nochmal auswerfen."
+  fi
   echo "Ausgehaengt, die Platte kann jetzt abgesteckt werden."
 }
 
 case "${1:-}" in
   liste) cmd_liste ;;
   einrichten) shift; cmd_einrichten "$@" ;;
+  einhaengen) cmd_einhaengen ;;
   status) cmd_status ;;
   auswerfen) cmd_auswerfen ;;
   *)
-    sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
     exit 1
     ;;
 esac

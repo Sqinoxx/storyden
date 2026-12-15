@@ -29,6 +29,7 @@ export type CardItem = {
   header?: React.ReactNode;
   menu?: React.ReactNode;
   controls?: React.ReactNode;
+  attachments?: React.ReactNode;
   disableAnchors?: boolean;
 };
 
@@ -46,6 +47,7 @@ export function Card({
   header,
   menu,
   controls,
+  attachments,
   shape,
   backgroundColor,
   disableAnchors = false,
@@ -162,6 +164,11 @@ export function Card({
               <ShowMore showingMore={showingMore} onClick={handleShowMore} />
             )}
           </div>
+          {attachments && (
+            <Box w="full" minW="0">
+              {attachments}
+            </Box>
+          )}
         </div>
 
         <div className={styles.footerContainer}>

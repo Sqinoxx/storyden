@@ -90,6 +90,7 @@ export function FileAttachmentBadge({
         fontSize="sm"
         fontWeight="medium"
         maxWidth={{ base: "full", sm: "xs" }}
+        minWidth="0"
         overflow="hidden"
         position="relative"
         title={canPreview ? `${displayName} – Vorschau öffnen` : `${displayName} – Herunterladen`}
@@ -249,6 +250,8 @@ export function FileAttachmentList({
       flexWrap="wrap"
       gap="2"
       mt="2"
+      w="full"
+      minW="0"
     >
       {listToRender.map((asset) => (
         <FileAttachmentBadge

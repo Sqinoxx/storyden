@@ -458,6 +458,26 @@ const DefaultThreadReferenceCard = memo(
         text={textDescription}
         url={permalink}
         image={image}
+        attachments={
+          documentAssets.length > 0 ? (
+            <styled.div
+              display="flex"
+              flexWrap="wrap"
+              gap="2"
+              w="full"
+              minW="0"
+              position="relative"
+              style={{ zIndex: 1 }}
+            >
+              {documentAssets.map((asset) => (
+                <FileAttachmentBadge
+                  key={asset.id || asset.filename}
+                  asset={asset}
+                />
+              ))}
+            </styled.div>
+          ) : undefined
+        }
         controls={
           <HStack>
             {!hideCategoryBadge && thread.category && (
@@ -488,22 +508,6 @@ const DefaultThreadReferenceCard = memo(
         }
       >
         <LStack gap="2" w="full" minW="0">
-          {documentAssets.length > 0 && (
-            <styled.div
-              display="flex"
-              flexWrap="wrap"
-              gap="2"
-              position="relative"
-              style={{ zIndex: 1 }}
-            >
-              {documentAssets.map((asset) => (
-                <FileAttachmentBadge
-                  key={asset.id || asset.filename}
-                  asset={asset}
-                />
-              ))}
-            </styled.div>
-          )}
           {extraImageUrls.length > 1 && (
             <styled.div
               display="flex"

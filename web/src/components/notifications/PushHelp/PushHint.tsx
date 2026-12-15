@@ -11,7 +11,7 @@ import {
   PushPlatform,
   detectPushPlatform,
 } from "@/lib/push/push";
-import { HStack, LStack, styled } from "@/styled-system/jsx";
+import { Grid, HStack, LStack, styled } from "@/styled-system/jsx";
 
 type Props = PropsWithChildren<{
   blocked?: boolean;
@@ -23,13 +23,16 @@ export function PushHint({ children, blocked = false }: Props) {
 
   return (
     <LStack gap="2" w="full">
-      <HStack gap="1">
-        <styled.span color="fg.muted" fontSize="sm">
+      <HStack gap="1" alignItems="start" w="full">
+        <styled.span color="fg.muted" fontSize="sm" flex="1" minW="0" pt="1">
           {children}
         </styled.span>
         <IconButton
           size="xs"
           variant="ghost"
+          flexShrink="0"
+          minW={{ base: "8", md: "6" }}
+          h={{ base: "8", md: "6" }}
           aria-label={t.push.help.label}
           aria-expanded={open}
           title={t.push.help.label}
@@ -61,11 +64,12 @@ function PushGuide({ blocked }: { blocked: boolean }) {
       fontSize="sm"
       data-testid="push-help"
     >
-      <HStack gap="1" flexWrap="wrap">
+      <Grid gridTemplateColumns={{ base: "2", sm: "4" }} gap="1" w="full">
         {PUSH_PLATFORMS.map((p) => (
           <Button
             key={p}
-            size="xs"
+            size={{ base: "sm", md: "xs" }}
+            w="full"
             variant={p === platform ? "solid" : "outline"}
             onClick={() => setPlatform(p)}
             aria-pressed={p === platform}
@@ -73,12 +77,13 @@ function PushGuide({ blocked }: { blocked: boolean }) {
             {t.push.help.platforms[p]}
           </Button>
         ))}
-      </HStack>
+      </Grid>
       <styled.ol
         display="flex"
         flexDirection="column"
-        gap="1"
+        gap="2"
         pl="5"
+        lineHeight="relaxed"
         listStyleType="decimal"
       >
         {steps.map((step) => (

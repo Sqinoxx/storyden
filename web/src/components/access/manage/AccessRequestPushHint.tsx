@@ -65,7 +65,12 @@ export function AccessRequestPushHint() {
               : t.push.managerHint.body}
         </PushHint>
         {device.support === "supported" && device.permission !== "denied" && (
-          <Button size="sm" loading={busy} onClick={handleEnable}>
+          <Button
+            size="sm"
+            w={{ base: "full", sm: "auto" }}
+            loading={busy}
+            onClick={handleEnable}
+          >
             {t.push.managerHint.action}
           </Button>
         )}

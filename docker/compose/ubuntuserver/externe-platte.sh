@@ -2,7 +2,8 @@
 # Externe Festplatte als zusaetzlichen Upload-Speicher einrichten.
 #
 #   sudo bash externe-platte.sh liste                 # angeschlossene Platten zeigen
-#   sudo bash externe-platte.sh einrichten /dev/sdb   # Platte einbinden (fragt vor dem Formatieren)
+#   sudo bash externe-platte.sh einrichten            # neue Platte anstecken, dann das - findet sie selbst
+#   sudo bash externe-platte.sh einrichten /dev/sdb   # oder eine bestimmte Platte nehmen
 #   sudo bash externe-platte.sh status                # eingehaengt? wie voll?
 #   sudo bash externe-platte.sh auswerfen             # sicher aushaengen, bevor man sie absteckt
 #   sudo bash externe-platte.sh einhaengen            # nach dem Wiederanstecken
@@ -18,6 +19,8 @@
 #     auf die Platte - steckt sie nicht, landet nichts im leeren Ordner auf der
 #     internen Platte
 #   - setzt EXTERN_DISK=on in .env, damit der Watchdog warnt, wenn sie fehlt
+#   - schaltet das automatische Einhaengen nach dem Wiederanstecken an
+#     (im Admin unter "Speicher" abschaltbar)
 #   - richtet die Automatik ein: Ist sie im Admin unter "Speicher"
 #     eingeschaltet, haengt eine udev-Regel die Platte beim Anstecken sofort
 #     ein. Die App schreibt den Schalter nach data/.extern-automount, dieses
@@ -90,7 +93,7 @@ cmd_liste() {
   echo
   lsblk -o NAME,SIZE,TRAN,MODEL,FSTYPE,LABEL,MOUNTPOINT
   echo
-  echo "Einrichten mit z. B.: sudo bash $0 einrichten /dev/sdb"
+  echo "Einrichten: sudo bash $SELF einrichten   (findet die angesteckte Platte selbst)"
 }
 
 first_partition() {
@@ -139,10 +142,50 @@ sync_containers() {
   fi
 }
 
+# Platten, die als externe Platte in Frage kommen: nicht die Systemplatte,
+# kein Snap-/Loop-Geraet, nichts ausser Desktop-Einhaengungen unter /media.
+candidates() {
+  local roots name mp
+  roots="$(root_disks)"
+  while read -r name; do
+    grep -qx "$name" <<<"$roots" && continue
+    while IFS= read -r mp; do
+      case "$mp" in ""|/media/*) ;; *) continue 2 ;; esac
+    done < <(lsblk -nro MOUNTPOINT "/dev/$name")
+    echo "/dev/$name"
+  done < <(lsblk -dnro NAME,TYPE | awk '$2 == "disk" { print $1 }')
+}
+
+pick_disk() {
+  local found
+  mapfile -t found < <(candidates)
+  case "${#found[@]}" in
+    0) die "keine externe Platte gefunden. Angesteckt? Ein paar Sekunden warten und nochmal (siehe: $0 liste)" ;;
+    1) ;;
+    *)
+      {
+        echo "Mehrere Platten gefunden:"
+        lsblk -do NAME,SIZE,TRAN,MODEL "${found[@]}"
+        echo "Bitte die richtige angeben, z. B.: sudo bash $0 einrichten ${found[0]}"
+      } >&2
+      exit 1
+      ;;
+  esac
+  {
+    echo "Gefunden:"
+    lsblk -o NAME,SIZE,TRAN,MODEL,FSTYPE,LABEL "${found[0]}"
+    echo
+  } >&2
+  local reply
+  read -rp "Diese Platte als Speicher fuer Storyden nehmen? [j/N] " reply
+  [[ "$reply" =~ ^[jJ]$ ]] || die "abgebrochen"
+  echo "${found[0]}"
+}
+
 cmd_einrichten() {
   need_root einrichten "$@"
   local dev="${1:-}"
-  [ -n "$dev" ] || die "welche Platte? z. B. sudo bash $0 einrichten /dev/sdb (siehe: $0 liste)"
+  [ -n "$dev" ] || dev="$(pick_disk)"
   [ -b "$dev" ] || die "$dev ist kein Laufwerk"
 
   local type disk
@@ -213,6 +256,10 @@ cmd_einrichten() {
   chown "$APP_UID:$APP_UID" "$DATA" "$MARKER"
 
   set_env EXTERN_DISK on
+  if [ -d data ] && [ ! -f "$AUTO_FLAG" ]; then
+    echo on > "$AUTO_FLAG"
+    chown "$APP_UID:$APP_UID" "$AUTO_FLAG"
+  fi
 
   echo
   echo "Eingehaengt:"
@@ -240,7 +287,7 @@ cmd_auto_installieren() {
   need_root auto-installieren
   local uuid dir
   uuid="$(fstab_uuid)"
-  [ -n "$uuid" ] || die "keine Platte eingerichtet, erst: $0 einrichten /dev/sdX"
+  [ -n "$uuid" ] || die "keine Platte eingerichtet, erst: $0 einrichten"
   dir="$(pwd -P)"
   [ -d "$dir/data" ] || die "$dir/data fehlt"
 
@@ -319,7 +366,7 @@ cmd_auto() {
 cmd_einhaengen() {
   need_root einhaengen
   is_mounted && { echo "Ist schon eingehaengt."; return 0; }
-  grep -qE "[[:space:]]$MOUNT[[:space:]]" /etc/fstab || die "keine Platte eingerichtet, erst: $0 einrichten /dev/sdX"
+  grep -qE "[[:space:]]$MOUNT[[:space:]]" /etc/fstab || die "keine Platte eingerichtet, erst: $0 einrichten"
   mount "$MOUNT" || die "Platte nicht gefunden. Angesteckt? (siehe: $0 liste)"
   [ -f "$MARKER" ] || die "eingehaengt, aber $MARKER fehlt - ist es die richtige Platte?"
   df -h "$MOUNT"
@@ -346,7 +393,8 @@ cmd_status() {
     echo "Externe Platte ist eingetragen, aber NICHT eingehaengt."
     echo "Angesteckt? Dann: sudo bash $0 einhaengen"
   else
-    echo "Keine externe Platte eingerichtet."
+    echo "Keine externe Platte eingerichtet. Speicher erweitern: Platte anstecken, dann"
+    echo "  sudo bash $SELF einrichten"
   fi
 }
 
@@ -380,7 +428,7 @@ case "${1:-}" in
   status) cmd_status ;;
   auswerfen) cmd_auswerfen ;;
   *)
-    sed -n '2,10p' "$SELF" | sed 's/^# \{0,1\}//'
+    sed -n '2,11p' "$SELF" | sed 's/^# \{0,1\}//'
     exit 1
     ;;
 esac

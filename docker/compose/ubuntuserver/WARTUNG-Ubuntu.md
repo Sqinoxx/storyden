@@ -433,22 +433,23 @@ Uploads landen auf der externen Platte**, alles Vorhandene bleibt auf der
 internen und wird weiter gefunden. Nichts muss umkopiert werden. Datenbank,
 Backups und Docker bleiben auf der schnellen internen Platte.
 
-Einrichten (einmalig, Platte anstecken):
+Einrichten (einmalig): Platte am Server anstecken, dann
 
 ```bash
-cd ~/storyden && sudo bash externe-platte.sh liste
+cd ~/storyden && sudo bash externe-platte.sh einrichten
 ```
 
-```bash
-sudo bash externe-platte.sh einrichten /dev/sdb
-```
-
-`/dev/sdb` durch den Namen aus `liste` ersetzen. Hat die Platte schon
+oder im Menü `./menu.sh` Punkt 14. Das Skript findet die angesteckte Platte
+selbst und fragt nach. Bei mehreren Platten nennt es sie, dann z. B.
+`sudo bash externe-platte.sh einrichten /dev/sdb`. Die Admin-Seite
+„Speicher“ zeigt dieselbe Anleitung, solange keine Platte eingerichtet ist.
+Hat die Platte schon
 ext4, xfs oder btrfs, wird nichts gelöscht. Sonst (NTFS, exFAT, neu) fragt
 das Skript und formatiert erst nach Eingabe von `FORMATIEREN` als ext4. Es
 trägt die Platte mit `nofail` in `/etc/fstab` ein (fehlt sie beim Booten,
 startet der Server trotzdem), hängt sie unter `/mnt/storyden-extern/platte` ein,
-setzt `EXTERN_DISK=on` in `.env` und startet Storyden und den Watchdog neu.
+setzt `EXTERN_DISK=on` in `.env`, startet Storyden und den Watchdog neu und
+schaltet das automatische Einhängen nach dem Wiederanstecken ein.
 
 Wie es funktioniert:
 
@@ -482,9 +483,9 @@ dann kurz warten und nochmal.
 
 Solange die Platte ab ist, liefert das Forum ihre Dateien nicht aus.
 
-**Automatisch einhängen nach dem Wiederanstecken:** im Admin unter
-„Speicher“ den Schalter „Nach dem Anstecken automatisch einhängen“
-einschalten. Dann hängt der Server die Platte ein, sobald sie angesteckt
+**Automatisch einhängen nach dem Wiederanstecken:** ist nach `einrichten`
+an, im Admin unter „Speicher“ ab- und wieder einschaltbar
+(„Nach dem Anstecken automatisch einhängen“). Dann hängt der Server die Platte ein, sobald sie angesteckt
 wird, ohne Neustart. Steckt sie beim Einschalten schon, wird sie sofort
 eingehängt. Die Seite zeigt auch beide Platten mit Füllstand und die letzte
 Rückmeldung des Servers.

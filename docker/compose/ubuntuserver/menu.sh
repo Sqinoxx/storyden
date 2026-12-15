@@ -233,6 +233,19 @@ action_disk() {
   fi
 }
 
+action_extern() {
+  sudo bash externe-platte.sh status
+  echo
+  if grep -qE '^EXTERN_DISK=on' .env 2>/dev/null; then
+    read -rp "Externe Platte jetzt einhaengen (nach dem Wiederanstecken)? [j/N] " yn
+    [[ "$yn" =~ ^[jJ]$ ]] && sudo bash externe-platte.sh einhaengen
+  else
+    echo "Speicher erweitern: neue Platte (z. B. 2 TB USB) anstecken, dann hier weiter."
+    read -rp "Angesteckte Platte jetzt einrichten? [j/N] " yn
+    [[ "$yn" =~ ^[jJ]$ ]] && sudo bash externe-platte.sh einrichten
+  fi
+}
+
 action_apt_upgrade() {
   echo "Fuehrt 'apt update && apt full-upgrade -y' aus."
   if ! confirm "UPGRADE"; then
@@ -279,6 +292,7 @@ main_menu() {
 11) System-Update (apt)
 12) Server neu starten
 13) Health-Check
+14) Externe Festplatte (Speicher erweitern)
  0) Beenden
 EOF
   echo
@@ -302,6 +316,7 @@ while true; do
     11) action_apt_upgrade ;;
     12) action_reboot ;;
     13) action_healthcheck ;;
+    14) action_extern ;;
     0) echo "Tschuess."; exit 0 ;;
     *) echo -e "${COLOR_RED}Ungueltige Auswahl.${COLOR_RESET}" ;;
   esac

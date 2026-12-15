@@ -65,55 +65,107 @@ export function StorageSettingsScreen() {
         )}
       </Stack>
 
-      <Box
-        p="5"
-        borderRadius="lg"
-        borderWidth="thin"
-        borderColor="border.subtle"
-        bgColor="bg.default"
-      >
-        <styled.h3 fontSize="md" fontWeight="bold" color="fg.default" mb="2">
-          Externe Festplatte
-        </styled.h3>
-        <Stack gap="3">
-          <Switch
-            checked={data?.automount ?? false}
-            disabled={!data || isMutating}
-            onCheckedChange={({ checked }) => setAutomount(checked)}
-          >
-            Nach dem Anstecken automatisch einhängen
-          </Switch>
-          <styled.p fontSize="sm" color="fg.muted">
-            Ist der Schalter an, hängt der Server die Platte ein, sobald sie
-            wieder angesteckt wird, und Dateien darauf sind sofort wieder
-            abrufbar. Ist er aus, geht das nur per{" "}
-            <code>sudo bash externe-platte.sh einhaengen</code>. Beim Hochfahren
-            des Servers wird sie immer eingehängt. Vor dem Abstecken trotzdem
-            auf dem Server <code>sudo bash externe-platte.sh auswerfen</code>{" "}
-            ausführen.
-          </styled.p>
-
-          <HostStatus
-            installed={hostInstalled}
-            lastRun={data?.host.last_run}
-            result={data?.host.result}
-          />
-
-          <HStack>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => mutate()}
-              disabled={isLoading}
+      {data && !hostInstalled ? (
+        <ExpandGuide />
+      ) : (
+        <Box
+          p="5"
+          borderRadius="lg"
+          borderWidth="thin"
+          borderColor="border.subtle"
+          bgColor="bg.default"
+        >
+          <styled.h3 fontSize="md" fontWeight="bold" color="fg.default" mb="2">
+            Externe Festplatte
+          </styled.h3>
+          <Stack gap="3">
+            <Switch
+              checked={data?.automount ?? false}
+              disabled={!data || isMutating}
+              onCheckedChange={({ checked }) => setAutomount(checked)}
             >
-              <RefreshCw size={16} />
-              <span>Aktualisieren</span>
-            </Button>
-          </HStack>
-        </Stack>
-      </Box>
+              Nach dem Anstecken automatisch einhängen
+            </Switch>
+            <styled.p fontSize="sm" color="fg.muted">
+              Ist der Schalter an, hängt der Server die Platte ein, sobald sie
+              wieder angesteckt wird, und Dateien darauf sind sofort wieder
+              abrufbar. Ist er aus, geht das nur per{" "}
+              <code>sudo bash externe-platte.sh einhaengen</code>. Beim
+              Hochfahren des Servers wird sie immer eingehängt. Vor dem
+              Abstecken trotzdem auf dem Server{" "}
+              <code>sudo bash externe-platte.sh auswerfen</code> ausführen.
+            </styled.p>
+
+            <HostStatus
+              lastRun={data?.host.last_run}
+              result={data?.host.result}
+            />
+
+            <HStack>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => mutate()}
+                disabled={isLoading}
+              >
+                <RefreshCw size={16} />
+                <span>Aktualisieren</span>
+              </Button>
+            </HStack>
+          </Stack>
+        </Box>
+      )}
     </Stack>
+  );
+}
+
+function ExpandGuide() {
+  return (
+    <Box
+      p="5"
+      borderRadius="lg"
+      borderWidth="thin"
+      borderColor="border.subtle"
+      bgColor="bg.default"
+    >
+      <styled.h3 fontSize="md" fontWeight="bold" color="fg.default" mb="2">
+        Speicher erweitern
+      </styled.h3>
+      <styled.ol
+        fontSize="sm"
+        color="fg.default"
+        listStyleType="decimal"
+        pl="5"
+        display="flex"
+        flexDirection="column"
+        gap="2"
+      >
+        <li>Externe USB-Festplatte (z. B. 2 TB) am Server anstecken.</li>
+        <li>
+          Per SSH auf dem Server anmelden und ausführen:
+          <styled.pre
+            mt="1"
+            p="2"
+            borderRadius="md"
+            bgColor="bg.subtle"
+            fontSize="xs"
+            overflowX="auto"
+          >
+            cd ~/storyden && sudo bash externe-platte.sh einrichten
+          </styled.pre>
+          Das Skript findet die Platte selbst und fragt nach. Eine neue Platte
+          (NTFS, exFAT) wird erst nach Eingabe von <code>FORMATIEREN</code>{" "}
+          gelöscht und eingerichtet. Alternativ im Server-Menü{" "}
+          <code>./menu.sh</code> Punkt 14.
+        </li>
+        <li>
+          Fertig: Neue Uploads landen auf der externen Platte, alles Bisherige
+          bleibt, wo es ist. Wird sie später ab- und wieder angesteckt, hängt
+          der Server sie automatisch ein. Das lässt sich dann hier abschalten.
+        </li>
+      </styled.ol>
+    </Box>
   );
 }
 
@@ -167,31 +219,12 @@ function VolumeCard({ volume }: { volume: AdminStorageVolume }) {
 }
 
 function HostStatus({
-  installed,
   lastRun,
   result,
 }: {
-  installed: boolean;
   lastRun?: string;
   result?: string;
 }) {
-  if (!installed) {
-    return (
-      <Box
-        p="3"
-        borderRadius="md"
-        bgColor="bg.subtle"
-        fontSize="sm"
-        color="fg.default"
-      >
-        Auf dem Server ist die Automatik noch nicht eingerichtet. Der Schalter
-        wirkt erst nach einmal{" "}
-        <code>sudo bash externe-platte.sh auto-installieren</code> (oder beim
-        Einrichten einer neuen Platte).
-      </Box>
-    );
-  }
-
   return (
     <styled.p fontSize="sm" color="fg.muted">
       Letzte Rückmeldung vom Server: {result ?? "–"}

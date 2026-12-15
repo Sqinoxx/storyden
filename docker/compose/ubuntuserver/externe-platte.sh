@@ -157,9 +157,18 @@ cmd_einrichten() {
   fi
 
   is_mounted && die "unter $MOUNT ist schon etwas eingehaengt (siehe: $0 status)"
-  if lsblk -nro MOUNTPOINT "/dev/$disk" | grep -q .; then
-    die "auf /dev/$disk ist schon etwas eingehaengt, erst aushaengen (umount)"
-  fi
+  local mp
+  while IFS= read -r mp; do
+    [ -n "$mp" ] || continue
+    mp="$(printf '%b' "$mp")"
+    case "$mp" in
+      /media/*)
+        echo "Der Desktop hat die Platte unter $mp eingehaengt, haenge sie dort aus."
+        umount "$mp" || die "$mp ist belegt, erst Dateimanager schliessen"
+        ;;
+      *) die "auf /dev/$disk ist schon etwas eingehaengt ($mp), erst aushaengen (umount)" ;;
+    esac
+  done < <(lsblk -nro MOUNTPOINT "/dev/$disk")
 
   local part fstype
   if [ "$type" = "part" ]; then
@@ -260,8 +269,13 @@ Unit=$AUTO_UNIT.service
 WantedBy=multi-user.target
 UNIT
 
-  printf 'ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_UUID}=="%s", TAG+="systemd", ENV{SYSTEMD_WANTS}+="%s.service"\n' \
-    "$uuid" "$AUTO_UNIT" > "$UDEV_RULE"
+  # UDISKS_IGNORE: der Desktop (GNOME) haengt die Platte nicht zusaetzlich
+  # unter /media ein, sonst waere sie nach "auswerfen" noch belegt.
+  {
+    printf 'SUBSYSTEM=="block", ENV{ID_FS_UUID}=="%s", ENV{UDISKS_IGNORE}="1"\n' "$uuid"
+    printf 'ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_UUID}=="%s", TAG+="systemd", ENV{SYSTEMD_WANTS}+="%s.service"\n' \
+      "$uuid" "$AUTO_UNIT"
+  } > "$UDEV_RULE"
 
   systemctl daemon-reload
   udevadm control --reload
@@ -343,7 +357,14 @@ cmd_auswerfen() {
   echo "bis sie wieder steckt (sudo bash $0 einhaengen). Neue Uploads gehen solange auf die interne Platte."
   confirm "AUSWERFEN" || die "abgebrochen"
   sync
+  local src t
+  src="$(findmnt -rno SOURCE "$MOUNT")"
   umount "$MOUNT" || die "die Platte wird gerade benutzt (z. B. laufender Upload oder Backup). Kurz warten und nochmal versuchen."
+  while IFS= read -r t; do
+    [ -n "$t" ] || continue
+    t="$(printf '%b' "$t")"
+    umount "$t" || die "die Platte ist noch unter $t eingehaengt und belegt. NICHT abstecken."
+  done < <(findmnt -rno TARGET -S "$src")
   if has_compose && container_sees_disk; then
     die "der Storyden-Container haelt die Platte noch fest. NICHT abstecken. Erst: docker compose up -d --force-recreate storyden watchdog, dann nochmal auswerfen."
   fi

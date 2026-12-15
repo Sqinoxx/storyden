@@ -172,7 +172,11 @@ export function Card({
         </div>
 
         <div className={styles.footerContainer}>
-          {children}
+          {children && (
+            <Box flex="1" minW="56" display="flex">
+              {children}
+            </Box>
+          )}
           {controls && (
             <Box
               display="flex"

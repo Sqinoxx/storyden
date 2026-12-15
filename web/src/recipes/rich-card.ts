@@ -87,6 +87,7 @@ export const richCard = defineSlotRecipe({
 
     footerContainer: {
       display: "flex",
+      flexWrap: "wrap",
       justifyContent: "start",
       width: "full",
       minWidth: "0",

@@ -63,6 +63,16 @@ services:
       # Assets, Avatare und Uploads. Gehoert dem Container-User 1001:
       #   mkdir -p data && sudo chown -R 1001:1001 data
       - ./data:/storyden/data
+      # Optionale externe Festplatte fuer mehr Speicher, eingerichtet mit
+      # "sudo bash externe-platte.sh einrichten". rslave: wird die Platte
+      # erst nach dem Containerstart eingehaengt, sieht der Container sie
+      # trotzdem. Ohne Platte bleibt der Ordner leer und wird ignoriert.
+      - type: bind
+        source: ${EXTERN_MOUNT:-/mnt/storyden-extern}
+        target: /storyden/extern
+        bind:
+          propagation: rslave
+          create_host_path: true
     depends_on:
       postgres:
         condition: service_healthy
@@ -95,6 +105,13 @@ services:
       - SMTP_FROM_ADDRESS=${SMTP_FROM_ADDRESS}
       - SMTP_FROM_NAME=${SMTP_FROM_NAME:-Storyden}
       - SMTP_USE_TLS=${SMTP_USE_TLS:-true}
+
+      # --- Externe Festplatte (siehe externe-platte.sh) ---
+      # Neue Uploads landen dort, solange sie mindestens
+      # ASSET_STORAGE_MIN_FREE_GB frei hat, sonst wieder in ./data. Genutzt
+      # wird der Ordner nur, wenn darin die Datei .storyden-volume liegt.
+      - ASSET_STORAGE_EXTRA_PATHS=${ASSET_STORAGE_EXTRA_PATHS:-/storyden/extern/storyden-data}
+      - ASSET_STORAGE_MIN_FREE_GB=${ASSET_STORAGE_MIN_FREE_GB:-20}
 
       # --- Uploads ---
       # Muss <= CADDY_MAX_BODY_SIZE (Caddy, Default 1GB) bleiben.
@@ -166,6 +183,13 @@ services:
       - ./watchdog.sh:/watchdog/watchdog.sh:ro
       - ./data:/watch/data:ro
       - ./backups:/watch/backups:ro
+      - type: bind
+        source: ${EXTERN_MOUNT:-/mnt/storyden-extern}
+        target: /watch/extern
+        read_only: true
+        bind:
+          propagation: rslave
+          create_host_path: true
     environment:
       - NTFY_URL=${NTFY_URL:-}
       - NTFY_TOKEN=${NTFY_TOKEN:-}
@@ -174,6 +198,9 @@ services:
       - WATCHDOG_DISK_WARN_PERCENT=${WATCHDOG_DISK_WARN_PERCENT:-90}
       - WATCHDOG_BACKUP_MAX_AGE_HOURS=${WATCHDOG_BACKUP_MAX_AGE_HOURS:-26}
       - WATCHDOG_NOTIFY_RECOVERY=${WATCHDOG_NOTIFY_RECOVERY:-true}
+      # "on", sobald externe-platte.sh eine Platte eingerichtet hat: dann
+      # kommt ein Alarm, wenn sie fehlt oder fast voll ist.
+      - WATCHDOG_EXTERN_EXPECTED=${EXTERN_DISK:-off}
 
   # Lokale KI (kostenlos, keine Daten verlassen den Server). Startet nur mit
   # "docker compose --profile ai up -d". 8 GB RAM ohne GPU: kleine Modelle,

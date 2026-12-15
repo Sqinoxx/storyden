@@ -22,6 +22,8 @@ docker compose exec -T postgres \
   pg_dump -U "${POSTGRES_USER:-storyden}" "${POSTGRES_DB:-storyden}" \
   | gzip > "$BACKUP_DIR/db-$STAMP.sql.gz"
 
+# Nur die interne Platte. Die externe (externe-platte.sh) ist fuer taegliche
+# Komplett-Archive zu gross, sie wird von offsite-sync.sh gespiegelt.
 tar czf "$BACKUP_DIR/assets-$STAMP.tar.gz" ./data
 
 find "$BACKUP_DIR" -name '*.gz' -mtime "+$KEEP_DAYS" -delete

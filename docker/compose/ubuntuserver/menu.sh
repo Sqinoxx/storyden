@@ -219,6 +219,11 @@ action_psql() {
 
 action_disk() {
   df -h /
+  if mountpoint -q /mnt/storyden-extern 2>/dev/null; then
+    df -h /mnt/storyden-extern | tail -n 1
+  elif grep -qE '^EXTERN_DISK=on' .env 2>/dev/null; then
+    echo -e "${COLOR_RED}Externe Platte eingerichtet, aber nicht eingehaengt (sudo bash externe-platte.sh status).${COLOR_RESET}"
+  fi
   echo
   docker system df
   echo

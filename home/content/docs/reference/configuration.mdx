@@ -842,6 +842,26 @@ Either:
 
 When `ASSET_STORAGE_TYPE` is set to `local`, this is the path to the directory where files will be stored.
 
+### `ASSET_STORAGE_EXTRA_PATHS`
+
+<table>
+<tr><td>type</td><td>`[]string`</td></tr>
+<tr><td>default</td><td>none</td></tr>
+</table>
+
+Additional directories for local file storage, comma-separated, such as a directory on an external disk. Use this to grow storage beyond the disk that holds `ASSET_STORAGE_LOCAL_PATH`.
+
+A directory is only used while it contains a file named `.storyden-volume`. This guards against writing into an empty mount point while the disk is unplugged. New files go to the first extra directory with at least `ASSET_STORAGE_MIN_FREE_GB` free, then to the primary path. Files are read from whichever directory holds them, so existing files never need to move.
+
+### `ASSET_STORAGE_MIN_FREE_GB`
+
+<table>
+<tr><td>type</td><td>`integer` (number without decimal point)</td></tr>
+<tr><td>default</td><td>`20`</td></tr>
+</table>
+
+The free space in gigabytes a local storage directory must keep before new files skip it for the next one. When no directory has this much left, files go to the one with the most free space.
+
 ### `MAX_UPLOAD_SIZE_MB`
 
 <table>

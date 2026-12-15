@@ -425,6 +425,59 @@ Auf dem PC sammeln sich in `docker\compose\ubuntuserver\transfer\` alte
 gitignored, kann bedenkenlos aufgeräumt werden, sobald ein Deploy
 durchgelaufen ist.
 
+### Mehr Platz mit einer externen Festplatte
+
+Wird die interne Platte (~280 GB) knapp, kann eine USB-Festplatte (z. B.
+2 TB) dazukommen. Storyden nutzt dann beide Platten gemeinsam: **neue
+Uploads landen auf der externen Platte**, alles Vorhandene bleibt auf der
+internen und wird weiter gefunden. Nichts muss umkopiert werden. Datenbank,
+Backups und Docker bleiben auf der schnellen internen Platte.
+
+Einrichten (einmalig, Platte anstecken):
+
+```bash
+cd ~/storyden && sudo bash externe-platte.sh liste
+```
+
+```bash
+sudo bash externe-platte.sh einrichten /dev/sdb
+```
+
+`/dev/sdb` durch den Namen aus `liste` ersetzen. Hat die Platte schon
+ext4, xfs oder btrfs, wird nichts gelöscht. Sonst (NTFS, exFAT, neu) fragt
+das Skript und formatiert erst nach Eingabe von `FORMATIEREN` als ext4. Es
+trägt die Platte mit `nofail` in `/etc/fstab` ein (fehlt sie beim Booten,
+startet der Server trotzdem), hängt sie unter `/mnt/storyden-extern` ein,
+setzt `EXTERN_DISK=on` in `.env` und startet Storyden und den Watchdog neu.
+
+Wie es funktioniert:
+
+- Genutzt wird nur `/mnt/storyden-extern/storyden-data` und nur, wenn darin
+  die Datei `.storyden-volume` liegt. Steckt die Platte nicht, schreibt
+  Storyden also nichts in den leeren Ordner auf der internen Platte.
+- Hat die externe Platte weniger als `ASSET_STORAGE_MIN_FREE_GB` (Default
+  20) frei, gehen neue Uploads wieder auf die interne.
+- Der Admin-Bereich (Server-Statistik) zeigt die Summe beider Platten.
+- Fehlt die Platte oder ist sie zu 90 % voll, meldet der Watchdog das per
+  ntfy.
+- `backup.sh` packt nur die interne Platte (tägliche Komplett-Archive wären
+  für 2 TB zu groß). `offsite-sync.sh` spiegelt die externe zusätzlich nach
+  `uploads-extern/` auf den Offsite-Rechner. Dort muss genug Platz sein.
+
+Prüfen und sicher abstecken:
+
+```bash
+sudo bash externe-platte.sh status
+```
+
+```bash
+sudo bash externe-platte.sh auswerfen
+```
+
+Solange die Platte ab ist, liefert das Forum ihre Dateien nicht aus.
+Wieder anstecken, dann `sudo mount /mnt/storyden-extern`. Ein Neustart des
+Containers ist nicht nötig.
+
 ---
 
 ## Zertifikat und DynDNS — was normal ist
@@ -458,4 +511,5 @@ durchgelaufen ist.
 | Code-Update ausrollen (PC) | `.\build-image.ps1` → `.\copy-to-server.ps1 -ServerUser unidentist -ImageOnly` |
 | Code-Update übernehmen (Server) | `docker compose up -d` |
 | Auf alte Version zurück | `.env`: `STORYDEN_IMAGE=storyden-server:<datum>` → `docker compose up -d storyden` |
+| Externe Platte einrichten / prüfen | `sudo bash externe-platte.sh einrichten /dev/sdX` / `status` |
 | Postgres-Shell | `docker compose exec -T postgres psql -U storyden storyden` |

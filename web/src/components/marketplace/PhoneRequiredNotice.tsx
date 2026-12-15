@@ -1,11 +1,20 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
 import { LinkButton } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
 import { CardBox, LStack, styled } from "@/styled-system/jsx";
 
-export const PHONE_SETTINGS_URL = "/settings?tab=account#phone";
+export const PHONE_SETTINGS_URL = "/settings?tab=phone";
+
+export function phoneSettingsUrl(returnTo: string) {
+  return `${PHONE_SETTINGS_URL}&returnTo=${encodeURIComponent(returnTo)}`;
+}
 
 export function PhoneRequiredNotice() {
   const t = useTranslation();
+  const returnTo = usePathname();
 
   return (
     <CardBox w="full" data-testid="phone-required">
@@ -16,7 +25,7 @@ export function PhoneRequiredNotice() {
         <styled.p color="fg.muted" fontSize="sm">
           {t.marketplace.phoneRequired.description}
         </styled.p>
-        <LinkButton href={PHONE_SETTINGS_URL} size="sm">
+        <LinkButton href={phoneSettingsUrl(returnTo)} size="sm">
           {t.marketplace.phoneRequired.action}
         </LinkButton>
       </LStack>

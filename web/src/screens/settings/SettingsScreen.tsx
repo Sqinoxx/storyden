@@ -19,6 +19,7 @@ import { MemberInterfaceSettingsScreen } from "./MemberInterfaceSettingsScreen";
 import { MemberInvitationsSettingsScreen } from "./MemberInvitationsSettingsScreen";
 import { MemberNotificationSettingsScreen } from "./MemberNotificationSettingsScreen";
 import { MemberOAuthSettingsScreen } from "./MemberOAuthSettingsScreen";
+import { MemberPhoneSettingsScreen } from "./MemberPhoneSettingsScreen";
 import { MemberSessionSettingsScreen } from "./MemberSessionSettingsScreen";
 
 const DEFAULT_TAB = "interface";
@@ -70,6 +71,7 @@ export function SettingsScreen({ initialSettings }: Props) {
     ...(invitationsEnabled ? ["invitations"] : []),
     ...(accessKeysEnabled ? ["access_keys"] : []),
     "session",
+    "phone",
     "account",
     ...(oauthEnabled ? ["oauth"] : []),
   ];
@@ -111,6 +113,9 @@ export function SettingsScreen({ initialSettings }: Props) {
         )}
         <Tabs.Trigger value="session">
           {t.settings?.tabs?.session || "Session"}
+        </Tabs.Trigger>
+        <Tabs.Trigger value="phone">
+          {t.settings?.tabs?.phone || "Telefonnummer"}
         </Tabs.Trigger>
         <Tabs.Trigger value="account">
           {t.settings?.tabs?.account || "Konto"}
@@ -155,6 +160,10 @@ export function SettingsScreen({ initialSettings }: Props) {
 
       <Tabs.Content value="session">
         <MemberSessionSettingsScreen />
+      </Tabs.Content>
+
+      <Tabs.Content value="phone">
+        <MemberPhoneSettingsScreen />
       </Tabs.Content>
 
       <Tabs.Content value="account">

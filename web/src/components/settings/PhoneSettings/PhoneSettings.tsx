@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -32,9 +33,16 @@ const FormSchema = z.object({
 });
 type Form = z.infer<typeof FormSchema>;
 
+function safeReturnTo(value: string | null) {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
+  return value;
+}
+
 export function PhoneSettings() {
   const t = useTranslation();
   const { data, mutate } = useAccountPhoneGet();
+  const router = useRouter();
+  const returnTo = safeReturnTo(useSearchParams().get("returnTo"));
   const form = useForm<Form>({
     resolver: zodResolver(FormSchema),
     defaultValues: { phone: "" },
@@ -52,6 +60,9 @@ export function PhoneSettings() {
         const saved = await accountPhoneSet({ phone });
         await mutate(saved, { revalidate: false });
         form.reset({ phone: saved.phone ?? "" });
+        if (returnTo) {
+          router.push(returnTo);
+        }
       },
       {
         promiseToast: {

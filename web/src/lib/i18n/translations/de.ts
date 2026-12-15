@@ -742,6 +742,7 @@ export const de: Translations = {
       invitations: "Einladungen",
       session: "Sitzung",
       account: "Konto",
+      phone: "Telefonnummer",
       oauth: "OAuth",
       notifications: "Benachrichtigungen",
     },

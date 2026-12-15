@@ -743,6 +743,7 @@ export const en = {
       invitations: "Invitations",
       session: "Session",
       account: "Account",
+      phone: "Phone number",
       oauth: "OAuth",
       notifications: "Notifications",
     },

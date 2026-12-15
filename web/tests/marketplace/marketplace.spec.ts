@@ -44,7 +44,7 @@ async function newContext(browser: Browser, options?: BrowserContextOptions) {
 }
 
 async function setPhone(page: Page, phone: string) {
-  await page.goto("/settings?tab=account");
+  await page.goto("/settings?tab=phone");
   await clearOverlays(page);
   const input = page.locator('form#phone input[name="phone"]');
   await input.fill(phone);
@@ -129,9 +129,14 @@ test.describe("Flea market", () => {
     await expect(page).toHaveURL("/flohmarkt/new");
     await expect(page.getByTestId("phone-required")).toBeVisible();
 
-    await setPhone(page, "0664 1112233");
-
-    await page.goto("/flohmarkt/new");
+    await page.getByTestId("phone-required").getByRole("link").click();
+    await expect(page).toHaveURL(/\/settings\?tab=phone&returnTo=/);
+    await page.locator('form#phone input[name="phone"]').fill("0664 1112233");
+    await page
+      .locator("form#phone")
+      .getByRole("button", { name: "Save" })
+      .click();
+    await expect(page).toHaveURL("/flohmarkt/new");
 
     await clearOverlays(page);
     await page.getByTestId("listing-image-input").setInputFiles({

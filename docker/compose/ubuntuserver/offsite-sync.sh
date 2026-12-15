@@ -36,4 +36,16 @@ rsync -rt --chmod=D755,F644 -e "$SSH" \
 rsync -rt --chmod=D755,F644 -e "$SSH" --delete --exclude='/semdex/' \
   ./data/ "$OFFSITE_HOST:uploads/"
 
-echo "$(date '+%F %T') Offsite-Kopie fertig: ${NEWEST[*]} + uploads -> $OFFSITE_HOST"
+# Uploads auf der externen Platte (externe-platte.sh). Nur wenn sie steckt,
+# sonst wuerde --delete den Spiegel leeren.
+EXTERN_DATA="${EXTERN_MOUNT:-/mnt/storyden-extern}/platte/storyden-data"
+if [ -f "$EXTERN_DATA/.storyden-volume" ]; then
+  rsync -rt --chmod=D755,F644 -e "$SSH" --delete \
+    "$EXTERN_DATA/" "$OFFSITE_HOST:uploads-extern/"
+  echo "$(date '+%F %T') Offsite-Kopie fertig: ${NEWEST[*]} + uploads + uploads-extern -> $OFFSITE_HOST"
+elif grep -qE '^EXTERN_DISK=on' .env 2>/dev/null; then
+  echo "$(date '+%F %T') WARNUNG: externe Platte nicht eingehaengt, uploads-extern nicht gesichert" >&2
+  echo "$(date '+%F %T') Offsite-Kopie fertig: ${NEWEST[*]} + uploads -> $OFFSITE_HOST"
+else
+  echo "$(date '+%F %T') Offsite-Kopie fertig: ${NEWEST[*]} + uploads -> $OFFSITE_HOST"
+fi

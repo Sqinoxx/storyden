@@ -25,6 +25,7 @@ import (
 
 	"github.com/Southclaws/storyden/app/resources/asset/asset_querier"
 	"github.com/Southclaws/storyden/internal/config"
+	"github.com/Southclaws/storyden/internal/infrastructure/object"
 )
 
 const slowEvery = 6
@@ -101,7 +102,6 @@ type Service struct {
 	current Current
 
 	proc      *process.Process
-	diskPath  string
 	prevTime  time.Time
 	prevCPU   *cpu.TimesStat
 	prevCores []cpu.TimesStat
@@ -140,12 +140,8 @@ func New(
 		requests: requests,
 		history:  NewHistory(),
 		client:   &http.Client{Timeout: 2 * time.Second},
-		diskPath: cfg.AssetStorageLocalPath,
 		static:   Static{AppStartedAt: time.Now()},
 		fanPeaks: map[string]int{},
-	}
-	if s.diskPath == "" {
-		s.diskPath = "./data"
 	}
 
 	jobCtx, cancel := context.WithCancel(ctx)
@@ -258,9 +254,7 @@ func (s *Service) sample(ctx context.Context, now time.Time) {
 		c.SwapTotal, c.SwapUsed = sw.Total, sw.Used
 	}
 
-	if u, err := disk.Usage(s.diskPath); err == nil {
-		c.DiskTotal, c.DiskUsed = u.Total, u.Used
-	}
+	c.DiskTotal, c.DiskUsed = storageUsage(object.LocalVolumeRoots(s.cfg))
 
 	if counters, err := disk.IOCounters(); err == nil {
 		read, write := sumDiskIO(counters)

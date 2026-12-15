@@ -35,6 +35,15 @@ if [ -n "$FETCH" ]; then
   mkdir -p "$UPLOADS"
   rsync -rt --delete --exclude='/semdex/' -e "ssh -o BatchMode=yes" \
     "$SERVER:$REMOTE_DIR/data/" "$UPLOADS/"
+  # Uploads auf der externen Platte des Servers (externe-platte.sh).
+  EXTERN_DATA=/mnt/storyden-extern/platte/storyden-data
+  if ssh -o BatchMode=yes "$SERVER" "test -f $EXTERN_DATA/.storyden-volume"; then
+    mkdir -p "$UPLOADS-extern"
+    rsync -rt --delete -e "ssh -o BatchMode=yes" \
+      "$SERVER:$EXTERN_DATA/" "$UPLOADS-extern/"
+  elif [ -d "$UPLOADS-extern" ]; then
+    echo "   Externe Platte am Server nicht eingehaengt, nehme den alten Stand aus $UPLOADS-extern."
+  fi
 fi
 
 if [ -n "$UPLOADS" ] && [ ! -d "$UPLOADS" ]; then
@@ -60,22 +69,24 @@ if [ -n "$UPLOADS" ]; then
   docker compose rm -fsv storyden >/dev/null 2>&1 || true
   docker volume rm storyden-mac_storyden-data >/dev/null 2>&1 || true
   docker compose create storyden >/dev/null 2>&1
+  ROOTS=("$UPLOADS")
+  if [ -d "$UPLOADS-extern" ]; then ROOTS+=("$UPLOADS-extern"); fi
   # HFS+/APFS liefern Umlaute als NFD, Storyden erwartet die NFC-Namen vom Server.
   python3 -I -c '
 import os, sys, tarfile, unicodedata
-root = sys.argv[1]
 with tarfile.open(fileobj=sys.stdout.buffer, mode="w|") as tar:
+  for root in sys.argv[1:]:
     for dirpath, dirs, files in os.walk(root):
         rel = os.path.relpath(dirpath, root)
         if rel == ".":
             dirs[:] = [d for d in dirs if d != "semdex"]
         for name in files:
-            if name == ".DS_Store" or name.startswith("._"):
+            if name in (".DS_Store", ".storyden-volume") or name.startswith("._"):
                 continue
             path = os.path.join(dirpath, name)
             arc = unicodedata.normalize("NFC", os.path.normpath(os.path.join(rel, name)))
             tar.add(path, arcname=arc, recursive=False)
-' "$UPLOADS" \
+' "${ROOTS[@]}" \
     | docker run --rm -i -v storyden-mac_storyden-data:/data alpine \
         sh -c 'tar -xf - -C /data && chown -R 1001:65533 /data'
 else

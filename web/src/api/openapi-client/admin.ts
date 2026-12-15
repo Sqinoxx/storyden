@@ -33,6 +33,8 @@ import type {
   AdminSettingsUpdateBody,
   AdminSettingsUpdateOKResponse,
   AdminStatistics200,
+  AdminStorageOKResponse,
+  AdminStorageUpdateBody,
   AdminTagBackfillApplyBody,
   AdminTagBackfillOKResponse,
   AuditEventCreatedOKResponse,
@@ -999,6 +1001,124 @@ export const useAdminServerMetrics = <
     swrFn,
     swrOptions,
   );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Local file storage: every configured storage directory (the primary
+one and optional extra ones such as an external disk), whether it is
+mounted and usable, how full it is, and the external disk automount
+setting together with the last report of the host helper that acts
+on it. Admin only.
+
+ */
+export const adminStorageGet = () => {
+  return fetcher<AdminStorageOKResponse>({
+    url: `/admin/storage`,
+    method: "GET",
+  });
+};
+
+export const getAdminStorageGetKey = () => [`/admin/storage`] as const;
+
+export type AdminStorageGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStorageGet>>
+>;
+export type AdminStorageGetQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStorageGet = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof adminStorageGet>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ?? (() => (isEnabled ? getAdminStorageGetKey() : null));
+  const swrFn = () => adminStorageGet();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Change local storage settings. The automount switch is handed to the
+host helper installed by externe-platte.sh, which mounts the external
+disk as soon as it is plugged in again. Admin only.
+
+ */
+export const adminStorageUpdate = (
+  adminStorageUpdateBody: AdminStorageUpdateBody,
+) => {
+  return fetcher<AdminStorageOKResponse>({
+    url: `/admin/storage`,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    data: adminStorageUpdateBody,
+  });
+};
+
+export const getAdminStorageUpdateMutationFetcher = () => {
+  return (
+    _: Key,
+    { arg }: { arg: AdminStorageUpdateBody },
+  ): Promise<AdminStorageOKResponse> => {
+    return adminStorageUpdate(arg);
+  };
+};
+export const getAdminStorageUpdateMutationKey = () =>
+  [`/admin/storage`] as const;
+
+export type AdminStorageUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStorageUpdate>>
+>;
+export type AdminStorageUpdateMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStorageUpdate = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof adminStorageUpdate>>,
+    TError,
+    Key,
+    AdminStorageUpdateBody,
+    Awaited<ReturnType<typeof adminStorageUpdate>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey = swrOptions?.swrKey ?? getAdminStorageUpdateMutationKey();
+  const swrFn = getAdminStorageUpdateMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
 
   return {
     swrKey,

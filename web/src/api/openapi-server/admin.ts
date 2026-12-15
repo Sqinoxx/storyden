@@ -27,6 +27,8 @@ import type {
   AdminSettingsUpdateBody,
   AdminSettingsUpdateOKResponse,
   AdminStatistics200,
+  AdminStorageOKResponse,
+  AdminStorageUpdateBody,
   AdminTagBackfillApplyBody,
   AdminTagBackfillOKResponse,
   AuditEventCreatedOKResponse,
@@ -521,6 +523,62 @@ export const adminServerMetrics = async (
     {
       ...options,
       method: "GET",
+    },
+  );
+};
+
+/**
+ * Local file storage: every configured storage directory (the primary
+one and optional extra ones such as an external disk), whether it is
+mounted and usable, how full it is, and the external disk automount
+setting together with the last report of the host helper that acts
+on it. Admin only.
+
+ */
+export type adminStorageGetResponse = {
+  data: AdminStorageOKResponse;
+  status: number;
+};
+
+export const getAdminStorageGetUrl = () => {
+  return `/admin/storage`;
+};
+
+export const adminStorageGet = async (
+  options?: RequestInit,
+): Promise<adminStorageGetResponse> => {
+  return fetcher<Promise<adminStorageGetResponse>>(getAdminStorageGetUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+/**
+ * Change local storage settings. The automount switch is handed to the
+host helper installed by externe-platte.sh, which mounts the external
+disk as soon as it is plugged in again. Admin only.
+
+ */
+export type adminStorageUpdateResponse = {
+  data: AdminStorageOKResponse;
+  status: number;
+};
+
+export const getAdminStorageUpdateUrl = () => {
+  return `/admin/storage`;
+};
+
+export const adminStorageUpdate = async (
+  adminStorageUpdateBody: AdminStorageUpdateBody,
+  options?: RequestInit,
+): Promise<adminStorageUpdateResponse> => {
+  return fetcher<Promise<adminStorageUpdateResponse>>(
+    getAdminStorageUpdateUrl(),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(adminStorageUpdateBody),
     },
   );
 };

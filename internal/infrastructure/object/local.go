@@ -10,22 +10,35 @@ import (
 	"github.com/Southclaws/fault"
 	"github.com/Southclaws/fault/fctx"
 	"github.com/Southclaws/fault/ftag"
+	"github.com/shirou/gopsutil/v4/disk"
 
 	"github.com/Southclaws/storyden/internal/config"
 )
 
+const VolumeMarker = ".storyden-volume"
+
+type volume struct {
+	root    string
+	fs      fs.FS
+	primary bool
+}
+
+func (v volume) online() bool {
+	if v.primary {
+		return true
+	}
+	_, err := os.Stat(filepath.Join(v.root, VolumeMarker))
+	return err == nil
+}
+
 type localStorer struct {
-	s    fs.FS
-	path string
+	volumes []volume
+	minFree uint64
+	free    func(root string) (uint64, error)
 }
 
 func NewLocalStorer(cfg config.Config) Storer {
-	var path string
-	if cfg.AssetStorageLocalPath != "" {
-		path = cfg.AssetStorageLocalPath
-	} else {
-		path = "./data"
-	}
+	path := LocalPrimaryPath(cfg)
 
 	if err := os.MkdirAll(path, 0o755); err != nil {
 		panic(err)
@@ -34,25 +47,123 @@ func NewLocalStorer(cfg config.Config) Storer {
 		panic(err)
 	}
 
-	s := os.DirFS(path)
+	return newLocalStorer(path, cfg.AssetStorageExtraPaths, uint64(max(cfg.AssetStorageMinFreeGB, 0))<<30, freeBytes)
+}
 
-	return &localStorer{s, path}
+func newLocalStorer(primary string, extras []string, minFree uint64, free func(string) (uint64, error)) *localStorer {
+	vols := []volume{{root: primary, fs: os.DirFS(primary), primary: true}}
+	for _, p := range extras {
+		if p == "" || p == primary {
+			continue
+		}
+		vols = append(vols, volume{root: p, fs: os.DirFS(p)})
+	}
+	return &localStorer{volumes: vols, minFree: minFree, free: free}
+}
+
+func LocalPrimaryPath(cfg config.Config) string {
+	if cfg.AssetStorageLocalPath != "" {
+		return cfg.AssetStorageLocalPath
+	}
+	return "./data"
+}
+
+// LocalVolumeRoots returns the primary storage directory and every extra
+// directory that is currently mounted and marked as a storage volume.
+func LocalVolumeRoots(cfg config.Config) []string {
+	s := newLocalStorer(LocalPrimaryPath(cfg), cfg.AssetStorageExtraPaths, 0, freeBytes)
+	roots := []string{}
+	for _, v := range s.online() {
+		roots = append(roots, v.root)
+	}
+	return roots
+}
+
+func freeBytes(root string) (uint64, error) {
+	u, err := disk.Usage(root)
+	if err != nil {
+		return 0, err
+	}
+	return u.Free, nil
+}
+
+func (s *localStorer) online() []volume {
+	vols := make([]volume, 0, len(s.volumes))
+	for _, v := range s.volumes {
+		if v.online() {
+			vols = append(vols, v)
+		}
+	}
+	return vols
+}
+
+func (s *localStorer) locate(path string) (volume, bool, error) {
+	name := filepath.ToSlash(path)
+	var firstErr error
+	for _, v := range s.online() {
+		_, err := fs.Stat(v.fs, name)
+		if err == nil {
+			return v, true, nil
+		}
+		if !os.IsNotExist(err) && firstErr == nil {
+			firstErr = err
+		}
+	}
+	return volume{}, false, firstErr
+}
+
+func (s *localStorer) writeTarget(path string, size int64) volume {
+	if existing, found, _ := s.locate(path); found {
+		return existing
+	}
+
+	online := s.online()
+	ordered := append(online[1:len(online):len(online)], online[0])
+
+	need := s.minFree
+	if size > 0 {
+		need += uint64(size)
+	}
+
+	var best volume
+	var bestFree uint64
+	haveBest := false
+	for _, v := range ordered {
+		free, err := s.free(v.root)
+		if err != nil {
+			continue
+		}
+		if free >= need {
+			return v
+		}
+		if !haveBest || free > bestFree {
+			best, bestFree, haveBest = v, free, true
+		}
+	}
+	if haveBest {
+		return best
+	}
+	return online[0]
 }
 
 func (s *localStorer) Exists(ctx context.Context, path string) (bool, error) {
-	_, err := fs.Stat(s.s, filepath.ToSlash(path))
+	_, found, err := s.locate(path)
 	if err != nil {
-		if os.IsNotExist(err) {
-			return false, nil
-		}
 		return false, fault.Wrap(err, fctx.With(ctx))
 	}
-
-	return true, nil
+	return found, nil
 }
 
 func (s *localStorer) Read(ctx context.Context, path string) (io.Reader, int64, error) {
-	f, err := s.s.Open(filepath.ToSlash(path))
+	v, found, err := s.locate(path)
+	if err != nil {
+		return nil, 0, fault.Wrap(err, fctx.With(ctx))
+	}
+	if !found {
+		return nil, 0, fault.Wrap(fs.ErrNotExist, fctx.With(ctx), ftag.With(ftag.NotFound))
+	}
+
+	f, err := v.fs.Open(filepath.ToSlash(path))
 	if err != nil {
 		if os.IsNotExist(err) {
 			return nil, 0, fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.NotFound))
@@ -70,7 +181,9 @@ func (s *localStorer) Read(ctx context.Context, path string) (io.Reader, int64, 
 }
 
 func (s *localStorer) Write(ctx context.Context, path string, r io.Reader, size int64) error {
-	fullpath := filepath.Join(s.path, path)
+	v := s.writeTarget(path, size)
+
+	fullpath := filepath.Join(v.root, path)
 
 	dir := filepath.Dir(fullpath)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -91,10 +204,12 @@ func (s *localStorer) Write(ctx context.Context, path string, r io.Reader, size 
 	_, err = io.Copy(f, r)
 	if err != nil {
 		f.Close()
+		os.Remove(fullpath)
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 
 	if err := f.Close(); err != nil {
+		os.Remove(fullpath)
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 
@@ -102,34 +217,50 @@ func (s *localStorer) Write(ctx context.Context, path string, r io.Reader, size 
 }
 
 func (s *localStorer) Delete(ctx context.Context, path string) error {
-	fullpath := filepath.Join(s.path, path)
-
-	if err := os.Remove(fullpath); err != nil {
-		if os.IsNotExist(err) {
-			return fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.NotFound))
+	deleted := false
+	for _, v := range s.online() {
+		err := os.Remove(filepath.Join(v.root, path))
+		if err == nil {
+			deleted = true
+			continue
 		}
-		return fault.Wrap(err, fctx.With(ctx))
+		if !os.IsNotExist(err) {
+			return fault.Wrap(err, fctx.With(ctx))
+		}
+	}
+
+	if !deleted {
+		return fault.Wrap(fs.ErrNotExist, fctx.With(ctx), ftag.With(ftag.NotFound))
 	}
 
 	return nil
 }
 
 func (s *localStorer) List(ctx context.Context, prefix string) ([]string, error) {
-	entries, err := fs.ReadDir(s.s, filepath.ToSlash(prefix))
-	if err != nil {
-		// NOTE: The Storer interface is an abstraction over both S3-style and
-		// local filesystems. In the case of S3, listing a non-existent prefix
-		// returns an empty list, whereas in the case of a local filesystem, it
-		// returns an error. To maintain a consistent interface, we don't error.
-		if os.IsNotExist(err) {
-			return []string{}, nil
+	seen := map[string]struct{}{}
+	names := []string{}
+	for _, v := range s.online() {
+		entries, err := fs.ReadDir(v.fs, filepath.ToSlash(prefix))
+		if err != nil {
+			// NOTE: The Storer interface is an abstraction over both S3-style and
+			// local filesystems. In the case of S3, listing a non-existent prefix
+			// returns an empty list, whereas in the case of a local filesystem, it
+			// returns an error. To maintain a consistent interface, we don't error.
+			if os.IsNotExist(err) {
+				continue
+			}
+			return nil, fault.Wrap(err, fctx.With(ctx))
 		}
-		return nil, fault.Wrap(err, fctx.With(ctx))
-	}
-
-	var names []string
-	for _, entry := range entries {
-		names = append(names, entry.Name())
+		for _, entry := range entries {
+			if entry.Name() == VolumeMarker {
+				continue
+			}
+			if _, ok := seen[entry.Name()]; ok {
+				continue
+			}
+			seen[entry.Name()] = struct{}{}
+			names = append(names, entry.Name())
+		}
 	}
 
 	return names, nil

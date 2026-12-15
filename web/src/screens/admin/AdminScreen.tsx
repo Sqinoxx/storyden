@@ -36,6 +36,7 @@ import { ServerSettingsScreen } from "./ServerSettingsScreen/ServerSettingsScree
 import { SessionSettingsScreen } from "./SessionSettingsScreen";
 import { SpotlightSettingsScreen } from "./SpotlightSettingsScreen";
 import { StatisticsSettingsScreen } from "./StatisticsSettingsScreen/StatisticsSettingsScreen";
+import { StorageSettingsScreen } from "./StorageSettingsScreen/StorageSettingsScreen";
 import { SystemSettingsScreen } from "./SystemSettingsScreen";
 
 type AdminTab = {
@@ -131,6 +132,12 @@ export function AdminScreen() {
       label: "Server",
       permission: Permission.ADMINISTRATOR,
       render: () => <ServerSettingsScreen />,
+    },
+    {
+      value: "storage",
+      label: "Speicher",
+      permission: Permission.ADMINISTRATOR,
+      render: () => <StorageSettingsScreen />,
     },
     {
       value: "errors",

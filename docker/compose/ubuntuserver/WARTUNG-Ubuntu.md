@@ -425,6 +425,92 @@ Auf dem PC sammeln sich in `docker\compose\ubuntuserver\transfer\` alte
 gitignored, kann bedenkenlos aufgeräumt werden, sobald ein Deploy
 durchgelaufen ist.
 
+### Mehr Platz mit einer externen Festplatte
+
+Wird die interne Platte (~280 GB) knapp, kann eine USB-Festplatte (z. B.
+2 TB) dazukommen. Storyden nutzt dann beide Platten gemeinsam: **neue
+Uploads landen auf der externen Platte**, alles Vorhandene bleibt auf der
+internen und wird weiter gefunden. Nichts muss umkopiert werden. Datenbank,
+Backups und Docker bleiben auf der schnellen internen Platte.
+
+Einrichten (einmalig, Platte anstecken):
+
+```bash
+cd ~/storyden && sudo bash externe-platte.sh liste
+```
+
+```bash
+sudo bash externe-platte.sh einrichten /dev/sdb
+```
+
+`/dev/sdb` durch den Namen aus `liste` ersetzen. Hat die Platte schon
+ext4, xfs oder btrfs, wird nichts gelöscht. Sonst (NTFS, exFAT, neu) fragt
+das Skript und formatiert erst nach Eingabe von `FORMATIEREN` als ext4. Es
+trägt die Platte mit `nofail` in `/etc/fstab` ein (fehlt sie beim Booten,
+startet der Server trotzdem), hängt sie unter `/mnt/storyden-extern/platte` ein,
+setzt `EXTERN_DISK=on` in `.env` und startet Storyden und den Watchdog neu.
+
+Wie es funktioniert:
+
+- Genutzt wird nur `/mnt/storyden-extern/platte/storyden-data` und nur, wenn darin
+  die Datei `.storyden-volume` liegt. Steckt die Platte nicht, schreibt
+  Storyden also nichts in den leeren Ordner auf der internen Platte.
+- Hat die externe Platte weniger als `ASSET_STORAGE_MIN_FREE_GB` (Default
+  20) plus die Dateigröße frei, gehen neue Uploads wieder auf die interne.
+- Hat die externe Platte Lesefehler, laufen Uploads und Dateien auf der
+  internen Platte trotzdem weiter.
+- Der Admin-Bereich (Server-Statistik) zeigt die Summe beider Platten.
+- Fehlt die Platte oder ist sie zu 95 % voll, meldet der Watchdog das per
+  ntfy (`WATCHDOG_EXTERN_WARN_PERCENT`).
+- `backup.sh` packt nur die interne Platte (tägliche Komplett-Archive wären
+  für 2 TB zu groß). `offsite-sync.sh` spiegelt die externe zusätzlich nach
+  `uploads-extern/` auf den Offsite-Rechner. Dort muss genug Platz sein.
+
+Prüfen und sicher abstecken:
+
+```bash
+sudo bash externe-platte.sh status
+```
+
+```bash
+sudo bash externe-platte.sh auswerfen
+```
+
+`auswerfen` meldet erst „kann abgesteckt werden“, wenn die Platte auch im
+Container wirklich ausgehängt ist. Läuft gerade ein Upload, bricht es ab;
+dann kurz warten und nochmal.
+
+Solange die Platte ab ist, liefert das Forum ihre Dateien nicht aus.
+
+**Automatisch einhängen nach dem Wiederanstecken:** im Admin unter
+„Speicher“ den Schalter „Nach dem Anstecken automatisch einhängen“
+einschalten. Dann hängt der Server die Platte ein, sobald sie angesteckt
+wird, ohne Neustart. Steckt sie beim Einschalten schon, wird sie sofort
+eingehängt. Die Seite zeigt auch beide Platten mit Füllstand und die letzte
+Rückmeldung des Servers.
+
+Dahinter steckt: Die App schreibt den Schalter nach `data/.extern-automount`.
+`einrichten` installiert eine udev-Regel (`/etc/udev/rules.d/99-storyden-extern.rules`)
+und den Dienst `storyden-extern-auto` (Kopie des Skripts unter
+`/usr/local/sbin/storyden-externe-platte`), die darauf reagieren und das
+Ergebnis nach `data/.extern-host` schreiben. Bei einer schon vorher
+eingerichteten Platte, oder nach einem Update von `externe-platte.sh`,
+einmal nachrüsten:
+
+```bash
+sudo bash externe-platte.sh auto-installieren
+```
+
+Ist der Schalter aus, von Hand einhängen:
+
+```bash
+sudo bash externe-platte.sh einhaengen
+```
+
+Beim Booten wird sie immer eingehängt, egal wie der Schalter steht.
+Dateien, die gelöscht werden, während die Platte ab ist, bleiben auf ihr
+liegen (nur Platz, keine Fehler).
+
 ---
 
 ## Zertifikat und DynDNS — was normal ist
@@ -458,4 +544,6 @@ durchgelaufen ist.
 | Code-Update ausrollen (PC) | `.\build-image.ps1` → `.\copy-to-server.ps1 -ServerUser unidentist -ImageOnly` |
 | Code-Update übernehmen (Server) | `docker compose up -d` |
 | Auf alte Version zurück | `.env`: `STORYDEN_IMAGE=storyden-server:<datum>` → `docker compose up -d storyden` |
+| Externe Platte einrichten / prüfen | `sudo bash externe-platte.sh einrichten /dev/sdX` / `status` |
+| Automatik für externe Platte nachrüsten | `sudo bash externe-platte.sh auto-installieren`, Schalter im Admin unter „Speicher“ |
 | Postgres-Shell | `docker compose exec -T postgres psql -U storyden storyden` |

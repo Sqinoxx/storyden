@@ -853,6 +853,36 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ServerMetrics" }
 
+  /admin/storage:
+    get:
+      operationId: AdminStorageGet
+      description: |
+        Local file storage: every configured storage directory (the primary
+        one and optional extra ones such as an external disk), whether it is
+        mounted and usable, how full it is, and the external disk automount
+        setting together with the last report of the host helper that acts
+        on it. Admin only.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200": { $ref: "#/components/responses/AdminStorageOK" }
+    patch:
+      operationId: AdminStorageUpdate
+      description: |
+        Change local storage settings. The automount switch is handed to the
+        host helper installed by externe-platte.sh, which mounts the external
+        disk as soon as it is plugged in again. Admin only.
+      tags: [admin]
+      requestBody: { $ref: "#/components/requestBodies/AdminStorageUpdate" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200": { $ref: "#/components/responses/AdminStorageOK" }
+
   /admin/server/errors:
     get:
       operationId: AdminServerErrorList
@@ -7048,6 +7078,11 @@ components:
   #
 
   requestBodies:
+    AdminStorageUpdate:
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/AdminStorageMutableProps" }
+
     PresenceHeartbeat:
       content:
         application/json:
@@ -7721,6 +7756,12 @@ components:
   #
 
   responses:
+    AdminStorageOK:
+      description: OK
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/AdminStorage" }
+
     NotImplemented:
       description: Not implemented
     NotModified:
@@ -9243,6 +9284,52 @@ components:
         type: string
 
   schemas:
+    AdminStorage:
+      type: object
+      required: [volumes, automount, host]
+      properties:
+        volumes:
+          type: array
+          items: { $ref: "#/components/schemas/AdminStorageVolume" }
+        automount:
+          type: boolean
+          description: Mount the external disk automatically when it is plugged in.
+        host: { $ref: "#/components/schemas/AdminStorageHost" }
+
+    AdminStorageVolume:
+      type: object
+      required: [path, primary, online]
+      properties:
+        path: { type: string }
+        primary:
+          type: boolean
+          description: The main storage directory, always in use.
+        online:
+          type: boolean
+          description: |
+            Mounted and marked as a storage volume, so files on it can be read
+            and new files can land on it.
+        total: { type: integer, format: int64 }
+        used: { type: integer, format: int64 }
+        free: { type: integer, format: int64 }
+
+    AdminStorageHost:
+      type: object
+      required: [installed]
+      properties:
+        installed:
+          type: boolean
+          description: The host helper for automatic mounting has reported in.
+        last_run: { type: string, format: date-time }
+        result:
+          type: string
+          description: What the host helper did on its last run, in German.
+
+    AdminStorageMutableProps:
+      type: object
+      properties:
+        automount: { type: boolean }
+
     #
     #  .d8888b.
     # d88P  Y88b

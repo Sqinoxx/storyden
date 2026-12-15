@@ -407,6 +407,14 @@ type Config struct {
 	// When `ASSET_STORAGE_TYPE` is set to `local`, this is the path to the directory where files will be stored.
 	AssetStorageLocalPath string `envconfig:"ASSET_STORAGE_LOCAL_PATH"`
 	/*
+	   Additional directories for local file storage, comma-separated, such as a directory on an external disk. Use this to grow storage beyond the disk that holds `ASSET_STORAGE_LOCAL_PATH`.
+
+	   A directory is only used while it contains a file named `.storyden-volume`. This guards against writing into an empty mount point while the disk is unplugged. New files go to the first extra directory with at least `ASSET_STORAGE_MIN_FREE_GB` free, then to the primary path. Files are read from whichever directory holds them, so existing files never need to move.
+	*/
+	AssetStorageExtraPaths []string `envconfig:"ASSET_STORAGE_EXTRA_PATHS"`
+	// The free space in gigabytes a local storage directory must keep before new files skip it for the next one. When no directory has this much left, files go to the one with the most free space.
+	AssetStorageMinFreeGB int `default:"20" envconfig:"ASSET_STORAGE_MIN_FREE_GB"`
+	/*
 	   The largest request body the API will accept, in megabytes. This bounds
 	   every upload: attachments, avatars, site icons and banners.
 

@@ -56,6 +56,7 @@ import (
 	"github.com/Southclaws/storyden/app/services/pdf_summary"
 	"github.com/Southclaws/storyden/app/services/system/instance_info"
 	"github.com/Southclaws/storyden/app/services/system/server_metrics"
+	"github.com/Southclaws/storyden/app/services/system/storage_volumes"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
 	ent_asset "github.com/Southclaws/storyden/internal/ent/asset"
 	"github.com/Southclaws/storyden/internal/infrastructure/pubsub"
@@ -88,6 +89,7 @@ type Admin struct {
 	semesterBackfill  *semester_backfill.Backfill
 	serverMetrics     *server_metrics.Service
 	pdfSummary        *pdf_summary.Service
+	storageVolumes    *storage_volumes.Service
 }
 
 func NewAdmin(
@@ -116,6 +118,7 @@ func NewAdmin(
 	semesterBackfill *semester_backfill.Backfill,
 	serverMetrics *server_metrics.Service,
 	pdfSummary *pdf_summary.Service,
+	storageVolumes *storage_volumes.Service,
 ) Admin {
 	a := Admin{
 		accountQuery:      accountQuery,
@@ -142,6 +145,7 @@ func NewAdmin(
 		semesterBackfill:  semesterBackfill,
 		serverMetrics:     serverMetrics,
 		pdfSummary:        pdfSummary,
+		storageVolumes:    storageVolumes,
 	}
 
 	router.Use(func(next echo.HandlerFunc) echo.HandlerFunc {

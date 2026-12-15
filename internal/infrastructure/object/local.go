@@ -38,7 +38,7 @@ type localStorer struct {
 }
 
 func NewLocalStorer(cfg config.Config) Storer {
-	path := primaryPath(cfg)
+	path := LocalPrimaryPath(cfg)
 
 	if err := os.MkdirAll(path, 0o755); err != nil {
 		panic(err)
@@ -61,7 +61,7 @@ func newLocalStorer(primary string, extras []string, minFree uint64, free func(s
 	return &localStorer{volumes: vols, minFree: minFree, free: free}
 }
 
-func primaryPath(cfg config.Config) string {
+func LocalPrimaryPath(cfg config.Config) string {
 	if cfg.AssetStorageLocalPath != "" {
 		return cfg.AssetStorageLocalPath
 	}
@@ -71,7 +71,7 @@ func primaryPath(cfg config.Config) string {
 // LocalVolumeRoots returns the primary storage directory and every extra
 // directory that is currently mounted and marked as a storage volume.
 func LocalVolumeRoots(cfg config.Config) []string {
-	s := newLocalStorer(primaryPath(cfg), cfg.AssetStorageExtraPaths, 0, freeBytes)
+	s := newLocalStorer(LocalPrimaryPath(cfg), cfg.AssetStorageExtraPaths, 0, freeBytes)
 	roots := []string{}
 	for _, v := range s.online() {
 		roots = append(roots, v.root)

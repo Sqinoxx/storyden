@@ -6,6 +6,7 @@
 #   sudo bash externe-platte.sh status                # eingehaengt? wie voll?
 #   sudo bash externe-platte.sh auswerfen             # sicher aushaengen, bevor man sie absteckt
 #   sudo bash externe-platte.sh einhaengen            # nach dem Wiederanstecken
+#   sudo bash externe-platte.sh auto-installieren     # Automatik nachruesten
 #
 # Was "einrichten" macht:
 #   - nutzt eine vorhandene ext4/xfs/btrfs-Partition oder formatiert die Platte
@@ -17,6 +18,10 @@
 #     auf die Platte - steckt sie nicht, landet nichts im leeren Ordner auf der
 #     internen Platte
 #   - setzt EXTERN_DISK=on in .env, damit der Watchdog warnt, wenn sie fehlt
+#   - richtet die Automatik ein: Ist sie im Admin unter "Speicher"
+#     eingeschaltet, haengt eine udev-Regel die Platte beim Anstecken sofort
+#     ein. Die App schreibt den Schalter nach data/.extern-automount, dieses
+#     Skript (als systemd-Dienst) meldet das Ergebnis in data/.extern-host
 #
 # Die Container binden /mnt/storyden-extern ein, die Platte haengt eine Ebene
 # tiefer. So kommt das Ein- und Aushaengen per Mount-Propagation in den
@@ -27,7 +32,8 @@
 # wo sie sind; Storyden findet sie auf beiden Platten.
 set -euo pipefail
 
-cd "$(dirname "$0")"
+SELF="$(readlink -f "$0")"
+cd "${STORYDEN_DIR:-$(dirname "$SELF")}"
 
 BASE="${EXTERN_MOUNT:-/mnt/storyden-extern}"
 MOUNT="$BASE/platte"
@@ -36,6 +42,11 @@ MARKER="$DATA/.storyden-volume"
 IN_CONTAINER="/storyden/extern/platte/storyden-data/.storyden-volume"
 LABEL="storyden-extern"
 APP_UID=1001
+AUTO_FLAG="data/.extern-automount"
+AUTO_STATUS="data/.extern-host"
+AUTO_BIN=/usr/local/sbin/storyden-externe-platte
+AUTO_UNIT=storyden-extern-auto
+UDEV_RULE=/etc/udev/rules.d/99-storyden-extern.rules
 
 die() { echo "Fehler: $*" >&2; exit 1; }
 
@@ -199,6 +210,96 @@ cmd_einrichten() {
   df -h "$MOUNT"
 
   sync_containers
+  echo
+  cmd_auto_installieren
+}
+
+fstab_uuid() {
+  awk -v m="$MOUNT" '$2 == m && $1 ~ /^UUID=/ { sub(/^UUID=/, "", $1); print $1; exit }' /etc/fstab
+}
+
+host_status() {
+  [ -d data ] || return 0
+  printf 'installiert=1\nzeit=%s\nergebnis=%s\n' "$(date -Iseconds)" "$1" > "$AUTO_STATUS.tmp"
+  chmod 644 "$AUTO_STATUS.tmp"
+  mv "$AUTO_STATUS.tmp" "$AUTO_STATUS"
+}
+
+automount_on() { [ "$(cat "$AUTO_FLAG" 2>/dev/null | tr -d '[:space:]')" = "on" ]; }
+
+cmd_auto_installieren() {
+  need_root auto-installieren
+  local uuid dir
+  uuid="$(fstab_uuid)"
+  [ -n "$uuid" ] || die "keine Platte eingerichtet, erst: $0 einrichten /dev/sdX"
+  dir="$(pwd -P)"
+  [ -d "$dir/data" ] || die "$dir/data fehlt"
+
+  install -m 755 -o root -g root "$SELF" "$AUTO_BIN"
+
+  cat > "/etc/systemd/system/$AUTO_UNIT.service" <<UNIT
+[Unit]
+Description=Storyden: externe Festplatte automatisch einhaengen
+After=local-fs.target
+
+[Service]
+Type=oneshot
+Environment=STORYDEN_DIR=$dir
+ExecStart=$AUTO_BIN auto
+UNIT
+
+  cat > "/etc/systemd/system/$AUTO_UNIT.path" <<UNIT
+[Unit]
+Description=Storyden: Admin-Schalter fuer externe Festplatte beobachten
+
+[Path]
+PathChanged=$dir/$AUTO_FLAG
+Unit=$AUTO_UNIT.service
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+  printf 'ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_UUID}=="%s", TAG+="systemd", ENV{SYSTEMD_WANTS}+="%s.service"\n' \
+    "$uuid" "$AUTO_UNIT" > "$UDEV_RULE"
+
+  systemctl daemon-reload
+  udevadm control --reload
+  systemctl enable --now "$AUTO_UNIT.path" >/dev/null 2>&1
+  host_status "Automatik eingerichtet"
+  echo "Automatik eingerichtet. Ein- und ausschalten im Admin unter \"Speicher\"."
+}
+
+cmd_auto() {
+  need_root auto
+  if ! automount_on; then
+    host_status "Automatik ist aus"
+    return 0
+  fi
+  if is_mounted; then
+    host_status "Platte war schon eingehängt"
+    return 0
+  fi
+  local uuid
+  uuid="$(fstab_uuid)"
+  if [ -z "$uuid" ]; then
+    host_status "Keine Platte in /etc/fstab eingerichtet"
+    return 0
+  fi
+  if [ ! -e "/dev/disk/by-uuid/$uuid" ]; then
+    host_status "Platte nicht angesteckt"
+    return 0
+  fi
+  local err
+  if ! err="$(mount "$MOUNT" 2>&1)" && ! is_mounted; then
+    host_status "Einhängen fehlgeschlagen: $(echo "$err" | tr '\n' ' ' | cut -c1-200)"
+    return 1
+  fi
+  if [ ! -f "$MARKER" ]; then
+    host_status "Eingehängt, aber .storyden-volume fehlt"
+    return 1
+  fi
+  host_status "Platte eingehängt"
 }
 
 cmd_einhaengen() {
@@ -253,10 +354,12 @@ case "${1:-}" in
   liste) cmd_liste ;;
   einrichten) shift; cmd_einrichten "$@" ;;
   einhaengen) cmd_einhaengen ;;
+  auto) cmd_auto ;;
+  auto-installieren) cmd_auto_installieren ;;
   status) cmd_status ;;
   auswerfen) cmd_auswerfen ;;
   *)
-    sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,10p' "$SELF" | sed 's/^# \{0,1\}//'
     exit 1
     ;;
 esac

@@ -480,14 +480,34 @@ sudo bash externe-platte.sh auswerfen
 Container wirklich ausgehängt ist. Läuft gerade ein Upload, bricht es ab;
 dann kurz warten und nochmal.
 
-Solange die Platte ab ist, liefert das Forum ihre Dateien nicht aus. Nach
-dem Wiederanstecken:
+Solange die Platte ab ist, liefert das Forum ihre Dateien nicht aus.
+
+**Automatisch einhängen nach dem Wiederanstecken:** im Admin unter
+„Speicher“ den Schalter „Nach dem Anstecken automatisch einhängen“
+einschalten. Dann hängt der Server die Platte ein, sobald sie angesteckt
+wird, ohne Neustart. Steckt sie beim Einschalten schon, wird sie sofort
+eingehängt. Die Seite zeigt auch beide Platten mit Füllstand und die letzte
+Rückmeldung des Servers.
+
+Dahinter steckt: Die App schreibt den Schalter nach `data/.extern-automount`.
+`einrichten` installiert eine udev-Regel (`/etc/udev/rules.d/99-storyden-extern.rules`)
+und den Dienst `storyden-extern-auto` (Kopie des Skripts unter
+`/usr/local/sbin/storyden-externe-platte`), die darauf reagieren und das
+Ergebnis nach `data/.extern-host` schreiben. Bei einer schon vorher
+eingerichteten Platte, oder nach einem Update von `externe-platte.sh`,
+einmal nachrüsten:
+
+```bash
+sudo bash externe-platte.sh auto-installieren
+```
+
+Ist der Schalter aus, von Hand einhängen:
 
 ```bash
 sudo bash externe-platte.sh einhaengen
 ```
 
-Ein Neustart ist nicht nötig. Beim Booten wird sie automatisch eingehängt.
+Beim Booten wird sie immer eingehängt, egal wie der Schalter steht.
 Dateien, die gelöscht werden, während die Platte ab ist, bleiben auf ihr
 liegen (nur Platz, keine Fehler).
 
@@ -525,4 +545,5 @@ liegen (nur Platz, keine Fehler).
 | Code-Update übernehmen (Server) | `docker compose up -d` |
 | Auf alte Version zurück | `.env`: `STORYDEN_IMAGE=storyden-server:<datum>` → `docker compose up -d storyden` |
 | Externe Platte einrichten / prüfen | `sudo bash externe-platte.sh einrichten /dev/sdX` / `status` |
+| Automatik für externe Platte nachrüsten | `sudo bash externe-platte.sh auto-installieren`, Schalter im Admin unter „Speicher“ |
 | Postgres-Shell | `docker compose exec -T postgres psql -U storyden storyden` |

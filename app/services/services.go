@@ -63,6 +63,7 @@ import (
 	"github.com/Southclaws/storyden/app/services/system/health"
 	"github.com/Southclaws/storyden/app/services/system/instance_info"
 	"github.com/Southclaws/storyden/app/services/system/server_metrics"
+	"github.com/Southclaws/storyden/app/services/system/storage_volumes"
 	"github.com/Southclaws/storyden/app/services/tag/autotagger"
 	"github.com/Southclaws/storyden/app/services/tag/tag_create"
 	"github.com/Southclaws/storyden/app/services/tag/tag_backfill"
@@ -129,6 +130,7 @@ func Build() fx.Option {
 		fx.Provide(tag_create.New),
 		fx.Provide(instance_info.New),
 		server_metrics.Build(),
+		storage_volumes.Build(),
 		error_tracker.Build(),
 		fx.Provide(health.New),
 		ocr.Build(),

@@ -163,7 +163,10 @@ function getNotificationContent(t: Translations, n: Notification) {
     case "report_updated":
       return { description: d.reportUpdated, url: `/reports` };
     case "bug_report_submitted":
-      return { description: d.bugReportSubmitted, url: `/admin?tab=bug_reports` };
+      return {
+        description: d.bugReportSubmitted,
+        url: `/admin?tab=bug_reports`,
+      };
     case "suggestion_planned":
       return { description: d.suggestionPlanned, url: `/suggestions` };
     case "suggestion_implemented":
@@ -216,6 +219,9 @@ function getNotificationContent(t: Translations, n: Notification) {
     case "access_expiring":
       return { description: d.accessExpiring, url: "/access" };
     case "exam_protocol_reminder":
-      return { description: d.examProtocolReminder, url: "/gedankenprotokolle" };
+      return {
+        description: d.examProtocolReminder,
+        url: "/gedankenprotokolle",
+      };
   }
 }

@@ -49,6 +49,9 @@ export const animations = defineTokens.animations({
   'spotlight-nudge-x': {
     value: 'spotlightNudgeX 1.6s {easings.pulse} 3',
   },
+  'push-preview-in': {
+    value: 'pushPreviewIn 500ms {easings.emphasized-in} 150ms both',
+  },
   'target-pulse': {
     value: 'targetPulse 1s {easings.pulse} 2',
   },

@@ -1,7 +1,11 @@
 "use client";
 
 import { NotificationPreferenceGroup } from "@/api/openapi-schema";
-import { PushHint } from "@/components/notifications/PushHelp/PushHint";
+import {
+  PushHint,
+  PushStatus,
+  PushStatusTone,
+} from "@/components/notifications/PushHelp/PushHint";
 import { Unready } from "@/components/site/Unready";
 import { Heading } from "@/components/ui/heading";
 import { ChevronRightIcon } from "@/components/ui/icons/Chevron";
@@ -26,6 +30,13 @@ export function NotificationSettings() {
     if (device.support === "unsupported") return t.push.unsupported;
     if (device.permission === "denied") return t.push.blocked;
     return device.subscribed ? t.push.deviceOn : t.push.deviceOff;
+  };
+
+  const statusTone = (): PushStatusTone => {
+    if (device.subscribed) return "on";
+    if (device.permission === "denied" || device.support === "needs_install")
+      return "warning";
+    return "off";
   };
 
   const canToggleDevice =
@@ -55,13 +66,16 @@ export function NotificationSettings() {
         device.serverEnabled &&
         device.support !== "unsupported" &&
         !device.subscribed ? (
-          <PushHint blocked={device.permission === "denied"}>
+          <PushHint
+            blocked={device.permission === "denied"}
+            tone={statusTone()}
+          >
             <span data-testid="push-device-hint">{deviceStatus()}</span>
           </PushHint>
         ) : (
-          <styled.p color="fg.muted" fontSize="sm">
+          <PushStatus tone={device.ready ? statusTone() : undefined}>
             {deviceStatus()}
-          </styled.p>
+          </PushStatus>
         )}
       </CardBox>
 

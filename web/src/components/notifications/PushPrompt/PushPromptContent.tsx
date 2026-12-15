@@ -8,7 +8,9 @@ import { PushHint } from "@/components/notifications/PushHelp/PushHint";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/lib/i18n";
 import { enablePush, getPushSupport } from "@/lib/push/push";
-import { HStack, VStack, styled } from "@/styled-system/jsx";
+import { useSettings } from "@/lib/settings/settings-client";
+import { HStack, LStack, VStack, WStack, styled } from "@/styled-system/jsx";
+import { getIconURL } from "@/utils/icon";
 
 import type { PushPromptReason } from "./PushPromptProvider";
 
@@ -48,6 +50,7 @@ export function PushPromptContent({ reason, onDone }: Props) {
 
   return (
     <VStack alignItems="start" gap="4" data-testid="push-prompt">
+      <NotificationPreview reason={reason} />
       <styled.p>{t.push.prompt[reason].body}</styled.p>
 
       {needsInstall ? (
@@ -71,5 +74,56 @@ export function PushPromptContent({ reason, onDone }: Props) {
         </>
       )}
     </VStack>
+  );
+}
+
+function NotificationPreview({ reason }: { reason: PushPromptReason }) {
+  const t = useTranslation();
+  const settings = useSettings();
+  const preview = t.push.prompt[reason].preview;
+  const siteTitle = settings.ready ? settings.settings.title : "";
+
+  return (
+    <HStack
+      aria-hidden
+      data-testid="push-preview"
+      w="full"
+      gap="3"
+      p="3"
+      alignItems="start"
+      borderRadius="l3"
+      bg="bg.subtle"
+      borderWidth="thin"
+      borderColor="border.subtle"
+      boxShadow="md"
+      animation="push-preview-in"
+      _motionReduce={{ animationName: "[none]" }}
+    >
+      <styled.img
+        src={getIconURL("512x512")}
+        alt=""
+        w="10"
+        h="10"
+        flexShrink="0"
+        borderRadius="l2"
+        objectFit="cover"
+      />
+      <LStack gap="0.5" minW="0" flex="1">
+        <WStack gap="2" w="full">
+          <styled.span fontSize="xs" color="fg.muted" truncate>
+            {siteTitle}
+          </styled.span>
+          <styled.span fontSize="xs" color="fg.subtle" flexShrink="0">
+            {t.push.previewTime}
+          </styled.span>
+        </WStack>
+        <styled.span fontSize="sm" fontWeight="semibold" lineHeight="tight">
+          {preview.title}
+        </styled.span>
+        <styled.span fontSize="sm" color="fg.muted" lineHeight="normal">
+          {preview.body}
+        </styled.span>
+      </LStack>
+    </HStack>
   );
 }

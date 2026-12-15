@@ -860,6 +860,8 @@ export const en = {
     promptFootnote: "You can change this any time in settings.",
     help: {
       label: "Show instructions",
+      platformLabel: "Choose device",
+      fallbackTitle: "Not working?",
       platforms: {
         ios: "iPhone/iPad",
         android: "Android",
@@ -876,9 +878,6 @@ export const en = {
         android: [
           "Open the page directly in Chrome, not in the WhatsApp or Instagram preview.",
           "Tap “Enable” and choose “Allow” at the bottom.",
-          "No prompt? Chrome menu ⋮ → “Add to Home screen” or “Install app”.",
-          "Open the page from the new icon and enable again.",
-          "Still nothing? Android Settings → Apps → Chrome → allow notifications.",
         ],
         mac: [
           "Click “Enable”.",
@@ -897,8 +896,6 @@ export const en = {
         android: [
           "In Chrome, tap the icon left of the address.",
           "“Permissions” → “Notifications” → “Allow”.",
-          "Alternatively: Chrome menu ⋮ → Settings → Site settings → Notifications → allow this site.",
-          "Installed as an app? Long-press the icon → App info → turn on notifications.",
           "Reload the page and enable again.",
         ],
         mac: [
@@ -912,7 +909,42 @@ export const en = {
           "Reload the page and enable again.",
         ],
       },
+      fallback: {
+        enable: {
+          ios: [
+            "Requires iOS 16.4 or later – older versions don't support push.",
+            "Open the site from the home screen icon, not in Safari.",
+          ],
+          android: [
+            "Chrome menu ⋮ → “Add to Home screen” or “Install app”, open it from the new icon and enable again.",
+            "Android Settings → Apps → Chrome → allow notifications.",
+          ],
+          mac: [
+            "System Settings → Notifications → Safari → allow notifications.",
+          ],
+          desktop: [
+            "No prompt? Click the bell or lock icon left of the address and allow notifications.",
+            "On a Mac also: System Settings → Notifications → allow your browser.",
+          ],
+        },
+        unblock: {
+          ios: [
+            "The forum app isn't listed? Add the site to your home screen first.",
+          ],
+          android: [
+            "Chrome menu ⋮ → Settings → Site settings → Notifications → allow this site.",
+            "Installed as an app? Long-press the icon → App info → turn on notifications.",
+          ],
+          mac: [
+            "System Settings → Notifications → Safari → allow notifications.",
+          ],
+          desktop: [
+            "Browser settings → Privacy → Site settings → Notifications → allow this site.",
+          ],
+        },
+      },
     },
+    previewTime: "now",
     preferencesTitle: "What do you want to receive?",
     preferencesHint: "These settings only apply to push notifications. In the app you still see all notifications.",
     locked: "Always on",
@@ -961,14 +993,26 @@ export const en = {
       listing_create: {
         title: "Don't miss any offers",
         body: "We'll let you know as soon as someone makes an offer.",
+        preview: {
+          title: "New offer",
+          body: "lena made an offer on your listing",
+        },
       },
       listing_offer: {
         title: "Stay up to date",
         body: "We'll let you know when something happens with your offers.",
+        preview: {
+          title: "Price dropped",
+          body: "lena lowered the price of a saved listing",
+        },
       },
       access_request: {
         title: "Get notified about your request",
         body: "We'll let you know as soon as your request is decided.",
+        preview: {
+          title: "Access granted",
+          body: "lena granted your access",
+        },
       },
     },
     managerHint: {

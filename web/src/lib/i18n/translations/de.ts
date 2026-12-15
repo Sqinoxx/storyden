@@ -859,6 +859,8 @@ export const de: Translations = {
     promptFootnote: "Jederzeit in den Einstellungen änderbar.",
     help: {
       label: "Anleitung anzeigen",
+      platformLabel: "Gerät auswählen",
+      fallbackTitle: "Klappt nicht?",
       platforms: {
         ios: "iPhone/iPad",
         android: "Android",
@@ -875,9 +877,6 @@ export const de: Translations = {
         android: [
           "Seite direkt in Chrome öffnen, nicht in der Vorschau von WhatsApp oder Instagram.",
           "Auf „Aktivieren“ tippen und unten „Zulassen“ wählen.",
-          "Keine Abfrage? Chrome-Menü ⋮ → „Zum Startbildschirm hinzufügen“ bzw. „App installieren“.",
-          "Seite über das neue Symbol öffnen und dort erneut aktivieren.",
-          "Kommt trotzdem nichts an: Android-Einstellungen → Apps → Chrome → Benachrichtigungen erlauben.",
         ],
         mac: [
           "Auf „Aktivieren“ klicken.",
@@ -896,8 +895,6 @@ export const de: Translations = {
         android: [
           "In Chrome links neben der Adresse auf das Symbol tippen.",
           "„Berechtigungen“ → „Benachrichtigungen“ → „Zulassen“.",
-          "Alternativ: Chrome-Menü ⋮ → Einstellungen → Website-Einstellungen → Benachrichtigungen → diese Seite erlauben.",
-          "Als App installiert? Symbol lange drücken → App-Info → Benachrichtigungen einschalten.",
           "Seite neu laden und erneut aktivieren.",
         ],
         mac: [
@@ -911,7 +908,42 @@ export const de: Translations = {
           "Seite neu laden und erneut aktivieren.",
         ],
       },
+      fallback: {
+        enable: {
+          ios: [
+            "Ab iOS 16.4 möglich – ältere Versionen unterstützen keine Push-Nachrichten.",
+            "Die Seite muss über das Symbol am Home-Bildschirm geöffnet sein, nicht in Safari.",
+          ],
+          android: [
+            "Chrome-Menü ⋮ → „Zum Startbildschirm hinzufügen“ bzw. „App installieren“, über das neue Symbol öffnen und erneut aktivieren.",
+            "Android-Einstellungen → Apps → Chrome → Benachrichtigungen erlauben.",
+          ],
+          mac: [
+            "Systemeinstellungen → Mitteilungen → Safari → Mitteilungen erlauben.",
+          ],
+          desktop: [
+            "Keine Abfrage? Links neben der Adresse auf das Glocken- oder Schlosssymbol klicken und Benachrichtigungen erlauben.",
+            "Am Mac zusätzlich: Systemeinstellungen → Mitteilungen → deinen Browser erlauben.",
+          ],
+        },
+        unblock: {
+          ios: [
+            "Die Forum-App fehlt in der Liste? Seite zuerst zum Home-Bildschirm hinzufügen.",
+          ],
+          android: [
+            "Chrome-Menü ⋮ → Einstellungen → Website-Einstellungen → Benachrichtigungen → diese Seite erlauben.",
+            "Als App installiert? Symbol lange drücken → App-Info → Benachrichtigungen einschalten.",
+          ],
+          mac: [
+            "Systemeinstellungen → Mitteilungen → Safari → Mitteilungen erlauben.",
+          ],
+          desktop: [
+            "Browser-Einstellungen → Datenschutz → Website-Einstellungen → Benachrichtigungen → diese Seite erlauben.",
+          ],
+        },
+      },
     },
+    previewTime: "jetzt",
     preferencesTitle: "Was möchtest du erhalten?",
     preferencesHint: "Diese Einstellungen gelten nur für Push-Benachrichtigungen. In der App siehst du weiterhin alle Benachrichtigungen.",
     locked: "Immer aktiv",
@@ -960,14 +992,26 @@ export const de: Translations = {
       listing_create: {
         title: "Kein Angebot verpassen",
         body: "Wir sagen dir Bescheid, sobald jemand ein Angebot macht.",
+        preview: {
+          title: "Neues Angebot",
+          body: "lena hat ein Angebot für dein Inserat gemacht",
+        },
       },
       listing_offer: {
         title: "Auf dem Laufenden bleiben",
         body: "Wir sagen dir Bescheid, wenn sich bei deinen Angeboten etwas tut.",
+        preview: {
+          title: "Preis gesenkt",
+          body: "lena hat den Preis eines gemerkten Inserats gesenkt",
+        },
       },
       access_request: {
         title: "Über deine Anfrage informiert werden",
         body: "Wir sagen dir Bescheid, sobald über deine Anfrage entschieden ist.",
+        preview: {
+          title: "Zugang freigeschaltet",
+          body: "lena hat deinen Zugang freigeschaltet",
+        },
       },
     },
     managerHint: {

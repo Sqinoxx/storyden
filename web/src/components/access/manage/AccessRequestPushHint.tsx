@@ -11,9 +11,10 @@ import {
 import { NotificationEvent } from "@/api/openapi-schema";
 import { PushHint } from "@/components/notifications/PushHelp/PushHint";
 import { Button } from "@/components/ui/button";
+import { NotificationIcon } from "@/components/ui/icons/Notification";
 import { useTranslation } from "@/lib/i18n";
 import { usePushDevice } from "@/lib/push/usePushDevice";
-import { CardBox, LStack, styled } from "@/styled-system/jsx";
+import { CardBox, HStack, LStack, styled } from "@/styled-system/jsx";
 
 export function AccessRequestPushHint() {
   const t = useTranslation();
@@ -55,9 +56,19 @@ export function AccessRequestPushHint() {
 
   return (
     <CardBox w="full" data-testid="access-request-push-hint">
-      <LStack gap="2">
-        <styled.p fontWeight="semibold">{t.push.managerHint.title}</styled.p>
-        <PushHint blocked={device.permission === "denied"}>
+      <LStack gap="3">
+        <HStack gap="2">
+          <NotificationIcon w="4" h="4" color="fg.muted" flexShrink="0" />
+          <styled.p fontWeight="semibold">{t.push.managerHint.title}</styled.p>
+        </HStack>
+        <PushHint
+          blocked={device.permission === "denied"}
+          tone={
+            device.permission === "denied" || device.support === "needs_install"
+              ? "warning"
+              : undefined
+          }
+        >
           {device.support === "needs_install"
             ? t.push.installHint
             : device.permission === "denied"

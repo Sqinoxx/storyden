@@ -63,6 +63,10 @@ const tokens = {
     "value": "spotlightNudgeX 1.6s var(--easings-pulse) 3",
     "variable": "var(--animations-spotlight-nudge-x)"
   },
+  "animations.push-preview-in": {
+    "value": "pushPreviewIn 500ms var(--easings-emphasized-in) 150ms both",
+    "variable": "var(--animations-push-preview-in)"
+  },
   "animations.target-pulse": {
     "value": "targetPulse 1s var(--easings-pulse) 2",
     "variable": "var(--animations-target-pulse)"

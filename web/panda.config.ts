@@ -253,6 +253,10 @@ export default defineConfig({
           "0%, 100%": { translate: "0 0" },
           "50%": { translate: "0 calc(var(--spacing-1) * -1)" },
         },
+        pushPreviewIn: {
+          "0%": { opacity: "0", translate: "0 calc(var(--spacing-3) * -1)" },
+          "100%": { opacity: "1", translate: "0 0" },
+        },
         spotlightNudgeX: {
           "0%, 100%": { translate: "0 0" },
           "50%": { translate: "var(--spacing-1) 0" },

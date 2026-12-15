@@ -21,7 +21,10 @@ import {
 
 import { PushPromptContent } from "./PushPromptContent";
 
-export type PushPromptReason = "listing_create" | "listing_offer" | "access_request";
+export type PushPromptReason =
+  | "listing_create"
+  | "listing_offer"
+  | "access_request";
 
 type PushPromptContextValue = {
   offer: (reason: PushPromptReason) => void;
@@ -31,7 +34,8 @@ const PushPromptContext = createContext<PushPromptContextValue>({
   offer: () => {},
 });
 
-const storageKey = (reason: PushPromptReason) => `storyden:push-prompt:${reason}`;
+const storageKey = (reason: PushPromptReason) =>
+  `storyden:push-prompt:${reason}`;
 
 function hasSeen(reason: PushPromptReason) {
   try {

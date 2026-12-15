@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import z from "zod";
 
 import { threadList } from "@/api/openapi-server/threads";
@@ -6,6 +7,10 @@ import { UnreadyBanner } from "@/components/site/Unready";
 import { categoryListCached } from "@/lib/category/server-category-list";
 import { getSettings } from "@/lib/settings/settings-server";
 import { CategoryIndexScreen } from "@/screens/category/CategoryIndexScreen";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 type Props = {
   searchParams: Promise<Query>;

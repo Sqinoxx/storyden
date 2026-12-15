@@ -46,6 +46,13 @@ export default async function RootLayout({ children }: PropsWithChildren) {
             __html: buildThemeCSS(settings.accent_colour),
           }}
         />
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: buildStructuredData(settings.title, settings.description),
+          }}
+        />
       </head>
 
       <body>
@@ -82,6 +89,12 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(canonical),
     title: title,
     description: settings.description,
+    applicationName: settings.title,
+    openGraph: {
+      type: "website",
+      siteName: settings.title,
+      locale: "de_DE",
+    },
     icons: {
       icon: iconURL,
       shortcut: iconURL,
@@ -94,4 +107,31 @@ export async function generateMetadata(): Promise<Metadata> {
       startupImage: iconURL,
     },
   };
+}
+
+function buildStructuredData(name: string, description: string) {
+  const url = new URL("/", WEB_ADDRESS).toString();
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${url}#website`,
+        url,
+        name,
+        description,
+        inLanguage: "de-DE",
+        publisher: { "@id": `${url}#organization` },
+      },
+      {
+        "@type": "Organization",
+        "@id": `${url}#organization`,
+        name,
+        url,
+        logo: getIconURL("512x512"),
+      },
+    ],
+  };
+
+  return JSON.stringify(data).replace(/</g, "\\u003c");
 }

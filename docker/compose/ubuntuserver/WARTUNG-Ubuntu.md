@@ -100,9 +100,12 @@ noch einmal übertragen.)
 cd ~/storyden && bash backup.sh
 ```
 
-Schreibt `backups/db-<datum>.sql.gz` (Datenbank) und
-`backups/assets-<datum>.tar.gz` (Uploads). Sicherungen älter als 14 Tage
-werden automatisch gelöscht (`KEEP_DAYS` in `backup.sh` anpassen).
+Schreibt `backups/db-<datum>.sql.gz` (Datenbank) und den Ordner
+`backups/assets-<datum>/` (Uploads). Jeder Ordner ist eine vollständige
+Kopie von `data/`, unveränderte Dateien sind aber Hardlinks auf die vorige
+Sicherung und kosten keinen Platz. `du -sh backups` zeigt den echten
+Verbrauch. Sicherungen älter als 14 Tage werden automatisch gelöscht
+(`KEEP_DAYS` in `backup.sh` anpassen).
 
 **Automatisch per Cron**, täglich um 03:30 Uhr:
 
@@ -115,19 +118,17 @@ crontab -e
 ```
 
 **Wichtig:** die Backups liegen auf derselben Platte wie die Daten — kein
-Schutz gegen einen Hardware-Defekt dort. Regelmäßig nach draußen kopieren,
-z. B. vom PC aus:
-
-```powershell
-scp -r unidentist@192.168.178.105:~/storyden/backups F:\Storyden-Backups\
-```
+Schutz gegen einen Hardware-Defekt dort. `offsite-sync.sh` kopiert täglich
+die neuesten Dumps und einen Spiegel der Uploads in die Nextcloud am Pi
+(siehe `Anleitung.md`, Abschnitt 10). Nicht `scp -r backups` verwenden: das
+kopiert jeden Upload-Ordner einzeln voll aus.
 
 **Wiederherstellen:**
 
 ```bash
 cd ~/storyden
 gunzip -c backups/db-2026-08-17-0330.sql.gz | docker compose exec -T postgres psql -U storyden storyden
-tar xzf backups/assets-2026-08-17-0330.tar.gz -C data
+sudo rsync -a backups/assets-2026-08-17-0330/ data/
 sudo chown -R 1001:1001 data
 ```
 
@@ -463,8 +464,7 @@ Wie es funktioniert:
 - Der Admin-Bereich (Server-Statistik) zeigt die Summe beider Platten.
 - Fehlt die Platte oder ist sie zu 95 % voll, meldet der Watchdog das per
   ntfy (`WATCHDOG_EXTERN_WARN_PERCENT`).
-- `backup.sh` packt nur die interne Platte (tägliche Komplett-Archive wären
-  für 2 TB zu groß). `offsite-sync.sh` spiegelt die externe zusätzlich nach
+- `backup.sh` sichert nur die interne Platte. `offsite-sync.sh` spiegelt die externe zusätzlich nach
   `uploads-extern/` auf den Offsite-Rechner. Dort muss genug Platz sein.
 
 Prüfen und sicher abstecken:

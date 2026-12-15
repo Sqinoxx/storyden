@@ -117,19 +117,18 @@ printf '%s\n' "$PW" | ssh -o BatchMode=yes unidentist@192.168.178.105 \
   "sudo -S -p '' bash -c 'bash /home/unidentist/storyden/backup.sh </dev/null'"
 ```
 
-`</dev/null` must be inside the `bash -c`, otherwise sudo itself gets no stdin. Takes ~2
-minutes (assets are ~3.4 GB; the site can be sluggish meanwhile because of disk I/O). Then
-verify with the stamp it printed (`db-YYYY-MM-DD-HHMM`):
+`</dev/null` must be inside the `bash -c`, otherwise sudo itself gets no stdin. Takes a few
+seconds: uploads go to a snapshot folder `assets-<STAMP>/` where unchanged files are hardlinks
+to the previous snapshot. Then verify with the stamp it printed (`db-YYYY-MM-DD-HHMM`):
 
 ```bash
-ssh -o BatchMode=yes unidentist@192.168.178.105 "cd ~/storyden/backups && ls -lh *<STAMP>* && gzip -t db-<STAMP>.sql.gz && gzip -t assets-<STAMP>.tar.gz && echo GZIP_OK && zcat db-<STAMP>.sql.gz | tail -3"
+ssh -o BatchMode=yes unidentist@192.168.178.105 "cd ~/storyden/backups && ls -lh db-<STAMP>.sql.gz && gzip -t db-<STAMP>.sql.gz && echo GZIP_OK && zcat db-<STAMP>.sql.gz | tail -3 && du -sh assets-<STAMP> && ls assets-<STAMP>"
 ```
 
-Required: both files present, DB ~3-5 MB (not tiny), assets ~3-4 GB, `GZIP_OK`, and the dump
-ends with a `\unrestrict ...` line (pg_dump finished). Otherwise stop and report.
-
-`backup.sh` exits 1 with `tar: ./data/assets: Datei hat sich beim Lesen geändert` when an
-upload lands during the backup. The archive is still complete; verify it and continue.
+Required: DB ~3-5 MB (not tiny), `GZIP_OK`, the dump ends with a `\unrestrict ...` line
+(pg_dump finished), and `assets-<STAMP>/` exists with `assets` inside (`du -sh` on the folder
+alone shows the full ~3-4 GB, hardlinks included). The script's last line reports how many
+files were new. Otherwise stop and report.
 
 ## 5. Release
 

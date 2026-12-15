@@ -153,30 +153,28 @@ sudo bash backup.sh
 ```
 
 - Fragt nach dem sudo-Passwort des Servers.
-- Dauert ca. 2 Minuten (die Uploads sind ~3 GB). Das Forum kann in der Zeit
-  etwas träge sein.
-- Ende: `Backup fertig: ./backups/db-2026-11-29-1430.sql.gz, ./backups/assets-...`
+- Dauert wenige Sekunden: Uploads werden nur kopiert, wenn sie neu sind,
+  alles andere verweist per Hardlink auf die vorige Sicherung.
+- Ende: `Backup fertig: ./backups/db-2026-11-29-1430.sql.gz, ./backups/assets-2026-11-29-1430/ (… Dateien, … neu)`
 
 Den Stempel (hier `2026-11-29-1430`) merken und das Backup prüfen:
 
 ```bash
 cd ~/storyden/backups
-ls -lh *2026-11-29-1430*
-sudo gzip -t db-2026-11-29-1430.sql.gz && sudo gzip -t assets-2026-11-29-1430.tar.gz && echo GZIP_OK
+ls -lh db-2026-11-29-1430.sql.gz
+sudo gzip -t db-2026-11-29-1430.sql.gz && echo GZIP_OK
 sudo zcat db-2026-11-29-1430.sql.gz | tail -3
+sudo du -sh assets-2026-11-29-1430
 ```
 
 In Ordnung ist es, wenn:
 
-- beide Dateien da sind: DB ca. 3–4 MB, Assets ca. 3 GB,
-- `GZIP_OK` erscheint,
-- die letzte Zeile des Dumps mit `\unrestrict` beginnt.
+- die DB ca. 3–4 MB groß ist und `GZIP_OK` erscheint,
+- die letzte Zeile des Dumps mit `\unrestrict` beginnt,
+- der Ordner `assets-<stempel>` ca. 3–4 GB zeigt (für sich allein gemessen
+  zählen die Hardlinks voll mit).
 
 **Fehlt etwas davon: hier aufhören und nicht neu starten.**
-
-> Meldet `backup.sh` `Datei hat sich beim Lesen geändert`, hat jemand während
-> des Backups etwas hochgeladen. Das Archiv ist trotzdem vollständig. Wie oben
-> prüfen und weitermachen.
 
 ---
 

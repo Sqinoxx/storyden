@@ -130,22 +130,21 @@ ssh unidentist@192.168.178.105
 cd ~/storyden && sudo bash backup.sh
 ```
 
-Dauert etwa 2 Minuten. Am Ende steht
-`Backup fertig: ./backups/db-<stempel>.sql.gz, ./backups/assets-<stempel>.tar.gz`.
+Dauert wenige Sekunden. Am Ende steht
+`Backup fertig: ./backups/db-<stempel>.sql.gz, ./backups/assets-<stempel>/ (… Dateien, … neu)`.
 Prüfen:
 
 ```bash
 cd ~/storyden/backups
-ls -lh *<stempel>*
-gzip -t db-<stempel>.sql.gz && gzip -t assets-<stempel>.tar.gz && echo GZIP_OK
+ls -lh db-<stempel>.sql.gz
+gzip -t db-<stempel>.sql.gz && echo GZIP_OK
 zcat db-<stempel>.sql.gz | tail -3
+du -sh assets-<stempel>
 ```
 
-Beide Dateien müssen da sein (DB einige MB, Assets einige GB), `GZIP_OK`
-erscheinen und die letzte Zeile des Dumps mit `\unrestrict` beginnen.
-
-> Meldet `backup.sh` `Datei hat sich beim Lesen geändert`, hat jemand während
-> des Backups etwas hochgeladen. Das Archiv ist trotzdem vollständig.
+Die DB muss einige MB groß sein, `GZIP_OK` erscheinen, die letzte Zeile des
+Dumps mit `\unrestrict` beginnen und der Ordner `assets-<stempel>` einige GB
+zeigen.
 
 ---
 

@@ -201,11 +201,15 @@ action_restore_backup() {
   echo -e "${COLOR_GREEN}Datenbank aus $dump wiederhergestellt.${COLOR_RESET}"
 
   local assets="${dump/db-/assets-}"
-  assets="${assets%.sql.gz}.tar.gz"
-  if [[ -f "$assets" ]]; then
+  assets="${assets%.sql.gz}"
+  if [[ -d "$assets" || -f "$assets.tar.gz" ]]; then
     read -rp "Zugehoerige Uploads aus $assets auch wiederherstellen? [j/N] " yn
     if [[ "$yn" =~ ^[jJ]$ ]]; then
-      tar xzf "$assets" -C data
+      if [[ -d "$assets" ]]; then
+        sudo rsync -a "$assets/" data/
+      else
+        tar xzf "$assets.tar.gz"
+      fi
       sudo chown -R 1001:1001 data
       echo -e "${COLOR_GREEN}Uploads wiederhergestellt.${COLOR_RESET}"
     fi

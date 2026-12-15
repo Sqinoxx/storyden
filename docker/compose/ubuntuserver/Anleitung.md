@@ -419,7 +419,9 @@ bash backup.sh
 ```
 
 Schreibt Datenbank-Dump und Uploads nach `./backups` und loescht
-Sicherungen, die aelter als 14 Tage sind (`KEEP_DAYS`). Der Ordner `backups`
+Sicherungen, die aelter als 14 Tage sind (`KEEP_DAYS`). Uploads landen als
+Ordner `assets-<stempel>/`; unveraenderte Dateien sind Hardlinks auf die
+vorige Sicherung, nur neue Dateien kosten Platz. Der Ordner `backups`
 gehoert root, deshalb laeuft der taegliche Job in der root-Crontab:
 
 ```bash
@@ -470,7 +472,7 @@ Wiederherstellen:
 
 ```bash
 gunzip -c backups/db-2026-08-16-0330.sql.gz | docker compose exec -T postgres psql -U storyden storyden
-tar xzf backups/assets-2026-08-16-0330.tar.gz
+sudo rsync -a backups/assets-2026-08-16-0330/ data/
 ```
 
 ---

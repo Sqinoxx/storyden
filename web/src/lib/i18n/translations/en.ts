@@ -1033,6 +1033,7 @@ export const en = {
     markAllAsRead: "Mark all as read",
     archiveAll: "Archive all",
     archived: "Archived",
+    settings: "Settings",
     events: {
       threadReply: "replied to your post",
       replyToReply: "replied to you",

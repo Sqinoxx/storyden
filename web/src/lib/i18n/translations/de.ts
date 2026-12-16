@@ -1032,6 +1032,7 @@ export const de: Translations = {
     markAllAsRead: "Alle als gelesen markieren",
     archiveAll: "Alle archivieren",
     archived: "Archiviert",
+    settings: "Einstellungen",
     events: {
       threadReply: "hat auf deinen Beitrag geantwortet",
       replyToReply: "hat dir geantwortet",

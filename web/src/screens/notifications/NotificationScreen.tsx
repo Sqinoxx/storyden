@@ -10,6 +10,8 @@ import { NotificationCardList } from "@/components/notifications/NotificationCar
 import { useNotifications } from "@/components/notifications/useNotifications";
 import { UnreadyBanner } from "@/components/site/Unready";
 import { Button } from "@/components/ui/button";
+import { SettingsIcon } from "@/components/ui/icons/Settings";
+import { LinkButton } from "@/components/ui/link-button";
 import { Switch } from "@/components/ui/switch";
 import { useTranslation } from "@/lib/i18n";
 import { LStack, WStack, styled } from "@/styled-system/jsx";
@@ -89,16 +91,25 @@ export function NotificationScreen(props: Props) {
           </Switch>
         </LStack>
 
-        {hasUnreadNotifications && (
-          <Button
+        <WStack w="auto" flexShrink="0" gap="1">
+          {hasUnreadNotifications && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handlers.handleMarkAllAsRead}
+            >
+              {t.notifications.archiveAll}
+            </Button>
+          )}
+          <LinkButton
+            href="/settings?tab=notifications"
             variant="ghost"
             size="sm"
-            flexShrink="0"
-            onClick={handlers.handleMarkAllAsRead}
           >
-            {t.notifications.archiveAll}
-          </Button>
-        )}
+            <SettingsIcon />
+            {t.notifications.settings}
+          </LinkButton>
+        </WStack>
       </WStack>
 
       <NotificationCardList

@@ -5,9 +5,12 @@ import (
 	"encoding/json"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/Southclaws/fault"
@@ -124,5 +127,19 @@ func TestHTTPErrorHandlerHidesInternalErrorDetail(t *testing.T) {
 
 	if problem.TraceId == "" {
 		t.Fatal("expected trace_id")
+	}
+}
+
+func TestCategoriseTreatsClientDisconnectsAsCancelled(t *testing.T) {
+	for name, err := range map[string]error{
+		"reset": fault.Wrap(&net.OpError{Op: "write", Net: "tcp", Err: os.NewSyscallError("write", syscall.ECONNRESET)}),
+		"pipe":  fault.Wrap(&net.OpError{Op: "write", Net: "tcp", Err: os.NewSyscallError("write", syscall.EPIPE)}),
+	} {
+		t.Run(name, func(t *testing.T) {
+			kind, status := categorise(err)
+			if kind != ftag.Cancelled || status != http.StatusBadRequest {
+				t.Fatalf("expected cancelled/400, got %s/%d", kind, status)
+			}
+		})
 	}
 }

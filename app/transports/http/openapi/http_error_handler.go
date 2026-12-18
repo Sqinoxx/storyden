@@ -175,7 +175,7 @@ func categorise(err error) (ftag.Kind, int) {
 		return ftag.Cancelled, http.StatusBadRequest
 	}
 
-	if errors.Is(err, syscall.EPIPE) {
+	if errors.Is(err, syscall.EPIPE) || errors.Is(err, syscall.ECONNRESET) {
 		return ftag.Cancelled, http.StatusBadRequest
 	}
 

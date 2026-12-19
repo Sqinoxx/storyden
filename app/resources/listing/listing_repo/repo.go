@@ -56,6 +56,20 @@ func WithPriceType(v listing.PriceType) Option {
 	return func(m *ent.ListingMutation) { m.SetPriceType(ent_listing.PriceType(v.String())) }
 }
 
+func WithPriceDrop(previousCents int, at time.Time) Option {
+	return func(m *ent.ListingMutation) {
+		m.SetPreviousPriceCents(previousCents)
+		m.SetPriceDroppedAt(at)
+	}
+}
+
+func WithoutPriceDrop() Option {
+	return func(m *ent.ListingMutation) {
+		m.ClearPreviousPriceCents()
+		m.ClearPriceDroppedAt()
+	}
+}
+
 func WithCategory(v string) Option {
 	return func(m *ent.ListingMutation) { m.SetCategory(v) }
 }
@@ -210,16 +224,6 @@ func (r *Repository) GetMany(ctx context.Context, ids ...listing.ID) ([]*listing
 }
 
 type Filter func(*ent.ListingQuery)
-
-func WithQuery(q string) Filter {
-	return func(lq *ent.ListingQuery) {
-		lq.Where(ent_listing.Or(
-			ent_listing.TitleContainsFold(q),
-			ent_listing.DescriptionContainsFold(q),
-			ent_listing.LocationContainsFold(q),
-		))
-	}
-}
 
 func WithCategories(v ...string) Filter {
 	return func(lq *ent.ListingQuery) { lq.Where(ent_listing.CategoryIn(v...)) }

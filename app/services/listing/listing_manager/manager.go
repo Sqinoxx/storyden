@@ -2,6 +2,7 @@ package listing_manager
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/Southclaws/dt"
@@ -299,14 +300,18 @@ func (m *Manager) List(ctx context.Context, p ListParams) (*ListResult, error) {
 		boost = true
 	}
 
-	p.Query.Call(func(v string) {
-		if v != "" {
-			filters = append(filters, listing_repo.WithQuery(v))
-		}
-	})
 	p.Category.Call(func(v string) { filters = append(filters, listing_repo.WithCategories(v)) })
 	p.Condition.Call(func(v listing.Condition) { filters = append(filters, listing_repo.WithConditions(v)) })
 	p.PriceType.Call(func(v listing.PriceType) { filters = append(filters, listing_repo.WithPriceTypes(v)) })
+
+	if q := strings.TrimSpace(p.Query.OrZero()); q != "" {
+		ids, err := m.repo.SearchIDs(ctx, q, filters...)
+		if err != nil {
+			return nil, fault.Wrap(err, fctx.With(ctx))
+		}
+		filters = append(filters, listing_repo.WithIDs(ids))
+	}
+
 	priceMin, priceMax, err := m.repo.PriceBounds(ctx, filters...)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
@@ -362,8 +367,10 @@ func (m *Manager) Update(ctx context.Context, key listing.QueryKey, partial Part
 	}
 
 	previous := l
+	now := time.Now()
 
 	opts := partial.Opts()
+	opts = append(opts, priceDropOpts(previous, partial, now)...)
 	if status, ok := partial.Status.Get(); ok && status != previous.Status {
 		if status == listing.StatusSold {
 			opts = append(opts, listing_repo.WithSoldAt(time.Now()))
@@ -377,13 +384,45 @@ func (m *Manager) Update(ctx context.Context, key listing.QueryKey, partial Part
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	if priceDropped(previous, l, time.Now()) {
+	if priceDropped(previous, l, now) {
 		if err := m.notifyWatchers(ctx, acc.ID, l); err != nil {
 			return nil, fault.Wrap(err, fctx.With(ctx))
 		}
 	}
 
 	return m.annotate(ctx, acc, l)
+}
+
+func priceDropOpts(before *listing.Listing, partial Partial, now time.Time) []listing_repo.Option {
+	newPrice := partial.PriceCents.Or(before.PriceCents)
+	newType := partial.PriceType.Or(before.PriceType)
+
+	if newType == listing.PriceTypeFree {
+		if before.PriceDrop.Ok() {
+			return []listing_repo.Option{listing_repo.WithoutPriceDrop()}
+		}
+		return nil
+	}
+
+	reference := before.PriceCents
+	if before.PriceType == listing.PriceTypeFree {
+		reference = 0
+	}
+	if d, ok := before.ActivePriceDrop(now).Get(); ok && d.PreviousCents > reference {
+		reference = d.PreviousCents
+	}
+
+	if newPrice < before.PriceCents && newPrice < reference {
+		return []listing_repo.Option{listing_repo.WithPriceDrop(reference, now)}
+	}
+
+	if newPrice != before.PriceCents && before.PriceDrop.Ok() {
+		if d, ok := before.PriceDrop.Get(); ok && newPrice >= d.PreviousCents {
+			return []listing_repo.Option{listing_repo.WithoutPriceDrop()}
+		}
+	}
+
+	return nil
 }
 
 func priceDropped(before, after *listing.Listing, now time.Time) bool {

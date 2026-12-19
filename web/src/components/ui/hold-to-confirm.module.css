@@ -9,9 +9,11 @@
   min-width: var(--sizes-64);
   height: var(--sizes-11);
   padding-inline: var(--spacing-5);
-  border: var(--borders-thin) solid var(--hold-fill);
+  border-width: var(--border-widths-thin);
+  border-style: solid;
+  border-color: var(--hold-fill);
   border-radius: var(--radii-l2);
-  background: transparent;
+  background: var(--colors-red-a3);
   color: var(--hold-ink);
   font-weight: var(--font-weights-semibold);
   font-size: var(--font-sizes-sm);
@@ -25,7 +27,7 @@
 }
 
 :global(html.dark) .button {
-  --hold-ink: var(--colors-red-8);
+  --hold-ink: var(--colors-red-11);
 }
 
 .button:focus-visible {

@@ -78,8 +78,8 @@ export function AccountSettings() {
               borderColor: isAdmin ? "border.subtle" : "red.8",
               bg: isAdmin ? "bg.subtle" : "red.1",
               _dark: {
-                bg: isAdmin ? "bg.subtle" : "red.12",
-                borderColor: isAdmin ? "border.subtle" : "red.10",
+                bg: isAdmin ? "bg.subtle" : "red.2",
+                borderColor: isAdmin ? "border.subtle" : "red.7",
               },
             })}
           >
@@ -88,7 +88,7 @@ export function AccountSettings() {
                 size="sm"
                 className={css({
                   color: isAdmin ? "fg.default" : "red.10",
-                  _dark: { color: isAdmin ? "fg.default" : "red.8" },
+                  _dark: { color: isAdmin ? "fg.default" : "red.11" },
                 })}
               >
                 {t.settings?.dangerZoneTitle || "Gefahrenzone: Konto löschen"}

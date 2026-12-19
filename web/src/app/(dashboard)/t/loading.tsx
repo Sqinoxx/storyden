@@ -1,5 +1,5 @@
-import { ThreadListSkeleton } from "@/components/site/LoadingSkeletons";
+import { ThreadIndexSkeleton } from "@/components/site/LoadingSkeletons";
 
 export default function Loading() {
-  return <ThreadListSkeleton />;
+  return <ThreadIndexSkeleton />;
 }

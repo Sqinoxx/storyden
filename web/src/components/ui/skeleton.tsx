@@ -13,7 +13,7 @@ const APPEAR_DELAY_MS = 150;
 const HANDOFF_MS = 320;
 
 type BoneProps = HTMLStyledProps<"span"> & {
-  shape?: "line" | "circle" | "pill";
+  shape?: "line" | "text" | "circle" | "pill";
 };
 
 export function Bone({ shape = "line", className, ...props }: BoneProps) {
@@ -22,9 +22,17 @@ export function Bone({ shape = "line", className, ...props }: BoneProps) {
       aria-hidden="true"
       data-shape={shape}
       className={cx(styles["bone"], className)}
-      h="3"
+      h={shape === "text" ? undefined : "3"}
       {...props}
     />
+  );
+}
+
+export function Words({ children }: PropsWithChildren) {
+  return (
+    <span aria-hidden="true" className={styles["words"]}>
+      {children}
+    </span>
   );
 }
 

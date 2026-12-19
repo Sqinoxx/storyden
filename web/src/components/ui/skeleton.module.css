@@ -9,16 +9,21 @@
   pointer-events: none;
 }
 
-.region[data-handoff="leaving"] .bone {
-  animation: none;
+.bone,
+.words {
+  --bone-sheen: color-mix(in srgb, var(--colors-bg-default) 65%, transparent);
 }
 
 .bone {
-  --bone-sheen: color-mix(in srgb, var(--colors-bg-default) 65%, transparent);
   display: block;
   flex-shrink: 0;
   max-width: 100%;
   border-radius: var(--radii-sm);
+}
+
+.bone:not([data-shape="text"]),
+.bone[data-shape="text"]::before,
+.words {
   background-color: var(--colors-bg-muted);
   background-image: linear-gradient(
     100deg,
@@ -32,12 +37,40 @@
   animation: skeleton-sweep 1.6s linear infinite;
 }
 
-.bone[data-shape="circle"] {
+.bone[data-shape="circle"],
+.bone[data-shape="pill"] {
   border-radius: var(--radii-full);
 }
 
-.bone[data-shape="pill"] {
-  border-radius: var(--radii-full);
+.bone[data-shape="text"] {
+  position: relative;
+  height: 1lh;
+}
+
+.bone[data-shape="text"]::before {
+  content: "";
+  position: absolute;
+  inset: 0.25lh 0;
+  border-radius: inherit;
+}
+
+.words {
+  color: transparent;
+  border-radius: var(--radii-sm);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  user-select: none;
+}
+
+.words a,
+.words * {
+  color: transparent;
+}
+
+.region[data-handoff="leaving"] .bone,
+.region[data-handoff="leaving"] .bone::before,
+.region[data-handoff="leaving"] .words {
+  animation: none;
 }
 
 .ghost {
@@ -70,7 +103,9 @@
     animation-duration: 1ms;
   }
 
-  .bone {
+  .bone:not([data-shape="text"]),
+  .bone[data-shape="text"]::before,
+  .words {
     animation: none;
     background-image: none;
   }

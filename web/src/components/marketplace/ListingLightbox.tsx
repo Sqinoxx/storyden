@@ -14,8 +14,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Asset } from "@/api/openapi-schema";
 import { useTranslation } from "@/lib/i18n";
+import { css } from "@/styled-system/css";
 import { Box, HStack, styled } from "@/styled-system/jsx";
 import { getAssetURL } from "@/utils/asset";
+
+import { ListingImage } from "./ListingImage";
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 5;
@@ -603,18 +606,14 @@ export function ListingLightbox({
                       transform: `translateX(calc(${offset} * (100% + ${SLIDE_GAP})))`,
                     }}
                   >
-                    <styled.img
+                    <ListingImage
+                      variant="soft"
                       ref={isCurrent ? imageRef : undefined}
                       src={getAssetURL(asset.path)}
                       alt={`${title} ${wrap(position, count) + 1}`}
                       draggable={false}
                       decoding="async"
-                      maxW="full"
-                      maxH="full"
-                      objectFit="contain"
-                      userSelect="none"
-                      borderRadius={{ base: "none", md: "md" }}
-                      shadow="2xl"
+                      className={lightboxImageClass}
                       style={{
                         cursor: isCurrent
                           ? zoomed
@@ -722,13 +721,11 @@ export function ListingLightbox({
                   transitionDuration="fast"
                   _hover={{ opacity: "full" }}
                 >
-                  <styled.img
+                  <ListingImage
                     src={getAssetURL(a.path)}
                     alt=""
                     draggable={false}
-                    w="full"
-                    h="full"
-                    objectFit="cover"
+                    className={css({ objectFit: "cover" })}
                   />
                 </styled.button>
               ))}
@@ -819,3 +816,11 @@ const ControlButton = styled(
   },
   { defaultProps: { type: "button" } },
 );
+
+const lightboxImageClass = css({
+  maxW: "full",
+  maxH: "full",
+  objectFit: "contain",
+  borderRadius: { base: "none", md: "md" },
+  shadow: "2xl",
+});

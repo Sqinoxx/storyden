@@ -1,0 +1,136 @@
+.frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--colors-bg-muted);
+}
+
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    color-mix(in srgb, var(--colors-bg-default) 55%, transparent) 50%,
+    transparent 60%
+  );
+  opacity: 0;
+  transform: translateX(-60%);
+  transition: opacity var(--durations-normal) var(--easings-default);
+}
+
+.frame[data-state="loading"]::after {
+  opacity: 1;
+  transition-delay: 150ms;
+  animation: sweep 1.8s var(--easings-default) 150ms infinite;
+}
+
+.fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.reveal {
+  user-select: none;
+  opacity: 0;
+  filter: blur(var(--blurs-md)) saturate(0.35) brightness(1.08);
+  transform: scale(1.04);
+  transition:
+    opacity 320ms var(--easings-default),
+    filter 720ms var(--easings-emphasized-out),
+    transform 900ms var(--easings-emphasized-out);
+}
+
+.reveal[data-state="loaded"] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+.reveal[data-instant] {
+  transition: none;
+}
+
+.reveal[data-state="error"] {
+  opacity: 0;
+}
+
+.broken {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--colors-fg-subtle);
+  animation: fade var(--durations-normal) var(--easings-default);
+}
+
+.broken svg {
+  width: var(--sizes-8);
+  height: var(--sizes-8);
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-60%);
+  }
+  to {
+    transform: translateX(60%);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame[data-state="loading"]::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  .reveal {
+    filter: none;
+    transform: none;
+    transition: opacity var(--durations-normal) linear;
+  }
+}
+
+.soft {
+  user-select: none;
+  opacity: 0;
+  filter: blur(var(--blurs-sm)) saturate(0.5);
+  transition:
+    opacity 280ms var(--easings-default),
+    filter 560ms var(--easings-emphasized-out);
+}
+
+.soft[data-state="loaded"] {
+  opacity: 1;
+  filter: none;
+}
+
+.soft[data-instant] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soft {
+    filter: none;
+  }
+}

@@ -8,6 +8,8 @@ import { useTranslation } from "@/lib/i18n";
 import { css, cx } from "@/styled-system/css";
 import { Box, HStack } from "@/styled-system/jsx";
 
+import { ListingImage } from "./ListingImage";
+
 const MAX_DOTS = 5;
 
 type Props = {
@@ -76,10 +78,10 @@ export function ListingCardImages({ urls, href, faded }: Props) {
         {urls.map((url, i) => {
           const image =
             i <= loadedUpTo ? (
-              <img
+              <ListingImage
                 src={url}
                 alt=""
-                loading="lazy"
+                loading={i === 0 ? undefined : "lazy"}
                 decoding="async"
                 draggable={false}
                 className={imgClass}
@@ -161,8 +163,6 @@ export function ListingCardImages({ urls, href, faded }: Props) {
 }
 
 const imgClass = css({
-  w: "full",
-  h: "full",
   objectFit: "cover",
   pointerEvents: "none",
   userSelect: "none",

@@ -6,9 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import { Asset } from "@/api/openapi-schema";
 import { MarketplaceIcon } from "@/components/ui/icons/Marketplace";
 import { useTranslation } from "@/lib/i18n";
+import { css } from "@/styled-system/css";
 import { Box, HStack, LStack, styled } from "@/styled-system/jsx";
 import { getAssetURL } from "@/utils/asset";
 
+import { ListingImage } from "./ListingImage";
 import { ListingLightbox } from "./ListingLightbox";
 
 export function ListingGallery({
@@ -103,15 +105,13 @@ export function ListingGallery({
               scrollSnapStop="always"
               cursor="zoom-in"
             >
-              <styled.img
+              <ListingImage
                 src={getAssetURL(a.path)}
                 alt={`${title} ${i + 1}`}
                 loading="eager"
                 decoding="async"
                 draggable={false}
-                w="full"
-                h="full"
-                objectFit="contain"
+                className={css({ objectFit: "contain" })}
               />
             </styled.button>
           ))}
@@ -228,12 +228,10 @@ export function ListingGallery({
               aria-label={`${title} ${i + 1}`}
               aria-current={i === index}
             >
-              <styled.img
+              <ListingImage
                 src={getAssetURL(a.path)}
                 alt=""
-                w="full"
-                h="full"
-                objectFit="cover"
+                className={css({ objectFit: "cover" })}
               />
             </styled.button>
           ))}

@@ -148,9 +148,6 @@ export function RecentlyViewedListings() {
           variant="subtle"
           color="fg.default"
           onClick={clear}
-          tabIndex={open ? 0 : -1}
-          aria-hidden={!open}
-          visibility={open ? "visible" : "hidden"}
         >
           {t.marketplace.recentlyViewedClear}
         </Button>

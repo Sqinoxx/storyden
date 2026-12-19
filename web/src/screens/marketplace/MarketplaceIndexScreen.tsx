@@ -42,6 +42,7 @@ import { eurosToCents, formatCents } from "@/lib/marketplace/marketplace";
 import { Box, Flex, Grid, HStack, LStack, styled } from "@/styled-system/jsx";
 import { hasPermission } from "@/utils/permissions";
 import { useDisclosure } from "@/utils/useDisclosure";
+import { useBorderSpotlight } from "@/utils/useBorderSpotlight";
 import { useFlipReflow } from "@/utils/useFlipReflow";
 import { useScrollRestoration } from "@/utils/useScrollRestoration";
 
@@ -63,6 +64,7 @@ export function MarketplaceIndexScreen() {
   const filterSheet = useDisclosure();
   const gridRef = useRef<HTMLDivElement>(null);
   useFlipReflow(gridRef, data?.listings.map((l) => l.id) ?? []);
+  useBorderSpotlight(gridRef, Boolean(data?.listings.length));
   useScrollRestoration("flohmarkt", data !== undefined);
 
   const lastBounds = useRef({ min: 0, max: 0 });

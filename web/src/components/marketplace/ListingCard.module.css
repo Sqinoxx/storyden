@@ -1,0 +1,40 @@
+@property --spot-alpha {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+@property --card-border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+.spotlight {
+  --card-border: var(--colors-border-subtle);
+  --spot-x: -100vmax;
+  --spot-y: -100vmax;
+  --spot-alpha: 0%;
+  border-color: transparent;
+  background:
+    linear-gradient(var(--colors-bg-default), var(--colors-bg-default))
+      padding-box,
+    radial-gradient(
+        var(--sizes-64) circle at var(--spot-x) var(--spot-y),
+        color-mix(in srgb, var(--colors-fg-muted) var(--spot-alpha), transparent),
+        transparent 100%
+      )
+      border-box,
+    linear-gradient(var(--card-border), var(--card-border)) border-box;
+  transition:
+    --spot-alpha 0.4s ease,
+    --card-border 0.15s ease;
+}
+
+.spotlight:hover {
+  --card-border: var(--colors-border-default);
+}
+
+[data-spotlight-active] .spotlight {
+  --spot-alpha: 70%;
+}

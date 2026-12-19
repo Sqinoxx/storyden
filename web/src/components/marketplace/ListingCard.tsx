@@ -16,6 +16,7 @@ import { css } from "@/styled-system/css";
 import { Box, HStack, styled } from "@/styled-system/jsx";
 import { getAssetURL } from "@/utils/asset";
 
+import styles from "./ListingCard.module.css";
 import { ListingCardImages } from "./ListingCardImages";
 import { ListingFavouriteButton } from "./ListingFavouriteButton";
 import { ListingStatusBadge } from "./ListingStatusBadge";
@@ -155,6 +156,8 @@ export function ListingCardView({
       outlineWidth="medium"
       outlineOffset="1"
       _focusWithin={{ outlineStyle: "solid", outlineColor: "border.accent" }}
+      className={href ? styles["spotlight"] : undefined}
+      data-spotlight={href ? "" : undefined}
       {...rest}
     >
       <Box

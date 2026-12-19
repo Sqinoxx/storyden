@@ -23,7 +23,7 @@
 
 .stagger-rows > * {
   --stagger-step: 22ms;
-  animation: stagger-row-in 50ms var(--easings-default) both;
+  animation: stagger-row-in 220ms var(--easings-default) both;
   animation-delay: calc(min(var(--stagger-i, 12), 12) * var(--stagger-step));
 }
 

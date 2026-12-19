@@ -270,8 +270,6 @@ export function MarketplaceIndexScreen() {
         ))}
       </HStack>
 
-      {showRecent && <RecentlyViewedListings />}
-
       <LStack w="full" gap="3">
         <styled.form
           w="full"
@@ -376,6 +374,8 @@ export function MarketplaceIndexScreen() {
           ))}
         </HStack>
       </LStack>
+
+      {showRecent && <RecentlyViewedListings />}
 
       <HStack
         w="full"

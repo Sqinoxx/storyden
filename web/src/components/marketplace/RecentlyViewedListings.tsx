@@ -16,7 +16,17 @@ export function RecentlyViewedListings() {
   if (items.length === 0) return null;
 
   return (
-    <LStack w="full" gap="2" data-testid="marketplace-recently-viewed">
+    <LStack
+      w="full"
+      gap="2"
+      p={{ base: "3", md: "4" }}
+      bg="bg.subtle"
+      borderWidth="thin"
+      borderStyle="solid"
+      borderColor="border.subtle"
+      borderRadius="2xl"
+      data-testid="marketplace-recently-viewed"
+    >
       <HStack w="full" justify="space-between" gap="2">
         <styled.h2 fontSize="md" fontWeight="semibold">
           {t.marketplace.recentlyViewed}
@@ -32,17 +42,14 @@ export function RecentlyViewedListings() {
         </Button>
       </HStack>
       <HStack
-        w={{ base: "[calc(100% + var(--spacing-4))]", md: "full" }}
-        mx={{ base: "-2", md: "0" }}
-        px={{ base: "2", md: "0" }}
+        w="full"
         pb="1"
         gap={{ base: "3", md: "4" }}
         alignItems="stretch"
         overflowX="auto"
         scrollbar="hidden"
         scrollSnapType="x"
-        scrollPaddingInline="2"
-      >
+              >
         {items.map((l) => (
           <Box
             key={l.id}

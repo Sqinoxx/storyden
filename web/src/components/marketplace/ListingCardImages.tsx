@@ -7,10 +7,12 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/lib/i18n";
 import { css, cx } from "@/styled-system/css";
 import { Box, HStack } from "@/styled-system/jsx";
+import { getAssetThumbnailSrcSet, getAssetThumbnailURL } from "@/utils/asset";
 
 import { ListingImage } from "./ListingImage";
 
 const MAX_DOTS = 5;
+const CARD_SIZES = "(min-width: 48em) 18rem, 50vw";
 
 type Props = {
   urls: string[];
@@ -85,7 +87,9 @@ export function ListingCardImages({ urls, href, faded }: Props) {
           const image =
             i <= loadedUpTo ? (
               <ListingImage
-                src={url}
+                src={getAssetThumbnailURL(url, 640)}
+                srcSet={getAssetThumbnailSrcSet(url)}
+                sizes={CARD_SIZES}
                 alt=""
                 loading={i === 0 ? undefined : "lazy"}
                 decoding="async"

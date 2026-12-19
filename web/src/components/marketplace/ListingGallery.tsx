@@ -8,7 +8,7 @@ import { MarketplaceIcon } from "@/components/ui/icons/Marketplace";
 import { useTranslation } from "@/lib/i18n";
 import { css } from "@/styled-system/css";
 import { Box, HStack, LStack, styled } from "@/styled-system/jsx";
-import { getAssetURL } from "@/utils/asset";
+import { getAssetThumbnailURL, getAssetURL } from "@/utils/asset";
 
 import { ListingImage } from "./ListingImage";
 import { ListingLightbox } from "./ListingLightbox";
@@ -106,7 +106,7 @@ export function ListingGallery({
               cursor="zoom-in"
             >
               <ListingImage
-                src={getAssetURL(a.path)}
+                src={getAssetThumbnailURL(getAssetURL(a.path), 1280)}
                 alt={`${title} ${i + 1}`}
                 loading="eager"
                 decoding="async"
@@ -229,7 +229,7 @@ export function ListingGallery({
               aria-current={i === index}
             >
               <ListingImage
-                src={getAssetURL(a.path)}
+                src={getAssetThumbnailURL(getAssetURL(a.path), 320)}
                 alt=""
                 className={css({ objectFit: "cover" })}
               />

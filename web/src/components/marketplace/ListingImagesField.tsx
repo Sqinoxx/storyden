@@ -33,7 +33,7 @@ import { MediaAddIcon } from "@/components/ui/icons/Media";
 import { useTranslation } from "@/lib/i18n";
 import { useMaxUploadSizeBytes } from "@/lib/settings/uploads";
 import { Box, Grid, LStack, styled } from "@/styled-system/jsx";
-import { getAssetURL } from "@/utils/asset";
+import { getAssetThumbnailURL, getAssetURL } from "@/utils/asset";
 
 export const MAX_LISTING_IMAGES = 10;
 
@@ -283,7 +283,7 @@ function SortableImage({
       {...listeners}
     >
       <styled.img
-        src={getAssetURL(a.path)}
+        src={getAssetThumbnailURL(getAssetURL(a.path), 320)}
         alt={a.filename}
         w="full"
         aspectRatio="1"

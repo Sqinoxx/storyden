@@ -19,6 +19,7 @@ import (
 	"github.com/Southclaws/storyden/app/services/asset/asset_download"
 	"github.com/Southclaws/storyden/app/services/asset/asset_import"
 	"github.com/Southclaws/storyden/app/services/asset/asset_preview"
+	"github.com/Southclaws/storyden/app/services/asset/asset_thumbnail"
 	"github.com/Southclaws/storyden/app/services/asset/asset_upload"
 	"github.com/Southclaws/storyden/app/services/reqinfo"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
@@ -29,10 +30,11 @@ type Assets struct {
 	downloader *asset_download.Downloader
 	importer   *asset_import.Importer
 	previewer  *asset_preview.Previewer
+	thumbnails *asset_thumbnail.Thumbnailer
 }
 
-func NewAssets(uploader *asset_upload.Uploader, downloader *asset_download.Downloader, importer *asset_import.Importer, previewer *asset_preview.Previewer) Assets {
-	return Assets{uploader, downloader, importer, previewer}
+func NewAssets(uploader *asset_upload.Uploader, downloader *asset_download.Downloader, importer *asset_import.Importer, previewer *asset_preview.Previewer, thumbnails *asset_thumbnail.Thumbnailer) Assets {
+	return Assets{uploader, downloader, importer, previewer, thumbnails}
 }
 
 // assetCacheControl is "private" because this endpoint now requires a
@@ -75,6 +77,9 @@ func (i *Assets) AssetGet(ctx context.Context, request openapi.AssetGetRequestOb
 		}
 		r = pdf
 		a = asset_preview.PreviewAsset(a, int(size))
+	} else if thumb, ok := i.openThumbnail(ctx, a, request.Params.Width); ok {
+		r = thumb.r
+		a = thumb.a
 	} else {
 		r, err = i.downloader.Open(ctx, a)
 		if err != nil {
@@ -145,6 +150,29 @@ func (i *Assets) AssetGet(ctx context.Context, request openapi.AssetGetRequestOb
 			},
 		},
 	}, nil
+}
+
+type thumbnail struct {
+	r io.Reader
+	a *asset.Asset
+}
+
+func (i *Assets) openThumbnail(ctx context.Context, a *asset.Asset, param *string) (thumbnail, bool) {
+	if param == nil {
+		return thumbnail{}, false
+	}
+
+	width, err := strconv.Atoi(*param)
+	if err != nil || width < 1 {
+		return thumbnail{}, false
+	}
+
+	r, size, mimeType, err := i.thumbnails.Open(ctx, a, width)
+	if err != nil {
+		return thumbnail{}, false
+	}
+
+	return thumbnail{r: r, a: asset_thumbnail.ThumbnailAsset(a, mimeType, int(size))}, true
 }
 
 func assetDownloadHeaders(a *asset.Asset, etag *cachecontrol.ETag, requestedName *string) openapi.AssetDownloadOKResponseHeaders {

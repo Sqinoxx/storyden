@@ -8,6 +8,7 @@ import (
 	"github.com/Southclaws/storyden/app/services/asset/asset_import"
 	"github.com/Southclaws/storyden/app/services/asset/asset_link"
 	"github.com/Southclaws/storyden/app/services/asset/asset_preview"
+	"github.com/Southclaws/storyden/app/services/asset/asset_thumbnail"
 	"github.com/Southclaws/storyden/app/services/asset/asset_upload"
 )
 
@@ -20,6 +21,7 @@ func Build() fx.Option {
 			asset_import.New,
 			asset_preview.New,
 			asset_preview.NewSofficeConverter,
+			asset_thumbnail.New,
 		),
 		asset_hash.Build(),
 	)

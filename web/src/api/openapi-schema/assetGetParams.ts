@@ -9,6 +9,7 @@ The Storyden API does not adhere to semantic versioning but instead applies a ro
  */
 import type { AssetDownloadNameQueryParameter } from "./assetDownloadNameQueryParameter";
 import type { AssetFormatQueryParameter } from "./assetFormatQueryParameter";
+import type { AssetWidthQueryParameter } from "./assetWidthQueryParameter";
 
 export type AssetGetParams = {
   /**
@@ -27,4 +28,13 @@ converter, answer 404.
 
  */
   format?: AssetFormatQueryParameter;
+  /**
+ * Serve a downscaled JPEG of an image asset, at least this many pixels
+wide. The width is rounded up to one of a few fixed sizes so variants
+stay cacheable. Images already that small, and assets that are not
+resizable images, are served as uploaded. A string due to a bug in
+oapi-codegen, the same as the page parameter.
+
+ */
+  width?: AssetWidthQueryParameter;
 };

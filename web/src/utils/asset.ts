@@ -17,6 +17,19 @@ export function getAssetURL(filename?: string, downloadName?: string) {
   return `${url}${separator}filename=${encodeURIComponent(downloadName)}`;
 }
 
+export function getAssetThumbnailURL(url: string, width: number) {
+  if (!url.includes(ASSET_PATH_PREFIX)) return url;
+  const separator = url.includes("?") ? "&" : "?";
+  return `${url}${separator}width=${width}`;
+}
+
+export function getAssetThumbnailSrcSet(url: string) {
+  if (!url.includes(ASSET_PATH_PREFIX)) return undefined;
+  return [320, 640]
+    .map((w) => `${getAssetThumbnailURL(url, w)} ${w}w`)
+    .join(", ");
+}
+
 export function getAssetPreviewPDFURL(url: string) {
   if (!url) return "";
   const separator = url.includes("?") ? "&" : "?";

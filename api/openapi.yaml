@@ -4174,6 +4174,7 @@ paths:
         - $ref: "#/components/parameters/AssetPathParam"
         - $ref: "#/components/parameters/AssetDownloadNameQuery"
         - $ref: "#/components/parameters/AssetFormatQuery"
+        - $ref: "#/components/parameters/AssetWidthQuery"
       responses:
         default: { $ref: "#/components/responses/InternalServerError" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -6697,6 +6698,18 @@ components:
       schema:
         type: string
         enum: [pdf]
+
+    AssetWidthQuery:
+      description: |
+        Serve a downscaled JPEG of an image asset, at least this many pixels
+        wide. The width is rounded up to one of a few fixed sizes so variants
+        stay cacheable. Images already that small, and assets that are not
+        resizable images, are served as uploaded. A string due to a bug in
+        oapi-codegen, the same as the page parameter.
+      name: width
+      in: query
+      required: false
+      schema: { type: string, pattern: "^[0-9]{1,4}$" }
 
     AssetPathParam:
       description: Asset ID.

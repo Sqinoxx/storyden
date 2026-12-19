@@ -178,6 +178,7 @@ export * from "./assetSourceURL";
 export * from "./assetUploadBody";
 export * from "./assetUploadOKResponse";
 export * from "./assetUploadParams";
+export * from "./assetWidthQueryParameter";
 export * from "./attachmentSummary";
 export * from "./attachmentSummaryQuality";
 export * from "./attachmentSummaryStatus";

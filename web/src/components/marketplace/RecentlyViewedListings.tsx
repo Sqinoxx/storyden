@@ -4,6 +4,10 @@ import { useEffect, useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ChevronDownIcon } from "@/components/ui/icons/Chevron";
+import {
+  scrollFadeClass,
+  useScrollFade,
+} from "@/components/ui/scroll-fade/useScrollFade";
 import { useTranslation } from "@/lib/i18n";
 import { listingURL } from "@/lib/marketplace/marketplace";
 import { useRecentListings } from "@/lib/marketplace/recentlyViewed";
@@ -21,6 +25,7 @@ export function RecentlyViewedListings() {
   const { items, clear } = useRecentListings();
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const fadeRef = useScrollFade<HTMLDivElement>();
 
   useEffect(() => {
     try {
@@ -178,6 +183,8 @@ export function RecentlyViewedListings() {
       >
         <Box overflow="hidden" minH="0">
           <HStack
+            ref={fadeRef}
+            className={scrollFadeClass}
             w="full"
             pt="2"
             px="1"

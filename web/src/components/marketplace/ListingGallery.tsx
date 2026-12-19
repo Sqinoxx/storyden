@@ -5,6 +5,10 @@ import { useEffect, useRef, useState } from "react";
 
 import { Asset } from "@/api/openapi-schema";
 import { MarketplaceIcon } from "@/components/ui/icons/Marketplace";
+import {
+  scrollFadeClass,
+  useScrollFade,
+} from "@/components/ui/scroll-fade/useScrollFade";
 import { useTranslation } from "@/lib/i18n";
 import { css } from "@/styled-system/css";
 import { Box, HStack, LStack, styled } from "@/styled-system/jsx";
@@ -24,6 +28,7 @@ export function ListingGallery({
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
+  const thumbsFadeRef = useScrollFade<HTMLDivElement>();
   const current = assets[index] ?? assets[0];
 
   useEffect(() => {
@@ -204,6 +209,8 @@ export function ListingGallery({
       </Box>
       {assets.length > 1 && (
         <HStack
+          ref={thumbsFadeRef}
+          className={scrollFadeClass}
           gap="2"
           w="full"
           overflowX="auto"

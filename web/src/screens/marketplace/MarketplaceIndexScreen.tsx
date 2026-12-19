@@ -38,6 +38,10 @@ import { AddIcon } from "@/components/ui/icons/Add";
 import { CloseIcon } from "@/components/ui/icons/Close";
 import { FilterIcon } from "@/components/ui/icons/Filter";
 import { MarketplaceIcon } from "@/components/ui/icons/Marketplace";
+import {
+  scrollFadeClass,
+  useScrollFade,
+} from "@/components/ui/scroll-fade/useScrollFade";
 import { SearchIcon } from "@/components/ui/icons/Search";
 import { Input } from "@/components/ui/input";
 import { LinkButton } from "@/components/ui/link-button";
@@ -54,6 +58,9 @@ import { useMarketplaceFilters } from "./useMarketplaceFilters";
 
 export function MarketplaceIndexScreen() {
   const t = useTranslation();
+  const scopesFadeRef = useScrollFade<HTMLDivElement>();
+  const categoriesFadeRef = useScrollFade<HTMLDivElement>();
+  const filtersFadeRef = useScrollFade<HTMLDivElement>();
   const { filters, params, update } = useMarketplaceFilters();
   const { data, error, mutate } = useListingList(params);
   const marketCategories = useMarketCategories();
@@ -246,6 +253,8 @@ export function MarketplaceIndexScreen() {
       </HStack>
 
       <HStack
+        ref={scopesFadeRef}
+        className={scrollFadeClass}
         w="full"
         gap={{ base: "4", md: "6" }}
         overflowX="auto"
@@ -355,6 +364,8 @@ export function MarketplaceIndexScreen() {
         </styled.form>
 
         <HStack
+          ref={categoriesFadeRef}
+          className={scrollFadeClass}
           w={{ base: "[calc(100% + var(--spacing-4))]", md: "full" }}
           mx={{ base: "-2", md: "0" }}
           px={{ base: "2", md: "0" }}
@@ -378,6 +389,8 @@ export function MarketplaceIndexScreen() {
       {showRecent && <RecentlyViewedListings />}
 
       <HStack
+        ref={filtersFadeRef}
+        className={scrollFadeClass}
         w="full"
         gap="2"
         minH="8"

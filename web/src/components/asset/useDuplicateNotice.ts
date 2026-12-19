@@ -14,11 +14,11 @@ export function useDuplicateNotice() {
 
   return function notifyDuplicate(asset: Asset, name: string) {
     const dup = asset.duplicate_of;
-    if (!dup || dup.locations.length === 0) {
+    const first = dup?.locations[0];
+    if (!dup || !first) {
       return;
     }
 
-    const first = dup.locations[0];
     const where = dup.locations.map((l) => `„${l.title}“`).join(", ");
 
     toast.info(t.upload.duplicateTitle.replace("{name}", name), {

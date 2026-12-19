@@ -454,4 +454,15 @@ html.dark[data-dark-preset="warmnight"] {
   --colors-bg-subtle: #2a2520;
   --colors-bg-muted: #332e28;
 }
-
+
+@property --scroll-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}

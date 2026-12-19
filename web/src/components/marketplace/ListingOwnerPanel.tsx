@@ -18,6 +18,7 @@ import { FormHelperText } from "@/components/ui/form/FormHelperText";
 import { FormLabel } from "@/components/ui/form/FormLabel";
 import { Heading } from "@/components/ui/heading";
 import { DeleteIcon } from "@/components/ui/icons/Delete";
+import { HoldToConfirmButton } from "@/components/ui/hold-to-confirm";
 import { LinkButton } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
 import { useListingErrorMessage } from "@/lib/marketplace/errors";
@@ -181,16 +182,20 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
           borderColor="colorPalette.a7"
           bg="colorPalette.a2"
         >
-          <styled.p fontSize="sm" fontWeight="medium">
+          <styled.p fontSize="sm" fontWeight="semibold">
             {t.marketplace.owner.deleteConfirm}
           </styled.p>
-          <HStack gap="2" flexWrap="wrap">
-            <Button
-              type="button"
-              size="sm"
-              colorPalette="red"
-              loading={isDeleting}
-              onClick={async () => {
+          <styled.p fontSize="sm" color="fg.muted">
+            {t.marketplace.owner.deleteDescription}
+          </styled.p>
+          <LStack gap="2" alignItems="flex-start">
+            <HoldToConfirmButton
+              label={t.marketplace.owner.holdToDelete}
+              holdingLabel={t.marketplace.owner.holdingDelete}
+              doneLabel={t.marketplace.owner.deleting}
+              hint={t.marketplace.owner.holdToDeleteHint}
+              disabled={isDeleting}
+              onConfirm={async () => {
                 setDeleting(true);
                 try {
                   await handleDelete();
@@ -198,20 +203,17 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
                   setDeleting(false);
                 }
               }}
-            >
-              <DeleteIcon />
-              {t.marketplace.owner.deleteConfirmAction}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              disabled={isDeleting}
-              onClick={() => setConfirmingDelete(false)}
-            >
-              {t.common.cancel}
-            </Button>
-          </HStack>
+            />
+          </LStack>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={isDeleting}
+            onClick={() => setConfirmingDelete(false)}
+          >
+            {t.common.cancel}
+          </Button>
         </LStack>
       )}
       {listing.can_manage && !canRenew && (

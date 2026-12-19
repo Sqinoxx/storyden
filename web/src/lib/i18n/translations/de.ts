@@ -1171,7 +1171,6 @@ export const de: Translations = {
     linkFileFailed: "Die Datei hinter dem Link konnte nicht übernommen werden. Ist sie öffentlich freigegeben?",
     duplicateTitle: "„{name}“ wurde schon einmal hochgeladen",
     duplicateIn: "Bereits vorhanden in: {locations}",
-    duplicateUnlisted: "Diese Datei gibt es bereits im Forum.",
     duplicateOpen: "Ansehen",
   },
   errors: {
@@ -1697,8 +1696,13 @@ export const de: Translations = {
       moderationTitle: "Moderation",
       edit: "Bearbeiten",
       delete: "Löschen",
-      deleteConfirm: "Dieses Inserat endgültig löschen?",
-      deleteConfirmAction: "Endgültig löschen",
+      deleteConfirm: "Inserat endgültig löschen?",
+      deleteDescription:
+        "Das Inserat wird komplett gelöscht – samt Bildern, Angeboten und Merklisten-Einträgen. Das kann nicht rückgängig gemacht werden.",
+      holdToDelete: "Zum Löschen gedrückt halten",
+      holdingDelete: "Weiter halten …",
+      holdToDeleteHint: "Halte die Schaltfläche 3 Sekunden lang gedrückt. Loslassen bricht ab.",
+      deleting: "Inserat wird gelöscht …",
       deleted: "Inserat gelöscht",
       renew: "Verlängern",
       renewHelp: "Inserate können 7 Tage vor Ablauf verlängert werden.",

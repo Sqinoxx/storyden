@@ -1172,7 +1172,6 @@ export const en = {
     linkFileFailed: "The file behind the link could not be imported. Is it shared publicly?",
     duplicateTitle: '"{name}" has been uploaded before',
     duplicateIn: "Already in: {locations}",
-    duplicateUnlisted: "This file already exists on the forum.",
     duplicateOpen: "View",
   },
   errors: {
@@ -1699,7 +1698,12 @@ export const en = {
       edit: "Edit",
       delete: "Delete",
       deleteConfirm: "Delete this listing permanently?",
-      deleteConfirmAction: "Delete permanently",
+      deleteDescription:
+        "The listing will be deleted completely, including its images, offers and watch-list entries. This cannot be undone.",
+      holdToDelete: "Hold to delete",
+      holdingDelete: "Keep holding…",
+      holdToDeleteHint: "Hold the button for 3 seconds. Let go to cancel.",
+      deleting: "Deleting listing…",
       deleted: "Listing deleted",
       renew: "Renew",
       renewHelp: "Listings can be renewed 7 days before they expire.",

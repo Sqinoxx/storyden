@@ -21,6 +21,7 @@ type Props = Omit<ComponentProps<"img">, "ref"> & {
   ref?: Ref<HTMLImageElement>;
   frameClassName?: string;
   variant?: "framed" | "soft";
+  reveal?: boolean;
 };
 
 export function ListingImage({
@@ -29,6 +30,7 @@ export function ListingImage({
   className,
   frameClassName,
   variant = "framed",
+  reveal = true,
   onLoad,
   onError,
   ...rest
@@ -72,7 +74,7 @@ export function ListingImage({
       ref={setRef}
       src={src}
       data-state={state}
-      data-instant={instant || undefined}
+      data-instant={instant || !reveal || undefined}
       onLoad={handleLoad}
       onError={handleError}
       className={cx(

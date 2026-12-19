@@ -106,6 +106,7 @@ export function ListingGallery({
               cursor="zoom-in"
             >
               <ListingImage
+                reveal={false}
                 src={getAssetThumbnailURL(getAssetURL(a.path), 1280)}
                 alt={`${title} ${i + 1}`}
                 loading="eager"
@@ -229,6 +230,7 @@ export function ListingGallery({
               aria-current={i === index}
             >
               <ListingImage
+                reveal={false}
                 src={getAssetThumbnailURL(getAssetURL(a.path), 320)}
                 alt=""
                 className={css({ objectFit: "cover" })}

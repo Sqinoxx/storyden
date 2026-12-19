@@ -607,6 +607,7 @@ export function ListingLightbox({
                     }}
                   >
                     <ListingImage
+                      reveal={false}
                       variant="soft"
                       ref={isCurrent ? imageRef : undefined}
                       src={getAssetURL(asset.path)}
@@ -722,6 +723,7 @@ export function ListingLightbox({
                   _hover={{ opacity: "full" }}
                 >
                   <ListingImage
+                    reveal={false}
                     src={getAssetURL(a.path)}
                     alt=""
                     draggable={false}

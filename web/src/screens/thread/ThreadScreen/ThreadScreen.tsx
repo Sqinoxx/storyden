@@ -15,6 +15,7 @@ import { FileAttachmentList } from "@/components/post/FileAttachmentList";
 import { CancelAction } from "@/components/site/Action/Cancel";
 import { SaveAction } from "@/components/site/Action/Save";
 import { PaginationControls } from "@/components/site/PaginationControls/PaginationControls";
+import { ThreadSkeleton } from "@/components/site/LoadingSkeletons";
 import { Unready } from "@/components/site/Unready";
 import { TagBadgeList } from "@/components/tag/TagBadgeList";
 import { Breadcrumbs } from "@/components/thread/Breadcrumbs";
@@ -73,7 +74,7 @@ export function ThreadScreen(props: Props) {
   } = useThreadScreen(props);
 
   if (!ready) {
-    return <Unready error={error} />;
+    return error ? <Unready error={error} /> : <ThreadSkeleton />;
   }
 
   const { thread } = data;

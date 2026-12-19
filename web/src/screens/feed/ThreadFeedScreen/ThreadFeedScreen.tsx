@@ -7,6 +7,7 @@ import { QuickShare } from "@/components/feed/QuickShare/QuickShare";
 import { SemesterGroupedThreadList } from "@/components/feed/SemesterGroups/SemesterGroupedThreadList";
 import { ThreadReferenceCard } from "@/components/post/ThreadCard";
 import { PaginationControls } from "@/components/site/PaginationControls/PaginationControls";
+import { ThreadListSkeleton } from "@/components/site/LoadingSkeletons";
 import { Unready } from "@/components/site/Unready";
 import { Button } from "@/components/ui/button";
 import { CheckIcon } from "@/components/ui/icons/Check";
@@ -91,7 +92,7 @@ export function ThreadFeed(props: Props & { hideCategoryBadge?: boolean }) {
   } = useThreadFeedScreen(props);
 
   if (!ready) {
-    return <Unready error={error} />;
+    return error ? <Unready error={error} /> : <ThreadListSkeleton />;
   }
 
   if (data.threads.length === 0) {

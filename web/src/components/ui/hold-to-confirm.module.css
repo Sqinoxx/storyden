@@ -1,0 +1,71 @@
+.button {
+  --hold-progress: 0;
+  --hold-ink: var(--colors-red-10);
+  --hold-fill: var(--colors-red-9);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--sizes-64);
+  height: var(--sizes-11);
+  padding-inline: var(--spacing-5);
+  border: var(--borders-thin) solid var(--hold-fill);
+  border-radius: var(--radii-l2);
+  background: transparent;
+  color: var(--hold-ink);
+  font-weight: var(--font-weights-semibold);
+  font-size: var(--font-sizes-sm);
+  cursor: pointer;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  transition: transform var(--durations-fast) var(--easings-default);
+}
+
+:global(html.dark) .button {
+  --hold-ink: var(--colors-red-8);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--hold-fill);
+  outline-offset: 2px;
+}
+
+.button[data-state="holding"] {
+  transform: scale(0.98);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.button[data-state="done"] {
+  cursor: progress;
+  opacity: 1;
+}
+
+.label {
+  position: relative;
+  white-space: nowrap;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--spacing-5);
+  background: var(--hold-fill);
+  color: white;
+  clip-path: inset(0 calc((1 - var(--hold-progress)) * 100%) 0 0);
+  pointer-events: none;
+}
+
+.hint {
+  font-size: var(--font-sizes-xs);
+  color: var(--colors-fg-muted);
+}

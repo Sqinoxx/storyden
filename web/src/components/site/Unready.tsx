@@ -9,6 +9,7 @@ import { usePublicRegistration } from "@/lib/settings/registration";
 import type { Settings } from "@/lib/settings/settings";
 import { ImpressumLink } from "@/components/site/ImpressumModal/ImpressumLink";
 import { CookieLink } from "@/components/site/CookieNotice/CookieLink";
+import { ContentSkeleton } from "@/components/site/LoadingSkeletons";
 import {
   CardBox,
   Center,
@@ -19,7 +20,6 @@ import {
 } from "@/styled-system/jsx";
 import { deriveError } from "@/utils/error";
 
-import { Spinner } from "../ui/Spinner";
 import { Button } from "../ui/button";
 import { WarningIcon } from "../ui/icons/Warning";
 import { LinkButton } from "../ui/link-button";
@@ -49,20 +49,7 @@ export function Unready({ error }: Props) {
   const canRegister = usePublicRegistration();
 
   if (!error) {
-    return (
-      <Center
-        w="full"
-        minH="60"
-        role="status"
-        aria-busy="true"
-        aria-live="polite"
-        aria-label={t.common.loading}
-      >
-        <div aria-hidden="true">
-          <Spinner />
-        </div>
-      </Center>
-    );
+    return <ContentSkeleton />;
   }
 
   const message = deriveError(error);
@@ -199,18 +186,7 @@ export function UnreadyBanner({
   const translate = useTranslateMessage();
 
   if (!error) {
-    return (
-      <Center
-        w="full"
-        height="96"
-        role="status"
-        aria-busy="true"
-        aria-live="polite"
-        aria-label={t.common.loading}
-      >
-        <Spinner aria-hidden="true" />
-      </Center>
-    );
+    return <ContentSkeleton />;
   }
 
   const message = deriveError(error);

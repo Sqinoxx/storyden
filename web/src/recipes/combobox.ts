@@ -1,6 +1,8 @@
 import { comboboxAnatomy } from "@ark-ui/react";
 import { defineSlotRecipe } from "@pandacss/dev";
 
+import { originAwareMotion } from "./floating-motion";
+
 export const combobox = defineSlotRecipe({
   className: "combobox",
   slots: comboboxAnatomy.keys(),
@@ -38,12 +40,7 @@ export const combobox = defineSlotRecipe({
       _hidden: {
         display: "none",
       },
-      _open: {
-        animation: "fadeIn 0.25s ease-out",
-      },
-      _closed: {
-        animation: "fadeOut 0.2s ease-out",
-      },
+      ...originAwareMotion,
       _focusVisible: {
         outlineOffset: "2px",
         outline: "2px solid",

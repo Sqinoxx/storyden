@@ -1,6 +1,8 @@
 import { popoverAnatomy } from "@ark-ui/react";
 import { defineSlotRecipe } from "@pandacss/dev";
 
+import { originAwareMotion } from "./floating-motion";
+
 export const popover = defineSlotRecipe({
   className: "popover",
   slots: popoverAnatomy.keys(),
@@ -20,12 +22,7 @@ export const popover = defineSlotRecipe({
       maxWidth: "sm",
       zIndex: "popover",
       p: "2",
-      _open: {
-        animation: "fadeIn 0.25s ease-out",
-      },
-      _closed: {
-        animation: "fadeOut 0.2s ease-out",
-      },
+      ...originAwareMotion,
       _hidden: {
         display: "none",
       },

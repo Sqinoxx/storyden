@@ -237,6 +237,14 @@ export default defineConfig({
           "0%, 100%": { backgroundColor: "transparent" },
           "50%": { backgroundColor: "var(--colors-bg-emphasized)" },
         },
+        originIn: {
+          "0%": { opacity: "0", transform: "scale(0.92)" },
+          "100%": { opacity: "1", transform: "scale(1)" },
+        },
+        originOut: {
+          "0%": { opacity: "1", transform: "scale(1)" },
+          "100%": { opacity: "0", transform: "scale(0.96)" },
+        },
         scaleFadeIn: {
           "0%": { opacity: 0, transform: "scale(0.95)" },
           "100%": { opacity: 1, transform: "scale(1)" },

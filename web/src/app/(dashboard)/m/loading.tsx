@@ -1,10 +1,5 @@
-import { Spinner } from "@/components/ui/Spinner";
-import { Center } from "@/styled-system/jsx";
+import { MemberListSkeleton } from "@/components/site/LoadingSkeletons";
 
-export default async function Loading() {
-  return (
-    <Center id="authenticated-loading" w="full" height="96">
-      <Spinner />
-    </Center>
-  );
+export default function Loading() {
+  return <MemberListSkeleton />;
 }

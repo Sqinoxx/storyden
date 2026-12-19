@@ -1,6 +1,8 @@
 import { colorPickerAnatomy } from "@ark-ui/react";
 import { defineSlotRecipe } from "@pandacss/dev";
 
+import { originAwareMotion } from "./floating-motion";
+
 export const colorPicker = defineSlotRecipe({
   className: "colorPicker",
   slots: colorPickerAnatomy.keys(),
@@ -29,12 +31,7 @@ export const colorPicker = defineSlotRecipe({
       maxWidth: "sm",
       p: "4",
       zIndex: "dropdown",
-      _open: {
-        animation: "fadeIn 0.25s ease-out",
-      },
-      _closed: {
-        animation: "fadeOut 0.2s ease-out",
-      },
+      ...originAwareMotion,
       _hidden: {
         display: "none",
       },

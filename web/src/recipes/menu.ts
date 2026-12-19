@@ -1,6 +1,8 @@
 import { menuAnatomy } from "@ark-ui/react";
 import { defineSlotRecipe } from "@pandacss/dev";
 
+import { originAwareMotion } from "./floating-motion";
+
 const itemStyle = {
   alignItems: "center",
   borderRadius: "l1",
@@ -61,12 +63,7 @@ export const menu = defineSlotRecipe({
       _hidden: {
         display: "none",
       },
-      _open: {
-        animation: "fadeIn 0.25s ease-out",
-      },
-      _closed: {
-        animation: "fadeOut 0.2s ease-out",
-      },
+      ...originAwareMotion,
     },
     itemGroup: {
       display: "flex",

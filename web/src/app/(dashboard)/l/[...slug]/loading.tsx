@@ -1,5 +1,5 @@
-import { LoadingBanner } from "@/components/site/Loading";
+import { PageSkeleton } from "@/components/site/LoadingSkeletons";
 
-export default async function Loading() {
-  return <LoadingBanner />;
+export default function Loading() {
+  return <PageSkeleton />;
 }

@@ -84,10 +84,21 @@ export function RecentlyViewedListings() {
             {t.marketplace.recentlyViewed}
           </styled.h2>
 
-          <HStack gap="0" aria-hidden visibility={open ? "hidden" : "visible"}>
+          <HStack gap="0" aria-hidden>
             {peek.map((l, i) => (
               <Box
                 key={l.id}
+                opacity={open ? "0" : "1"}
+                transform={
+                  open ? "translateX(-6px) scale(0.85)" : "translateX(0) scale(1)"
+                }
+                transitionProperty="[opacity, transform]"
+                transitionDuration="slow"
+                transitionTimingFunction={EASE}
+                style={{
+                  transitionDelay: `${(open ? i : peek.length - 1 - i) * 35}ms`,
+                }}
+                _motionReduce={{ transitionDuration: "[0s]" }}
                 w={{ base: "7", md: "10" }}
                 h={{ base: "7", md: "10" }}
                 ml={i === 0 ? "0" : { base: "-2", md: "-3" }}
@@ -115,6 +126,11 @@ export function RecentlyViewedListings() {
             {items.length > PEEK && (
               <styled.span
                 ml={{ base: "1.5", md: "2" }}
+                opacity={open ? "0" : "1"}
+                transitionProperty="[opacity]"
+                transitionDuration="slow"
+                transitionTimingFunction={EASE}
+                _motionReduce={{ transitionDuration: "[0s]" }}
                 fontSize={{ base: "xs", md: "sm" }}
                 fontWeight="medium"
                 color="fg.muted"

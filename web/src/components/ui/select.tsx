@@ -6,6 +6,7 @@ import { Select } from "@ark-ui/react/select";
 import { type SelectVariantProps, select } from "@/styled-system/recipes";
 import type { ComponentProps, HTMLStyledProps } from "@/styled-system/types";
 import { createStyleContext } from "@/utils/create-style-context";
+import { withOutsideTolerance } from "@/utils/outside-tolerance";
 
 const { withProvider, withContext } = createStyleContext(select);
 
@@ -28,7 +29,7 @@ export const Root = withProvider<
     Assign<HTMLStyledProps<"div">, Select.RootBaseProps<Select.CollectionItem>>,
     SelectVariantProps
   >
->(Select.Root, "root");
+>(withOutsideTolerance(Select.Root), "root");
 
 export const ClearTrigger = withContext<
   HTMLButtonElement,

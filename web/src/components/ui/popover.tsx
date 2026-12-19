@@ -6,17 +6,21 @@ import { Popover } from "@ark-ui/react/popover";
 import { type PopoverVariantProps, popover } from "@/styled-system/recipes";
 import type { JsxStyleProps } from "@/styled-system/types";
 import { createStyleContext } from "@/utils/create-style-context";
+import { withOutsideTolerance } from "@/utils/outside-tolerance";
 
 const { withRootProvider, withContext } = createStyleContext(popover);
 
 export interface RootProps extends Popover.RootProps, PopoverVariantProps {}
 export interface RootProviderProps
-  extends Popover.RootProviderProps,
-    PopoverVariantProps {}
+  extends Popover.RootProviderProps, PopoverVariantProps {}
 
-export const Root = withRootProvider<RootProps>(Popover.Root);
+export const Root = withRootProvider<RootProps>(
+  withOutsideTolerance(Popover.Root),
+);
 
-export const RootProvider = withRootProvider<RootProviderProps>(Popover.Root);
+export const RootProvider = withRootProvider<RootProviderProps>(
+  withOutsideTolerance(Popover.Root),
+);
 
 export const Anchor = withContext<
   HTMLDivElement,

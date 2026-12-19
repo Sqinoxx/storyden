@@ -6,6 +6,7 @@ import { type MenuVariantProps, menu } from "styled-system/recipes";
 
 import type { ComponentProps, HTMLStyledProps } from "@/styled-system/types";
 import { createStyleContext } from "@/utils/create-style-context";
+import { withOutsideTolerance } from "@/utils/outside-tolerance";
 
 const { withRootProvider, withContext } = createStyleContext(menu);
 
@@ -16,7 +17,7 @@ export const RootProvider = withRootProvider<
 
 export type RootProps = ComponentProps<typeof Root>;
 export const Root = withRootProvider<Assign<Menu.RootProps, MenuVariantProps>>(
-  Menu.Root,
+  withOutsideTolerance(Menu.Root),
 );
 
 export const Arrow = withContext<

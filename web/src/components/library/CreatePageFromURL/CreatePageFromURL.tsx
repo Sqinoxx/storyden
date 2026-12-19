@@ -20,6 +20,7 @@ import { useAIFeature } from "@/lib/settings/ai-features";
 import { HStack, styled } from "@/styled-system/jsx";
 import { UtilityValues } from "@/styled-system/types/prop-type";
 import { deriveError } from "@/utils/error";
+import { keepOpenNearEdge } from "@/utils/outside-tolerance";
 
 import { ImportState, ImportStep, importFromURLGenerator } from "./import";
 
@@ -62,6 +63,7 @@ export function CreatePageFromURLAction({
   }
 
   const popover = usePopover({
+    onPointerDownOutside: keepOpenNearEdge(),
     onOpenChange: (open) => {
       if (!open) {
         resetState();

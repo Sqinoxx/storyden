@@ -6,6 +6,7 @@ import { Combobox } from "@ark-ui/react/combobox";
 import { type ComboboxVariantProps, combobox } from "@/styled-system/recipes";
 import type { ComponentProps, HTMLStyledProps } from "@/styled-system/types";
 import { createStyleContext } from "@/utils/create-style-context";
+import { withOutsideTolerance } from "@/utils/outside-tolerance";
 
 const { withProvider, withContext } = createStyleContext(combobox);
 
@@ -31,7 +32,7 @@ export const Root = withProvider<
     >,
     ComboboxVariantProps
   >
->(Combobox.Root, "root");
+>(withOutsideTolerance(Combobox.Root), "root");
 
 export const ClearTrigger = withContext<
   HTMLButtonElement,

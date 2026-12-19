@@ -9,6 +9,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { CheckIcon } from "@/components/ui/icons/Check";
 import { ChevronUpDownIcon } from "@/components/ui/icons/Chevron";
 import { Input } from "@/components/ui/input";
+import { keepOpenNearEdge } from "@/utils/outside-tolerance";
 
 import { useCommandPalette } from "../Context";
 
@@ -61,6 +62,7 @@ export function RobotSessionMenu() {
     value: [sessionId],
     onInputValueChange: handleInputChange,
     onValueChange: handleChange,
+    onPointerDownOutside: keepOpenNearEdge(),
   });
 
   const currentSessionName =

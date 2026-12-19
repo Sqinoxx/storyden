@@ -9,6 +9,7 @@ import {
 } from "@/styled-system/recipes";
 import type { ComponentProps, HTMLStyledProps } from "@/styled-system/types";
 import { createStyleContext } from "@/utils/create-style-context";
+import { withOutsideTolerance } from "@/utils/outside-tolerance";
 
 const { withProvider, withContext } = createStyleContext(colorPicker);
 
@@ -28,7 +29,7 @@ export const Root = withProvider<
     Assign<HTMLStyledProps<"div">, ColorPicker.RootBaseProps>,
     ColorPickerVariantProps
   >
->(ColorPicker.Root, "root");
+>(withOutsideTolerance(ColorPicker.Root), "root");
 
 export const AreaBackground = withContext<
   HTMLDivElement,

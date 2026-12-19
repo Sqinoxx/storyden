@@ -9,6 +9,7 @@ import { type DatePickerVariantProps, datePicker } from "styled-system/recipes";
 import type { ComponentProps, HTMLStyledProps } from "styled-system/types";
 
 import { createStyleContext } from "@/utils/create-style-context";
+import { withOutsideTolerance } from "@/utils/outside-tolerance";
 
 import { Button } from "./button";
 import { IconButton } from "./icon-button";
@@ -35,7 +36,7 @@ export const Root = withProvider<
     Assign<HTMLStyledProps<"div">, ArkDatePicker.RootBaseProps>,
     DatePickerVariantProps
   >
->(ArkDatePicker.Root, "root");
+>(withOutsideTolerance(ArkDatePicker.Root), "root");
 
 export const ClearTrigger = withContext<
   HTMLButtonElement,

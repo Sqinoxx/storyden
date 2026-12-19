@@ -94,18 +94,15 @@ const otherInput = css({
   w: "full",
   h: { base: "11", md: "9" },
   mt: "1",
-  pt: "3",
-  borderTopWidth: "thin",
-  borderTopStyle: "solid",
+  px: "3",
+  borderWidth: "thin",
+  borderStyle: "solid",
   borderColor: "border.subtle",
+  borderRadius: "l2",
   bg: "transparent",
   color: "fg.default",
   fontSize: { base: "md", md: "sm" },
   _placeholder: { color: "fg.muted", opacity: "full" },
-  _focusVisible: {
-    outline: "none",
-    borderColor: "border.outline",
-  },
   _readOnly: { color: "fg.muted", cursor: "default" },
 });
 

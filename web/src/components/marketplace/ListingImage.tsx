@@ -17,6 +17,8 @@ import styles from "./ListingImage.module.css";
 
 type State = "loading" | "loaded" | "error";
 
+const revealed = new Set<string>();
+
 type Props = Omit<ComponentProps<"img">, "ref"> & {
   ref?: Ref<HTMLImageElement>;
   frameClassName?: string;
@@ -41,11 +43,12 @@ export function ListingImage({
 
   useLayoutEffect(() => {
     const img = node.current;
+    const seen = typeof src === "string" && revealed.has(src);
     if (img?.complete && img.naturalWidth > 0) {
       setInstant(true);
       setState("loaded");
     } else {
-      setInstant(false);
+      setInstant(seen);
       setState("loading");
     }
   }, [src]);
@@ -60,6 +63,7 @@ export function ListingImage({
   );
 
   function handleLoad(e: SyntheticEvent<HTMLImageElement>) {
+    if (typeof src === "string") revealed.add(src);
     setState("loaded");
     onLoad?.(e);
   }

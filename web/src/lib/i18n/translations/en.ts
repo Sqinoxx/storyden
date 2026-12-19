@@ -1529,6 +1529,7 @@ export const en = {
     showResults: "Show {count} listings",
     newShort: "Sell",
     filtersAndSort: "Filters & sorting",
+    fuzzyResults: "No exact matches for “{query}” – here are the closest:",
     emptyFiltered: "No listings match your filters.",
     emptyHint: "Got something you no longer need? Put it up here.",
     emptyFavourites: "Your watch list is empty.",

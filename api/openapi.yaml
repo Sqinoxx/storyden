@@ -16458,9 +16458,14 @@ components:
       allOf:
         - { $ref: "#/components/schemas/PaginatedResult" }
         - type: object
-          required: [listings, price_min, price_max]
+          required: [listings, price_min, price_max, fuzzy]
           properties:
             listings: { $ref: "#/components/schemas/ListingList" }
+            fuzzy:
+              type: boolean
+              description: |
+                True when nothing matched the search query exactly and the
+                listings are close matches allowing for typos instead.
             price_min:
               type: integer
               description: |

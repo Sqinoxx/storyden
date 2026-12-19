@@ -271,6 +271,7 @@ type ListResult struct {
 	*pagination.Result[*View]
 	PriceMin int
 	PriceMax int
+	Fuzzy    bool
 }
 
 func (m *Manager) List(ctx context.Context, p ListParams) (*ListResult, error) {
@@ -304,12 +305,23 @@ func (m *Manager) List(ctx context.Context, p ListParams) (*ListResult, error) {
 	p.Condition.Call(func(v listing.Condition) { filters = append(filters, listing_repo.WithConditions(v)) })
 	p.PriceType.Call(func(v listing.PriceType) { filters = append(filters, listing_repo.WithPriceTypes(v)) })
 
+	fuzzy := false
 	if q := strings.TrimSpace(p.Query.OrZero()); q != "" {
-		ids, err := m.repo.SearchIDs(ctx, q, filters...)
+		s, err := m.settings.Get(ctx)
 		if err != nil {
 			return nil, fault.Wrap(err, fctx.With(ctx))
 		}
-		filters = append(filters, listing_repo.WithIDs(ids))
+		names := map[string]string{}
+		for _, c := range s.MarketCategories() {
+			names[c.ID] = c.Name
+		}
+
+		found, err := m.repo.Search(ctx, q, names, filters...)
+		if err != nil {
+			return nil, fault.Wrap(err, fctx.With(ctx))
+		}
+		filters = append(filters, listing_repo.WithIDs(found.IDs))
+		fuzzy = found.Fuzzy
 	}
 
 	priceMin, priceMax, err := m.repo.PriceBounds(ctx, filters...)
@@ -337,7 +349,7 @@ func (m *Manager) List(ctx context.Context, p ListParams) (*ListResult, error) {
 
 	out := pagination.ConvertPageResult(*result, views)
 
-	return &ListResult{Result: &out, PriceMin: priceMin, PriceMax: priceMax}, nil
+	return &ListResult{Result: &out, PriceMin: priceMin, PriceMax: priceMax, Fuzzy: fuzzy}, nil
 }
 
 func (m *Manager) Update(ctx context.Context, key listing.QueryKey, partial Partial) (*View, error) {

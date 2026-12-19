@@ -516,6 +516,16 @@ export function MarketplaceIndexScreen() {
         </LStack>
       ) : (
         <>
+          {data.fuzzy && filters.q && (
+            <styled.p
+              w="full"
+              fontSize="sm"
+              color="fg.muted"
+              data-testid="marketplace-fuzzy"
+            >
+              {t.marketplace.fuzzyResults.replace("{query}", filters.q)}
+            </styled.p>
+          )}
           <Grid
             ref={gridRef}
             className="stagger-rows"

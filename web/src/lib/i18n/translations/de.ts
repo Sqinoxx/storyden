@@ -1528,6 +1528,7 @@ export const de: Translations = {
     showResults: "{count} Inserate anzeigen",
     newShort: "Verkaufen",
     filtersAndSort: "Filter & Sortierung",
+    fuzzyResults: "Keine genauen Treffer für „{query}“ – das kommt dem am nächsten:",
     emptyFiltered: "Keine Inserate passen zu deinen Filtern.",
     emptyHint: "Du hast etwas, das du nicht mehr brauchst? Biete es hier an.",
     emptyFavourites: "Deine Merkliste ist leer.",

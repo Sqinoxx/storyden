@@ -13,10 +13,12 @@ func TestMatchText(t *testing.T) {
 		want  matchKind
 	}{
 		{"gitarre", "Akustikgitarre Yamaha", matchExact},
-		{"Gitare", "Akustikgitarre Yamaha", matchFuzzy},
+		{"Gitare", "Akustikgitarre Yamaha", matchExact},
+		{"Gitrre", "Akustikgitarre Yamaha", matchFuzzy},
 		{"akustikgitrare", "Akustikgitarre Yamaha", matchFuzzy},
 		{"Fahrad", "Damen Fahrrad, 28 Zoll", matchFuzzy},
-		{"Kinderwagn", "Kinderwagen von Hauck", matchFuzzy},
+		{"Kinderwagn", "Kinderwagen von Hauck", matchExact},
+		{"Kindrwagen", "Kinderwagen von Hauck", matchFuzzy},
 		{"Kühlschrnak", "Kuehlschrank klein", matchFuzzy},
 		{"kuhlschrank", "Kühlschrank", matchExact},
 		{"strasse", "Große Straße 5", matchExact},
@@ -30,13 +32,31 @@ func TestMatchText(t *testing.T) {
 		{"ipd", "iPad Air", matchNone},
 		{"Kamera", "Spiegelreflexkamera Canon", matchExact},
 		{"Camera", "Spiegelreflexkamera Canon", matchFuzzy},
+		{"Bücher", "Medizin Buch, 3. Auflage", matchExact},
+		{"Stühle", "Stuhl aus Holz", matchExact},
+		{"Lampen", "Schreibtischlampe", matchExact},
+		{"Hosen", "Jeans Hose W32", matchExact},
+		{"Schreibtischlampe", "Schreibtisch-Lampe, schwarz", matchExact},
+		{"ebike", "E-Bike mit Akku", matchExact},
+		{"Hose", "Hosentasche", matchExact},
+		{"Rose", "Hose", matchFuzzy},
 	}
 
 	for _, c := range cases {
 		t.Run(c.query+"/"+c.text, func(t *testing.T) {
-			assert.Equal(t, c.want, matchText(searchTerms(c.query), normaliseSearch(c.text)))
+			assert.Equal(t, c.want, matchText(searchTerms(c.query), newSearchText(c.text)))
 		})
 	}
+}
+
+func TestStemTerm(t *testing.T) {
+	a := assert.New(t)
+
+	a.Equal("buch", stemTerm("bucher"))
+	a.Equal("kleid", stemTerm("kleidern"))
+	a.Equal("hose", stemTerm("hosen"))
+	a.Equal("hose", stemTerm("hose"))
+	a.Equal("tisch", stemTerm("tische"))
 }
 
 func TestApproxContains(t *testing.T) {

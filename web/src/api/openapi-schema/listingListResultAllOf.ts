@@ -10,6 +10,10 @@ The Storyden API does not adhere to semantic versioning but instead applies a ro
 import type { ListingList } from "./listingList";
 
 export type ListingListResultAllOf = {
+  /** True when nothing matched the search query exactly and the
+listings are close matches allowing for typos instead.
+ */
+  fuzzy: boolean;
   listings: ListingList;
   /** Highest price, in cents, among the listings matching every
 filter except the price range. Zero when nothing matches.

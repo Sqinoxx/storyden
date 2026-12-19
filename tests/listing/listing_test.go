@@ -152,6 +152,17 @@ func TestListings(t *testing.T) {
 				a.Equal([]string{"Physiologie Lehrbuch"}, ids(openapi.ListingListParams{Q: opt.New("Physiolgie").Ptr()}))
 				a.Equal([]string{}, ids(openapi.ListingListParams{Q: opt.New("Physiolgie").Ptr(), Category: opt.New[openapi.ListingCategoryQuery]("instruments").Ptr()}))
 				a.Equal([]string{}, ids(openapi.ListingListParams{Q: opt.New("Fahrrad").Ptr()}))
+				a.Equal([]string{"Physiologie Lehrbuch"}, ids(openapi.ListingListParams{Q: opt.New("Bücher").Ptr()}))
+				a.Equal([]string{"Physiologie Lehrbuch"}, ids(openapi.ListingListParams{Q: opt.New("Lehrbücher").Ptr()}))
+				a.Equal([]string{"Akustikgitarre Yamaha"}, ids(openapi.ListingListParams{Q: opt.New("Gitarren Ausrüstung").Ptr()}))
+
+				fuzzy := func(q string) bool {
+					resp := tests.AssertRequest(cl.ListingListWithResponse(root, &openapi.ListingListParams{Q: opt.New(q).Ptr()}, strangerSession))(t, http.StatusOK)
+					return resp.JSON200.Fuzzy
+				}
+				a.True(fuzzy("Physiolgie"))
+				a.False(fuzzy("gitarre"))
+				a.False(fuzzy("Fahrrad"))
 				a.Equal([]string{"Physiologie Lehrbuch"}, ids(openapi.ListingListParams{Category: opt.New[openapi.ListingCategoryQuery]("books").Ptr()}))
 				a.Equal([]string{"Akustikgitarre Yamaha"}, ids(openapi.ListingListParams{PriceMin: opt.New("5000").Ptr()}))
 				a.Equal([]string{"Physiologie Lehrbuch"}, ids(openapi.ListingListParams{PriceMax: opt.New("100").Ptr()}))

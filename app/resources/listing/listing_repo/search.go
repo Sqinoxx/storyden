@@ -22,10 +22,15 @@ func WithIDs(ids []listing.ID) Filter {
 	}
 }
 
-func (r *Repository) SearchIDs(ctx context.Context, q string, filters ...Filter) ([]listing.ID, error) {
+type SearchResult struct {
+	IDs   []listing.ID
+	Fuzzy bool
+}
+
+func (r *Repository) Search(ctx context.Context, q string, categoryNames map[string]string, filters ...Filter) (*SearchResult, error) {
 	terms := searchTerms(q)
 	if len(terms) == 0 {
-		return nil, nil
+		return &SearchResult{}, nil
 	}
 
 	lq := r.db.Listing.Query().Where(ent_listing.DeletedAtIsNil())
@@ -33,7 +38,13 @@ func (r *Repository) SearchIDs(ctx context.Context, q string, filters ...Filter)
 		fn(lq)
 	}
 
-	rows, err := lq.All(ctx)
+	rows, err := lq.Select(
+		ent_listing.FieldID,
+		ent_listing.FieldTitle,
+		ent_listing.FieldDescription,
+		ent_listing.FieldLocation,
+		ent_listing.FieldCategory,
+	).All(ctx)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -41,12 +52,12 @@ func (r *Repository) SearchIDs(ctx context.Context, q string, filters ...Filter)
 	exact := []listing.ID{}
 	fuzzy := []listing.ID{}
 	for _, row := range rows {
-		parts := []string{row.Title, row.Description}
+		parts := []string{row.Title, row.Description, categoryNames[row.Category]}
 		if row.Location != nil {
 			parts = append(parts, *row.Location)
 		}
 
-		switch matchText(terms, normaliseSearch(strings.Join(parts, " "))) {
+		switch matchText(terms, newSearchText(strings.Join(parts, " "))) {
 		case matchExact:
 			exact = append(exact, listing.ID(row.ID))
 		case matchFuzzy:
@@ -54,10 +65,10 @@ func (r *Repository) SearchIDs(ctx context.Context, q string, filters ...Filter)
 		}
 	}
 
-	if len(exact) > 0 {
-		return exact, nil
+	if len(exact) > 0 || len(fuzzy) == 0 {
+		return &SearchResult{IDs: exact}, nil
 	}
-	return fuzzy, nil
+	return &SearchResult{IDs: fuzzy, Fuzzy: true}, nil
 }
 
 type matchKind int
@@ -68,19 +79,46 @@ const (
 	matchExact
 )
 
-func matchText(terms []string, text string) matchKind {
+type searchText struct {
+	spaced  string
+	compact string
+}
+
+func newSearchText(s string) searchText {
+	n := normaliseSearch(s)
+	return searchText{spaced: n, compact: strings.ReplaceAll(n, " ", "")}
+}
+
+func (t searchText) contains(term string) bool {
+	return strings.Contains(t.spaced, term) || strings.Contains(t.compact, term)
+}
+
+func matchText(terms []string, text searchText) matchKind {
 	result := matchExact
 	for _, t := range terms {
-		if strings.Contains(text, t) {
+		stem := stemTerm(t)
+		if text.contains(t) || text.contains(stem) {
 			continue
 		}
-		if approxContains(t, text, typoBudget(t)) {
+		if approxContains(t, text.spaced, typoBudget(t)) || (stem != t && approxContains(stem, text.spaced, typoBudget(stem))) {
 			result = matchFuzzy
 			continue
 		}
 		return matchNone
 	}
 	return result
+}
+
+var stemSuffixes = []string{"ern", "en", "er", "es", "e", "n", "s"}
+
+func stemTerm(term string) string {
+	for _, suffix := range stemSuffixes {
+		stem, ok := strings.CutSuffix(term, suffix)
+		if ok && len([]rune(stem)) >= 4 {
+			return stem
+		}
+	}
+	return term
 }
 
 func searchTerms(q string) []string {

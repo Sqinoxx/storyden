@@ -18,7 +18,6 @@ import { useSession } from "@/auth";
 import { Chip, ChoiceChips } from "@/components/marketplace/ChoiceChips";
 import { ListingCard } from "@/components/marketplace/ListingCard";
 import { NativeSelect } from "@/components/marketplace/NativeSelect";
-import { RecentlyViewedListings } from "@/components/marketplace/RecentlyViewedListings";
 import { PriceRangeSlider } from "@/components/marketplace/PriceRangeSlider";
 import {
   conditionOptions,
@@ -169,11 +168,6 @@ export function MarketplaceIndexScreen() {
     clear: Parameters<typeof update>[0];
   }[];
 
-  const showRecent =
-    scope === ListingScopeQueryParameter.all &&
-    activeFilters.length === 0 &&
-    filters.page <= 1;
-
   const sheetFilterCount =
     [filters.condition, filters.price_type, filters.sort].filter(
       (v) => v != null,
@@ -267,8 +261,6 @@ export function MarketplaceIndexScreen() {
           </ScopeTab>
         ))}
       </HStack>
-
-      {showRecent && <RecentlyViewedListings />}
 
       <LStack w="full" gap="3">
         <styled.form

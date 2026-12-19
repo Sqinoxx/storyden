@@ -7,7 +7,6 @@ import { deriveError } from "@/utils/error";
 import { Options, buildRequest, buildResult } from "./common";
 import { ProblemType, isProblemType } from "./problems";
 import { handleUnverifiedEmailError } from "./verification";
-
 import { UNVERIFIED_EMAIL_MESSAGE } from "./verification";
 
 export const fetcher = async <T>(opts: Options): Promise<T> => {
@@ -72,6 +71,7 @@ type HandleArgs<T> = {
     onClick: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void;
   };
   errorToast?: boolean;
+  describeError?: (error: unknown) => { title: string; description?: string };
 };
 
 export async function handle<T>(
@@ -84,6 +84,7 @@ export async function handle<T>(
     promiseToast,
     errorToast = true,
     action,
+    describeError,
   } = args ?? {};
 
   if (promiseToast) {
@@ -102,17 +103,22 @@ export async function handle<T>(
             reject(error);
 
             if (isSessionExpiry(error)) {
-              return SESSION_EXPIRED_MESSAGE;
+              return { message: SESSION_EXPIRED_MESSAGE };
             }
 
             // sonner renders this toast itself, so only the message is
             // swapped here. The resend button lives on the verification
             // banner, which is on screen whenever this can happen.
             if (isProblemType(error, ProblemType.EmailNotVerified)) {
-              return UNVERIFIED_EMAIL_MESSAGE;
+              return { message: UNVERIFIED_EMAIL_MESSAGE };
             }
 
-            return deriveError(error);
+            if (describeError) {
+              const { title, description } = describeError(error);
+              return { message: title, description };
+            }
+
+            return { message: deriveError(error) };
           },
           finally: cleanup,
           action: action,
@@ -131,7 +137,12 @@ export async function handle<T>(
     if (isSessionExpiry(error)) {
       toast.info(SESSION_EXPIRED_MESSAGE, { id: "session-expired" });
     } else if (errorToast && !handleUnverifiedEmailError(error)) {
-      toast.error(deriveError(error));
+      if (describeError) {
+        const { title, description } = describeError(error);
+        toast.error(title, { description });
+      } else {
+        toast.error(deriveError(error));
+      }
     }
   } finally {
     await cleanup?.();

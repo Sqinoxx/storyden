@@ -429,11 +429,7 @@ function PriceDropNote({ listing }: { listing: Listing }) {
   if (!drop) return null;
 
   return (
-    <styled.p
-      fontSize="sm"
-      color="fg.muted"
-      data-testid="listing-price-drop"
-    >
+    <styled.p fontSize="sm" color="fg.muted" data-testid="listing-price-drop">
       <styled.span color="red.11" fontWeight="semibold">
         {t.marketplace.priceDrop.percent.replace(
           "{percent}",

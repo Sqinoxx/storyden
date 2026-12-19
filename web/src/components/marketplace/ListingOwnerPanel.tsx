@@ -20,6 +20,7 @@ import { Heading } from "@/components/ui/heading";
 import { DeleteIcon } from "@/components/ui/icons/Delete";
 import { LinkButton } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
+import { useListingErrorMessage } from "@/lib/marketplace/errors";
 import { formatCents, formatDate } from "@/lib/marketplace/marketplace";
 import { HStack, LStack, styled } from "@/styled-system/jsx";
 
@@ -48,6 +49,8 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
     new Date(listing.expires_at).getTime() - Date.now() <= RENEW_WINDOW_MS;
   const isFree = listing.price_type === ListingPriceType.free;
 
+  const describeError = useListingErrorMessage();
+
   async function handleStatus(status: ListingStatus) {
     await handle(
       async () => {
@@ -59,8 +62,9 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
           loading: t.marketplace.form.saving,
           success: t.marketplace.owner.statusUpdated,
         },
+        describeError: (error) => describeError(error),
       },
-    );
+    ).catch(() => undefined);
   }
 
   async function handleRenew() {
@@ -74,8 +78,9 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
           loading: t.marketplace.form.saving,
           success: t.marketplace.owner.renewed,
         },
+        describeError: (error) => describeError(error),
       },
-    );
+    ).catch(() => undefined);
   }
 
   async function handleDelete() {
@@ -91,8 +96,9 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
           loading: t.marketplace.form.saving,
           success: t.marketplace.owner.deleted,
         },
+        describeError: (error) => describeError(error),
       },
-    );
+    ).catch(() => undefined);
   }
 
   const sellerMessage = (

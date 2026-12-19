@@ -19,6 +19,8 @@ import { FormLabel } from "@/components/ui/form/FormLabel";
 import { Heading } from "@/components/ui/heading";
 import { Input, InputPrefix } from "@/components/ui/input";
 import { useTranslation } from "@/lib/i18n";
+import { en } from "@/lib/i18n/translations/en";
+import { useListingErrorMessage } from "@/lib/marketplace/errors";
 import {
   centsToEuros,
   eurosToCents,
@@ -31,8 +33,11 @@ import { Panel } from "./Panel";
 import { PhoneRequiredNotice } from "./PhoneRequiredNotice";
 
 const FormSchema = z.object({
-  amount: z.coerce.number().min(0).max(1000000),
-  message: z.string().max(1000),
+  amount: z.coerce
+    .number({ invalid_type_error: en.validation.listingPriceInvalid })
+    .min(0, en.validation.listingPriceNegative)
+    .max(1000000, en.validation.listingPriceTooHigh),
+  message: z.string().max(1000, en.validation.offerMessageTooLong),
 });
 type Form = z.infer<typeof FormSchema>;
 
@@ -49,6 +54,7 @@ export function ListingOfferPanel({
 }: Props) {
   const t = useTranslation();
   const pushPrompt = usePushPrompt();
+  const describeError = useListingErrorMessage();
   const phone = useAccountPhoneGet();
   const contact = useListingContactGet(listing.slug, {
     swr: { enabled: listing.has_offered },
@@ -88,8 +94,9 @@ export function ListingOfferPanel({
               loading: t.marketplace.offer.sending,
               success: t.marketplace.offer.sent,
             },
+        describeError: (error) => describeError(error, "offer"),
       },
-    );
+    ).catch(() => undefined);
     if (offer) {
       form.reset(data);
       pushPrompt.offer("listing_offer");

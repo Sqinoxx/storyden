@@ -18,6 +18,7 @@ import {
   conditionOptions,
   priceTypeOptions,
 } from "@/components/marketplace/options";
+import publishedStyles from "@/components/marketplace/published-check.module.css";
 import { useMarketCategories } from "@/components/marketplace/useMarketCategories";
 import { UnreadyBanner } from "@/components/site/Unready";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -57,6 +58,7 @@ export function ListingFormScreen(props: Props) {
     setUploading,
     publishing,
     published,
+    submitError,
     onSubmit,
   } = useListingForm(props);
   const draft = useListingDraft({
@@ -136,7 +138,7 @@ export function ListingFormScreen(props: Props) {
           >
             {publishing && (
               <Box
-                position="absolute"
+                position={{ base: "fixed", lg: "absolute" }}
                 inset="0"
                 zIndex="overlay"
                 display="flex"
@@ -144,7 +146,7 @@ export function ListingFormScreen(props: Props) {
                 alignItems="center"
                 justifyContent="center"
                 gap="3"
-                borderRadius="l3"
+                borderRadius={{ base: "none", lg: "l3" }}
                 bg="bg.default/80"
                 backdropBlur="md"
                 backdropFilter="auto"
@@ -156,7 +158,11 @@ export function ListingFormScreen(props: Props) {
                 ) : (
                   <Spinner size="lg" />
                 )}
-                <styled.p fontWeight="medium">
+                <styled.p
+                  fontWeight="medium"
+                  fontSize={published ? "lg" : undefined}
+                  className={published ? publishedStyles["caption"] : undefined}
+                >
                   {published
                     ? t.marketplace.form.created
                     : props.listing
@@ -309,6 +315,26 @@ export function ListingFormScreen(props: Props) {
                 <FormErrorText>{errors.description?.message}</FormErrorText>
               </FormControl>
             </Section>
+
+            {submitError && !publishing && (
+              <Box
+                role="alert"
+                data-testid="listing-submit-error"
+                p="3"
+                borderWidth="thin"
+                borderStyle="solid"
+                borderColor="border.error"
+                borderRadius="l2"
+                bg="bg.error"
+                color="fg.error"
+                fontSize="sm"
+              >
+                <styled.p fontWeight="semibold">{submitError.title}</styled.p>
+                {submitError.description && (
+                  <styled.p>{submitError.description}</styled.p>
+                )}
+              </Box>
+            )}
 
             <Flex
               w="full"

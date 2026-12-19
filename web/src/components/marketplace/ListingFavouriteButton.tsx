@@ -11,6 +11,7 @@ import { Listing } from "@/api/openapi-schema";
 import { IconButton } from "@/components/ui/icon-button";
 import { LikeIcon, LikeSavedIcon } from "@/components/ui/icons/Like";
 import { useTranslation } from "@/lib/i18n";
+import { useListingErrorMessage } from "@/lib/marketplace/errors";
 
 type Props = {
   listing: Listing;
@@ -20,6 +21,7 @@ type Props = {
 
 export function ListingFavouriteButton({ listing, onChange, overlay }: Props) {
   const t = useTranslation();
+  const describeError = useListingErrorMessage();
   const [favourite, setFavourite] = useState(listing.is_favourite);
 
   useEffect(() => {
@@ -44,6 +46,7 @@ export function ListingFavouriteButton({ listing, onChange, overlay }: Props) {
       },
       {
         onError: async () => setFavourite(!next),
+        describeError: (error) => describeError(error),
       },
     );
   }

@@ -18,8 +18,8 @@ import { useSession } from "@/auth";
 import { Chip, ChoiceChips } from "@/components/marketplace/ChoiceChips";
 import { ListingCard } from "@/components/marketplace/ListingCard";
 import { NativeSelect } from "@/components/marketplace/NativeSelect";
-import { RecentlyViewedListings } from "@/components/marketplace/RecentlyViewedListings";
 import { PriceRangeSlider } from "@/components/marketplace/PriceRangeSlider";
+import { RecentlyViewedListings } from "@/components/marketplace/RecentlyViewedListings";
 import {
   conditionOptions,
   priceTypeOptions,
@@ -41,8 +41,8 @@ import { useTranslation } from "@/lib/i18n";
 import { eurosToCents, formatCents } from "@/lib/marketplace/marketplace";
 import { Box, Flex, Grid, HStack, LStack, styled } from "@/styled-system/jsx";
 import { hasPermission } from "@/utils/permissions";
-import { useDisclosure } from "@/utils/useDisclosure";
 import { useBorderSpotlight } from "@/utils/useBorderSpotlight";
+import { useDisclosure } from "@/utils/useDisclosure";
 import { useFlipReflow } from "@/utils/useFlipReflow";
 import { useScrollRestoration } from "@/utils/useScrollRestoration";
 

@@ -31,6 +31,7 @@ import { AddIcon } from "@/components/ui/icons/Add";
 import { DeleteIcon } from "@/components/ui/icons/Delete";
 import { MediaAddIcon } from "@/components/ui/icons/Media";
 import { useTranslation } from "@/lib/i18n";
+import { useListingErrorMessage } from "@/lib/marketplace/errors";
 import { useMaxUploadSizeBytes } from "@/lib/settings/uploads";
 import { Box, Grid, LStack, styled } from "@/styled-system/jsx";
 import { getAssetThumbnailURL, getAssetURL } from "@/utils/asset";
@@ -49,6 +50,7 @@ export function ListingImagesField({
   onUploadingChange,
 }: Props) {
   const t = useTranslation();
+  const describeError = useListingErrorMessage();
   const inputRef = useRef<HTMLInputElement>(null);
   const { upload } = useImageUpload();
   const maxUploadSizeBytes = useMaxUploadSizeBytes();
@@ -78,7 +80,9 @@ export function ListingImagesField({
         continue;
       }
 
-      const asset = await handle(() => upload(file));
+      const asset = await handle(() => upload(file), {
+        describeError: (error) => describeError(error, "upload"),
+      });
       if (asset) {
         next = [...next, asset];
         onChange(next);

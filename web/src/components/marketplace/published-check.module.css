@@ -1,4 +1,5 @@
 .root {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-2);
@@ -11,10 +12,29 @@
   overflow: visible;
 }
 
-.root[data-size="lg"] .icon {
-  width: var(--sizes-12);
-  height: var(--sizes-12);
+.root[data-size="lg"] {
+  justify-content: center;
+  width: var(--sizes-24);
+  height: var(--sizes-24);
+  border-radius: var(--radii-full);
   color: var(--colors-fg-success);
+  background: var(--colors-bg-success);
+  animation: pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.root[data-size="lg"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: var(--border-widths-medium) solid currentColor;
+  opacity: 0;
+  animation: ripple 900ms cubic-bezier(0.22, 1, 0.36, 1) 520ms both;
+}
+
+.root[data-size="lg"] .icon {
+  width: var(--sizes-16);
+  height: var(--sizes-16);
 }
 
 .ring,
@@ -41,9 +61,25 @@
   animation: draw 240ms cubic-bezier(0.22, 1, 0.36, 1) 220ms forwards;
 }
 
+.root[data-size="lg"] .ring {
+  stroke-width: 1.5;
+  animation-duration: 480ms;
+  animation-delay: 120ms;
+}
+
+.root[data-size="lg"] .tick {
+  stroke-width: 2;
+  animation-duration: 360ms;
+  animation-delay: 480ms;
+}
+
 .label {
   display: inline-block;
   animation: settle 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.caption {
+  animation: rise 360ms cubic-bezier(0.22, 1, 0.36, 1) 360ms both;
 }
 
 @keyframes draw {
@@ -56,5 +92,49 @@
   from {
     opacity: 0;
     transform: translateX(calc(var(--spacing-1) * -1));
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--spacing-2));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root[data-size="lg"],
+  .root[data-size="lg"]::after,
+  .label,
+  .caption {
+    animation: none;
+  }
+
+  .ring,
+  .tick {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
   }
 }

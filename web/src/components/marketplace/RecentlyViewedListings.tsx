@@ -84,11 +84,7 @@ export function RecentlyViewedListings() {
             {t.marketplace.recentlyViewed}
           </styled.h2>
 
-          <HStack
-            gap="0"
-            aria-hidden
-            visibility={open ? "hidden" : "visible"}
-          >
+          <HStack gap="0" aria-hidden visibility={open ? "hidden" : "visible"}>
             {peek.map((l, i) => (
               <Box
                 key={l.id}

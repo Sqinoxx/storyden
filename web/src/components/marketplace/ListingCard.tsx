@@ -17,6 +17,7 @@ import { Box, HStack, styled } from "@/styled-system/jsx";
 import { getAssetURL } from "@/utils/asset";
 
 import styles from "./ListingCard.module.css";
+
 import { ListingCardImages } from "./ListingCardImages";
 import { ListingFavouriteButton } from "./ListingFavouriteButton";
 import { ListingStatusBadge } from "./ListingStatusBadge";

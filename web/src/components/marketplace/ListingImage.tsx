@@ -93,10 +93,7 @@ export function ListingImage({
   if (variant === "soft") return img;
 
   return (
-    <span
-      data-state={state}
-      className={cx(styles["frame"], frameClassName)}
-    >
+    <span data-state={state} className={cx(styles["frame"], frameClassName)}>
       {img}
       {state === "error" && (
         <span className={styles["broken"]} aria-hidden>

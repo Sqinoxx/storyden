@@ -192,7 +192,8 @@ function attachRubberband(track: HTMLElement) {
     track.style.transition = animate
       ? "transform 420ms cubic-bezier(0.22, 1.2, 0.36, 1)"
       : "none";
-    track.style.transform = offset === 0 ? "" : `translate3d(${offset}px, 0, 0)`;
+    track.style.transform =
+      offset === 0 ? "" : `translate3d(${offset}px, 0, 0)`;
   }
 
   function release() {

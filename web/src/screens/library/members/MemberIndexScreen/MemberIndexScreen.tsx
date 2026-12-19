@@ -12,6 +12,7 @@ import { MemberList } from "@/components/library/members/MemberList";
 import { MemberStats } from "@/components/library/members/MemberStats";
 import { PaginationControls } from "@/components/site/PaginationControls/PaginationControls";
 import { Unready } from "@/components/site/Unready";
+import { useScrollRestoration } from "@/utils/useScrollRestoration";
 import { Group } from "@/components/ui/group";
 import { AdminIcon } from "@/components/ui/icons/Admin";
 import { LinkButton } from "@/components/ui/link-button";
@@ -23,6 +24,7 @@ import { Props, useMemberIndexScreen } from "./useMemberIndexScreen";
 
 export function MemberIndexScreen(props: Props) {
   const { ready, data, error, hideDeleted } = useMemberIndexScreen(props);
+  useScrollRestoration("members", ready);
   const searchParams = useSearchParams();
   const [page] = useQueryState(
     "page",

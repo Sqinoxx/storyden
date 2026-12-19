@@ -17,6 +17,7 @@ import { useTranslation } from "@/lib/i18n";
 import { type Settings } from "@/lib/settings/settings";
 import { HStack, LStack, VStack, WStack } from "@/styled-system/jsx";
 import { lstack } from "@/styled-system/patterns";
+import { useScrollRestoration } from "@/utils/useScrollRestoration";
 
 import {
   Props,
@@ -90,6 +91,7 @@ export function ThreadFeed(props: Props & { hideCategoryBadge?: boolean }) {
     handlePageChange,
     handleSetView,
   } = useThreadFeedScreen(props);
+  useScrollRestoration("thread-feed", ready);
 
   if (!ready) {
     return error ? <Unready error={error} /> : <ThreadListSkeleton />;

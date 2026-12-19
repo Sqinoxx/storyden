@@ -17,6 +17,7 @@ import { EmptyState } from "@/components/site/EmptyState";
 import { PaginationControls } from "@/components/site/PaginationControls/PaginationControls";
 import { Timestamp } from "@/components/site/Timestamp";
 import { Unready } from "@/components/site/Unready";
+import { useScrollRestoration } from "@/utils/useScrollRestoration";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Group } from "@/components/ui/group";
@@ -42,6 +43,7 @@ import { Props, useAdminMemberIndexScreen } from "./useAdminMemberIndexScreen";
 
 export function AdminMemberIndexScreen(props: Props) {
   const { data, error, filters, setFilters } = useAdminMemberIndexScreen(props);
+  useScrollRestoration("members", data !== undefined);
   const searchParams = useSearchParams();
   const [page] = useQueryState(
     "page",

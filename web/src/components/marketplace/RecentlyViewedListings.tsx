@@ -87,12 +87,7 @@ export function RecentlyViewedListings() {
           <HStack
             gap="0"
             aria-hidden
-            opacity={open ? "0" : "1"}
-            transform={open ? "translateX(-4px)" : "translateX(0)"}
-            transitionProperty="[opacity, transform]"
-            transitionDuration="slow"
-            transitionTimingFunction={EASE}
-            _motionReduce={{ transitionDuration: "[0s]" }}
+            visibility={open ? "hidden" : "visible"}
           >
             {peek.map((l, i) => (
               <Box
@@ -155,12 +150,7 @@ export function RecentlyViewedListings() {
           onClick={clear}
           tabIndex={open ? 0 : -1}
           aria-hidden={!open}
-          opacity={open ? "1" : "0"}
-          pointerEvents={open ? "auto" : "none"}
-          transitionProperty="[opacity]"
-          transitionDuration="slow"
-          transitionTimingFunction={EASE}
-          _motionReduce={{ transitionDuration: "[0s]" }}
+          visibility={open ? "visible" : "hidden"}
         >
           {t.marketplace.recentlyViewedClear}
         </Button>
@@ -180,12 +170,6 @@ export function RecentlyViewedListings() {
         <Box overflow="hidden" minH="0">
           <HStack
             w="full"
-            opacity={open ? "1" : "0"}
-            transform={open ? "translateY(0)" : "translateY(-8px)"}
-            transitionProperty="[opacity, transform]"
-            transitionDuration="slower"
-            transitionTimingFunction={EASE}
-            _motionReduce={{ transitionDuration: "[0s]" }}
             pt="2"
             px="1"
             pb="1"

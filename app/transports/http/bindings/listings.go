@@ -3,6 +3,7 @@ package bindings
 import (
 	"context"
 	"strconv"
+	"time"
 
 	"github.com/Southclaws/dt"
 	"github.com/Southclaws/fault"
@@ -66,6 +67,7 @@ func (h *Listings) ListingList(ctx context.Context, request openapi.ListingListR
 			Listings:    dt.Map(result.Items, serialiseListing),
 			PriceMin:    result.PriceMin,
 			PriceMax:    result.PriceMax,
+			Fuzzy:       result.Fuzzy,
 		},
 	}, nil
 }
@@ -272,6 +274,9 @@ func serialiseListing(v *listing_manager.View) openapi.Listing {
 		Description: v.Description,
 		Price:       v.PriceCents,
 		PriceType:   openapi.ListingPriceType(v.PriceType.String()),
+		PriceDrop: opt.Map(v.ActivePriceDrop(time.Now()), func(d listing.PriceDrop) openapi.ListingPriceDrop {
+			return openapi.ListingPriceDrop{PreviousPrice: d.PreviousCents, DroppedAt: d.DroppedAt, EndsAt: d.EndsAt()}
+		}).Ptr(),
 		Category:    v.Category,
 		Condition:   openapi.ListingCondition(v.Condition.String()),
 		Status:      openapi.ListingStatus(v.Status.String()),

@@ -52,6 +52,10 @@ type Listing struct {
 	ExpiryNotifiedAt *time.Time `json:"expiry_notified_at,omitempty"`
 	// SoldAt holds the value of the "sold_at" field.
 	SoldAt *time.Time `json:"sold_at,omitempty"`
+	// PreviousPriceCents holds the value of the "previous_price_cents" field.
+	PreviousPriceCents *int `json:"previous_price_cents,omitempty"`
+	// PriceDroppedAt holds the value of the "price_dropped_at" field.
+	PriceDroppedAt *time.Time `json:"price_dropped_at,omitempty"`
 	// AccountID holds the value of the "account_id" field.
 	AccountID xid.ID `json:"account_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -120,11 +124,11 @@ func (*Listing) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case listing.FieldAssetOrder:
 			values[i] = new([]byte)
-		case listing.FieldPriceCents:
+		case listing.FieldPriceCents, listing.FieldPreviousPriceCents:
 			values[i] = new(sql.NullInt64)
 		case listing.FieldTitle, listing.FieldSlug, listing.FieldDescription, listing.FieldPriceType, listing.FieldCategory, listing.FieldCondition, listing.FieldLocation, listing.FieldStatus:
 			values[i] = new(sql.NullString)
-		case listing.FieldCreatedAt, listing.FieldUpdatedAt, listing.FieldDeletedAt, listing.FieldExpiresAt, listing.FieldExpiryNotifiedAt, listing.FieldSoldAt:
+		case listing.FieldCreatedAt, listing.FieldUpdatedAt, listing.FieldDeletedAt, listing.FieldExpiresAt, listing.FieldExpiryNotifiedAt, listing.FieldSoldAt, listing.FieldPriceDroppedAt:
 			values[i] = new(sql.NullTime)
 		case listing.FieldID, listing.FieldAccountID:
 			values[i] = new(xid.ID)
@@ -252,6 +256,20 @@ func (_m *Listing) assignValues(columns []string, values []any) error {
 				_m.SoldAt = new(time.Time)
 				*_m.SoldAt = value.Time
 			}
+		case listing.FieldPreviousPriceCents:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field previous_price_cents", values[i])
+			} else if value.Valid {
+				_m.PreviousPriceCents = new(int)
+				*_m.PreviousPriceCents = int(value.Int64)
+			}
+		case listing.FieldPriceDroppedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field price_dropped_at", values[i])
+			} else if value.Valid {
+				_m.PriceDroppedAt = new(time.Time)
+				*_m.PriceDroppedAt = value.Time
+			}
 		case listing.FieldAccountID:
 			if value, ok := values[i].(*xid.ID); !ok {
 				return fmt.Errorf("unexpected type %T for field account_id", values[i])
@@ -369,6 +387,16 @@ func (_m *Listing) String() string {
 	builder.WriteString(", ")
 	if v := _m.SoldAt; v != nil {
 		builder.WriteString("sold_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.PreviousPriceCents; v != nil {
+		builder.WriteString("previous_price_cents=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.PriceDroppedAt; v != nil {
+		builder.WriteString("price_dropped_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

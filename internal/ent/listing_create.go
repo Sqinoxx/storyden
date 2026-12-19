@@ -220,6 +220,34 @@ func (_c *ListingCreate) SetNillableSoldAt(v *time.Time) *ListingCreate {
 	return _c
 }
 
+// SetPreviousPriceCents sets the "previous_price_cents" field.
+func (_c *ListingCreate) SetPreviousPriceCents(v int) *ListingCreate {
+	_c.mutation.SetPreviousPriceCents(v)
+	return _c
+}
+
+// SetNillablePreviousPriceCents sets the "previous_price_cents" field if the given value is not nil.
+func (_c *ListingCreate) SetNillablePreviousPriceCents(v *int) *ListingCreate {
+	if v != nil {
+		_c.SetPreviousPriceCents(*v)
+	}
+	return _c
+}
+
+// SetPriceDroppedAt sets the "price_dropped_at" field.
+func (_c *ListingCreate) SetPriceDroppedAt(v time.Time) *ListingCreate {
+	_c.mutation.SetPriceDroppedAt(v)
+	return _c
+}
+
+// SetNillablePriceDroppedAt sets the "price_dropped_at" field if the given value is not nil.
+func (_c *ListingCreate) SetNillablePriceDroppedAt(v *time.Time) *ListingCreate {
+	if v != nil {
+		_c.SetPriceDroppedAt(*v)
+	}
+	return _c
+}
+
 // SetAccountID sets the "account_id" field.
 func (_c *ListingCreate) SetAccountID(v xid.ID) *ListingCreate {
 	_c.mutation.SetAccountID(v)
@@ -522,6 +550,14 @@ func (_c *ListingCreate) createSpec() (*Listing, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SoldAt(); ok {
 		_spec.SetField(listing.FieldSoldAt, field.TypeTime, value)
 		_node.SoldAt = &value
+	}
+	if value, ok := _c.mutation.PreviousPriceCents(); ok {
+		_spec.SetField(listing.FieldPreviousPriceCents, field.TypeInt, value)
+		_node.PreviousPriceCents = &value
+	}
+	if value, ok := _c.mutation.PriceDroppedAt(); ok {
+		_spec.SetField(listing.FieldPriceDroppedAt, field.TypeTime, value)
+		_node.PriceDroppedAt = &value
 	}
 	if nodes := _c.mutation.OwnerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -862,6 +898,48 @@ func (u *ListingUpsert) ClearSoldAt() *ListingUpsert {
 	return u
 }
 
+// SetPreviousPriceCents sets the "previous_price_cents" field.
+func (u *ListingUpsert) SetPreviousPriceCents(v int) *ListingUpsert {
+	u.Set(listing.FieldPreviousPriceCents, v)
+	return u
+}
+
+// UpdatePreviousPriceCents sets the "previous_price_cents" field to the value that was provided on create.
+func (u *ListingUpsert) UpdatePreviousPriceCents() *ListingUpsert {
+	u.SetExcluded(listing.FieldPreviousPriceCents)
+	return u
+}
+
+// AddPreviousPriceCents adds v to the "previous_price_cents" field.
+func (u *ListingUpsert) AddPreviousPriceCents(v int) *ListingUpsert {
+	u.Add(listing.FieldPreviousPriceCents, v)
+	return u
+}
+
+// ClearPreviousPriceCents clears the value of the "previous_price_cents" field.
+func (u *ListingUpsert) ClearPreviousPriceCents() *ListingUpsert {
+	u.SetNull(listing.FieldPreviousPriceCents)
+	return u
+}
+
+// SetPriceDroppedAt sets the "price_dropped_at" field.
+func (u *ListingUpsert) SetPriceDroppedAt(v time.Time) *ListingUpsert {
+	u.Set(listing.FieldPriceDroppedAt, v)
+	return u
+}
+
+// UpdatePriceDroppedAt sets the "price_dropped_at" field to the value that was provided on create.
+func (u *ListingUpsert) UpdatePriceDroppedAt() *ListingUpsert {
+	u.SetExcluded(listing.FieldPriceDroppedAt)
+	return u
+}
+
+// ClearPriceDroppedAt clears the value of the "price_dropped_at" field.
+func (u *ListingUpsert) ClearPriceDroppedAt() *ListingUpsert {
+	u.SetNull(listing.FieldPriceDroppedAt)
+	return u
+}
+
 // SetAccountID sets the "account_id" field.
 func (u *ListingUpsert) SetAccountID(v xid.ID) *ListingUpsert {
 	u.Set(listing.FieldAccountID, v)
@@ -1181,6 +1259,55 @@ func (u *ListingUpsertOne) UpdateSoldAt() *ListingUpsertOne {
 func (u *ListingUpsertOne) ClearSoldAt() *ListingUpsertOne {
 	return u.Update(func(s *ListingUpsert) {
 		s.ClearSoldAt()
+	})
+}
+
+// SetPreviousPriceCents sets the "previous_price_cents" field.
+func (u *ListingUpsertOne) SetPreviousPriceCents(v int) *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.SetPreviousPriceCents(v)
+	})
+}
+
+// AddPreviousPriceCents adds v to the "previous_price_cents" field.
+func (u *ListingUpsertOne) AddPreviousPriceCents(v int) *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.AddPreviousPriceCents(v)
+	})
+}
+
+// UpdatePreviousPriceCents sets the "previous_price_cents" field to the value that was provided on create.
+func (u *ListingUpsertOne) UpdatePreviousPriceCents() *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.UpdatePreviousPriceCents()
+	})
+}
+
+// ClearPreviousPriceCents clears the value of the "previous_price_cents" field.
+func (u *ListingUpsertOne) ClearPreviousPriceCents() *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.ClearPreviousPriceCents()
+	})
+}
+
+// SetPriceDroppedAt sets the "price_dropped_at" field.
+func (u *ListingUpsertOne) SetPriceDroppedAt(v time.Time) *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.SetPriceDroppedAt(v)
+	})
+}
+
+// UpdatePriceDroppedAt sets the "price_dropped_at" field to the value that was provided on create.
+func (u *ListingUpsertOne) UpdatePriceDroppedAt() *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.UpdatePriceDroppedAt()
+	})
+}
+
+// ClearPriceDroppedAt clears the value of the "price_dropped_at" field.
+func (u *ListingUpsertOne) ClearPriceDroppedAt() *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.ClearPriceDroppedAt()
 	})
 }
 
@@ -1672,6 +1799,55 @@ func (u *ListingUpsertBulk) UpdateSoldAt() *ListingUpsertBulk {
 func (u *ListingUpsertBulk) ClearSoldAt() *ListingUpsertBulk {
 	return u.Update(func(s *ListingUpsert) {
 		s.ClearSoldAt()
+	})
+}
+
+// SetPreviousPriceCents sets the "previous_price_cents" field.
+func (u *ListingUpsertBulk) SetPreviousPriceCents(v int) *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.SetPreviousPriceCents(v)
+	})
+}
+
+// AddPreviousPriceCents adds v to the "previous_price_cents" field.
+func (u *ListingUpsertBulk) AddPreviousPriceCents(v int) *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.AddPreviousPriceCents(v)
+	})
+}
+
+// UpdatePreviousPriceCents sets the "previous_price_cents" field to the value that was provided on create.
+func (u *ListingUpsertBulk) UpdatePreviousPriceCents() *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.UpdatePreviousPriceCents()
+	})
+}
+
+// ClearPreviousPriceCents clears the value of the "previous_price_cents" field.
+func (u *ListingUpsertBulk) ClearPreviousPriceCents() *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.ClearPreviousPriceCents()
+	})
+}
+
+// SetPriceDroppedAt sets the "price_dropped_at" field.
+func (u *ListingUpsertBulk) SetPriceDroppedAt(v time.Time) *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.SetPriceDroppedAt(v)
+	})
+}
+
+// UpdatePriceDroppedAt sets the "price_dropped_at" field to the value that was provided on create.
+func (u *ListingUpsertBulk) UpdatePriceDroppedAt() *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.UpdatePriceDroppedAt()
+	})
+}
+
+// ClearPriceDroppedAt clears the value of the "price_dropped_at" field.
+func (u *ListingUpsertBulk) ClearPriceDroppedAt() *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.ClearPriceDroppedAt()
 	})
 }
 

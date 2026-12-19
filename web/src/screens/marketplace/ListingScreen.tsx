@@ -22,9 +22,12 @@ import { Heading } from "@/components/ui/heading";
 import { ReportIcon } from "@/components/ui/icons/Report";
 import { useTranslation } from "@/lib/i18n";
 import {
+  activePriceDrop,
   deletionDate,
+  formatCents,
   formatDate,
   formatRemaining,
+  priceDropPercent,
 } from "@/lib/marketplace/marketplace";
 import { rememberListing } from "@/lib/marketplace/recentlyViewed";
 import { useSettings } from "@/lib/settings/settings-client";
@@ -160,6 +163,7 @@ export function ListingScreen({ slug, initialListing }: Props) {
               />
               <ListingStatusBadge status={listing.status} />
             </HStack>
+            <PriceDropNote listing={listing} />
           </LStack>
 
           <styled.dl
@@ -415,5 +419,30 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
         {children}
       </styled.dd>
     </>
+  );
+}
+
+function PriceDropNote({ listing }: { listing: Listing }) {
+  const t = useTranslation();
+  if (listing.is_expired || listing.status === ListingStatus.sold) return null;
+  const drop = activePriceDrop(listing);
+  if (!drop) return null;
+
+  return (
+    <styled.p
+      fontSize="sm"
+      color="fg.muted"
+      data-testid="listing-price-drop"
+    >
+      <styled.span color="red.11" fontWeight="semibold">
+        {t.marketplace.priceDrop.percent.replace(
+          "{percent}",
+          String(priceDropPercent(drop.previous_price, listing.price)),
+        )}
+      </styled.span>{" "}
+      {t.marketplace.priceDrop.detail
+        .replace("{date}", formatDate(drop.dropped_at))
+        .replace("{price}", formatCents(drop.previous_price))}
+    </styled.p>
   );
 }

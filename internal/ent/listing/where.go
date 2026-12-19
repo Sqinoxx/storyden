@@ -116,6 +116,16 @@ func SoldAt(v time.Time) predicate.Listing {
 	return predicate.Listing(sql.FieldEQ(FieldSoldAt, v))
 }
 
+// PreviousPriceCents applies equality check predicate on the "previous_price_cents" field. It's identical to PreviousPriceCentsEQ.
+func PreviousPriceCents(v int) predicate.Listing {
+	return predicate.Listing(sql.FieldEQ(FieldPreviousPriceCents, v))
+}
+
+// PriceDroppedAt applies equality check predicate on the "price_dropped_at" field. It's identical to PriceDroppedAtEQ.
+func PriceDroppedAt(v time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldEQ(FieldPriceDroppedAt, v))
+}
+
 // AccountID applies equality check predicate on the "account_id" field. It's identical to AccountIDEQ.
 func AccountID(v xid.ID) predicate.Listing {
 	return predicate.Listing(sql.FieldEQ(FieldAccountID, v))
@@ -844,6 +854,106 @@ func SoldAtIsNil() predicate.Listing {
 // SoldAtNotNil applies the NotNil predicate on the "sold_at" field.
 func SoldAtNotNil() predicate.Listing {
 	return predicate.Listing(sql.FieldNotNull(FieldSoldAt))
+}
+
+// PreviousPriceCentsEQ applies the EQ predicate on the "previous_price_cents" field.
+func PreviousPriceCentsEQ(v int) predicate.Listing {
+	return predicate.Listing(sql.FieldEQ(FieldPreviousPriceCents, v))
+}
+
+// PreviousPriceCentsNEQ applies the NEQ predicate on the "previous_price_cents" field.
+func PreviousPriceCentsNEQ(v int) predicate.Listing {
+	return predicate.Listing(sql.FieldNEQ(FieldPreviousPriceCents, v))
+}
+
+// PreviousPriceCentsIn applies the In predicate on the "previous_price_cents" field.
+func PreviousPriceCentsIn(vs ...int) predicate.Listing {
+	return predicate.Listing(sql.FieldIn(FieldPreviousPriceCents, vs...))
+}
+
+// PreviousPriceCentsNotIn applies the NotIn predicate on the "previous_price_cents" field.
+func PreviousPriceCentsNotIn(vs ...int) predicate.Listing {
+	return predicate.Listing(sql.FieldNotIn(FieldPreviousPriceCents, vs...))
+}
+
+// PreviousPriceCentsGT applies the GT predicate on the "previous_price_cents" field.
+func PreviousPriceCentsGT(v int) predicate.Listing {
+	return predicate.Listing(sql.FieldGT(FieldPreviousPriceCents, v))
+}
+
+// PreviousPriceCentsGTE applies the GTE predicate on the "previous_price_cents" field.
+func PreviousPriceCentsGTE(v int) predicate.Listing {
+	return predicate.Listing(sql.FieldGTE(FieldPreviousPriceCents, v))
+}
+
+// PreviousPriceCentsLT applies the LT predicate on the "previous_price_cents" field.
+func PreviousPriceCentsLT(v int) predicate.Listing {
+	return predicate.Listing(sql.FieldLT(FieldPreviousPriceCents, v))
+}
+
+// PreviousPriceCentsLTE applies the LTE predicate on the "previous_price_cents" field.
+func PreviousPriceCentsLTE(v int) predicate.Listing {
+	return predicate.Listing(sql.FieldLTE(FieldPreviousPriceCents, v))
+}
+
+// PreviousPriceCentsIsNil applies the IsNil predicate on the "previous_price_cents" field.
+func PreviousPriceCentsIsNil() predicate.Listing {
+	return predicate.Listing(sql.FieldIsNull(FieldPreviousPriceCents))
+}
+
+// PreviousPriceCentsNotNil applies the NotNil predicate on the "previous_price_cents" field.
+func PreviousPriceCentsNotNil() predicate.Listing {
+	return predicate.Listing(sql.FieldNotNull(FieldPreviousPriceCents))
+}
+
+// PriceDroppedAtEQ applies the EQ predicate on the "price_dropped_at" field.
+func PriceDroppedAtEQ(v time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldEQ(FieldPriceDroppedAt, v))
+}
+
+// PriceDroppedAtNEQ applies the NEQ predicate on the "price_dropped_at" field.
+func PriceDroppedAtNEQ(v time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldNEQ(FieldPriceDroppedAt, v))
+}
+
+// PriceDroppedAtIn applies the In predicate on the "price_dropped_at" field.
+func PriceDroppedAtIn(vs ...time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldIn(FieldPriceDroppedAt, vs...))
+}
+
+// PriceDroppedAtNotIn applies the NotIn predicate on the "price_dropped_at" field.
+func PriceDroppedAtNotIn(vs ...time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldNotIn(FieldPriceDroppedAt, vs...))
+}
+
+// PriceDroppedAtGT applies the GT predicate on the "price_dropped_at" field.
+func PriceDroppedAtGT(v time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldGT(FieldPriceDroppedAt, v))
+}
+
+// PriceDroppedAtGTE applies the GTE predicate on the "price_dropped_at" field.
+func PriceDroppedAtGTE(v time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldGTE(FieldPriceDroppedAt, v))
+}
+
+// PriceDroppedAtLT applies the LT predicate on the "price_dropped_at" field.
+func PriceDroppedAtLT(v time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldLT(FieldPriceDroppedAt, v))
+}
+
+// PriceDroppedAtLTE applies the LTE predicate on the "price_dropped_at" field.
+func PriceDroppedAtLTE(v time.Time) predicate.Listing {
+	return predicate.Listing(sql.FieldLTE(FieldPriceDroppedAt, v))
+}
+
+// PriceDroppedAtIsNil applies the IsNil predicate on the "price_dropped_at" field.
+func PriceDroppedAtIsNil() predicate.Listing {
+	return predicate.Listing(sql.FieldIsNull(FieldPriceDroppedAt))
+}
+
+// PriceDroppedAtNotNil applies the NotNil predicate on the "price_dropped_at" field.
+func PriceDroppedAtNotNil() predicate.Listing {
+	return predicate.Listing(sql.FieldNotNull(FieldPriceDroppedAt))
 }
 
 // AccountIDEQ applies the EQ predicate on the "account_id" field.

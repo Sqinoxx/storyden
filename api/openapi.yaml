@@ -16331,6 +16331,24 @@ components:
       maximum: 100000000
       description: The price in cents.
 
+    ListingPriceDrop:
+      type: object
+      description: |
+        Present for ten days after the seller lowered the price of an
+        active listing.
+      required:
+        - previous_price
+        - dropped_at
+        - ends_at
+      properties:
+        previous_price: { $ref: "#/components/schemas/ListingPrice" }
+        dropped_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+
     ListingLocation:
       type: string
       maxLength: 100
@@ -16402,6 +16420,7 @@ components:
         description: { $ref: "#/components/schemas/ListingDescription" }
         price: { $ref: "#/components/schemas/ListingPrice" }
         price_type: { $ref: "#/components/schemas/ListingPriceType" }
+        price_drop: { $ref: "#/components/schemas/ListingPriceDrop" }
         category: { $ref: "#/components/schemas/ListingCategory" }
         condition: { $ref: "#/components/schemas/ListingCondition" }
         status: { $ref: "#/components/schemas/ListingStatus" }

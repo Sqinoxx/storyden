@@ -48,6 +48,10 @@ const (
 	FieldExpiryNotifiedAt = "expiry_notified_at"
 	// FieldSoldAt holds the string denoting the sold_at field in the database.
 	FieldSoldAt = "sold_at"
+	// FieldPreviousPriceCents holds the string denoting the previous_price_cents field in the database.
+	FieldPreviousPriceCents = "previous_price_cents"
+	// FieldPriceDroppedAt holds the string denoting the price_dropped_at field in the database.
+	FieldPriceDroppedAt = "price_dropped_at"
 	// FieldAccountID holds the string denoting the account_id field in the database.
 	FieldAccountID = "account_id"
 	// EdgeOwner holds the string denoting the owner edge name in mutations.
@@ -107,6 +111,8 @@ var Columns = []string{
 	FieldAssetOrder,
 	FieldExpiryNotifiedAt,
 	FieldSoldAt,
+	FieldPreviousPriceCents,
+	FieldPriceDroppedAt,
 	FieldAccountID,
 }
 
@@ -306,6 +312,16 @@ func ByExpiryNotifiedAt(opts ...sql.OrderTermOption) OrderOption {
 // BySoldAt orders the results by the sold_at field.
 func BySoldAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSoldAt, opts...).ToFunc()
+}
+
+// ByPreviousPriceCents orders the results by the previous_price_cents field.
+func ByPreviousPriceCents(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPreviousPriceCents, opts...).ToFunc()
+}
+
+// ByPriceDroppedAt orders the results by the price_dropped_at field.
+func ByPriceDroppedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPriceDroppedAt, opts...).ToFunc()
 }
 
 // ByAccountID orders the results by the account_id field.

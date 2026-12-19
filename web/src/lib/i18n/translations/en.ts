@@ -1516,6 +1516,11 @@ export const en = {
     offersOne: "1 offer",
     interests: "{count} interested",
     interestsOne: "1 interested",
+    priceDrop: {
+      previousLabel: "Was ",
+      percent: "{percent}% cheaper",
+      detail: "since {date}, was {price}",
+    },
     negotiableShort: "VB",
     free: "Free",
     all: "All",

@@ -1515,6 +1515,11 @@ export const de: Translations = {
     offersOne: "1 Angebot",
     interests: "{count} Interessenten",
     interestsOne: "1 Interessent",
+    priceDrop: {
+      previousLabel: "Vorher ",
+      percent: "{percent} % günstiger",
+      detail: "seit {date}, vorher {price}",
+    },
     negotiableShort: "VB",
     free: "Zu verschenken",
     all: "Alle",

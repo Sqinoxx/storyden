@@ -278,6 +278,53 @@ func (_u *ListingUpdate) ClearSoldAt() *ListingUpdate {
 	return _u
 }
 
+// SetPreviousPriceCents sets the "previous_price_cents" field.
+func (_u *ListingUpdate) SetPreviousPriceCents(v int) *ListingUpdate {
+	_u.mutation.ResetPreviousPriceCents()
+	_u.mutation.SetPreviousPriceCents(v)
+	return _u
+}
+
+// SetNillablePreviousPriceCents sets the "previous_price_cents" field if the given value is not nil.
+func (_u *ListingUpdate) SetNillablePreviousPriceCents(v *int) *ListingUpdate {
+	if v != nil {
+		_u.SetPreviousPriceCents(*v)
+	}
+	return _u
+}
+
+// AddPreviousPriceCents adds value to the "previous_price_cents" field.
+func (_u *ListingUpdate) AddPreviousPriceCents(v int) *ListingUpdate {
+	_u.mutation.AddPreviousPriceCents(v)
+	return _u
+}
+
+// ClearPreviousPriceCents clears the value of the "previous_price_cents" field.
+func (_u *ListingUpdate) ClearPreviousPriceCents() *ListingUpdate {
+	_u.mutation.ClearPreviousPriceCents()
+	return _u
+}
+
+// SetPriceDroppedAt sets the "price_dropped_at" field.
+func (_u *ListingUpdate) SetPriceDroppedAt(v time.Time) *ListingUpdate {
+	_u.mutation.SetPriceDroppedAt(v)
+	return _u
+}
+
+// SetNillablePriceDroppedAt sets the "price_dropped_at" field if the given value is not nil.
+func (_u *ListingUpdate) SetNillablePriceDroppedAt(v *time.Time) *ListingUpdate {
+	if v != nil {
+		_u.SetPriceDroppedAt(*v)
+	}
+	return _u
+}
+
+// ClearPriceDroppedAt clears the value of the "price_dropped_at" field.
+func (_u *ListingUpdate) ClearPriceDroppedAt() *ListingUpdate {
+	_u.mutation.ClearPriceDroppedAt()
+	return _u
+}
+
 // SetAccountID sets the "account_id" field.
 func (_u *ListingUpdate) SetAccountID(v xid.ID) *ListingUpdate {
 	_u.mutation.SetAccountID(v)
@@ -569,6 +616,21 @@ func (_u *ListingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.SoldAtCleared() {
 		_spec.ClearField(listing.FieldSoldAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PreviousPriceCents(); ok {
+		_spec.SetField(listing.FieldPreviousPriceCents, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedPreviousPriceCents(); ok {
+		_spec.AddField(listing.FieldPreviousPriceCents, field.TypeInt, value)
+	}
+	if _u.mutation.PreviousPriceCentsCleared() {
+		_spec.ClearField(listing.FieldPreviousPriceCents, field.TypeInt)
+	}
+	if value, ok := _u.mutation.PriceDroppedAt(); ok {
+		_spec.SetField(listing.FieldPriceDroppedAt, field.TypeTime, value)
+	}
+	if _u.mutation.PriceDroppedAtCleared() {
+		_spec.ClearField(listing.FieldPriceDroppedAt, field.TypeTime)
 	}
 	if _u.mutation.OwnerCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -999,6 +1061,53 @@ func (_u *ListingUpdateOne) ClearSoldAt() *ListingUpdateOne {
 	return _u
 }
 
+// SetPreviousPriceCents sets the "previous_price_cents" field.
+func (_u *ListingUpdateOne) SetPreviousPriceCents(v int) *ListingUpdateOne {
+	_u.mutation.ResetPreviousPriceCents()
+	_u.mutation.SetPreviousPriceCents(v)
+	return _u
+}
+
+// SetNillablePreviousPriceCents sets the "previous_price_cents" field if the given value is not nil.
+func (_u *ListingUpdateOne) SetNillablePreviousPriceCents(v *int) *ListingUpdateOne {
+	if v != nil {
+		_u.SetPreviousPriceCents(*v)
+	}
+	return _u
+}
+
+// AddPreviousPriceCents adds value to the "previous_price_cents" field.
+func (_u *ListingUpdateOne) AddPreviousPriceCents(v int) *ListingUpdateOne {
+	_u.mutation.AddPreviousPriceCents(v)
+	return _u
+}
+
+// ClearPreviousPriceCents clears the value of the "previous_price_cents" field.
+func (_u *ListingUpdateOne) ClearPreviousPriceCents() *ListingUpdateOne {
+	_u.mutation.ClearPreviousPriceCents()
+	return _u
+}
+
+// SetPriceDroppedAt sets the "price_dropped_at" field.
+func (_u *ListingUpdateOne) SetPriceDroppedAt(v time.Time) *ListingUpdateOne {
+	_u.mutation.SetPriceDroppedAt(v)
+	return _u
+}
+
+// SetNillablePriceDroppedAt sets the "price_dropped_at" field if the given value is not nil.
+func (_u *ListingUpdateOne) SetNillablePriceDroppedAt(v *time.Time) *ListingUpdateOne {
+	if v != nil {
+		_u.SetPriceDroppedAt(*v)
+	}
+	return _u
+}
+
+// ClearPriceDroppedAt clears the value of the "price_dropped_at" field.
+func (_u *ListingUpdateOne) ClearPriceDroppedAt() *ListingUpdateOne {
+	_u.mutation.ClearPriceDroppedAt()
+	return _u
+}
+
 // SetAccountID sets the "account_id" field.
 func (_u *ListingUpdateOne) SetAccountID(v xid.ID) *ListingUpdateOne {
 	_u.mutation.SetAccountID(v)
@@ -1320,6 +1429,21 @@ func (_u *ListingUpdateOne) sqlSave(ctx context.Context) (_node *Listing, err er
 	}
 	if _u.mutation.SoldAtCleared() {
 		_spec.ClearField(listing.FieldSoldAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PreviousPriceCents(); ok {
+		_spec.SetField(listing.FieldPreviousPriceCents, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedPreviousPriceCents(); ok {
+		_spec.AddField(listing.FieldPreviousPriceCents, field.TypeInt, value)
+	}
+	if _u.mutation.PreviousPriceCentsCleared() {
+		_spec.ClearField(listing.FieldPreviousPriceCents, field.TypeInt)
+	}
+	if value, ok := _u.mutation.PriceDroppedAt(); ok {
+		_spec.SetField(listing.FieldPriceDroppedAt, field.TypeTime, value)
+	}
+	if _u.mutation.PriceDroppedAtCleared() {
+		_spec.ClearField(listing.FieldPriceDroppedAt, field.TypeTime)
 	}
 	if _u.mutation.OwnerCleared() {
 		edge := &sqlgraph.EdgeSpec{

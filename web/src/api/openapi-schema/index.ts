@@ -595,6 +595,7 @@ export * from "./listingOfferOKResponse";
 export * from "./listingOfferProps";
 export * from "./listingOfferSubmitBody";
 export * from "./listingPrice";
+export * from "./listingPriceDrop";
 export * from "./listingPriceMaxQueryParameter";
 export * from "./listingPriceMinQueryParameter";
 export * from "./listingPriceType";

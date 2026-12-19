@@ -29036,42 +29036,45 @@ func (m *LinkMutation) ResetEdge(name string) error {
 // ListingMutation represents an operation that mutates the Listing nodes in the graph.
 type ListingMutation struct {
 	config
-	op                 Op
-	typ                string
-	id                 *xid.ID
-	created_at         *time.Time
-	updated_at         *time.Time
-	deleted_at         *time.Time
-	expires_at         *time.Time
-	title              *string
-	slug               *string
-	description        *string
-	price_cents        *int
-	addprice_cents     *int
-	price_type         *listing.PriceType
-	category           *string
-	condition          *listing.Condition
-	location           *string
-	status             *listing.Status
-	asset_order        *[]string
-	appendasset_order  []string
-	expiry_notified_at *time.Time
-	sold_at            *time.Time
-	clearedFields      map[string]struct{}
-	owner              *xid.ID
-	clearedowner       bool
-	assets             map[xid.ID]struct{}
-	removedassets      map[xid.ID]struct{}
-	clearedassets      bool
-	offers             map[xid.ID]struct{}
-	removedoffers      map[xid.ID]struct{}
-	clearedoffers      bool
-	favourites         map[xid.ID]struct{}
-	removedfavourites  map[xid.ID]struct{}
-	clearedfavourites  bool
-	done               bool
-	oldValue           func(context.Context) (*Listing, error)
-	predicates         []predicate.Listing
+	op                      Op
+	typ                     string
+	id                      *xid.ID
+	created_at              *time.Time
+	updated_at              *time.Time
+	deleted_at              *time.Time
+	expires_at              *time.Time
+	title                   *string
+	slug                    *string
+	description             *string
+	price_cents             *int
+	addprice_cents          *int
+	price_type              *listing.PriceType
+	category                *string
+	condition               *listing.Condition
+	location                *string
+	status                  *listing.Status
+	asset_order             *[]string
+	appendasset_order       []string
+	expiry_notified_at      *time.Time
+	sold_at                 *time.Time
+	previous_price_cents    *int
+	addprevious_price_cents *int
+	price_dropped_at        *time.Time
+	clearedFields           map[string]struct{}
+	owner                   *xid.ID
+	clearedowner            bool
+	assets                  map[xid.ID]struct{}
+	removedassets           map[xid.ID]struct{}
+	clearedassets           bool
+	offers                  map[xid.ID]struct{}
+	removedoffers           map[xid.ID]struct{}
+	clearedoffers           bool
+	favourites              map[xid.ID]struct{}
+	removedfavourites       map[xid.ID]struct{}
+	clearedfavourites       bool
+	done                    bool
+	oldValue                func(context.Context) (*Listing, error)
+	predicates              []predicate.Listing
 }
 
 var _ ent.Mutation = (*ListingMutation)(nil)
@@ -29868,6 +29871,125 @@ func (m *ListingMutation) ResetSoldAt() {
 	delete(m.clearedFields, listing.FieldSoldAt)
 }
 
+// SetPreviousPriceCents sets the "previous_price_cents" field.
+func (m *ListingMutation) SetPreviousPriceCents(i int) {
+	m.previous_price_cents = &i
+	m.addprevious_price_cents = nil
+}
+
+// PreviousPriceCents returns the value of the "previous_price_cents" field in the mutation.
+func (m *ListingMutation) PreviousPriceCents() (r int, exists bool) {
+	v := m.previous_price_cents
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPreviousPriceCents returns the old "previous_price_cents" field's value of the Listing entity.
+// If the Listing object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ListingMutation) OldPreviousPriceCents(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPreviousPriceCents is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPreviousPriceCents requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPreviousPriceCents: %w", err)
+	}
+	return oldValue.PreviousPriceCents, nil
+}
+
+// AddPreviousPriceCents adds i to the "previous_price_cents" field.
+func (m *ListingMutation) AddPreviousPriceCents(i int) {
+	if m.addprevious_price_cents != nil {
+		*m.addprevious_price_cents += i
+	} else {
+		m.addprevious_price_cents = &i
+	}
+}
+
+// AddedPreviousPriceCents returns the value that was added to the "previous_price_cents" field in this mutation.
+func (m *ListingMutation) AddedPreviousPriceCents() (r int, exists bool) {
+	v := m.addprevious_price_cents
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearPreviousPriceCents clears the value of the "previous_price_cents" field.
+func (m *ListingMutation) ClearPreviousPriceCents() {
+	m.previous_price_cents = nil
+	m.addprevious_price_cents = nil
+	m.clearedFields[listing.FieldPreviousPriceCents] = struct{}{}
+}
+
+// PreviousPriceCentsCleared returns if the "previous_price_cents" field was cleared in this mutation.
+func (m *ListingMutation) PreviousPriceCentsCleared() bool {
+	_, ok := m.clearedFields[listing.FieldPreviousPriceCents]
+	return ok
+}
+
+// ResetPreviousPriceCents resets all changes to the "previous_price_cents" field.
+func (m *ListingMutation) ResetPreviousPriceCents() {
+	m.previous_price_cents = nil
+	m.addprevious_price_cents = nil
+	delete(m.clearedFields, listing.FieldPreviousPriceCents)
+}
+
+// SetPriceDroppedAt sets the "price_dropped_at" field.
+func (m *ListingMutation) SetPriceDroppedAt(t time.Time) {
+	m.price_dropped_at = &t
+}
+
+// PriceDroppedAt returns the value of the "price_dropped_at" field in the mutation.
+func (m *ListingMutation) PriceDroppedAt() (r time.Time, exists bool) {
+	v := m.price_dropped_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPriceDroppedAt returns the old "price_dropped_at" field's value of the Listing entity.
+// If the Listing object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ListingMutation) OldPriceDroppedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPriceDroppedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPriceDroppedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPriceDroppedAt: %w", err)
+	}
+	return oldValue.PriceDroppedAt, nil
+}
+
+// ClearPriceDroppedAt clears the value of the "price_dropped_at" field.
+func (m *ListingMutation) ClearPriceDroppedAt() {
+	m.price_dropped_at = nil
+	m.clearedFields[listing.FieldPriceDroppedAt] = struct{}{}
+}
+
+// PriceDroppedAtCleared returns if the "price_dropped_at" field was cleared in this mutation.
+func (m *ListingMutation) PriceDroppedAtCleared() bool {
+	_, ok := m.clearedFields[listing.FieldPriceDroppedAt]
+	return ok
+}
+
+// ResetPriceDroppedAt resets all changes to the "price_dropped_at" field.
+func (m *ListingMutation) ResetPriceDroppedAt() {
+	m.price_dropped_at = nil
+	delete(m.clearedFields, listing.FieldPriceDroppedAt)
+}
+
 // SetAccountID sets the "account_id" field.
 func (m *ListingMutation) SetAccountID(x xid.ID) {
 	m.owner = &x
@@ -30140,7 +30262,7 @@ func (m *ListingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ListingMutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 19)
 	if m.created_at != nil {
 		fields = append(fields, listing.FieldCreatedAt)
 	}
@@ -30189,6 +30311,12 @@ func (m *ListingMutation) Fields() []string {
 	if m.sold_at != nil {
 		fields = append(fields, listing.FieldSoldAt)
 	}
+	if m.previous_price_cents != nil {
+		fields = append(fields, listing.FieldPreviousPriceCents)
+	}
+	if m.price_dropped_at != nil {
+		fields = append(fields, listing.FieldPriceDroppedAt)
+	}
 	if m.owner != nil {
 		fields = append(fields, listing.FieldAccountID)
 	}
@@ -30232,6 +30360,10 @@ func (m *ListingMutation) Field(name string) (ent.Value, bool) {
 		return m.ExpiryNotifiedAt()
 	case listing.FieldSoldAt:
 		return m.SoldAt()
+	case listing.FieldPreviousPriceCents:
+		return m.PreviousPriceCents()
+	case listing.FieldPriceDroppedAt:
+		return m.PriceDroppedAt()
 	case listing.FieldAccountID:
 		return m.AccountID()
 	}
@@ -30275,6 +30407,10 @@ func (m *ListingMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldExpiryNotifiedAt(ctx)
 	case listing.FieldSoldAt:
 		return m.OldSoldAt(ctx)
+	case listing.FieldPreviousPriceCents:
+		return m.OldPreviousPriceCents(ctx)
+	case listing.FieldPriceDroppedAt:
+		return m.OldPriceDroppedAt(ctx)
 	case listing.FieldAccountID:
 		return m.OldAccountID(ctx)
 	}
@@ -30398,6 +30534,20 @@ func (m *ListingMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSoldAt(v)
 		return nil
+	case listing.FieldPreviousPriceCents:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPreviousPriceCents(v)
+		return nil
+	case listing.FieldPriceDroppedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPriceDroppedAt(v)
+		return nil
 	case listing.FieldAccountID:
 		v, ok := value.(xid.ID)
 		if !ok {
@@ -30416,6 +30566,9 @@ func (m *ListingMutation) AddedFields() []string {
 	if m.addprice_cents != nil {
 		fields = append(fields, listing.FieldPriceCents)
 	}
+	if m.addprevious_price_cents != nil {
+		fields = append(fields, listing.FieldPreviousPriceCents)
+	}
 	return fields
 }
 
@@ -30426,6 +30579,8 @@ func (m *ListingMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case listing.FieldPriceCents:
 		return m.AddedPriceCents()
+	case listing.FieldPreviousPriceCents:
+		return m.AddedPreviousPriceCents()
 	}
 	return nil, false
 }
@@ -30441,6 +30596,13 @@ func (m *ListingMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddPriceCents(v)
+		return nil
+	case listing.FieldPreviousPriceCents:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPreviousPriceCents(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Listing numeric field %s", name)
@@ -30467,6 +30629,12 @@ func (m *ListingMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(listing.FieldSoldAt) {
 		fields = append(fields, listing.FieldSoldAt)
+	}
+	if m.FieldCleared(listing.FieldPreviousPriceCents) {
+		fields = append(fields, listing.FieldPreviousPriceCents)
+	}
+	if m.FieldCleared(listing.FieldPriceDroppedAt) {
+		fields = append(fields, listing.FieldPriceDroppedAt)
 	}
 	return fields
 }
@@ -30499,6 +30667,12 @@ func (m *ListingMutation) ClearField(name string) error {
 		return nil
 	case listing.FieldSoldAt:
 		m.ClearSoldAt()
+		return nil
+	case listing.FieldPreviousPriceCents:
+		m.ClearPreviousPriceCents()
+		return nil
+	case listing.FieldPriceDroppedAt:
+		m.ClearPriceDroppedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Listing nullable field %s", name)
@@ -30555,6 +30729,12 @@ func (m *ListingMutation) ResetField(name string) error {
 		return nil
 	case listing.FieldSoldAt:
 		m.ResetSoldAt()
+		return nil
+	case listing.FieldPreviousPriceCents:
+		m.ResetPreviousPriceCents()
+		return nil
+	case listing.FieldPriceDroppedAt:
+		m.ResetPriceDroppedAt()
 		return nil
 	case listing.FieldAccountID:
 		m.ResetAccountID()

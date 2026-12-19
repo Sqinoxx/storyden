@@ -79,8 +79,34 @@ type Listing struct {
 	Condition   Condition
 	Status      Status
 	Location    opt.Optional[string]
+	PriceDrop   opt.Optional[PriceDrop]
 	Assets      []*asset.Asset
 	Owner       profile.Ref
+}
+
+const PriceDropVisibleFor = 10 * 24 * time.Hour
+
+type PriceDrop struct {
+	PreviousCents int
+	DroppedAt     time.Time
+}
+
+func (d PriceDrop) EndsAt() time.Time {
+	return d.DroppedAt.Add(PriceDropVisibleFor)
+}
+
+func (l *Listing) ActivePriceDrop(now time.Time) opt.Optional[PriceDrop] {
+	d, ok := l.PriceDrop.Get()
+	if !ok {
+		return opt.NewEmpty[PriceDrop]()
+	}
+	if l.PriceType == PriceTypeFree || l.Status == StatusSold || l.IsExpired(now) {
+		return opt.NewEmpty[PriceDrop]()
+	}
+	if d.PreviousCents <= l.PriceCents || !d.EndsAt().After(now) {
+		return opt.NewEmpty[PriceDrop]()
+	}
+	return opt.New(d)
 }
 
 func (l *Listing) IsExpired(now time.Time) bool {
@@ -144,6 +170,11 @@ func Map(in *ent.Listing) (*Listing, error) {
 		expires = *in.ExpiresAt
 	}
 
+	priceDrop := opt.NewEmpty[PriceDrop]()
+	if in.PreviousPriceCents != nil && in.PriceDroppedAt != nil {
+		priceDrop = opt.New(PriceDrop{PreviousCents: *in.PreviousPriceCents, DroppedAt: *in.PriceDroppedAt})
+	}
+
 	return &Listing{
 		ID:          ID(in.ID),
 		CreatedAt:   in.CreatedAt,
@@ -158,6 +189,7 @@ func Map(in *ent.Listing) (*Listing, error) {
 		Condition:   condition,
 		Status:      status,
 		Location:    opt.NewPtr(in.Location),
+		PriceDrop:   priceDrop,
 		Assets:      assets,
 		Owner:       *owner,
 	}, nil

@@ -31,6 +31,8 @@ func (Listing) Fields() []ent.Field {
 		field.JSON("asset_order", []string{}).Optional(),
 		field.Time("expiry_notified_at").Optional().Nillable(),
 		field.Time("sold_at").Optional().Nillable(),
+		field.Int("previous_price_cents").Optional().Nillable(),
+		field.Time("price_dropped_at").Optional().Nillable(),
 		field.String("account_id").GoType(xid.ID{}),
 	}
 }

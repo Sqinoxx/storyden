@@ -909,6 +909,8 @@ var (
 		{Name: "asset_order", Type: field.TypeJSON, Nullable: true},
 		{Name: "expiry_notified_at", Type: field.TypeTime, Nullable: true},
 		{Name: "sold_at", Type: field.TypeTime, Nullable: true},
+		{Name: "previous_price_cents", Type: field.TypeInt, Nullable: true},
+		{Name: "price_dropped_at", Type: field.TypeTime, Nullable: true},
 		{Name: "account_id", Type: field.TypeString, Size: 20},
 	}
 	// ListingsTable holds the schema information for the "listings" table.
@@ -919,7 +921,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "listings_accounts_listings",
-				Columns:    []*schema.Column{ListingsColumns[17]},
+				Columns:    []*schema.Column{ListingsColumns[19]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},

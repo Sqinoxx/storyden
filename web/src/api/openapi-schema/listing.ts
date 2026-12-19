@@ -16,6 +16,7 @@ import type { ListingDescription } from "./listingDescription";
 import type { ListingLocation } from "./listingLocation";
 import type { ListingOffer } from "./listingOffer";
 import type { ListingPrice } from "./listingPrice";
+import type { ListingPriceDrop } from "./listingPriceDrop";
 import type { ListingPriceType } from "./listingPriceType";
 import type { ListingStatus } from "./listingStatus";
 import type { ListingTitle } from "./listingTitle";
@@ -49,6 +50,7 @@ and view offers of this listing, either as owner or via MANAGE_LISTINGS.
   offer_count?: number;
   owner: ProfileReference;
   price: ListingPrice;
+  price_drop?: ListingPriceDrop;
   price_type: ListingPriceType;
   slug: string;
   status: ListingStatus;

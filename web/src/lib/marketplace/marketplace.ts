@@ -12,6 +12,21 @@ export function formatCents(cents: number) {
   return euro.format(cents / 100);
 }
 
+export function activePriceDrop(
+  listing: Pick<Listing, "price" | "price_type" | "price_drop">,
+  now = new Date(),
+) {
+  const drop = listing.price_drop;
+  if (!drop || listing.price_type === ListingPriceType.free) return undefined;
+  if (drop.previous_price <= listing.price) return undefined;
+  if (new Date(drop.ends_at) <= now) return undefined;
+  return drop;
+}
+
+export function priceDropPercent(previous: number, current: number) {
+  return Math.round(((previous - current) / previous) * 100);
+}
+
 export function formatListingPrice(
   t: Translations,
   listing: Pick<Listing, "price" | "price_type">,

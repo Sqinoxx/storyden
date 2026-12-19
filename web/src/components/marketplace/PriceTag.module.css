@@ -31,3 +31,44 @@
   text-decoration: line-through;
   text-decoration-thickness: var(--border-widths-thin);
 }
+
+.reduced {
+  border-color: var(--colors-red-7);
+}
+
+.reduced .amount {
+  color: var(--colors-red-11);
+}
+
+.previous {
+  position: relative;
+  display: inline-block;
+  margin-right: var(--spacing-1\.5);
+  color: var(--colors-fg-muted);
+  font-size: 0.72em;
+  font-weight: var(--font-weights-medium);
+  text-decoration: none;
+  vertical-align: 0.12em;
+}
+
+.previous::after {
+  content: "";
+  position: absolute;
+  left: -0.12em;
+  right: -0.12em;
+  top: 52%;
+  height: 0.14em;
+  border-radius: var(--radii-full);
+  background: var(--colors-red-9);
+  transform: rotate(-9deg);
+  transform-origin: center;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

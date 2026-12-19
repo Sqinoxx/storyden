@@ -14,7 +14,7 @@ export function useDuplicateNotice() {
 
   return function notifyDuplicate(asset: Asset, name: string) {
     const dup = asset.duplicate_of;
-    if (!dup) {
+    if (!dup || dup.locations.length === 0) {
       return;
     }
 
@@ -24,16 +24,11 @@ export function useDuplicateNotice() {
     toast.info(t.upload.duplicateTitle.replace("{name}", name), {
       id: `duplicate-${asset.id}`,
       duration: 10000,
-      description: where
-        ? t.upload.duplicateIn.replace("{locations}", where)
-        : t.upload.duplicateUnlisted,
-      action: first
-        ? {
-            label: t.upload.duplicateOpen,
-            onClick: () =>
-              window.open(locationPath(first), "_blank", "noopener"),
-          }
-        : undefined,
+      description: t.upload.duplicateIn.replace("{locations}", where),
+      action: {
+        label: t.upload.duplicateOpen,
+        onClick: () => window.open(locationPath(first), "_blank", "noopener"),
+      },
     });
   };
 }

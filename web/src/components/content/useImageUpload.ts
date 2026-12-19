@@ -6,8 +6,10 @@ import { useDuplicateNotice } from "@/components/asset/useDuplicateNotice";
 import { API_ADDRESS } from "@/config";
 import { deriveError } from "@/utils/error";
 
-export function useImageUpload() {
-  const notifyDuplicate = useDuplicateNotice();
+export function useImageUpload(opts?: { duplicateNotice?: boolean }) {
+  const notify = useDuplicateNotice();
+  const notifyDuplicate =
+    opts?.duplicateNotice === false ? () => {} : notify;
 
   async function upload(f: File, params?: AssetUploadParams) {
     if (!isSupportedAsset(f.type)) {

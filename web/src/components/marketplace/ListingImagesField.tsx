@@ -52,7 +52,7 @@ export function ListingImagesField({
   const t = useTranslation();
   const describeError = useListingErrorMessage();
   const inputRef = useRef<HTMLInputElement>(null);
-  const { upload } = useImageUpload();
+  const { upload } = useImageUpload({ duplicateNotice: false });
   const maxUploadSizeBytes = useMaxUploadSizeBytes();
   const [uploading, setUploading] = useState(false);
 

@@ -282,7 +282,7 @@ export function ListingFormScreen(props: Props) {
                       type="number"
                       inputMode="decimal"
                       min={0}
-                      step="0.01"
+                      step="any"
                       flex="1"
                       fontSize={{ base: "md", md: "sm" }}
                       borderTopLeftRadius="none"

@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useTranslation } from "@/lib/i18n";
 import { css, cx } from "@/styled-system/css";
@@ -26,6 +26,12 @@ export function ListingCardImages({ urls, href, faded }: Props) {
   const [loadedUpTo, setLoadedUpTo] = useState(0);
 
   const multiple = urls.length > 1;
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || !multiple) return;
+    return attachRubberband(track);
+  }, [multiple]);
 
   function preload(upTo: number) {
     setLoadedUpTo((prev) => Math.max(prev, Math.min(upTo, urls.length - 1)));
@@ -160,6 +166,80 @@ export function ListingCardImages({ urls, href, faded }: Props) {
       )}
     </Box>
   );
+}
+
+const RUBBER_RESISTANCE = 0.55;
+const RUBBER_RELEASE_MS = 90;
+const RUBBER_MOMENTUM_TAIL = 1.5;
+
+function rubber(distance: number, dimension: number) {
+  const sign = Math.sign(distance);
+  const d = Math.abs(distance);
+  return sign * (1 - 1 / ((d * RUBBER_RESISTANCE) / dimension + 1)) * dimension;
+}
+
+function attachRubberband(track: HTMLElement) {
+  let raw = 0;
+  let locked = false;
+  let releaseTimer: ReturnType<typeof setTimeout> | undefined;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function apply(offset: number, animate: boolean) {
+    track.style.transition = animate
+      ? "transform 420ms cubic-bezier(0.22, 1.2, 0.36, 1)"
+      : "none";
+    track.style.transform = offset === 0 ? "" : `translate3d(${offset}px, 0, 0)`;
+  }
+
+  function release() {
+    raw = 0;
+    apply(0, !reducedMotion.matches);
+  }
+
+  function onWheel(e: WheelEvent) {
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(() => {
+      locked = false;
+      if (raw !== 0) release();
+    }, RUBBER_RELEASE_MS);
+
+    if (locked || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+
+    const max = track.scrollWidth - track.clientWidth;
+    const left = track.scrollLeft;
+
+    if (left < 0 || left > max) {
+      if (raw !== 0) release();
+      return;
+    }
+
+    const atStart = left <= 1;
+    const atEnd = left >= max - 1;
+    const next = raw - e.deltaX;
+    const outward = (atStart && next > 0) || (atEnd && next < 0);
+
+    if (!outward) {
+      if (raw !== 0) release();
+      return;
+    }
+
+    if (raw !== 0 && Math.abs(e.deltaX) < RUBBER_MOMENTUM_TAIL) {
+      locked = true;
+      release();
+      return;
+    }
+
+    raw = next;
+    apply(rubber(raw, track.clientWidth), false);
+  }
+
+  track.addEventListener("wheel", onWheel, { passive: true });
+  return () => {
+    track.removeEventListener("wheel", onWheel);
+    clearTimeout(releaseTimer);
+    track.style.transform = "";
+    track.style.transition = "";
+  };
 }
 
 const imgClass = css({

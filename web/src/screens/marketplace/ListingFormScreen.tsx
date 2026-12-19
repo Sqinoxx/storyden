@@ -40,6 +40,7 @@ import { useSettings } from "@/lib/settings/settings-client";
 import { Box, Flex, Grid, HStack, LStack, styled } from "@/styled-system/jsx";
 import { getAssetURL } from "@/utils/asset";
 
+import { useListingDraft } from "./useListingDraft";
 import { Props, useListingForm } from "./useListingForm";
 
 export function ListingFormScreen(props: Props) {
@@ -58,6 +59,13 @@ export function ListingFormScreen(props: Props) {
     published,
     onSubmit,
   } = useListingForm(props);
+  const draft = useListingDraft({
+    form,
+    listing: props.listing,
+    assets,
+    setAssets,
+    publishing,
+  });
   const errors = form.formState.errors;
   const preview = form.watch();
 
@@ -170,6 +178,35 @@ export function ListingFormScreen(props: Props) {
             >
               {title}
             </Heading>
+
+            {draft.hasDraft && (
+              <HStack
+                w="full"
+                gap="3"
+                justify="space-between"
+                flexWrap="wrap"
+                fontSize="sm"
+                color="fg.muted"
+                data-testid="listing-draft"
+              >
+                <styled.p>
+                  {draft.restoredAt
+                    ? t.marketplace.form.draftRestored.replace(
+                        "{date}",
+                        formatDate(draft.restoredAt),
+                      )
+                    : t.marketplace.form.draftSaved}
+                </styled.p>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="ghost"
+                  onClick={draft.discard}
+                >
+                  {t.marketplace.form.draftDiscard}
+                </Button>
+              </HStack>
+            )}
 
             <Section title={t.marketplace.form.sectionPhotos}>
               <FormControl>

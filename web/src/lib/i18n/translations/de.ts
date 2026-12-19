@@ -1588,6 +1588,9 @@ export const de: Translations = {
         "Nicht verlängerte Inserate werden {days} Tage nach Ablauf automatisch gelöscht.",
       saving: "Inserat wird gespeichert…",
       saved: "Inserat gespeichert",
+      draftSaved: "Entwurf auf diesem Gerät gespeichert.",
+      draftRestored: "Dein Entwurf vom {date} wurde wiederhergestellt.",
+      draftDiscard: "Entwurf verwerfen",
     },
     phoneRequired: {
       title: "Telefonnummer erforderlich",

@@ -1590,6 +1590,9 @@ export const en = {
         "Listings that aren't renewed are deleted automatically {days} days after they expire.",
       saving: "Saving listing…",
       saved: "Listing saved",
+      draftSaved: "Draft saved on this device.",
+      draftRestored: "Your draft from {date} was restored.",
+      draftDiscard: "Discard draft",
     },
     phoneRequired: {
       title: "Phone number required",

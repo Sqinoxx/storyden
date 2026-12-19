@@ -145,8 +145,8 @@ export function RecentlyViewedListings() {
         <Button
           type="button"
           size="xs"
-          variant="ghost"
-          color="fg.muted"
+          variant="subtle"
+          color="fg.default"
           onClick={clear}
           tabIndex={open ? 0 : -1}
           aria-hidden={!open}

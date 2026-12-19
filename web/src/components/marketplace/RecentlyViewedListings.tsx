@@ -13,7 +13,8 @@ import { getAssetURL } from "@/utils/asset";
 import { ListingCardView } from "./ListingCard";
 
 const OPEN_KEY = "storyden:marketplace:recently-viewed-open";
-const PEEK = 4;
+const PEEK = 5;
+const EASE = "[cubic-bezier(0.65, 0, 0.35, 1)]";
 
 export function RecentlyViewedListings() {
   const t = useTranslation();
@@ -75,7 +76,11 @@ export function RecentlyViewedListings() {
             outlineColor: "colorPalette.default",
           }}
         >
-          <styled.h2 fontSize="md" fontWeight="semibold" flexShrink="0">
+          <styled.h2
+            fontSize={{ base: "md", md: "lg" }}
+            fontWeight="semibold"
+            flexShrink="0"
+          >
             {t.marketplace.recentlyViewed}
           </styled.h2>
 
@@ -83,21 +88,24 @@ export function RecentlyViewedListings() {
             gap="0"
             aria-hidden
             opacity={open ? "0" : "1"}
-            transitionProperty="[opacity]"
-            transitionDuration="normal"
+            transform={open ? "translateX(-4px)" : "translateX(0)"}
+            transitionProperty="[opacity, transform]"
+            transitionDuration="slow"
+            transitionTimingFunction={EASE}
             _motionReduce={{ transitionDuration: "[0s]" }}
           >
             {peek.map((l, i) => (
               <Box
                 key={l.id}
-                w="7"
-                h="7"
-                ml={i === 0 ? "0" : "-2"}
+                w={{ base: "7", md: "10" }}
+                h={{ base: "7", md: "10" }}
+                ml={i === 0 ? "0" : { base: "-2", md: "-3" }}
                 borderRadius="lg"
                 borderWidth="medium"
                 borderStyle="solid"
                 borderColor="bg.subtle"
-                bg="bg.muted"
+                bg="bg.emphasized"
+                boxShadow="sm"
                 overflow="hidden"
                 flexShrink="0"
               >
@@ -114,7 +122,12 @@ export function RecentlyViewedListings() {
               </Box>
             ))}
             {items.length > PEEK && (
-              <styled.span ml="1.5" fontSize="xs" color="fg.muted">
+              <styled.span
+                ml={{ base: "1.5", md: "2" }}
+                fontSize={{ base: "xs", md: "sm" }}
+                fontWeight="medium"
+                color="fg.muted"
+              >
                 +{items.length - PEEK}
               </styled.span>
             )}
@@ -122,28 +135,35 @@ export function RecentlyViewedListings() {
 
           <ChevronDownIcon
             ml="auto"
-            w="4"
-            h="4"
+            w={{ base: "4", md: "5" }}
+            h={{ base: "4", md: "5" }}
             flexShrink="0"
-            color="fg.muted"
+            color="fg.default"
             transform={open ? "rotate(180deg)" : "rotate(0deg)"}
             transitionProperty="[transform]"
-            transitionDuration="normal"
+            transitionDuration="slower"
+            transitionTimingFunction={EASE}
             _motionReduce={{ transitionDuration: "[0s]" }}
           />
         </styled.button>
 
-        {open && (
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost"
-            color="fg.muted"
-            onClick={clear}
-          >
-            {t.marketplace.recentlyViewedClear}
-          </Button>
-        )}
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          color="fg.muted"
+          onClick={clear}
+          tabIndex={open ? 0 : -1}
+          aria-hidden={!open}
+          opacity={open ? "1" : "0"}
+          pointerEvents={open ? "auto" : "none"}
+          transitionProperty="[opacity]"
+          transitionDuration="slow"
+          transitionTimingFunction={EASE}
+          _motionReduce={{ transitionDuration: "[0s]" }}
+        >
+          {t.marketplace.recentlyViewedClear}
+        </Button>
       </HStack>
 
       <Box
@@ -152,14 +172,20 @@ export function RecentlyViewedListings() {
         display="grid"
         gridTemplateRows={open ? "1fr" : "0fr"}
         transitionProperty="[grid-template-rows]"
-        transitionDuration="normal"
-        transitionTimingFunction="default"
+        transitionDuration="slower"
+        transitionTimingFunction={EASE}
         _motionReduce={{ transitionDuration: "[0s]" }}
         inert={!open}
       >
         <Box overflow="hidden" minH="0">
           <HStack
             w="full"
+            opacity={open ? "1" : "0"}
+            transform={open ? "translateY(0)" : "translateY(-8px)"}
+            transitionProperty="[opacity, transform]"
+            transitionDuration="slower"
+            transitionTimingFunction={EASE}
+            _motionReduce={{ transitionDuration: "[0s]" }}
             pt="2"
             px="1"
             pb="1"

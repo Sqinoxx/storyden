@@ -66,6 +66,14 @@ git fetch origin main; git status -sb
 
 ## 2. Build (Mac)
 
+**Close inactive Claude sessions first** (the user wants this as part of every release; they
+cannot see which sessions are open). `mcp__ccd_session_mgmt__list_sessions` (limit ~20) lists
+them; each row with `live: true` has a `pid`. Kill (`kill <pid>`) every live session whose
+`state` is `idle` or `unread`. Never touch one that is `working` or `needs_input`, this session
+itself, or `claude rc` (Remote Control). The transcript survives; the app restarts the session
+when it is opened. Name the closed sessions in the final report. Then
+`mac-build.sh --check` must report at most 6 `claude` processes.
+
 ```bash
 .claude/skills/release-ubuntu/mac-build.sh   # run_in_background, ~4-10 min
 ```

@@ -16,6 +16,7 @@ import { css } from "@/styled-system/css";
 import { Box, HStack, styled } from "@/styled-system/jsx";
 import { getAssetURL } from "@/utils/asset";
 
+import { ListingCardImages } from "./ListingCardImages";
 import { ListingFavouriteButton } from "./ListingFavouriteButton";
 import { ListingStatusBadge } from "./ListingStatusBadge";
 import { PriceTag } from "./PriceTag";
@@ -27,7 +28,6 @@ type Props = {
 
 export function ListingCard({ listing, onChange }: Props) {
   const t = useTranslation();
-  const cover = listing.assets[0];
 
   const showOwnerLine =
     listing.can_manage &&
@@ -37,7 +37,7 @@ export function ListingCard({ listing, onChange }: Props) {
     <ListingCardView
       listing={listing}
       href={listingURL(listing)}
-      coverURL={cover ? getAssetURL(cover.path) : undefined}
+      imageURLs={listing.assets.map((a) => getAssetURL(a.path))}
       action={
         <ListingFavouriteButton listing={listing} onChange={onChange} overlay />
       }
@@ -98,6 +98,7 @@ type ViewProps = {
   > & { condition?: ListingCondition };
   href?: string;
   coverURL?: string;
+  imageURLs?: string[];
   action?: ReactNode;
   footer?: ReactNode;
   "data-testid"?: string;
@@ -107,12 +108,14 @@ export function ListingCardView({
   listing,
   href,
   coverURL,
+  imageURLs,
   action,
   footer,
   ...rest
 }: ViewProps) {
   const t = useTranslation();
   const faded = listing.is_expired || listing.status === ListingStatus.sold;
+  const urls = imageURLs ?? (coverURL ? [coverURL] : []);
 
   const title = (
     <styled.span
@@ -167,22 +170,19 @@ export function ListingCardView({
         alignItems="center"
         justifyContent="center"
       >
-        {coverURL ? (
-          <styled.img
-            src={coverURL}
-            alt=""
-            loading="lazy"
-            w="full"
-            h="full"
-            objectFit="cover"
-            filter={faded ? "[grayscale(0.85)]" : undefined}
-            opacity={faded ? "8" : undefined}
-          />
+        {urls.length > 0 ? (
+          <ListingCardImages urls={urls} href={href} faded={faded} />
         ) : (
           <MarketplaceIcon w="10" h="10" color="fg.subtle" />
         )}
 
-        <Box position="absolute" top="2" left="2" pointerEvents="none">
+        <Box
+          position="absolute"
+          top="2"
+          left="2"
+          zIndex="docked"
+          pointerEvents="none"
+        >
           <ListingStatusBadge status={listing.status} />
         </Box>
 
@@ -238,6 +238,8 @@ const priceTagPosition = css({
   position: "absolute",
   right: "2",
   bottom: "2",
+  zIndex: "docked",
+  pointerEvents: "none",
   maxW: "[calc(100% - var(--spacing-4))]",
 });
 

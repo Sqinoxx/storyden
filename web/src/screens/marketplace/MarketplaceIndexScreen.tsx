@@ -17,6 +17,10 @@ import {
 import { useSession } from "@/auth";
 import { Chip, ChoiceChips } from "@/components/marketplace/ChoiceChips";
 import { ListingCard } from "@/components/marketplace/ListingCard";
+import {
+  ListingGridSkeleton,
+  listingGridColumns,
+} from "@/components/marketplace/MarketplaceSkeletons";
 import { NativeSelect } from "@/components/marketplace/NativeSelect";
 import { PriceRangeSlider } from "@/components/marketplace/PriceRangeSlider";
 import { RecentlyViewedListings } from "@/components/marketplace/RecentlyViewedListings";
@@ -47,12 +51,6 @@ import { useFlipReflow } from "@/utils/useFlipReflow";
 import { useScrollRestoration } from "@/utils/useScrollRestoration";
 
 import { useMarketplaceFilters } from "./useMarketplaceFilters";
-
-const listingGridColumns = {
-  base: "repeat(2, minmax(0, 1fr))",
-  _containerMedium: "repeat(3, minmax(0, 1fr))",
-  _containerLarge: "repeat(4, minmax(0, 1fr))",
-};
 
 export function MarketplaceIndexScreen() {
   const t = useTranslation();
@@ -439,31 +437,7 @@ export function MarketplaceIndexScreen() {
         error ? (
           <UnreadyBanner error={error} />
         ) : (
-          <Grid
-            w="full"
-            columnGap={{ base: "3", md: "5" }}
-            rowGap={{ base: "5", md: "7" }}
-            gridTemplateColumns={listingGridColumns}
-          >
-            {Array.from({ length: 8 }).map((_, i) => (
-              <LStack
-                key={i}
-                gap="0"
-                overflow="hidden"
-                borderWidth="thin"
-                borderStyle="solid"
-                borderColor="border.subtle"
-                borderRadius="xl"
-                animation="skeleton-pulse"
-              >
-                <Box w="full" aspectRatio="[1/1]" bg="bg.muted" />
-                <LStack gap="2" p="3" w="full">
-                  <Box h="4" w="3/4" bg="bg.muted" borderRadius="md" />
-                  <Box h="3" w="1/2" bg="bg.muted" borderRadius="md" />
-                </LStack>
-              </LStack>
-            ))}
-          </Grid>
+          <ListingGridSkeleton />
         )
       ) : data.listings.length === 0 ? (
         <LStack

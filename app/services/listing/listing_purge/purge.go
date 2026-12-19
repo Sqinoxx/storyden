@@ -114,10 +114,17 @@ func (p *Purger) Sweep(ctx context.Context, now time.Time) int {
 }
 
 func (p *Purger) purge(ctx context.Context, id listing.ID) bool {
-	assetIDs, err := p.repo.Purge(ctx, id)
-	if err != nil {
+	if err := p.Purge(ctx, id); err != nil {
 		p.logger.Error("failed to purge listing", slog.String("listing_id", id.String()), slog.String("error", err.Error()))
 		return false
+	}
+	return true
+}
+
+func (p *Purger) Purge(ctx context.Context, id listing.ID) error {
+	assetIDs, err := p.repo.Purge(ctx, id)
+	if err != nil {
+		return err
 	}
 
 	deleted, err := p.assets.DeleteUnreferenced(ctx, assetIDs...)
@@ -132,5 +139,5 @@ func (p *Purger) purge(ctx context.Context, id listing.ID) bool {
 		}
 	}
 
-	return true
+	return nil
 }

@@ -162,14 +162,6 @@ func (r *Repository) Update(ctx context.Context, id listing.ID, opts ...Option) 
 	return r.Get(ctx, listing.NewID(id))
 }
 
-func (r *Repository) Delete(ctx context.Context, id listing.ID) error {
-	err := r.db.Listing.UpdateOneID(xid.ID(id)).SetDeletedAt(time.Now()).Exec(ctx)
-	if err != nil {
-		return fault.Wrap(err, fctx.With(ctx))
-	}
-	return nil
-}
-
 func (r *Repository) query() *ent.ListingQuery {
 	return r.db.Listing.Query().
 		Where(ent_listing.DeletedAtIsNil()).

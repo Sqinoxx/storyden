@@ -25,6 +25,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/rbac"
 	"github.com/Southclaws/storyden/app/resources/settings"
 	"github.com/Southclaws/storyden/app/services/authentication/session"
+	"github.com/Southclaws/storyden/app/services/listing/listing_purge"
 	"github.com/Southclaws/storyden/app/services/notification/notify"
 )
 
@@ -48,6 +49,7 @@ type Manager struct {
 	repo         *listing_repo.Repository
 	settings     *settings.SettingsRepository
 	notifier     *notify.Notifier
+	purger       *listing_purge.Purger
 }
 
 func New(
@@ -56,6 +58,7 @@ func New(
 	repo *listing_repo.Repository,
 	settings *settings.SettingsRepository,
 	notifier *notify.Notifier,
+	purger *listing_purge.Purger,
 ) *Manager {
 	return &Manager{
 		accountQuery: accountQuery,
@@ -63,6 +66,7 @@ func New(
 		repo:         repo,
 		settings:     settings,
 		notifier:     notifier,
+		purger:       purger,
 	}
 }
 
@@ -481,7 +485,11 @@ func (m *Manager) Delete(ctx context.Context, key listing.QueryKey) error {
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 
-	return m.repo.Delete(ctx, l.ID)
+	if err := m.purger.Purge(ctx, l.ID); err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return nil
 }
 
 func (m *Manager) Renew(ctx context.Context, key listing.QueryKey) (*View, error) {

@@ -7,6 +7,7 @@ import (
 	"image/color"
 	"image/png"
 	"net/http"
+	"path"
 	"testing"
 	"time"
 
@@ -17,6 +18,7 @@ import (
 	"go.uber.org/fx"
 
 	"github.com/Southclaws/storyden/app/resources/account/account_writer"
+	"github.com/Southclaws/storyden/app/resources/asset"
 	"github.com/Southclaws/storyden/app/resources/listing"
 	"github.com/Southclaws/storyden/app/resources/listing/listing_repo"
 	"github.com/Southclaws/storyden/app/resources/seed"
@@ -24,6 +26,9 @@ import (
 	"github.com/Southclaws/storyden/app/services/listing/listing_expiry"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
 	"github.com/Southclaws/storyden/internal/config"
+	"github.com/Southclaws/storyden/internal/ent"
+	ent_asset "github.com/Southclaws/storyden/internal/ent/asset"
+	"github.com/Southclaws/storyden/internal/infrastructure/object"
 	"github.com/Southclaws/storyden/internal/integration"
 	"github.com/Southclaws/storyden/internal/integration/e2e"
 	"github.com/Southclaws/storyden/tests"
@@ -40,6 +45,8 @@ func TestListings(t *testing.T) {
 		aw *account_writer.Writer,
 		repo *listing_repo.Repository,
 		expiry *listing_expiry.Expiry,
+		db *ent.Client,
+		objects object.Storer,
 	) {
 		lc.Append(fx.StartHook(func() {
 			sellerCtx, seller := e2e.WithAccount(root, aw, seed.Account_003_Baldur)
@@ -386,13 +393,31 @@ func TestListings(t *testing.T) {
 			})
 
 			t.Run("delete", func(t *testing.T) {
+				a := assert.New(t)
+
 				stranger, err := cl.ListingDeleteWithResponse(root, created.Slug, strangerSession)
 				tests.Status(t, err, stranger, http.StatusForbidden)
+
+				current := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, sellerSession))(t, http.StatusOK).JSON200
+				require.NotEmpty(t, current.Assets)
 
 				tests.AssertRequest(cl.ListingDeleteWithResponse(root, created.Slug, adminSession))(t, http.StatusOK)
 
 				gone, err := cl.ListingGetWithResponse(root, created.Slug, sellerSession)
 				tests.Status(t, err, gone, http.StatusNotFound)
+
+				_, err = db.Listing.Get(root, openapi.ParseID(created.Id))
+				a.True(ent.IsNotFound(err))
+
+				for _, as := range current.Assets {
+					exists, err := db.Asset.Query().Where(ent_asset.ID(openapi.ParseID(as.Id))).Exist(root)
+					require.NoError(t, err)
+					a.False(exists)
+
+					stored, err := objects.Exists(root, path.Join(asset.AssetsSubdirectory, as.Filename))
+					require.NoError(t, err)
+					a.False(stored)
+				}
 			})
 		}))
 	}))

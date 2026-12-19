@@ -1,7 +1,6 @@
 import { PublicProfileList } from "@/api/openapi-schema";
-
-import { isDeletedAccount } from "@/components/member/MemberBadge/isDeleted";
 import { MemberBadge } from "@/components/member/MemberBadge/MemberBadge";
+import { isDeletedAccount } from "@/components/member/MemberBadge/isDeleted";
 import { EmptyState } from "@/components/site/EmptyState";
 import { Timestamp } from "@/components/site/Timestamp";
 import * as Table from "@/components/ui/table";
@@ -38,7 +37,7 @@ export function MemberList({ profiles, hideDeleted }: Props) {
             </Table.Row>
           </Table.Head>
 
-          <Table.Body>
+          <Table.Body className="stagger-rows">
             {visibleProfiles.map((profile) => {
               const isBanned = Boolean(profile.deletedAt);
 
@@ -79,7 +78,12 @@ export function MemberList({ profiles, hideDeleted }: Props) {
       </Box>
 
       {/* Mobile Card View */}
-      <VStack w="full" gap="3" display={{ base: "flex", lg: "none" }}>
+      <VStack
+        className="stagger-rows"
+        w="full"
+        gap="3"
+        display={{ base: "flex", lg: "none" }}
+      >
         {visibleProfiles.map((profile) => {
           const isBanned = Boolean(profile.deletedAt);
 

@@ -1,5 +1,4 @@
 import { ThreadReference } from "@/api/openapi-schema";
-
 import { styled } from "@/styled-system/jsx";
 
 import { ThreadReferenceCard } from "./ThreadCard";
@@ -10,7 +9,13 @@ type Props = {
 
 export function ThreadReferenceList(props: Props) {
   return (
-    <styled.ol width="full" display="flex" flexDirection="column" gap="3">
+    <styled.ol
+      className="stagger-rows"
+      width="full"
+      display="flex"
+      flexDirection="column"
+      gap="3"
+    >
       {props.threads.map((t) => (
         <ThreadReferenceCard key={t.id} thread={t} />
       ))}

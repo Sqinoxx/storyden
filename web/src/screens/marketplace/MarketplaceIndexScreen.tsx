@@ -518,6 +518,7 @@ export function MarketplaceIndexScreen() {
         <>
           <Grid
             ref={gridRef}
+            className="stagger-rows"
             position="relative"
             w="full"
             columnGap={{ base: "3", md: "5" }}

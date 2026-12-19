@@ -26,20 +26,10 @@ export function CommandDock({
   const [isMounted, setMounted] = useState(isOpen);
 
   useEffect(() => {
-    if (isOpen) {
-      setMounted(true);
-      return;
-    }
-    if (isMounted) return;
-    if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(() => setMounted(true), {
-        timeout: 2000,
-      });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = setTimeout(() => setMounted(true), 500);
-    return () => clearTimeout(id);
-  }, [isOpen, isMounted]);
+    if (isOpen) setMounted(true);
+  }, [isOpen]);
+
+  const prewarm = () => setMounted(true);
 
   return (
     <Box
@@ -80,6 +70,9 @@ export function CommandDock({
           borderStyle="solid"
           borderColor="border.muted"
           pointerEvents="auto"
+          onPointerEnter={prewarm}
+          onPointerDown={prewarm}
+          onFocus={prewarm}
         >
           {(isOpen || isMounted) && (
             <div className={styles["panel"]} data-open={isOpen}>

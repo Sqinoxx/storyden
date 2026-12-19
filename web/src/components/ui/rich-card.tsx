@@ -205,7 +205,7 @@ export type CardGroupProps =
 
 export function CardRows(props: CardGroupProps) {
   return (
-    <LStack maxH="min">
+    <LStack className="stagger-rows" maxH="min">
       {props.children
         ? props.children
         : props.items.map((i) => <Card key={i.id} shape="row" {...i} />)}
@@ -217,6 +217,7 @@ export function CardGrid(props: CardGroupProps) {
   return (
     <Box containerType="inline-size" containerName="card-grid" w="full">
       <Grid
+        className="stagger-rows"
         w="full"
         gridTemplateColumns={{
           _containerSmall: "1fr",

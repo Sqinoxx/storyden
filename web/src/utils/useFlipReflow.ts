@@ -41,18 +41,17 @@ export function useFlipReflow<T extends HTMLElement>(
     }
 
     const children = Array.from(container.children) as HTMLElement[];
-    children.forEach((child) =>
-      child.getAnimations().forEach((animation) => animation.cancel()),
-    );
-
     const next = measure(container, keys);
     const before = previous.current;
     previous.current = next;
 
-    if (
-      !before ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (!before) return;
+
+    children.forEach((child) =>
+      child.getAnimations().forEach((animation) => animation.cancel()),
+    );
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
 

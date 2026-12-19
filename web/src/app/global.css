@@ -21,6 +21,38 @@
   }
 }
 
+.stagger-rows > * {
+  --stagger-step: 24ms;
+  animation: stagger-row-in 240ms var(--easings-default) backwards;
+  animation-delay: calc(min(var(--stagger-i, 12), 12) * var(--stagger-step));
+}
+
+.stagger-rows > :nth-child(1) { --stagger-i: 0; }
+.stagger-rows > :nth-child(2) { --stagger-i: 1; }
+.stagger-rows > :nth-child(3) { --stagger-i: 2; }
+.stagger-rows > :nth-child(4) { --stagger-i: 3; }
+.stagger-rows > :nth-child(5) { --stagger-i: 4; }
+.stagger-rows > :nth-child(6) { --stagger-i: 5; }
+.stagger-rows > :nth-child(7) { --stagger-i: 6; }
+.stagger-rows > :nth-child(8) { --stagger-i: 7; }
+.stagger-rows > :nth-child(9) { --stagger-i: 8; }
+.stagger-rows > :nth-child(10) { --stagger-i: 9; }
+.stagger-rows > :nth-child(11) { --stagger-i: 10; }
+.stagger-rows > :nth-child(12) { --stagger-i: 11; }
+
+@keyframes stagger-row-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--spacing-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-rows > * {
+    animation: none;
+  }
+}
+
 html.theme-reveal::view-transition-old(root),
 html.theme-reveal::view-transition-new(root) {
   animation: none;

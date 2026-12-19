@@ -1,7 +1,7 @@
 "use client";
 
 import { Portal } from "@ark-ui/react";
-import { forwardRef, useState } from "react";
+import { ReactNode, forwardRef, useState } from "react";
 
 import { usePresenceMemberList } from "@/api/openapi-client/misc";
 import { Permission, ProfileReference } from "@/api/openapi-schema";
@@ -147,6 +147,22 @@ export function PresenceIndicator() {
 const MEMBER_LIST_INTERVAL = 20_000;
 
 function AdminPresenceIndicator(labels: Omit<PillProps, "interactive">) {
+  return (
+    <AdminPresencePopover description={labels.description} placement="bottom">
+      <PresencePill {...labels} interactive />
+    </AdminPresencePopover>
+  );
+}
+
+function AdminPresencePopover({
+  description,
+  placement,
+  children,
+}: {
+  description: string;
+  placement: "top" | "bottom";
+  children: ReactNode;
+}) {
   const t = useTranslation();
   const [open, setOpen] = useState(false);
   const { data, error } = usePresenceMemberList({
@@ -161,13 +177,11 @@ function AdminPresenceIndicator(labels: Omit<PillProps, "interactive">) {
     <Popover.Root
       open={open}
       onOpenChange={({ open }) => setOpen(open)}
-      positioning={{ placement: "bottom" }}
+      positioning={{ placement }}
       lazyMount
       unmountOnExit
     >
-      <Popover.Trigger asChild>
-        <PresencePill {...labels} interactive />
-      </Popover.Trigger>
+      <Popover.Trigger asChild>{children}</Popover.Trigger>
       <Portal>
         <Popover.Positioner>
           <Popover.Content
@@ -187,7 +201,7 @@ function AdminPresenceIndicator(labels: Omit<PillProps, "interactive">) {
                 {t.presence.whoIsOnline}
               </Popover.Title>
               <Popover.Description fontSize="xs" color="fg.muted">
-                {labels.description}
+                {description}
               </Popover.Description>
             </VStack>
             <PresenceMemberList
@@ -250,39 +264,58 @@ function PresenceMemberList({
 }
 
 export function PresenceFooter() {
+  const session = useSession();
   const labels = usePresenceLabels();
   if (!labels) {
     return null;
   }
 
-  const { onlineLabel, inCategoryLabel, description } = labels;
+  if (hasPermission(session, Permission.ADMINISTRATOR)) {
+    return (
+      <AdminPresencePopover description={labels.description} placement="top">
+        <PresenceFooterContent {...labels} interactive />
+      </AdminPresencePopover>
+    );
+  }
 
-  return (
-    <HStack
-      data-testid="presence-indicator"
-      aria-label={description}
-      w="full"
-      justify="center"
-      gap="1.5"
-      pt="1.5"
-      borderTopWidth="thin"
-      borderColor="border.muted"
-      color="fg.muted"
-      fontSize="xs"
-      fontVariantNumeric="tabular-nums"
-      whiteSpace="nowrap"
-      userSelect="none"
-    >
-      <span className={styles["dot"]} />
-      <span>{onlineLabel}</span>
-      {inCategoryLabel && (
-        <>
-          <span>·</span>
-          <styled.span color="fg.default" data-testid="presence-in-category">
-            {inCategoryLabel}
-          </styled.span>
-        </>
-      )}
-    </HStack>
-  );
+  return <PresenceFooterContent {...labels} />;
 }
+
+const PresenceFooterContent = forwardRef<HTMLDivElement, PillProps>(
+  function PresenceFooterContent(
+    { onlineLabel, inCategoryLabel, description, interactive, ...rest },
+    ref,
+  ) {
+    return (
+      <HStack
+        ref={ref}
+        data-testid="presence-indicator"
+        aria-label={description}
+        w="full"
+        justify="center"
+        gap="1.5"
+        pt="1.5"
+        borderTopWidth="thin"
+        borderColor="border.muted"
+        color="fg.muted"
+        fontSize="xs"
+        fontVariantNumeric="tabular-nums"
+        whiteSpace="nowrap"
+        userSelect="none"
+        cursor={interactive ? "pointer" : "default"}
+        {...rest}
+      >
+        <span className={styles["dot"]} />
+        <span>{onlineLabel}</span>
+        {inCategoryLabel && (
+          <>
+            <span>·</span>
+            <styled.span color="fg.default" data-testid="presence-in-category">
+              {inCategoryLabel}
+            </styled.span>
+          </>
+        )}
+      </HStack>
+    );
+  },
+);

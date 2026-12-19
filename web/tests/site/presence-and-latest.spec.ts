@@ -1,6 +1,10 @@
 import { Page, expect, test } from "@playwright/test";
 
-import { withAdminAccessKey } from "../access_key_admin_assignment";
+import {
+  createAdmin,
+  login as loginWithPassword,
+  withAdminAccessKey,
+} from "../access_key_admin_assignment";
 import { dismissOnboarding, registerUser, unique } from "../helpers";
 
 async function seedCategory(seed: string) {
@@ -33,7 +37,9 @@ test.describe("Presence indicator", () => {
     await registerUser(page, unique("presence-a"));
     await dismissOnboarding(page);
 
-    const indicator = page.getByTestId("presence-indicator").filter({ visible: true });
+    const indicator = page
+      .getByTestId("presence-indicator")
+      .filter({ visible: true });
     await expect(indicator).toBeVisible();
     await expect(indicator).toContainText("online");
 
@@ -68,12 +74,29 @@ test.describe("Presence indicator", () => {
     ).toBeVisible();
     await expectNoHorizontalOverflow(page);
   });
+
+  test("admins see who is online on mobile", async ({ page, context }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    const username = unique("presence-admin");
+    const password = "password123";
+    await createAdmin(context, username, password);
+    await loginWithPassword(page, username, password);
+    await dismissOnboarding(page);
+
+    await page
+      .getByTestId("presence-indicator")
+      .filter({ visible: true })
+      .click();
+
+    const list = page.getByTestId("presence-member-list");
+    await expect(list).toBeVisible();
+    await expect(list.getByTestId("presence-member").first()).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  });
 });
 
 test.describe("Latest posts tab", () => {
-  test("members reach latest posts from the sidebar", async ({
-    page,
-  }) => {
+  test("members reach latest posts from the sidebar", async ({ page }) => {
     await registerUser(page, unique("latest-d"));
     await dismissOnboarding(page);
 

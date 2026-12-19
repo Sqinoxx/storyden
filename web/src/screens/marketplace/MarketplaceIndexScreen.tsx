@@ -43,6 +43,7 @@ import { Box, Flex, Grid, HStack, LStack, styled } from "@/styled-system/jsx";
 import { hasPermission } from "@/utils/permissions";
 import { useDisclosure } from "@/utils/useDisclosure";
 import { useFlipReflow } from "@/utils/useFlipReflow";
+import { useScrollRestoration } from "@/utils/useScrollRestoration";
 
 import { useMarketplaceFilters } from "./useMarketplaceFilters";
 
@@ -62,6 +63,7 @@ export function MarketplaceIndexScreen() {
   const filterSheet = useDisclosure();
   const gridRef = useRef<HTMLDivElement>(null);
   useFlipReflow(gridRef, data?.listings.map((l) => l.id) ?? []);
+  useScrollRestoration("flohmarkt", data !== undefined);
 
   const lastBounds = useRef({ min: 0, max: 0 });
   if (data) {

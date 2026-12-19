@@ -11,6 +11,12 @@
   overflow: visible;
 }
 
+.root[data-size="lg"] .icon {
+  width: var(--sizes-12);
+  height: var(--sizes-12);
+  color: var(--colors-fg-success);
+}
+
 .ring,
 .tick {
   fill: none;

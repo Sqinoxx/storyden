@@ -143,13 +143,19 @@ export function ListingFormScreen(props: Props) {
                 data-testid="listing-publishing"
                 aria-live="polite"
               >
-                <Spinner size="lg" />
+                {published ? (
+                  <PublishedCheck size="lg" />
+                ) : (
+                  <Spinner size="lg" />
+                )}
                 <styled.p fontWeight="medium">
-                  {props.listing
-                    ? t.marketplace.form.saving
-                    : t.marketplace.form.creating}
+                  {published
+                    ? t.marketplace.form.created
+                    : props.listing
+                      ? t.marketplace.form.saving
+                      : t.marketplace.form.creating}
                 </styled.p>
-                {!props.listing && (
+                {!props.listing && !published && (
                   <styled.p fontSize="sm" color="fg.muted">
                     {t.marketplace.form.publishingHint}
                   </styled.p>

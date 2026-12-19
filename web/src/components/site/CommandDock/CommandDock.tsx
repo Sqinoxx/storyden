@@ -1,8 +1,12 @@
-import { JSX, PropsWithChildren } from "react";
+"use client";
+
+import { JSX, PropsWithChildren, useEffect, useState } from "react";
 
 import { Box, Flex } from "@/styled-system/jsx";
 import { Floating } from "@/styled-system/patterns";
 import { useClickAway } from "@/utils/useClickAway";
+
+import styles from "./CommandDock.module.css";
 
 export type Props = {
   isOpen: boolean;
@@ -19,6 +23,23 @@ export function CommandDock({
   const ref = useClickAway<HTMLDivElement>(() => {
     onClickOutside?.();
   });
+  const [isMounted, setMounted] = useState(isOpen);
+
+  useEffect(() => {
+    if (isOpen) {
+      setMounted(true);
+      return;
+    }
+    if (isMounted) return;
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(() => setMounted(true), {
+        timeout: 2000,
+      });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(() => setMounted(true), 500);
+    return () => clearTimeout(id);
+  }, [isOpen, isMounted]);
 
   return (
     <Box
@@ -60,7 +81,11 @@ export function CommandDock({
           borderColor="border.muted"
           pointerEvents="auto"
         >
-          {isOpen && render()}
+          {(isOpen || isMounted) && (
+            <div className={styles["panel"]} data-open={isOpen}>
+              {render()}
+            </div>
+          )}
 
           {children}
         </Flex>

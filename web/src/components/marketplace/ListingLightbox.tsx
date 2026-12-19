@@ -434,27 +434,6 @@ export function ListingLightbox({
           backgroundColor: `rgba(0, 0, 0, ${1 - dismissProgress})`,
         }}
       >
-        <Box
-          key={`ambient-${active.id}`}
-          aria-hidden
-          position="absolute"
-          inset="0"
-          pointerEvents="none"
-          style={{
-            filter: "blur(64px) saturate(1.6)",
-            transform: "scale(1.25)",
-            opacity: 0.35 * (1 - dismissProgress * 1.6),
-          }}
-        >
-          <styled.img
-            src={getAssetURL(active.path)}
-            alt=""
-            w="full"
-            h="full"
-            objectFit="cover"
-          />
-        </Box>
-
         <HStack
           position="relative"
           justify="space-between"

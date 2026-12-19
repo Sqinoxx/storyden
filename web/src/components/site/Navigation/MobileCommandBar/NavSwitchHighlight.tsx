@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { MouseEvent, PropsWithChildren, useRef } from "react";
 
+import { css } from "@/styled-system/css";
 import { Box } from "@/styled-system/jsx";
 
 function routeMatches(pathname: string, href: string) {
@@ -19,6 +20,15 @@ function findActiveAnchor(root: HTMLElement, pathname: string) {
   });
   return best as HTMLAnchorElement | null;
 }
+
+const touchHoverReset = css({
+  "@media (hover: none)": {
+    "& :is(a, button):hover": {
+      background: "transparent",
+      color: "fg.subtle",
+    },
+  },
+});
 
 export function NavSwitchHighlight({ children }: PropsWithChildren) {
   const pathname = usePathname() ?? "/";
@@ -69,7 +79,9 @@ export function NavSwitchHighlight({ children }: PropsWithChildren) {
   return (
     <Box
       ref={rootRef}
+      className={touchHoverReset}
       position="relative"
+      w="full"
       isolation="isolate"
       onClickCapture={handleClickCapture}
     >

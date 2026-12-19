@@ -26,6 +26,7 @@ export type Form = z.infer<typeof FormSchema>;
 export function useInterfaceSettings({ settings }: Props) {
   const { revalidate, updateSettings } = useSettingsMutation();
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       editorMode: settings.metadata.editor.mode,

@@ -24,6 +24,7 @@ type FormValues = z.infer<typeof schema>;
 export function useAccountPurgeScreen({ accountId, onSave }: Props) {
   const t = useTranslation();
   const form = useForm<FormValues>({
+    mode: "onTouched",
     resolver: zodResolver(schema),
     defaultValues: {
       contentTypes: [],

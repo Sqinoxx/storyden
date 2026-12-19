@@ -53,7 +53,10 @@ export function useReplyBox({
   const [postedReply, setPostedReply] = useState<ReplyLocationState | null>(
     null,
   );
-  const form = useForm<Form>({ resolver: zodResolver(FormSchema) });
+  const form = useForm<Form>({
+    mode: "onTouched",
+    resolver: zodResolver(FormSchema),
+  });
 
   function handleEmptyStateChange(isEmpty: boolean) {
     setEmpty(isEmpty);

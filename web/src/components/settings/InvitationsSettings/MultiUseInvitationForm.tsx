@@ -44,6 +44,7 @@ export function MultiUseInvitationForm(props: Props) {
   const t = useTranslation();
   const { mutate } = useSWRConfig();
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: { maxUses: 5, expiry: "7" },
   });

@@ -97,6 +97,7 @@ export function useThreadScreen({
   } = useConfirmation(handleDeleteThread);
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     reValidateMode: "onChange",
     defaultValues: {

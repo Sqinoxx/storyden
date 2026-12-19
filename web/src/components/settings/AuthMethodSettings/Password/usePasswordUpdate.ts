@@ -21,6 +21,7 @@ type Form = z.infer<typeof FormSchema>;
 
 export function usePasswordUpdate() {
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
   });
   const { mutate } = useAccountGet();

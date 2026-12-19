@@ -26,6 +26,7 @@ export function useSearch(props: Props) {
   }, [props.isLoading]);
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       q: props.query,

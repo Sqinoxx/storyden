@@ -51,6 +51,7 @@ function OCRFileSizeForm({
 }) {
   const { revalidate, updateSettings } = useSettingsMutation();
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: initial,
   });

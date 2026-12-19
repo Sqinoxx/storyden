@@ -223,6 +223,7 @@ export function useSearchScreen(props: Props) {
   const [categoryIds, setCategoryIds] = useState<string[]>([]);
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       q: props.initialQuery,

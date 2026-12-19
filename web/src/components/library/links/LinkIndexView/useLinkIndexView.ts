@@ -46,6 +46,7 @@ export function useLinkIndexView(props: Props) {
   const t = useTranslation();
   const router = useRouter();
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       q: props.query,

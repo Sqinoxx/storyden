@@ -57,6 +57,7 @@ export function useCategoryCreate(props: CategoryCreateProps) {
     watch,
     formState,
   } = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(schema),
     defaultValues: {
       colour: "#8577ce",

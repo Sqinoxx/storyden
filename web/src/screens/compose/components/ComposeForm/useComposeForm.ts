@@ -70,6 +70,7 @@ export function useComposeForm({ initialDraft, editing }: Props) {
   const saveQueueRef = useRef<Promise<unknown>>(Promise.resolve());
 
   const form = useForm<FormShape>({
+    mode: "onTouched",
     resolver: zodResolver(FormShapeSchema),
     reValidateMode: "onChange",
     defaultValues: initialDraft

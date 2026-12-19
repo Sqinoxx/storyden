@@ -25,6 +25,7 @@ export function useSpotlightSettings({ settings }: Props) {
   const t = useTranslation();
   const { revalidate, updateSettings } = useSettingsMutation();
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       spotlights: Object.fromEntries(

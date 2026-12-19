@@ -64,6 +64,7 @@ export function useProfileScreen({
   });
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       name: profile.name,

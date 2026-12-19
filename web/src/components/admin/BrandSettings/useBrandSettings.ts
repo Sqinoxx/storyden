@@ -25,6 +25,7 @@ export type Form = z.infer<typeof FormSchema>;
 export function useBrandSettings({ settings }: Props) {
   const { revalidate, updateSettings } = useSettingsMutation();
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       title: settings.title,

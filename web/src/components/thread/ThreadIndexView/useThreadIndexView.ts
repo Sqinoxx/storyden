@@ -21,6 +21,7 @@ export type Form = z.infer<typeof FormSchema>;
 export function useThreadIndexView(props: Props) {
   const router = useRouter();
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       q: props.query,

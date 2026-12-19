@@ -527,6 +527,7 @@ function RobotWorkspaceCreateForm({ onClose }: { onClose: () => void }) {
     [providers],
   );
   const form = useForm<WorkspaceForm>({
+    mode: "onTouched",
     defaultValues: {
       name: "",
       description: "",
@@ -931,6 +932,7 @@ function RobotProviderConfigurationForm({
     ProviderRefreshError | undefined
   >();
   const form = useForm<ProviderForm>({
+    mode: "onTouched",
     defaultValues: {
       enabled: provider.settings.enabled,
       api_key: "",
@@ -1098,6 +1100,7 @@ function GlobalDefaultModelForm({
 }) {
   const { updateSettings, revalidate } = useSettingsMutation();
   const form = useForm<DefaultModelForm>({
+    mode: "onTouched",
     defaultValues: {
       default_model: defaultModel ?? "",
     },

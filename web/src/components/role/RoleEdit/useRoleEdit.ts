@@ -37,6 +37,7 @@ export function useRoleEditScreen({ role, onSave }: Props) {
   const { mutate } = useSWRConfig();
   const parsedMeta = parseRoleMetadata(role.meta);
   const form = useForm<Form>({
+    mode: "onTouched",
     defaultValues: {
       name: role.name,
       colour: role.colour,

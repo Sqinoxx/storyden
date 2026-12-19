@@ -21,6 +21,7 @@ export type Form = z.infer<typeof FormSchema>;
 export function useModerationSettings({ settings }: Props) {
   const { revalidate, updateSettings } = useSettingsMutation();
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       threadBodyMaxSize:

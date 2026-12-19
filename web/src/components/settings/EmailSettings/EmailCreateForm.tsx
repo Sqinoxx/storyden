@@ -31,7 +31,10 @@ type Props = {
 export function EmailCreateForm(props: Props) {
   const { t } = useLanguage();
   const { mutate } = useSWRConfig();
-  const form = useForm<Form>({ resolver: zodResolver(FormSchema) });
+  const form = useForm<Form>({
+    mode: "onTouched",
+    resolver: zodResolver(FormSchema),
+  });
 
   const handleSubmit = form.handleSubmit(async ({ email }) => {
     await handle(

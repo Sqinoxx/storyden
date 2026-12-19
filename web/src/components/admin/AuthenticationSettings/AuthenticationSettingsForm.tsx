@@ -41,6 +41,7 @@ type AuthenticationModeDetailEnabled = AuthenticationModeDetail & {
 
 export function useAuthenticationSettingsForm(props: Props) {
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       authentication_mode: props.settings.authentication_mode,

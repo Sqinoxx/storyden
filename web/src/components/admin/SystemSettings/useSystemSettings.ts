@@ -80,6 +80,7 @@ export function buildClientIPSettingsPayload(
 export function useSystemSettings({ settings }: Props) {
   const { revalidate, updateSettings } = useSettingsMutation();
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       rate_limit:

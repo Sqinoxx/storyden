@@ -24,7 +24,7 @@ export function FormErrorText({
   const translate = useTranslateMessage();
 
   return (
-    <StyledFormErrorText {...props}>
+    <StyledFormErrorText data-form-error="" {...props}>
       {typeof children === "string" ? translate(children) : children}
     </StyledFormErrorText>
   );

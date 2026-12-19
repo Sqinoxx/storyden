@@ -48,6 +48,7 @@ export function useAISettings({ settings }: Props) {
   const ai = settings.services?.ai;
   const { data: stats } = useAdminOCRStats();
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       threadSummary: ai?.thread_summary ?? false,

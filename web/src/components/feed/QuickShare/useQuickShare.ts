@@ -57,6 +57,7 @@ export function useQuickShare({ initialCategory }: Props) {
   const [uploadedAssets, setUploadedAssets] = useState<Asset[]>([]);
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       title: "",

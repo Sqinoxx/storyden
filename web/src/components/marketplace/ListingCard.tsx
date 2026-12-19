@@ -208,7 +208,7 @@ export function ListingCardView({
         minW="0"
       >
         {href ? (
-          <Link href={href} className={linkReset}>
+          <Link href={href} className={linkReset} data-focus-ring="none">
             {title}
           </Link>
         ) : (

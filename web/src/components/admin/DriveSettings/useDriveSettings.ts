@@ -86,6 +86,7 @@ export function useDriveSettings() {
   }
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: DEFAULTS,
   });

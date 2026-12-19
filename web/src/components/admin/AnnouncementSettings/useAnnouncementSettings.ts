@@ -48,6 +48,7 @@ export function useAnnouncementSettings({ settings }: Props) {
   >(settings.motd?.content);
   const [motdContentResetKey, setMotdContentResetKey] = useState<string>();
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       motdContent: settings.motd?.content,

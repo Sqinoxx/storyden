@@ -22,6 +22,7 @@ export function useMemberInterfaceSettings({ session }: Props) {
   const t = useTranslation();
   const { update, revalidate } = useProfileMutations(session.handle);
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       editorMode: session.meta.editor.mode,

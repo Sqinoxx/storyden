@@ -28,6 +28,7 @@ export function useLoginEmailForm() {
   const returnURL = safeReturnURL(searchParams.get("return_url"));
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: { remember_me: false },
   });

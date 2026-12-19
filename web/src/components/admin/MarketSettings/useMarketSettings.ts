@@ -33,6 +33,7 @@ export function useMarketSettings({ settings }: Props) {
   const t = useTranslation();
   const { revalidate, updateSettings } = useSettingsMutation();
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       enabled: settings.services?.market?.enabled ?? false,

@@ -38,6 +38,7 @@ export function EmailVerificationScreen(props: Props) {
   );
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       email: probablyEmail?.email_address,

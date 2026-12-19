@@ -43,6 +43,7 @@ export function PhoneSettings() {
   const router = useRouter();
   const returnTo = safeReturnTo(useSearchParams().get("returnTo"));
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: { phone: "" },
     values: { phone: data?.phone ?? "" },

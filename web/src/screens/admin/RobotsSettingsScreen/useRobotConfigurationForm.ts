@@ -30,6 +30,7 @@ export function useRobotConfigurationForm({ robot, onSave }: Props) {
   const { mutate } = useSWRConfig();
   const isCreating = !robot;
   const form = useForm<Form>({
+    mode: "onTouched",
     defaultValues: {
       name: robot?.name ?? "",
       description: robot?.description ?? "",

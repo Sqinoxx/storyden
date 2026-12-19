@@ -60,6 +60,7 @@ export function useExamProtocolSettings({ settings }: Props) {
   const exam = settings.services?.exam;
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       enabled: exam?.enabled ?? false,

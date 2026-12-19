@@ -64,6 +64,7 @@ export function useListingForm({ listing }: Props) {
   const describeError = useListingErrorMessage();
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       title: listing?.title ?? "",

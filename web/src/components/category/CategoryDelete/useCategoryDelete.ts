@@ -26,6 +26,7 @@ export function useCategoryDelete(props: CategoryDeleteProps) {
   const pathname = usePathname();
 
   const form = useForm<FormData>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
   });
 

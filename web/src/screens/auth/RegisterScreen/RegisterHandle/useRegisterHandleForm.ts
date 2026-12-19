@@ -42,6 +42,7 @@ export function useRegisterHandleForm({ invitationID }: Props) {
     formState: { errors, isSubmitting },
     setError,
   } = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
   });
   const searchParams = useSearchParams();

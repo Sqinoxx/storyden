@@ -67,6 +67,7 @@ export function ListingOfferPanel({
   };
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: savedValues,
     values: savedValues,

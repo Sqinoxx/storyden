@@ -30,6 +30,7 @@ export function usePasswordResetVerifyScreen({ token }: Props) {
   const router = useRouter();
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
   });
 

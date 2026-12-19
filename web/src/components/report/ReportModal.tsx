@@ -54,6 +54,7 @@ export function ReportModal({
   const defaultSuccessMessage = successMessage || t.report.reportSubmitted;
   const defaultLoadingMessage = loadingMessage || t.report.sendingReport;
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       comment: "",

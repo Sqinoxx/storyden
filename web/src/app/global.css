@@ -299,6 +299,49 @@ body {
   }
 }
 
+/* Keyboard focus ring */
+
+:root {
+  --focus-ring-width: 2px;
+  --focus-ring-color: var(--colors-accent-default);
+  --focus-ring-error-color: var(--colors-fg-error);
+}
+
+:focus-visible:not(
+  [tabindex="-1"],
+  [data-focus-ring="none"],
+  [role="menu"],
+  [role="listbox"],
+  [role="dialog"],
+  [role="alertdialog"],
+  .ProseMirror
+) {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-width);
+}
+
+:is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+    textarea,
+    select
+  ):focus:not([data-focus-ring="none"]) {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 0;
+  border-color: var(--focus-ring-color);
+}
+
+:is(input, textarea, select)[aria-invalid="true"],
+[role="group"]:has(> [data-form-error]:not(:empty))
+  :is(input, textarea, select):not([type="checkbox"], [type="radio"]) {
+  border-color: var(--focus-ring-error-color);
+}
+
+:is(input, textarea, select)[aria-invalid="true"]:focus,
+[role="group"]:has(> [data-form-error]:not(:empty))
+  :is(input, textarea, select):not([type="checkbox"], [type="radio"]):focus {
+  outline-color: var(--focus-ring-error-color);
+}
+
 /* Editor stuff */
 
 .ProseMirror-focused,

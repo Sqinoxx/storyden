@@ -49,6 +49,7 @@ export function useReply({
   const [isEditingInReview, setEditingInReview] = useState(false);
   const [isEmpty, setEmpty] = useState(true);
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       body: reply.body,

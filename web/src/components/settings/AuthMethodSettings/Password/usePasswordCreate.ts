@@ -25,6 +25,7 @@ export function usePasswordCreate() {
     formState: { errors },
     setError,
   } = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
   });
   const { mutate } = useAccountAuthProviderList();

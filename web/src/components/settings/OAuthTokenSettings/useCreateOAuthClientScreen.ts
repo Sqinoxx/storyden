@@ -44,6 +44,7 @@ export function useCreateOAuthClientScreen(props: WithDisclosure<Props>) {
   );
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       name: "",

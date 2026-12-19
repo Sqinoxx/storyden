@@ -56,6 +56,7 @@ export function BugReportModal({ variant = "bug", ...disclosure }: Props) {
   const [uploading, setUploading] = useState(false);
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues,
   });

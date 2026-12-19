@@ -40,6 +40,7 @@ export function useLoginHandleForm() {
     formState: { errors, isSubmitting },
     setError,
   } = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: { remember_me: false },
   });

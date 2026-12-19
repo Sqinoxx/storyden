@@ -30,6 +30,7 @@ export function useRegisterEmailForm({ invitationID }: Props) {
   const returnURL = safeReturnURL(searchParams.get("return_url"));
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
   });
 

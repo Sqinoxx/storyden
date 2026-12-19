@@ -32,6 +32,7 @@ export function useCreateAccessKeyScreen(props: WithDisclosure<Props>) {
   const [createdSecret, setCreatedSecret] = useState<string | null>(null);
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       name: "",

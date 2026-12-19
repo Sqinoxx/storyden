@@ -30,6 +30,7 @@ export function useSessionSettings({ session }: Props) {
   const { update, revalidate } = useProfileMutations(session.handle);
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: {
       rememberMeDays: session.meta.session.remember_me_days,

@@ -36,6 +36,7 @@ export function useSiteContextPane({ session, initialSettings }: Props) {
   });
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
     defaultValues: initialSettings,
   });

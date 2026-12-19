@@ -24,6 +24,7 @@ export type Props = UseDisclosureProps & {
 export function useCollectionCreate({ session, ...props }: Props) {
   const t = useTranslation();
   const { register, handleSubmit } = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(FormSchema),
   });
 

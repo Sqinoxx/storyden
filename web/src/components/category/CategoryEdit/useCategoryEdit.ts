@@ -44,6 +44,7 @@ export function useCategoryEdit(props: Props) {
   );
 
   const form = useForm<Form>({
+    mode: "onTouched",
     resolver: zodResolver(schema),
     defaultValues: {
       name: props.category.name,

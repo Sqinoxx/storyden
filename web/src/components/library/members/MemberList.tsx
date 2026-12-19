@@ -37,7 +37,7 @@ export function MemberList({ profiles, hideDeleted }: Props) {
             </Table.Row>
           </Table.Head>
 
-          <Table.Body className="stagger-rows">
+          <Table.Body>
             {visibleProfiles.map((profile) => {
               const isBanned = Boolean(profile.deletedAt);
 
@@ -78,12 +78,7 @@ export function MemberList({ profiles, hideDeleted }: Props) {
       </Box>
 
       {/* Mobile Card View */}
-      <VStack
-        className="stagger-rows"
-        w="full"
-        gap="3"
-        display={{ base: "flex", lg: "none" }}
-      >
+      <VStack w="full" gap="3" display={{ base: "flex", lg: "none" }}>
         {visibleProfiles.map((profile) => {
           const isBanned = Boolean(profile.deletedAt);
 

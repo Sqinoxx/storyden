@@ -9,7 +9,6 @@ import {
   groupThreadsBySemester,
   oldestSelectableTerm,
 } from "@/lib/thread/semester";
-import { cx } from "@/styled-system/css";
 import { HStack, LStack, styled } from "@/styled-system/jsx";
 import { lstack } from "@/styled-system/patterns";
 
@@ -99,7 +98,7 @@ export function SemesterGroupedThreadList({
               />
             </HStack>
 
-            <ol className={cx(lstack(), "stagger-rows")}>
+            <ol className={lstack()}>
               {group.threads.map((thread) => (
                 <ThreadReferenceCard
                   key={thread.slug}

@@ -1502,6 +1502,8 @@ export const en = {
     anyPrice: "Any price",
     filters: "Filters",
     resetFilters: "Reset filters",
+    recentlyViewed: "Recently viewed",
+    recentlyViewedClear: "Clear history",
     sortNewest: "Newest first",
     sortPriceAsc: "Price ascending",
     sortPriceDesc: "Price descending",

@@ -26,6 +26,7 @@ import {
   formatDate,
   formatRemaining,
 } from "@/lib/marketplace/marketplace";
+import { rememberListing } from "@/lib/marketplace/recentlyViewed";
 import { useSettings } from "@/lib/settings/settings-client";
 import { Box, Grid, HStack, LStack, WStack, styled } from "@/styled-system/jsx";
 import { Floating } from "@/styled-system/patterns";
@@ -47,6 +48,10 @@ export function ListingScreen({ slug, initialListing }: Props) {
   const { data, error, mutate } = useListingGet(slug, {
     swr: { fallbackData: initialListing },
   });
+
+  useEffect(() => {
+    if (data && !data.is_own) rememberListing(data);
+  }, [data]);
 
   if (!data) {
     return <UnreadyBanner error={error} />;

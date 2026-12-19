@@ -1501,6 +1501,8 @@ export const de: Translations = {
     anyPrice: "Jeder Preis",
     filters: "Filter",
     resetFilters: "Filter zurücksetzen",
+    recentlyViewed: "Zuletzt angesehen",
+    recentlyViewedClear: "Verlauf löschen",
     sortNewest: "Neueste zuerst",
     sortPriceAsc: "Preis aufsteigend",
     sortPriceDesc: "Preis absteigend",

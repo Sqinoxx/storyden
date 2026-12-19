@@ -7,6 +7,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 
 export type Theme = "dark" | "light" | "system";
 
@@ -43,8 +44,8 @@ export const DARK_PRESET_CONFIGS: Record<
 type ThemeContextValue = {
   theme: Theme;
   resolvedTheme: "dark" | "light";
-  setTheme: (theme: Theme) => void;
-  toggleTheme: () => void;
+  setTheme: (theme: Theme, origin?: Element) => void;
+  toggleTheme: (origin?: Element) => void;
   warmth: number;
   setWarmth: (value: number) => void;
   lightPreset: LightPreset;
@@ -140,6 +141,51 @@ function applyThemeClass(resolved: "dark" | "light") {
   root.classList.add(resolved);
 }
 
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => void) => { ready: Promise<void>; finished: Promise<void> };
+};
+
+function revealTheme(origin: Element | undefined, update: () => void) {
+  const doc = document as ViewTransitionDocument;
+  if (
+    !doc.startViewTransition ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    update();
+    return;
+  }
+
+  const rect = origin?.getBoundingClientRect();
+  const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+  const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+  const radius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y),
+  );
+
+  const root = document.documentElement;
+  root.classList.add("theme-reveal");
+  const transition = doc.startViewTransition(() => flushSync(update));
+  transition.ready
+    .then(() =>
+      root.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${radius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 480,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        },
+      ),
+    )
+    .catch(() => {});
+  transition.finished.finally(() => root.classList.remove("theme-reveal"));
+}
+
 function applyLightStyles(preset: LightPreset, warmth: number, bgStyle: LightBgStyle) {
   const root = document.documentElement;
   root.style.setProperty("--color-warmth", String(warmth));
@@ -213,19 +259,29 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => mq.removeEventListener("change", handler);
   }, [theme]);
 
-  const setTheme = useCallback((newTheme: Theme) => {
+  const setTheme = useCallback((newTheme: Theme, origin?: Element) => {
     const resolved = newTheme === "system" ? getSystemTheme() : newTheme;
     try {
       localStorage.setItem(STORAGE_KEY, newTheme);
     } catch { }
-    setThemeState(newTheme);
-    setResolvedTheme(resolved);
-    applyThemeClass(resolved);
+    const update = () => {
+      setThemeState(newTheme);
+      setResolvedTheme(resolved);
+      applyThemeClass(resolved);
+    };
+    if (document.documentElement.classList.contains(resolved)) {
+      update();
+      return;
+    }
+    revealTheme(origin, update);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setTheme(resolvedTheme === "dark" ? "light" : "dark");
-  }, [resolvedTheme, setTheme]);
+  const toggleTheme = useCallback(
+    (origin?: Element) => {
+      setTheme(resolvedTheme === "dark" ? "light" : "dark", origin);
+    },
+    [resolvedTheme, setTheme],
+  );
 
   const updateLightState = useCallback(
     (

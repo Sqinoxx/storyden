@@ -23,7 +23,7 @@ export function ThemeMenuItem({ closeOnSelect = false }: Props) {
     <Item value={ThemeID} asChild closeOnSelect={closeOnSelect}>
       <button
         type="button"
-        onClick={toggleTheme}
+        onClick={(e) => toggleTheme(e.currentTarget)}
         title={label}
         style={{ cursor: "pointer", width: "100%" }}
       >

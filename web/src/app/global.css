@@ -21,6 +21,16 @@
   }
 }
 
+html.theme-reveal::view-transition-old(root),
+html.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-reveal::view-transition-new(root) {
+  z-index: 1;
+}
+
 :root {
   --app-nav-h: 136px;
   --global-font-size: 1rem;

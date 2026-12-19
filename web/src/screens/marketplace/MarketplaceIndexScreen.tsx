@@ -18,6 +18,7 @@ import { useSession } from "@/auth";
 import { Chip, ChoiceChips } from "@/components/marketplace/ChoiceChips";
 import { ListingCard } from "@/components/marketplace/ListingCard";
 import { NativeSelect } from "@/components/marketplace/NativeSelect";
+import { RecentlyViewedListings } from "@/components/marketplace/RecentlyViewedListings";
 import { PriceRangeSlider } from "@/components/marketplace/PriceRangeSlider";
 import {
   conditionOptions,
@@ -41,6 +42,7 @@ import { eurosToCents, formatCents } from "@/lib/marketplace/marketplace";
 import { Box, Flex, Grid, HStack, LStack, styled } from "@/styled-system/jsx";
 import { hasPermission } from "@/utils/permissions";
 import { useDisclosure } from "@/utils/useDisclosure";
+import { useFlipReflow } from "@/utils/useFlipReflow";
 
 import { useMarketplaceFilters } from "./useMarketplaceFilters";
 
@@ -58,6 +60,8 @@ export function MarketplaceIndexScreen() {
   const session = useSession();
   const canManage = hasPermission(session, Permission.MANAGE_LISTINGS);
   const filterSheet = useDisclosure();
+  const gridRef = useRef<HTMLDivElement>(null);
+  useFlipReflow(gridRef, data?.listings.map((l) => l.id) ?? []);
 
   const lastBounds = useRef({ min: 0, max: 0 });
   if (data) {
@@ -165,6 +169,11 @@ export function MarketplaceIndexScreen() {
     clear: Parameters<typeof update>[0];
   }[];
 
+  const showRecent =
+    scope === ListingScopeQueryParameter.all &&
+    activeFilters.length === 0 &&
+    filters.page <= 1;
+
   const sheetFilterCount =
     [filters.condition, filters.price_type, filters.sort].filter(
       (v) => v != null,
@@ -258,6 +267,8 @@ export function MarketplaceIndexScreen() {
           </ScopeTab>
         ))}
       </HStack>
+
+      {showRecent && <RecentlyViewedListings />}
 
       <LStack w="full" gap="3">
         <styled.form
@@ -504,6 +515,8 @@ export function MarketplaceIndexScreen() {
       ) : (
         <>
           <Grid
+            ref={gridRef}
+            position="relative"
             w="full"
             columnGap={{ base: "3", md: "5" }}
             rowGap={{ base: "5", md: "7" }}

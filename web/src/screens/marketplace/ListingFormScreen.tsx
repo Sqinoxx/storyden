@@ -13,6 +13,7 @@ import {
 } from "@/components/marketplace/ListingImagesField";
 import { NativeSelect } from "@/components/marketplace/NativeSelect";
 import { PhoneRequiredNotice } from "@/components/marketplace/PhoneRequiredNotice";
+import { PublishedCheck } from "@/components/marketplace/PublishedCheck";
 import {
   conditionOptions,
   priceTypeOptions,
@@ -54,6 +55,7 @@ export function ListingFormScreen(props: Props) {
     uploading,
     setUploading,
     publishing,
+    published,
     onSubmit,
   } = useListingForm(props);
   const errors = form.formState.errors;
@@ -293,13 +295,19 @@ export function ListingFormScreen(props: Props) {
                 size="lg"
                 flexShrink="0"
                 borderRadius="full"
-                loading={publishing || uploading}
+                loading={(publishing && !published) || uploading}
                 loadingText={uploading ? t.toasts.uploading : undefined}
-                disabled={uploading || publishing}
+                disabled={uploading || (publishing && !published)}
+                pointerEvents={published ? "none" : undefined}
+                aria-live="polite"
               >
-                {props.listing
-                  ? t.marketplace.form.submitEdit
-                  : t.marketplace.form.submitCreate}
+                {published ? (
+                  <PublishedCheck label={t.marketplace.form.created} />
+                ) : props.listing ? (
+                  t.marketplace.form.submitEdit
+                ) : (
+                  t.marketplace.form.submitCreate
+                )}
               </Button>
             </Flex>
           </styled.form>

@@ -43,6 +43,7 @@ export function useListingForm({ listing }: Props) {
   const [assets, setAssets] = useState<Asset[]>(listing?.assets ?? []);
   const [uploading, setUploading] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [published, setPublished] = useState(false);
 
   const form = useForm<Form>({
     resolver: zodResolver(FormSchema),
@@ -66,6 +67,7 @@ export function useListingForm({ listing }: Props) {
   }, [firstCategory, form]);
 
   const onSubmit = form.handleSubmit(async (data) => {
+    if (publishing) return;
     setPublishing(true);
     const body = {
       title: data.title,
@@ -102,6 +104,8 @@ export function useListingForm({ listing }: Props) {
 
     if (saved) {
       if (!listing) {
+        setPublished(true);
+        await new Promise((resolve) => setTimeout(resolve, 720));
         pushPrompt.offer("listing_create");
       }
       router.push(listingURL(saved));
@@ -118,6 +122,7 @@ export function useListingForm({ listing }: Props) {
     uploading,
     setUploading,
     publishing,
+    published,
     onSubmit,
   };
 }

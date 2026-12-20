@@ -55,6 +55,7 @@ import { useFlipReflow } from "@/utils/useFlipReflow";
 import { useHeadroom } from "@/utils/useHeadroom";
 import { useScrollRestoration } from "@/utils/useScrollRestoration";
 
+import styles from "./MarketplaceIndexScreen.module.css";
 import { useMarketplaceFilters } from "./useMarketplaceFilters";
 
 export function MarketplaceIndexScreen() {
@@ -610,7 +611,7 @@ export function MarketplaceIndexScreen() {
           )}
           <Grid
             ref={gridRef}
-            className="stagger-rows"
+            className={styles["grid"]}
             position="relative"
             w="full"
             columnGap={{ base: "3", md: "5" }}

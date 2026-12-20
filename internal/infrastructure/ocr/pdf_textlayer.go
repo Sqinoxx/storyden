@@ -37,6 +37,9 @@ func extractPDFTextLayer(data []byte) (text string, pages int, err error) {
 	fonts := make(map[string]*pdf.Font)
 
 	for i := 1; i <= numPages; i++ {
+		if i > 1 {
+			buf.WriteString(PageBreak)
+		}
 		pageText, ok := extractPDFPage(rd, i, fonts)
 		if ok {
 			buf.WriteString(pageText)

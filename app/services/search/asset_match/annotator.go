@@ -15,6 +15,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/datagraph"
 	"github.com/Southclaws/storyden/app/resources/post/thread"
 	"github.com/Southclaws/storyden/internal/ent"
+	"github.com/Southclaws/storyden/internal/infrastructure/ocr"
 	ent_asset "github.com/Southclaws/storyden/internal/ent/asset"
 	ent_node "github.com/Southclaws/storyden/internal/ent/node"
 	ent_post "github.com/Southclaws/storyden/internal/ent/post"
@@ -28,6 +29,7 @@ const (
 type Match struct {
 	Asset   *asset.Asset
 	Excerpt string
+	Page    int
 }
 
 type Annotator struct {
@@ -93,10 +95,7 @@ func (an *Annotator) annotatePosts(ctx context.Context, query string, postIDs []
 	}
 
 	for _, a := range sortedByID(assets) {
-		match := Match{
-			Asset:   asset.Map(a),
-			Excerpt: Excerpt(ocrText(a), query, excerptRadius),
-		}
+		match := newMatch(a, query)
 		for _, p := range a.Edges.Posts {
 			if len(result[p.ID]) < maxPerItem {
 				result[p.ID] = append(result[p.ID], match)
@@ -122,10 +121,7 @@ func (an *Annotator) annotateNodes(ctx context.Context, query string, nodeIDs []
 	}
 
 	for _, a := range sortedByID(assets) {
-		match := Match{
-			Asset:   asset.Map(a),
-			Excerpt: Excerpt(ocrText(a), query, excerptRadius),
-		}
+		match := newMatch(a, query)
 		for _, n := range a.Edges.Nodes {
 			if len(result[n.ID]) < maxPerItem {
 				result[n.ID] = append(result[n.ID], match)
@@ -134,6 +130,15 @@ func (an *Annotator) annotateNodes(ctx context.Context, query string, nodeIDs []
 	}
 
 	return nil
+}
+
+func newMatch(a *ent.Asset, query string) Match {
+	text := ocrText(a)
+	return Match{
+		Asset:   asset.Map(a),
+		Excerpt: Excerpt(text, query, excerptRadius),
+		Page:    MatchPage(text, query, ocr.PageBreak),
+	}
 }
 
 func sortedByID(assets []*ent.Asset) []*ent.Asset {

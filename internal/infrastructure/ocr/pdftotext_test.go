@@ -77,7 +77,7 @@ func TestPopplerTextExtractor_ReadsTextLayer(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 1, pages)
 	assert.Contains(t, text, "Spanisch")
-	assert.NotContains(t, text, "\f")
+	assert.Equal(t, 1, strings.Count(text, PageBreak))
 }
 
 func TestPopplerTextExtractor_UnavailableReportsEngineUnavailable(t *testing.T) {

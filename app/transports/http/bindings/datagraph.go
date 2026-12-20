@@ -280,6 +280,7 @@ func serialiseDatagraphAssetMatchList(matches []asset_match.Match) *openapi.Data
 		return openapi.DatagraphAssetMatch{
 			Asset:   serialiseAssetPtr(m.Asset),
 			Excerpt: m.Excerpt,
+			Page:    opt.NewIf(m.Page, func(p int) bool { return p > 0 }).Ptr(),
 		}
 	})
 

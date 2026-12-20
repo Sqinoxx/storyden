@@ -11,6 +11,7 @@ import { styled } from "@/styled-system/jsx";
 import { downloadAsset, getAssetPreviewPDFURL } from "@/utils/asset";
 
 import { PdfPageViewer, canFramePdf } from "./pdf/PdfPageViewer";
+import { PdfFind } from "./pdf/findInPdf";
 
 const OFFICE_MIMES = new Set([
   "application/msword",
@@ -125,6 +126,7 @@ interface FilePreviewModalProps {
   displayName: string;
   mimeType?: string;
   ocrText?: string;
+  find?: PdfFind;
   onClose: () => void;
   onDownload: () => void;
 }
@@ -134,6 +136,7 @@ export function FilePreviewModal({
   displayName,
   mimeType,
   ocrText,
+  find,
   onClose,
   onDownload,
 }: FilePreviewModalProps) {
@@ -407,7 +410,8 @@ export function FilePreviewModal({
               probe={probe}
               url={previewUrl}
               displayName={displayName}
-              framePdf={framePdf}
+              framePdf={framePdf && !find}
+              find={find}
             />
           )}
         </styled.div>
@@ -422,12 +426,14 @@ function PreviewBody({
   url,
   displayName,
   framePdf,
+  find,
 }: {
   previewType: PreviewType;
   probe: AssetProbe;
   url: string;
   displayName: string;
   framePdf: boolean;
+  find?: PdfFind;
 }) {
   const t = useTranslation();
 
@@ -471,6 +477,7 @@ function PreviewBody({
           <PdfPageViewer
             url={url}
             title={displayName}
+            find={find}
             loading={<PreviewNotice>{t.filePreview.loading}</PreviewNotice>}
             failed={<PreviewNotice>{t.filePreview.loadFailed}</PreviewNotice>}
           />

@@ -15845,6 +15845,11 @@ components:
         excerpt:
           type: string
           description: A short snippet of the asset's extracted text surrounding the first match.
+        page:
+          type: integer
+          description: |
+            The 1-based page of the first match, when the asset's extracted
+            text records page boundaries.
 
     DatagraphAssetMatchList:
       type: array

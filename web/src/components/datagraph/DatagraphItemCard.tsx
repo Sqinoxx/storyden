@@ -86,7 +86,11 @@ export function DatagraphItemPostGenericCard({
           </WStack>
         }
       />
-      <AssetMatchList matches={item.asset_matches} query={query} />
+      <AssetMatchList
+        matches={item.asset_matches}
+        query={query}
+        href={url}
+      />
     </LStack>
   );
 }
@@ -123,7 +127,11 @@ export function DatagraphItemReplyCard({
           </WStack>
         }
       />
-      <AssetMatchList matches={item.asset_matches} query={query} />
+      <AssetMatchList
+        matches={item.asset_matches}
+        query={query}
+        href={url}
+      />
     </LStack>
   );
 }
@@ -161,7 +169,11 @@ export function DatagraphItemNodeCard({
           </WStack>
         }
       />
-      <AssetMatchList matches={item.asset_matches} query={query} />
+      <AssetMatchList
+        matches={item.asset_matches}
+        query={query}
+        href={url}
+      />
     </LStack>
   );
 }

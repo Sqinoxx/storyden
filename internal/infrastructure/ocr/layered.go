@@ -97,14 +97,14 @@ func (c *LayeredClient) extractPDF(ctx context.Context, data []byte) (Result, er
 	}
 
 	if hasUsableText(text) {
-		return Result{Text: strings.TrimSpace(text), Pages: pages, Engine: "pdf-textlayer"}, nil
+		return Result{Text: trimText(text), Pages: pages, Engine: "pdf-textlayer"}, nil
 	}
 
 	if !c.rasterizeEnabled || c.raster == nil || !c.raster.Available() || c.imageOCR == nil {
 		if strings.TrimSpace(text) != "" {
 			// Weak but non-empty text layer and no rasterisation available: better
 			// than nothing.
-			return Result{Text: strings.TrimSpace(text), Pages: pages, Engine: "pdf-textlayer-weak"}, nil
+			return Result{Text: trimText(text), Pages: pages, Engine: "pdf-textlayer-weak"}, nil
 		}
 		return Result{}, fault.Wrap(ErrNoTextLayer, fctx.With(ctx))
 	}
@@ -112,7 +112,7 @@ func (c *LayeredClient) extractPDF(ctx context.Context, data []byte) (Result, er
 	ocrText, ocrPages, err := c.rasterizeAndOCR(ctx, pdfPath, tmpDir)
 	if err != nil {
 		if strings.TrimSpace(text) != "" {
-			return Result{Text: strings.TrimSpace(text), Pages: pages, Engine: "pdf-textlayer-weak"}, nil
+			return Result{Text: trimText(text), Pages: pages, Engine: "pdf-textlayer-weak"}, nil
 		}
 		return Result{}, err
 	}
@@ -137,8 +137,9 @@ func (c *LayeredClient) rasterizeAndOCR(ctx context.Context, pdfPath, tmpDir str
 		return "", 0, fault.Wrap(ErrNoTextLayer, fctx.With(ctx))
 	}
 
-	var sb strings.Builder
-	for _, pagePath := range pages {
+	texts := make([]string, len(pages))
+	found := false
+	for i, pagePath := range pages {
 		img, err := os.ReadFile(pagePath)
 		if err != nil {
 			continue
@@ -152,11 +153,13 @@ func (c *LayeredClient) rasterizeAndOCR(ctx context.Context, pdfPath, tmpDir str
 			continue
 		}
 
-		if sb.Len() > 0 {
-			sb.WriteString("\n\n")
-		}
-		sb.WriteString(res.Text)
+		texts[i] = strings.TrimSpace(res.Text)
+		found = found || texts[i] != ""
 	}
 
-	return strings.TrimSpace(sb.String()), len(pages), nil
+	if !found {
+		return "", len(pages), nil
+	}
+
+	return trimText(strings.Join(texts, "\n"+PageBreak)), len(pages), nil
 }

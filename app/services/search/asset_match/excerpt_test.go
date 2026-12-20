@@ -55,3 +55,12 @@ func TestExcerpt_UmlautCaseInsensitive(t *testing.T) {
 	got := Excerpt("Der Kurs für Zahnmedizin beginnt im Wintersemester.", "ZAHNMEDIZIN", 15)
 	assert.Contains(t, got, "Zahnmedizin")
 }
+
+func TestMatchPage(t *testing.T) {
+	text := "Anamnese und Befund\n\fKariesrisiko\n\fSpeicheltest und Ernährungslenkung"
+
+	assert.Equal(t, 1, MatchPage(text, "befund", "\f"))
+	assert.Equal(t, 3, MatchPage(text, "SPEICHELTEST", "\f"))
+	assert.Equal(t, 0, MatchPage(text, "Fluorid", "\f"))
+	assert.Equal(t, 0, MatchPage("Speicheltest ohne Seiten", "Speicheltest", "\f"))
+}

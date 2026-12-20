@@ -6,6 +6,7 @@ import { SWRConfig } from "swr";
 import { AuthProvider } from "@/auth/AuthProvider";
 
 import { CookieNotice } from "@/components/site/CookieNotice/CookieNotice";
+import { AttachmentFocusHost } from "@/components/search/AttachmentFocus/AttachmentFocusHost";
 import { PushPromptProvider } from "@/components/notifications/PushPrompt/PushPromptProvider";
 import { KonamiEasterEgg } from "@/components/site/KonamiEasterEgg/KonamiEasterEgg";
 import { RouteProgress } from "@/components/site/RouteProgress/RouteProgress";
@@ -33,6 +34,7 @@ export function Providers({ children }: PropsWithChildren) {
                 <CookieNotice />
                 <KonamiEasterEgg />
                 <PushServiceWorker />
+                <AttachmentFocusHost />
 
                 {/* -- */}
                 {children}

@@ -117,3 +117,20 @@ func indexFold(runes []rune, term string) int {
 
 	return -1
 }
+
+// MatchPage returns the 1-based page of the first case-insensitive occurrence
+// of term in text whose pages are separated by pageBreak, or 0 when the text
+// has no page breaks or term isn't found.
+func MatchPage(text, term, pageBreak string) int {
+	if !strings.Contains(text, pageBreak) {
+		return 0
+	}
+
+	runes := []rune(text)
+	idx := indexFold(runes, term)
+	if idx < 0 {
+		return 0
+	}
+
+	return strings.Count(string(runes[:idx]), pageBreak) + 1
+}

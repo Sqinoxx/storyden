@@ -1,6 +1,11 @@
+"use client";
+
+import { useRouter } from "next/navigation";
 import { Fragment } from "react";
 
 import { DatagraphAssetMatch } from "@/api/openapi-schema";
+import { isPreviewableAsset } from "@/components/post/FilePreviewModal";
+import { openAttachmentFocus } from "@/components/search/AttachmentFocus/attachmentFocus";
 import { FileTypeIcon } from "@/components/ui/FileTypeIcon/FileTypeIcon";
 import { useTranslation } from "@/lib/i18n";
 import { HStack, LStack, styled } from "@/styled-system/jsx";
@@ -9,9 +14,10 @@ import { getCleanFilename } from "@/utils/asset";
 type Props = {
   matches?: DatagraphAssetMatch[];
   query?: string;
+  href?: string;
 };
 
-export function AssetMatchList({ matches, query }: Props) {
+export function AssetMatchList({ matches, query, href }: Props) {
   if (!matches || matches.length === 0) return null;
 
   return (
@@ -24,7 +30,12 @@ export function AssetMatchList({ matches, query }: Props) {
       mt="1"
     >
       {matches.map((match, i) => (
-        <AssetMatchRow key={`${match.asset.id}-${i}`} match={match} query={query} />
+        <AssetMatchRow
+          key={`${match.asset.id}-${i}`}
+          match={match}
+          query={query}
+          href={href}
+        />
       ))}
     </LStack>
   );
@@ -33,15 +44,51 @@ export function AssetMatchList({ matches, query }: Props) {
 function AssetMatchRow({
   match,
   query,
+  href,
 }: {
   match: DatagraphAssetMatch;
   query?: string;
+  href?: string;
 }) {
   const t = useTranslation();
+  const router = useRouter();
   const filename = getCleanFilename(match.asset.filename);
+  const canOpen = isPreviewableAsset(match.asset.mime_type, match.asset.filename);
+
+  function handleOpen() {
+    if (href) router.push(href);
+    if (canOpen) {
+      openAttachmentFocus({
+        asset: match.asset,
+        query: query?.trim() || undefined,
+        page: match.page,
+      });
+    }
+  }
+
+  const clickable = canOpen || !!href;
 
   return (
-    <LStack gap="1" w="full" minWidth="0">
+    <LStack
+      gap="1"
+      w="full"
+      minWidth="0"
+      textAlign="left"
+      {...(clickable && {
+        role: "button",
+        tabIndex: 0,
+        cursor: "pointer",
+        borderRadius: "lg",
+        _hover: { "& p": { borderColor: "border.default" } },
+        onClick: handleOpen,
+        onKeyDown: (e: React.KeyboardEvent) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleOpen();
+          }
+        },
+      })}
+    >
       <HStack gap="1" color="fg.muted" fontSize="xs">
         <FileTypeIcon
           mimeType={match.asset.mime_type}

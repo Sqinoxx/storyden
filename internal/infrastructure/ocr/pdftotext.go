@@ -61,9 +61,9 @@ func (p *PopplerTextExtractor) Extract(ctx context.Context, pdfPath string) (str
 	}
 
 	out := stdout.String()
-	pages := strings.Count(out, "\f")
+	pages := strings.Count(out, PageBreak)
 
-	return strings.ReplaceAll(out, "\f", "\n"), pages, nil
+	return out, pages, nil
 }
 
 // memoryLimitedCommand runs bin under `ulimit -v` where a POSIX shell is

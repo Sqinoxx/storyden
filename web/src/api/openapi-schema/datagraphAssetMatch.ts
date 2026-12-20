@@ -19,4 +19,8 @@ export interface DatagraphAssetMatch {
   asset: Asset;
   /** A short snippet of the asset's extracted text surrounding the first match. */
   excerpt: string;
+  /** The 1-based page of the first match, when the asset's extracted
+text records page boundaries.
+ */
+  page?: number;
 }

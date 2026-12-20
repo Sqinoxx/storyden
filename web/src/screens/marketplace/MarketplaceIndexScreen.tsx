@@ -300,6 +300,7 @@ export function MarketplaceIndexScreen() {
         }}
         css={{
           "&[data-stuck]::before, &[data-stuck]::after": { opacity: "1" },
+          "&[data-stuck]": { backgroundColor: "var(--colors-bg-site)" },
         }}
       >
         <HStack

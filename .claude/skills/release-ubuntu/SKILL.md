@@ -77,6 +77,14 @@ itself, or `claude rc` (Remote Control). The transcript survives; the app restar
 when it is opened. Name the closed sessions in the final report. Then
 `mac-build.sh --check` must report at most 6 `claude` processes.
 
+If it still reports more than 6 (2026-12-20: 8), the extras are Remote Control child sessions
+(`claude --print --sdk-url ...`, parent = `claude rc`, not listed by `list_sessions`). The user
+has authorized closing unnecessary ones: find this session's own pid by walking `$PPID` up
+(`ps -o pid=,ppid=,command=`), never kill that one or `claude rc` itself, and kill the OLDEST
+child sessions with low CPU (`ps -o pid,etime,time,%cpu`) until the count is 6. Keep the newest
+ones, the user may be using them. Name the killed pids and ages in the final report. Do not use
+`--force` as a shortcut.
+
 ```bash
 .claude/skills/release-ubuntu/mac-build.sh   # run_in_background, ~4-10 min
 ```

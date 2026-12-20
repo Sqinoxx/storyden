@@ -24,7 +24,10 @@ The repo is PUBLIC. Never write passwords into files, commits or memory.
 
 Ask for:
 - the server's sudo password (needed for the backup, `backups/` is owned by root)
-- admin login (username + password) for the post-release performance check
+- admin login (username + password) for the post-release performance check, ONLY if the user
+  invoked the skill with the argument `admin-check` (`/release-ubuntu admin-check`). Without
+  that argument do not ask for it and skip the logged-in admin check in step 6 (the anonymous
+  checks still run); say in the final report that it was skipped.
 
 SSH itself works with the key, no password. Test with
 `ssh -o BatchMode=yes unidentist@192.168.178.105 "echo ok"`. If unreachable from the Mac,
@@ -166,7 +169,7 @@ Server-side request durations are in the app log (`"duration"` field). Normal: a
 under 100 ms; one slow first request after restart is fine. `/healthz` must report
 `"status":"ok"`.
 
-**Logged-in admin check (mandatory).** Anonymous checks missed the 2026-11-11 regression
+**Logged-in admin check (only with the `admin-check` argument, otherwise skip).** Anonymous checks missed the 2026-11-11 regression
 because it only affected admins. The web path must be absolute:
 
 ```bash

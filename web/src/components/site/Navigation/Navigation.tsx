@@ -66,7 +66,7 @@ export async function Navigation({
         id="navigation__fixed"
         position="fixed"
         zIndex="docked"
-        top="0"
+        bottom="0"
         left="0"
         height="dvh"
         className={styles["navgrid"]}

@@ -275,6 +275,7 @@ export function MarketplaceIndexScreen() {
           content: '""',
           position: "absolute",
           zIndex: "hide",
+          pointerEvents: "none",
           top: HEADROOM_COVER_TOP,
           bottom: "0",
           left: "[-100vw]",
@@ -348,6 +349,9 @@ export function MarketplaceIndexScreen() {
               <ScopeTab
                 key={s.value}
                 active={scope === s.value}
+                favouritesTarget={
+                  s.value === ListingScopeQueryParameter.favourites
+                }
                 onClick={() =>
                   update({
                     scope:
@@ -741,9 +745,15 @@ type ToggleProps = PropsWithChildren<{
   onClick: () => void;
 }>;
 
-function ScopeTab({ active, onClick, children }: ToggleProps) {
+function ScopeTab({
+  active,
+  favouritesTarget,
+  onClick,
+  children,
+}: ToggleProps & { favouritesTarget?: boolean }) {
   return (
     <styled.button
+      data-favourites-target={favouritesTarget || undefined}
       type="button"
       flexShrink="0"
       position="relative"

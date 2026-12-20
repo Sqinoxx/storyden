@@ -68,7 +68,7 @@ export function SearchScreen(props: Props) {
         transitionProperty="common"
         _focusWithin={{
           borderColor: "accent.default",
-          outlineWidth: "2px",
+          outlineWidth: "var(--focus-ring-width)",
           outlineStyle: "solid",
           outlineColor: "accent.default",
           outlineOffset: "0",

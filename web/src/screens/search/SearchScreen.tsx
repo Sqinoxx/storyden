@@ -80,11 +80,17 @@ export function SearchScreen(props: Props) {
           border="none"
           bg="transparent"
           px="1"
+          borderRadius="full"
           type="search"
           enterKeyHint="search"
           placeholder={t.search.placeholder}
           _focus={{
             boxShadow: "none" as any,
+            outline: "none",
+          }}
+          _focusVisible={{
+            boxShadow: "none" as any,
+            outline: "none",
           }}
           {...form.register("q")}
         />

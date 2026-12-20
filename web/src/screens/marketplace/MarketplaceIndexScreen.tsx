@@ -240,6 +240,19 @@ export function MarketplaceIndexScreen() {
       gap={{ base: "4", md: "5" }}
       css={{ "& > *:not([data-sticky])": { isolation: "isolate" } }}
     >
+      <Box
+        data-sticky=""
+        hideFrom="md"
+        position="fixed"
+        top="0"
+        left="0"
+        right="0"
+        h={HEADROOM_TOP.base}
+        zIndex="[1]"
+        pointerEvents="none"
+        bg="bg.site"
+      />
+
       <HStack w="full" gap="3" justify="space-between" alignItems="end">
         <LStack gap="1" minW="0">
           <Heading
@@ -267,6 +280,10 @@ export function MarketplaceIndexScreen() {
         data-stuck={stuck || undefined}
         w="full"
         gap={{ base: "4", md: "5" }}
+        pt={{ base: "2", md: "3" }}
+        mt={{ base: "-2", md: "-3" }}
+        pb={{ base: "3", md: "4" }}
+        mb={{ base: "-3", md: "-4" }}
         position="sticky"
         top={HEADROOM_TOP}
         zIndex="[1]"

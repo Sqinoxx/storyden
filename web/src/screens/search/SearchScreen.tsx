@@ -67,8 +67,11 @@ export function SearchScreen(props: Props) {
         transitionDuration="normal"
         transitionProperty="common"
         _focusWithin={{
-          borderColor: "border.accent",
-          boxShadow: "sm",
+          borderColor: "accent.default",
+          outlineWidth: "2px",
+          outlineStyle: "solid",
+          outlineColor: "accent.default",
+          outlineOffset: "0",
         }}
       >
         <SearchIcon w="5" h="5" flexShrink="0" color="fg.muted" />
@@ -81,6 +84,7 @@ export function SearchScreen(props: Props) {
           bg="transparent"
           px="1"
           borderRadius="full"
+          data-focus-ring="none"
           type="search"
           enterKeyHint="search"
           placeholder={t.search.placeholder}

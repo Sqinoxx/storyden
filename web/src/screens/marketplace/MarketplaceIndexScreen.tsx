@@ -310,7 +310,7 @@ export function MarketplaceIndexScreen() {
           alignItems="end"
           opacity={headroom.collapsed ? "0" : "1"}
           transitionProperty="[opacity]"
-          transitionDuration="normal"
+          transitionDuration={headroom.stuck ? "normal" : "[0s]"}
           inert={headroom.collapsed}
           aria-hidden={headroom.collapsed || undefined}
         >

@@ -24,8 +24,8 @@ export function useScrollFade<T extends HTMLElement>() {
 
     const update = () => {
       const max = el.scrollWidth - el.clientWidth;
-      el.dataset["fadeStart"] = String(el.scrollLeft > 1);
-      el.dataset["fadeEnd"] = String(el.scrollLeft < max - 1);
+      el.dataset["fadeStart"] = String(el.scrollLeft > 4);
+      el.dataset["fadeEnd"] = String(el.scrollLeft < max - 4);
     };
 
     update();

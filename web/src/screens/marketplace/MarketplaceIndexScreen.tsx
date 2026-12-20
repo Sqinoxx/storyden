@@ -266,11 +266,12 @@ export function MarketplaceIndexScreen() {
         transitionDuration="slow"
         transitionTimingFunction="default"
         _motionReduce={{ transitionDuration: "[0s]" }}
-        style={
-          headroom.collapsed
-            ? { transform: `translateY(-${collapseOffset}px)` }
-            : undefined
-        }
+        style={{
+          backgroundColor: headroom.stuck ? "var(--colors-bg-site)" : undefined,
+          transform: headroom.collapsed
+            ? `translateY(-${collapseOffset}px)`
+            : undefined,
+        }}
         _before={{
           content: '""',
           position: "absolute",
@@ -310,7 +311,7 @@ export function MarketplaceIndexScreen() {
           alignItems="end"
           opacity={headroom.collapsed ? "0" : "1"}
           transitionProperty="[opacity]"
-          transitionDuration={headroom.stuck ? "normal" : "[0s]"}
+          transitionDuration={headroom.collapsed ? "normal" : "[0s]"}
           inert={headroom.collapsed}
           aria-hidden={headroom.collapsed || undefined}
         >

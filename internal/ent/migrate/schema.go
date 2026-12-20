@@ -911,6 +911,7 @@ var (
 		{Name: "sold_at", Type: field.TypeTime, Nullable: true},
 		{Name: "previous_price_cents", Type: field.TypeInt, Nullable: true},
 		{Name: "price_dropped_at", Type: field.TypeTime, Nullable: true},
+		{Name: "view_count", Type: field.TypeInt, Default: 0},
 		{Name: "account_id", Type: field.TypeString, Size: 20},
 	}
 	// ListingsTable holds the schema information for the "listings" table.
@@ -921,7 +922,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "listings_accounts_listings",
-				Columns:    []*schema.Column{ListingsColumns[19]},
+				Columns:    []*schema.Column{ListingsColumns[20]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -1012,6 +1013,34 @@ var (
 				Name:    "unique_listing_offer",
 				Unique:  true,
 				Columns: []*schema.Column{ListingOffersColumns[6], ListingOffersColumns[5]},
+			},
+		},
+	}
+	// ListingViewsColumns holds the columns for the "listing_views" table.
+	ListingViewsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 20},
+		{Name: "account_id", Type: field.TypeString},
+		{Name: "viewed_at", Type: field.TypeTime},
+		{Name: "listing_id", Type: field.TypeString, Size: 20},
+	}
+	// ListingViewsTable holds the schema information for the "listing_views" table.
+	ListingViewsTable = &schema.Table{
+		Name:       "listing_views",
+		Columns:    ListingViewsColumns,
+		PrimaryKey: []*schema.Column{ListingViewsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "listing_views_listings_views",
+				Columns:    []*schema.Column{ListingViewsColumns[3]},
+				RefColumns: []*schema.Column{ListingsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "unique_listing_view",
+				Unique:  true,
+				Columns: []*schema.Column{ListingViewsColumns[3], ListingViewsColumns[1]},
 			},
 		},
 	}
@@ -2655,6 +2684,7 @@ var (
 		ListingsTable,
 		ListingFavouritesTable,
 		ListingOffersTable,
+		ListingViewsTable,
 		MentionProfilesTable,
 		ModerationNotesTable,
 		NodesTable,
@@ -2749,6 +2779,7 @@ func init() {
 	ListingFavouritesTable.ForeignKeys[1].RefTable = ListingsTable
 	ListingOffersTable.ForeignKeys[0].RefTable = AccountsTable
 	ListingOffersTable.ForeignKeys[1].RefTable = ListingsTable
+	ListingViewsTable.ForeignKeys[0].RefTable = ListingsTable
 	MentionProfilesTable.ForeignKeys[0].RefTable = AccountsTable
 	MentionProfilesTable.ForeignKeys[1].RefTable = PostsTable
 	ModerationNotesTable.ForeignKeys[0].RefTable = AccountsTable

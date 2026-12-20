@@ -17,6 +17,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/listing"
 	"github.com/Southclaws/storyden/internal/ent/listingfavourite"
 	"github.com/Southclaws/storyden/internal/ent/listingoffer"
+	"github.com/Southclaws/storyden/internal/ent/listingview"
 	"github.com/Southclaws/storyden/internal/ent/predicate"
 	"github.com/rs/xid"
 )
@@ -32,6 +33,7 @@ type ListingQuery struct {
 	withAssets     *AssetQuery
 	withOffers     *ListingOfferQuery
 	withFavourites *ListingFavouriteQuery
+	withViews      *ListingViewQuery
 	modifiers      []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -150,6 +152,28 @@ func (_q *ListingQuery) QueryFavourites() *ListingFavouriteQuery {
 			sqlgraph.From(listing.Table, listing.FieldID, selector),
 			sqlgraph.To(listingfavourite.Table, listingfavourite.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, listing.FavouritesTable, listing.FavouritesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryViews chains the current query on the "views" edge.
+func (_q *ListingQuery) QueryViews() *ListingViewQuery {
+	query := (&ListingViewClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(listing.Table, listing.FieldID, selector),
+			sqlgraph.To(listingview.Table, listingview.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, listing.ViewsTable, listing.ViewsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -353,6 +377,7 @@ func (_q *ListingQuery) Clone() *ListingQuery {
 		withAssets:     _q.withAssets.Clone(),
 		withOffers:     _q.withOffers.Clone(),
 		withFavourites: _q.withFavourites.Clone(),
+		withViews:      _q.withViews.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -401,6 +426,17 @@ func (_q *ListingQuery) WithFavourites(opts ...func(*ListingFavouriteQuery)) *Li
 		opt(query)
 	}
 	_q.withFavourites = query
+	return _q
+}
+
+// WithViews tells the query-builder to eager-load the nodes that are connected to
+// the "views" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ListingQuery) WithViews(opts ...func(*ListingViewQuery)) *ListingQuery {
+	query := (&ListingViewClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withViews = query
 	return _q
 }
 
@@ -482,11 +518,12 @@ func (_q *ListingQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*List
 	var (
 		nodes       = []*Listing{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [5]bool{
 			_q.withOwner != nil,
 			_q.withAssets != nil,
 			_q.withOffers != nil,
 			_q.withFavourites != nil,
+			_q.withViews != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -534,6 +571,13 @@ func (_q *ListingQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*List
 		if err := _q.loadFavourites(ctx, query, nodes,
 			func(n *Listing) { n.Edges.Favourites = []*ListingFavourite{} },
 			func(n *Listing, e *ListingFavourite) { n.Edges.Favourites = append(n.Edges.Favourites, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withViews; query != nil {
+		if err := _q.loadViews(ctx, query, nodes,
+			func(n *Listing) { n.Edges.Views = []*ListingView{} },
+			func(n *Listing, e *ListingView) { n.Edges.Views = append(n.Edges.Views, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -675,6 +719,36 @@ func (_q *ListingQuery) loadFavourites(ctx context.Context, query *ListingFavour
 	}
 	query.Where(predicate.ListingFavourite(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(listing.FavouritesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.ListingID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "listing_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *ListingQuery) loadViews(ctx context.Context, query *ListingViewQuery, nodes []*Listing, init func(*Listing), assign func(*Listing, *ListingView)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[xid.ID]*Listing)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(listingview.FieldListingID)
+	}
+	query.Where(predicate.ListingView(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(listing.ViewsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

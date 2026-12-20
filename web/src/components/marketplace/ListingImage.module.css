@@ -49,9 +49,9 @@
   filter: blur(var(--blurs-sm)) saturate(0.85) brightness(1.02);
   transform: scale(1.015);
   transition:
-    opacity 70ms var(--easings-default),
-    filter 100ms var(--easings-emphasized-out),
-    transform 120ms var(--easings-emphasized-out);
+    opacity 180ms var(--easings-default),
+    filter 260ms var(--easings-emphasized-out),
+    transform 300ms var(--easings-emphasized-out);
 }
 
 .reveal[data-state="loaded"] {

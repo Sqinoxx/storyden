@@ -52,6 +52,8 @@ const (
 	FieldPreviousPriceCents = "previous_price_cents"
 	// FieldPriceDroppedAt holds the string denoting the price_dropped_at field in the database.
 	FieldPriceDroppedAt = "price_dropped_at"
+	// FieldViewCount holds the string denoting the view_count field in the database.
+	FieldViewCount = "view_count"
 	// FieldAccountID holds the string denoting the account_id field in the database.
 	FieldAccountID = "account_id"
 	// EdgeOwner holds the string denoting the owner edge name in mutations.
@@ -62,6 +64,8 @@ const (
 	EdgeOffers = "offers"
 	// EdgeFavourites holds the string denoting the favourites edge name in mutations.
 	EdgeFavourites = "favourites"
+	// EdgeViews holds the string denoting the views edge name in mutations.
+	EdgeViews = "views"
 	// Table holds the table name of the listing in the database.
 	Table = "listings"
 	// OwnerTable is the table that holds the owner relation/edge.
@@ -90,6 +94,13 @@ const (
 	FavouritesInverseTable = "listing_favourites"
 	// FavouritesColumn is the table column denoting the favourites relation/edge.
 	FavouritesColumn = "listing_id"
+	// ViewsTable is the table that holds the views relation/edge.
+	ViewsTable = "listing_views"
+	// ViewsInverseTable is the table name for the ListingView entity.
+	// It exists in this package in order to avoid circular dependency with the "listingview" package.
+	ViewsInverseTable = "listing_views"
+	// ViewsColumn is the table column denoting the views relation/edge.
+	ViewsColumn = "listing_id"
 )
 
 // Columns holds all SQL columns for listing fields.
@@ -113,6 +124,7 @@ var Columns = []string{
 	FieldSoldAt,
 	FieldPreviousPriceCents,
 	FieldPriceDroppedAt,
+	FieldViewCount,
 	FieldAccountID,
 }
 
@@ -143,6 +155,8 @@ var (
 	DefaultPriceCents int
 	// DefaultCategory holds the default value on creation for the "category" field.
 	DefaultCategory string
+	// DefaultViewCount holds the default value on creation for the "view_count" field.
+	DefaultViewCount int
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() xid.ID
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -324,6 +338,11 @@ func ByPriceDroppedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPriceDroppedAt, opts...).ToFunc()
 }
 
+// ByViewCount orders the results by the view_count field.
+func ByViewCount(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldViewCount, opts...).ToFunc()
+}
+
 // ByAccountID orders the results by the account_id field.
 func ByAccountID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAccountID, opts...).ToFunc()
@@ -377,6 +396,20 @@ func ByFavourites(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newFavouritesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByViewsCount orders the results by views count.
+func ByViewsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newViewsStep(), opts...)
+	}
+}
+
+// ByViews orders the results by views terms.
+func ByViews(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newViewsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newOwnerStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -403,5 +436,12 @@ func newFavouritesStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(FavouritesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, FavouritesTable, FavouritesColumn),
+	)
+}
+func newViewsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ViewsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ViewsTable, ViewsColumn),
 	)
 }

@@ -17,6 +17,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/listing"
 	"github.com/Southclaws/storyden/internal/ent/listingfavourite"
 	"github.com/Southclaws/storyden/internal/ent/listingoffer"
+	"github.com/Southclaws/storyden/internal/ent/listingview"
 	"github.com/rs/xid"
 )
 
@@ -248,6 +249,20 @@ func (_c *ListingCreate) SetNillablePriceDroppedAt(v *time.Time) *ListingCreate 
 	return _c
 }
 
+// SetViewCount sets the "view_count" field.
+func (_c *ListingCreate) SetViewCount(v int) *ListingCreate {
+	_c.mutation.SetViewCount(v)
+	return _c
+}
+
+// SetNillableViewCount sets the "view_count" field if the given value is not nil.
+func (_c *ListingCreate) SetNillableViewCount(v *int) *ListingCreate {
+	if v != nil {
+		_c.SetViewCount(*v)
+	}
+	return _c
+}
+
 // SetAccountID sets the "account_id" field.
 func (_c *ListingCreate) SetAccountID(v xid.ID) *ListingCreate {
 	_c.mutation.SetAccountID(v)
@@ -324,6 +339,21 @@ func (_c *ListingCreate) AddFavourites(v ...*ListingFavourite) *ListingCreate {
 	return _c.AddFavouriteIDs(ids...)
 }
 
+// AddViewIDs adds the "views" edge to the ListingView entity by IDs.
+func (_c *ListingCreate) AddViewIDs(ids ...xid.ID) *ListingCreate {
+	_c.mutation.AddViewIDs(ids...)
+	return _c
+}
+
+// AddViews adds the "views" edges to the ListingView entity.
+func (_c *ListingCreate) AddViews(v ...*ListingView) *ListingCreate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddViewIDs(ids...)
+}
+
 // Mutation returns the ListingMutation object of the builder.
 func (_c *ListingCreate) Mutation() *ListingMutation {
 	return _c.mutation
@@ -387,6 +417,10 @@ func (_c *ListingCreate) defaults() {
 		v := listing.DefaultStatus
 		_c.mutation.SetStatus(v)
 	}
+	if _, ok := _c.mutation.ViewCount(); !ok {
+		v := listing.DefaultViewCount
+		_c.mutation.SetViewCount(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := listing.DefaultID()
 		_c.mutation.SetID(v)
@@ -439,6 +473,9 @@ func (_c *ListingCreate) check() error {
 		if err := listing.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Listing.status": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.ViewCount(); !ok {
+		return &ValidationError{Name: "view_count", err: errors.New(`ent: missing required field "Listing.view_count"`)}
 	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "Listing.account_id"`)}
@@ -559,6 +596,10 @@ func (_c *ListingCreate) createSpec() (*Listing, *sqlgraph.CreateSpec) {
 		_spec.SetField(listing.FieldPriceDroppedAt, field.TypeTime, value)
 		_node.PriceDroppedAt = &value
 	}
+	if value, ok := _c.mutation.ViewCount(); ok {
+		_spec.SetField(listing.FieldViewCount, field.TypeInt, value)
+		_node.ViewCount = value
+	}
 	if nodes := _c.mutation.OwnerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -617,6 +658,22 @@ func (_c *ListingCreate) createSpec() (*Listing, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(listingfavourite.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ViewsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   listing.ViewsTable,
+			Columns: []string{listing.ViewsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(listingview.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -937,6 +994,24 @@ func (u *ListingUpsert) UpdatePriceDroppedAt() *ListingUpsert {
 // ClearPriceDroppedAt clears the value of the "price_dropped_at" field.
 func (u *ListingUpsert) ClearPriceDroppedAt() *ListingUpsert {
 	u.SetNull(listing.FieldPriceDroppedAt)
+	return u
+}
+
+// SetViewCount sets the "view_count" field.
+func (u *ListingUpsert) SetViewCount(v int) *ListingUpsert {
+	u.Set(listing.FieldViewCount, v)
+	return u
+}
+
+// UpdateViewCount sets the "view_count" field to the value that was provided on create.
+func (u *ListingUpsert) UpdateViewCount() *ListingUpsert {
+	u.SetExcluded(listing.FieldViewCount)
+	return u
+}
+
+// AddViewCount adds v to the "view_count" field.
+func (u *ListingUpsert) AddViewCount(v int) *ListingUpsert {
+	u.Add(listing.FieldViewCount, v)
 	return u
 }
 
@@ -1308,6 +1383,27 @@ func (u *ListingUpsertOne) UpdatePriceDroppedAt() *ListingUpsertOne {
 func (u *ListingUpsertOne) ClearPriceDroppedAt() *ListingUpsertOne {
 	return u.Update(func(s *ListingUpsert) {
 		s.ClearPriceDroppedAt()
+	})
+}
+
+// SetViewCount sets the "view_count" field.
+func (u *ListingUpsertOne) SetViewCount(v int) *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.SetViewCount(v)
+	})
+}
+
+// AddViewCount adds v to the "view_count" field.
+func (u *ListingUpsertOne) AddViewCount(v int) *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.AddViewCount(v)
+	})
+}
+
+// UpdateViewCount sets the "view_count" field to the value that was provided on create.
+func (u *ListingUpsertOne) UpdateViewCount() *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.UpdateViewCount()
 	})
 }
 
@@ -1848,6 +1944,27 @@ func (u *ListingUpsertBulk) UpdatePriceDroppedAt() *ListingUpsertBulk {
 func (u *ListingUpsertBulk) ClearPriceDroppedAt() *ListingUpsertBulk {
 	return u.Update(func(s *ListingUpsert) {
 		s.ClearPriceDroppedAt()
+	})
+}
+
+// SetViewCount sets the "view_count" field.
+func (u *ListingUpsertBulk) SetViewCount(v int) *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.SetViewCount(v)
+	})
+}
+
+// AddViewCount adds v to the "view_count" field.
+func (u *ListingUpsertBulk) AddViewCount(v int) *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.AddViewCount(v)
+	})
+}
+
+// UpdateViewCount sets the "view_count" field to the value that was provided on create.
+func (u *ListingUpsertBulk) UpdateViewCount() *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.UpdateViewCount()
 	})
 }
 

@@ -27,6 +27,7 @@ import (
 	ent_listing "github.com/Southclaws/storyden/internal/ent/listing"
 	"github.com/Southclaws/storyden/internal/ent/listingfavourite"
 	"github.com/Southclaws/storyden/internal/ent/listingoffer"
+	"github.com/Southclaws/storyden/internal/ent/listingview"
 )
 
 type Repository struct {
@@ -477,6 +478,10 @@ func (r *Repository) Purge(ctx context.Context, id listing.ID) ([]asset.AssetID,
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
+	if _, err := tx.ListingView.Delete().Where(listingview.ListingID(lid)).Exec(ctx); err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
 	if err := tx.Listing.UpdateOneID(lid).ClearAssets().Exec(ctx); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -650,6 +655,76 @@ func (r *Repository) FavouritedBy(ctx context.Context, acc account.AccountID, id
 		out[listing.ID(row.ListingID)] = true
 	}
 	return out, nil
+}
+
+func (r *Repository) FavouriteCounts(ctx context.Context, ids ...listing.ID) (map[listing.ID]int, error) {
+	var rows []struct {
+		ListingID xid.ID `json:"listing_id"`
+		Count     int    `json:"count"`
+	}
+
+	err := r.db.ListingFavourite.Query().
+		Where(listingfavourite.ListingIDIn(toXIDs(ids)...)).
+		GroupBy(listingfavourite.FieldListingID).
+		Aggregate(ent.Count()).
+		Scan(ctx, &rows)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	out := make(map[listing.ID]int, len(rows))
+	for _, row := range rows {
+		out[listing.ID(row.ListingID)] = row.Count
+	}
+	return out, nil
+}
+
+func (r *Repository) RecordView(ctx context.Context, id listing.ID, acc account.AccountID, now time.Time, window time.Duration) (bool, error) {
+	tx, err := r.db.Tx(ctx)
+	if err != nil {
+		return false, fault.Wrap(err, fctx.With(ctx))
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	lid, aid := xid.ID(id), xid.ID(acc)
+
+	existing, err := tx.ListingView.Query().
+		Where(listingview.ListingID(lid), listingview.AccountID(aid)).
+		Only(ctx)
+	switch {
+	case ent.IsNotFound(err):
+		err = tx.ListingView.Create().
+			SetListingID(lid).
+			SetAccountID(aid).
+			SetViewedAt(now).
+			OnConflictColumns(listingview.FieldListingID, listingview.FieldAccountID).
+			DoNothing().
+			Exec(ctx)
+		if err != nil {
+			if errors.Is(err, stdsql.ErrNoRows) {
+				return false, nil
+			}
+			return false, fault.Wrap(err, fctx.With(ctx))
+		}
+	case err != nil:
+		return false, fault.Wrap(err, fctx.With(ctx))
+	default:
+		if now.Sub(existing.ViewedAt) < window {
+			return false, nil
+		}
+		if err := tx.ListingView.UpdateOne(existing).SetViewedAt(now).Exec(ctx); err != nil {
+			return false, fault.Wrap(err, fctx.With(ctx))
+		}
+	}
+
+	if err := tx.Listing.UpdateOneID(lid).AddViewCount(1).Exec(ctx); err != nil {
+		return false, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if err := tx.Commit(); err != nil {
+		return false, fault.Wrap(err, fctx.With(ctx))
+	}
+	return true, nil
 }
 
 func (r *Repository) Watchers(ctx context.Context, id listing.ID) ([]account.AccountID, error) {

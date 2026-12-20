@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { MouseEvent, useEffect, useState } from "react";
 
 import { handle } from "@/api/client";
 import {
@@ -12,6 +12,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { LikeIcon, LikeSavedIcon } from "@/components/ui/icons/Like";
 import { useTranslation } from "@/lib/i18n";
 import { useListingErrorMessage } from "@/lib/marketplace/errors";
+import { flyToFavourites } from "@/lib/marketplace/flyToFavourites";
 
 type Props = {
   listing: Listing;
@@ -32,9 +33,12 @@ export function ListingFavouriteButton({ listing, onChange, overlay }: Props) {
     return null;
   }
 
-  async function handleToggle() {
+  async function handleToggle(event: MouseEvent<HTMLButtonElement>) {
     const next = !favourite;
     setFavourite(next);
+    if (next) {
+      flyToFavourites(event.currentTarget);
+    }
     await handle(
       async () => {
         if (next) {

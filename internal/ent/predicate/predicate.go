@@ -87,6 +87,9 @@ type ListingFavourite func(*sql.Selector)
 // ListingOffer is the predicate function for listingoffer builders.
 type ListingOffer func(*sql.Selector)
 
+// ListingView is the predicate function for listingview builders.
+type ListingView func(*sql.Selector)
+
 // MentionProfile is the predicate function for mentionprofile builders.
 type MentionProfile func(*sql.Selector)
 

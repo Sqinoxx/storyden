@@ -146,7 +146,7 @@ export function ListingScreen({ slug, initialListing }: Props) {
               >
                 {listing.title}
               </Heading>
-              <HStack gap="1" flexShrink="0" mt="-0.5">
+              <HStack gap="3" flexShrink="0" mt="-0.5">
                 <ListingShareButton listing={listing} />
                 <ListingFavouriteButton
                   listing={listing}

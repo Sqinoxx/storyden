@@ -1522,6 +1522,8 @@ export const de: Translations = {
     offersOne: "1 Angebot",
     interests: "{count} Interessenten",
     interestsOne: "1 Interessent",
+    viewCount: "{count}× angesehen",
+    favouriteCount: "{count}× gemerkt",
     priceDrop: {
       previousLabel: "Vorher ",
       percent: "{percent} % günstiger",

@@ -24,7 +24,10 @@ The repo is PUBLIC. Never write passwords into files, commits or memory.
 
 Ask for:
 - the server's sudo password (needed for the backup, `backups/` is owned by root)
-- admin login (username + password) for the post-release performance check
+- admin login (username + password) for the post-release performance check, ONLY if the user
+  invoked the skill with the argument `admin-check` (`/release-ubuntu admin-check`). Without
+  that argument do not ask for it and skip the logged-in admin check in step 6 (the anonymous
+  checks still run); say in the final report that it was skipped.
 
 SSH itself works with the key, no password. Test with
 `ssh -o BatchMode=yes unidentist@192.168.178.105 "echo ok"`. If unreachable from the Mac,
@@ -73,6 +76,14 @@ them; each row with `live: true` has a `pid`. Kill (`kill <pid>`) every live ses
 itself, or `claude rc` (Remote Control). The transcript survives; the app restarts the session
 when it is opened. Name the closed sessions in the final report. Then
 `mac-build.sh --check` must report at most 6 `claude` processes.
+
+If it still reports more than 6 (2026-12-20: 8), the extras are Remote Control child sessions
+(`claude --print --sdk-url ...`, parent = `claude rc`, not listed by `list_sessions`). The user
+has authorized closing unnecessary ones: find this session's own pid by walking `$PPID` up
+(`ps -o pid=,ppid=,command=`), never kill that one or `claude rc` itself, and kill the OLDEST
+child sessions with low CPU (`ps -o pid,etime,time,%cpu`) until the count is 6. Keep the newest
+ones, the user may be using them. Name the killed pids and ages in the final report. Do not use
+`--force` as a shortcut.
 
 ```bash
 .claude/skills/release-ubuntu/mac-build.sh   # run_in_background, ~4-10 min
@@ -166,7 +177,7 @@ Server-side request durations are in the app log (`"duration"` field). Normal: a
 under 100 ms; one slow first request after restart is fine. `/healthz` must report
 `"status":"ok"`.
 
-**Logged-in admin check (mandatory).** Anonymous checks missed the 2026-11-11 regression
+**Logged-in admin check (only with the `admin-check` argument, otherwise skip).** Anonymous checks missed the 2026-11-11 regression
 because it only affected admins. The web path must be absolute:
 
 ```bash

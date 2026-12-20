@@ -78,6 +78,8 @@ type View struct {
 	HasOffered  bool
 	IsFavourite bool
 	OfferCount  opt.Optional[int]
+	ViewCount   opt.Optional[int]
+	FavCount    opt.Optional[int]
 	MyOffer     opt.Optional[*listing.Offer]
 }
 
@@ -247,8 +249,16 @@ func (m *Manager) Get(ctx context.Context, key listing.QueryKey) (*View, error) 
 		return nil, fault.New("listing expired", fctx.With(ctx), ftag.With(ftag.NotFound))
 	}
 
+	if !v.IsOwn {
+		if _, err := m.repo.RecordView(ctx, l.ID, acc.ID, time.Now(), ViewWindow); err != nil {
+			return nil, fault.Wrap(err, fctx.With(ctx))
+		}
+	}
+
 	return v, nil
 }
+
+const ViewWindow = 30 * time.Minute
 
 type Scope string
 
@@ -706,8 +716,13 @@ func (m *Manager) annotateMany(ctx context.Context, acc *account.AccountWithEdge
 		func(l *listing.Listing) listing.ID { return l.ID })
 
 	counts := map[listing.ID]int{}
+	favCounts := map[listing.ID]int{}
 	if len(manageIDs) > 0 {
 		counts, err = m.repo.OfferCounts(ctx, manageIDs...)
+		if err != nil {
+			return nil, fault.Wrap(err, fctx.With(ctx))
+		}
+		favCounts, err = m.repo.FavouriteCounts(ctx, manageIDs...)
 		if err != nil {
 			return nil, fault.Wrap(err, fctx.With(ctx))
 		}
@@ -725,6 +740,8 @@ func (m *Manager) annotateMany(ctx context.Context, acc *account.AccountWithEdge
 			HasOffered:  offered[l.ID],
 			IsFavourite: favourites[l.ID],
 			OfferCount:  opt.NewSafe(counts[l.ID], own || mod),
+			ViewCount:   opt.NewSafe(l.ViewCount, own || mod),
+			FavCount:    opt.NewSafe(favCounts[l.ID], own || mod),
 		}
 	}), nil
 }

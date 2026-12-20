@@ -17,6 +17,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/listing"
 	"github.com/Southclaws/storyden/internal/ent/listingfavourite"
 	"github.com/Southclaws/storyden/internal/ent/listingoffer"
+	"github.com/Southclaws/storyden/internal/ent/listingview"
 	"github.com/Southclaws/storyden/internal/ent/predicate"
 	"github.com/rs/xid"
 )
@@ -325,6 +326,27 @@ func (_u *ListingUpdate) ClearPriceDroppedAt() *ListingUpdate {
 	return _u
 }
 
+// SetViewCount sets the "view_count" field.
+func (_u *ListingUpdate) SetViewCount(v int) *ListingUpdate {
+	_u.mutation.ResetViewCount()
+	_u.mutation.SetViewCount(v)
+	return _u
+}
+
+// SetNillableViewCount sets the "view_count" field if the given value is not nil.
+func (_u *ListingUpdate) SetNillableViewCount(v *int) *ListingUpdate {
+	if v != nil {
+		_u.SetViewCount(*v)
+	}
+	return _u
+}
+
+// AddViewCount adds value to the "view_count" field.
+func (_u *ListingUpdate) AddViewCount(v int) *ListingUpdate {
+	_u.mutation.AddViewCount(v)
+	return _u
+}
+
 // SetAccountID sets the "account_id" field.
 func (_u *ListingUpdate) SetAccountID(v xid.ID) *ListingUpdate {
 	_u.mutation.SetAccountID(v)
@@ -393,6 +415,21 @@ func (_u *ListingUpdate) AddFavourites(v ...*ListingFavourite) *ListingUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddFavouriteIDs(ids...)
+}
+
+// AddViewIDs adds the "views" edge to the ListingView entity by IDs.
+func (_u *ListingUpdate) AddViewIDs(ids ...xid.ID) *ListingUpdate {
+	_u.mutation.AddViewIDs(ids...)
+	return _u
+}
+
+// AddViews adds the "views" edges to the ListingView entity.
+func (_u *ListingUpdate) AddViews(v ...*ListingView) *ListingUpdate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddViewIDs(ids...)
 }
 
 // Mutation returns the ListingMutation object of the builder.
@@ -467,6 +504,27 @@ func (_u *ListingUpdate) RemoveFavourites(v ...*ListingFavourite) *ListingUpdate
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveFavouriteIDs(ids...)
+}
+
+// ClearViews clears all "views" edges to the ListingView entity.
+func (_u *ListingUpdate) ClearViews() *ListingUpdate {
+	_u.mutation.ClearViews()
+	return _u
+}
+
+// RemoveViewIDs removes the "views" edge to ListingView entities by IDs.
+func (_u *ListingUpdate) RemoveViewIDs(ids ...xid.ID) *ListingUpdate {
+	_u.mutation.RemoveViewIDs(ids...)
+	return _u
+}
+
+// RemoveViews removes "views" edges to ListingView entities.
+func (_u *ListingUpdate) RemoveViews(v ...*ListingView) *ListingUpdate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveViewIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -632,6 +690,12 @@ func (_u *ListingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.PriceDroppedAtCleared() {
 		_spec.ClearField(listing.FieldPriceDroppedAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.ViewCount(); ok {
+		_spec.SetField(listing.FieldViewCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedViewCount(); ok {
+		_spec.AddField(listing.FieldViewCount, field.TypeInt, value)
+	}
 	if _u.mutation.OwnerCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -789,6 +853,51 @@ func (_u *ListingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(listingfavourite.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ViewsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   listing.ViewsTable,
+			Columns: []string{listing.ViewsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(listingview.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedViewsIDs(); len(nodes) > 0 && !_u.mutation.ViewsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   listing.ViewsTable,
+			Columns: []string{listing.ViewsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(listingview.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ViewsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   listing.ViewsTable,
+			Columns: []string{listing.ViewsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(listingview.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -1108,6 +1217,27 @@ func (_u *ListingUpdateOne) ClearPriceDroppedAt() *ListingUpdateOne {
 	return _u
 }
 
+// SetViewCount sets the "view_count" field.
+func (_u *ListingUpdateOne) SetViewCount(v int) *ListingUpdateOne {
+	_u.mutation.ResetViewCount()
+	_u.mutation.SetViewCount(v)
+	return _u
+}
+
+// SetNillableViewCount sets the "view_count" field if the given value is not nil.
+func (_u *ListingUpdateOne) SetNillableViewCount(v *int) *ListingUpdateOne {
+	if v != nil {
+		_u.SetViewCount(*v)
+	}
+	return _u
+}
+
+// AddViewCount adds value to the "view_count" field.
+func (_u *ListingUpdateOne) AddViewCount(v int) *ListingUpdateOne {
+	_u.mutation.AddViewCount(v)
+	return _u
+}
+
 // SetAccountID sets the "account_id" field.
 func (_u *ListingUpdateOne) SetAccountID(v xid.ID) *ListingUpdateOne {
 	_u.mutation.SetAccountID(v)
@@ -1176,6 +1306,21 @@ func (_u *ListingUpdateOne) AddFavourites(v ...*ListingFavourite) *ListingUpdate
 		ids[i] = v[i].ID
 	}
 	return _u.AddFavouriteIDs(ids...)
+}
+
+// AddViewIDs adds the "views" edge to the ListingView entity by IDs.
+func (_u *ListingUpdateOne) AddViewIDs(ids ...xid.ID) *ListingUpdateOne {
+	_u.mutation.AddViewIDs(ids...)
+	return _u
+}
+
+// AddViews adds the "views" edges to the ListingView entity.
+func (_u *ListingUpdateOne) AddViews(v ...*ListingView) *ListingUpdateOne {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddViewIDs(ids...)
 }
 
 // Mutation returns the ListingMutation object of the builder.
@@ -1250,6 +1395,27 @@ func (_u *ListingUpdateOne) RemoveFavourites(v ...*ListingFavourite) *ListingUpd
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveFavouriteIDs(ids...)
+}
+
+// ClearViews clears all "views" edges to the ListingView entity.
+func (_u *ListingUpdateOne) ClearViews() *ListingUpdateOne {
+	_u.mutation.ClearViews()
+	return _u
+}
+
+// RemoveViewIDs removes the "views" edge to ListingView entities by IDs.
+func (_u *ListingUpdateOne) RemoveViewIDs(ids ...xid.ID) *ListingUpdateOne {
+	_u.mutation.RemoveViewIDs(ids...)
+	return _u
+}
+
+// RemoveViews removes "views" edges to ListingView entities.
+func (_u *ListingUpdateOne) RemoveViews(v ...*ListingView) *ListingUpdateOne {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveViewIDs(ids...)
 }
 
 // Where appends a list predicates to the ListingUpdate builder.
@@ -1445,6 +1611,12 @@ func (_u *ListingUpdateOne) sqlSave(ctx context.Context) (_node *Listing, err er
 	if _u.mutation.PriceDroppedAtCleared() {
 		_spec.ClearField(listing.FieldPriceDroppedAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.ViewCount(); ok {
+		_spec.SetField(listing.FieldViewCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedViewCount(); ok {
+		_spec.AddField(listing.FieldViewCount, field.TypeInt, value)
+	}
 	if _u.mutation.OwnerCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -1602,6 +1774,51 @@ func (_u *ListingUpdateOne) sqlSave(ctx context.Context) (_node *Listing, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(listingfavourite.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ViewsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   listing.ViewsTable,
+			Columns: []string{listing.ViewsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(listingview.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedViewsIDs(); len(nodes) > 0 && !_u.mutation.ViewsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   listing.ViewsTable,
+			Columns: []string{listing.ViewsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(listingview.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ViewsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   listing.ViewsTable,
+			Columns: []string{listing.ViewsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(listingview.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

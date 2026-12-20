@@ -1,0 +1,16 @@
+.grid > * {
+  animation: listing-in 260ms var(--easings-emphasized-out) both;
+}
+
+@keyframes listing-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--spacing-1)) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid > * {
+    animation: none;
+  }
+}

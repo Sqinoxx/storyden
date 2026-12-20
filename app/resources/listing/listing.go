@@ -80,6 +80,7 @@ type Listing struct {
 	Status      Status
 	Location    opt.Optional[string]
 	PriceDrop   opt.Optional[PriceDrop]
+	ViewCount   int
 	Assets      []*asset.Asset
 	Owner       profile.Ref
 }
@@ -190,6 +191,7 @@ func Map(in *ent.Listing) (*Listing, error) {
 		Status:      status,
 		Location:    opt.NewPtr(in.Location),
 		PriceDrop:   priceDrop,
+		ViewCount:   in.ViewCount,
 		Assets:      assets,
 		Owner:       *owner,
 	}, nil

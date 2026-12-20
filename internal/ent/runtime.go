@@ -33,6 +33,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/listing"
 	"github.com/Southclaws/storyden/internal/ent/listingfavourite"
 	"github.com/Southclaws/storyden/internal/ent/listingoffer"
+	"github.com/Southclaws/storyden/internal/ent/listingview"
 	"github.com/Southclaws/storyden/internal/ent/mentionprofile"
 	"github.com/Southclaws/storyden/internal/ent/moderationnote"
 	"github.com/Southclaws/storyden/internal/ent/node"
@@ -1190,6 +1191,10 @@ func init() {
 	listingDescCategory := listingFields[5].Descriptor()
 	// listing.DefaultCategory holds the default value on creation for the category field.
 	listing.DefaultCategory = listingDescCategory.Default.(string)
+	// listingDescViewCount is the schema descriptor for view_count field.
+	listingDescViewCount := listingFields[14].Descriptor()
+	// listing.DefaultViewCount holds the default value on creation for the view_count field.
+	listing.DefaultViewCount = listingDescViewCount.Default.(int)
 	// listingDescID is the schema descriptor for id field.
 	listingDescID := listingMixinFields0[0].Descriptor()
 	// listing.DefaultID holds the default value on creation for the id field.
@@ -1267,6 +1272,31 @@ func init() {
 	// listingoffer.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	listingoffer.IDValidator = func() func(string) error {
 		validators := listingofferDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	listingviewMixin := schema.ListingView{}.Mixin()
+	listingviewMixinFields0 := listingviewMixin[0].Fields()
+	_ = listingviewMixinFields0
+	listingviewFields := schema.ListingView{}.Fields()
+	_ = listingviewFields
+	// listingviewDescID is the schema descriptor for id field.
+	listingviewDescID := listingviewMixinFields0[0].Descriptor()
+	// listingview.DefaultID holds the default value on creation for the id field.
+	listingview.DefaultID = listingviewDescID.Default.(func() xid.ID)
+	// listingview.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	listingview.IDValidator = func() func(string) error {
+		validators := listingviewDescID.Validators
 		fns := [...]func(string) error{
 			validators[0].(func(string) error),
 			validators[1].(func(string) error),

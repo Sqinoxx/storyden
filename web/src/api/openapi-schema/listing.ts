@@ -35,6 +35,8 @@ and view offers of this listing, either as owner or via MANAGE_LISTINGS.
   description: ListingDescription;
   /** When the listing stops being visible on the Flohmarkt. */
   expires_at: string;
+  /** Number of members watching the listing, only present for the owner. */
+  favourite_count?: number;
   /** Whether the authenticated account has made an offer. */
   has_offered: boolean;
   id: Identifier;
@@ -56,4 +58,6 @@ and view offers of this listing, either as owner or via MANAGE_LISTINGS.
   status: ListingStatus;
   title: ListingTitle;
   updatedAt: UpdatedAt;
+  /** Number of times other members viewed the listing, only present for the owner. */
+  view_count?: number;
 }

@@ -34,8 +34,8 @@ export function CommandDock({
   return (
     <Box
       id="command-dock__overlay"
+      className={styles["overlay"]}
       position="fixed"
-      top="safeAreaTop"
       left="0"
       bottom="safeBottom"
       width="screen"
@@ -44,7 +44,6 @@ export function CommandDock({
     >
       <Flex
         id="command-dock__outer-container"
-        height="full"
         px="2"
         pt="2"
         pb="10"
@@ -55,10 +54,9 @@ export function CommandDock({
         <Flex
           id="command-dock__content-container"
           ref={ref}
-          className={Floating()}
+          className={`${Floating()} ${styles["content"]}`}
           width="full"
           maxW="96"
-          maxH="full"
           minH="0"
           flexDirection="column"
           justifyContent="space-between"

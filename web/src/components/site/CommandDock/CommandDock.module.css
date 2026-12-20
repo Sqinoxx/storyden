@@ -1,3 +1,15 @@
+.overlay {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.content {
+  max-height: calc(
+    100dvh - var(--spacing-safe-area-top) - var(--spacing-safe-bottom) -
+      var(--spacing-12)
+  );
+}
+
 .panel {
   display: flex;
   flex-direction: column;

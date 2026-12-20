@@ -120,3 +120,9 @@ func TestHasUsableText(t *testing.T) {
 		})
 	}
 }
+
+func TestExtractPDFTextLayer_EndsEveryPageWithPageBreak(t *testing.T) {
+	text, _, err := extractPDFTextLayer(makeTextPDF(t, "Speicheltest"))
+	require.NoError(t, err)
+	assert.True(t, strings.HasSuffix(text, PageBreak))
+}

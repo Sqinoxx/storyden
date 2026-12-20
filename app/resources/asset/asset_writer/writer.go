@@ -3,6 +3,7 @@ package asset_writer
 import (
 	"context"
 	"time"
+	"unicode/utf8"
 
 	"github.com/Southclaws/fault"
 	"github.com/Southclaws/fault/fctx"
@@ -295,6 +296,49 @@ func (w *Writer) ResetOCRSkippedUnsupported(ctx context.Context, isSupported fun
 		Where(ent_asset.IDIn(ids...)).
 		SetOcrStatus(ent_asset.OcrStatusPending).
 		ClearOcrError().
+		ClearOcrProcessedAt().
+		Save(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return ids, nil
+}
+
+// RequeuePDFsWithoutPageBreaks returns completed PDFs whose extracted text
+// predates page breaks to pending, keeping the old text searchable until the
+// new extraction replaces it. Text cut off at maxTextLen before its first
+// page break is left alone, as extracting it again would not add one.
+func (w *Writer) RequeuePDFsWithoutPageBreaks(ctx context.Context, pageBreak string, maxTextLen int) ([]xid.ID, error) {
+	candidates, err := w.db.Asset.Query().
+		Where(
+			ent_asset.MimeTypeEQ("application/pdf"),
+			ent_asset.OcrStatusEQ(ent_asset.OcrStatusCompleted),
+			ent_asset.OcrTextNotNil(),
+			ent_asset.OcrTextNEQ(""),
+			ent_asset.Not(ent_asset.OcrTextContains(pageBreak)),
+		).
+		Select(ent_asset.FieldID, ent_asset.FieldOcrText).
+		All(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	var ids []xid.ID
+	for _, a := range candidates {
+		if maxTextLen > 0 && len(*a.OcrText) >= maxTextLen-utf8.UTFMax {
+			continue
+		}
+		ids = append(ids, a.ID)
+	}
+
+	if len(ids) == 0 {
+		return nil, nil
+	}
+
+	_, err = w.db.Asset.Update().
+		Where(ent_asset.IDIn(ids...)).
+		SetOcrStatus(ent_asset.OcrStatusPending).
 		ClearOcrProcessedAt().
 		Save(ctx)
 	if err != nil {

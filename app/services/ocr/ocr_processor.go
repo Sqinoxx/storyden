@@ -118,6 +118,7 @@ func NewProcessor(
 // none remain, then periodically re-checks in case new assets slip through.
 func (p *Processor) runBackfill(ctx context.Context) {
 	p.retryNewlySupported(ctx)
+	p.requeueWithoutPageBreaks(ctx)
 	p.processPendingBatches(ctx)
 
 	ticker := time.NewTicker(5 * time.Minute)
@@ -143,6 +144,19 @@ func (p *Processor) retryNewlySupported(ctx context.Context) {
 	}
 	if len(ids) > 0 {
 		p.logger.Info("requeued assets of newly supported types for text extraction", slog.Int("count", len(ids)))
+	}
+}
+
+// requeueWithoutPageBreaks extracts PDFs again whose text was stored before
+// page breaks were kept, so search can tell on which page a match is.
+func (p *Processor) requeueWithoutPageBreaks(ctx context.Context) {
+	ids, err := p.assetWriter.RequeuePDFsWithoutPageBreaks(ctx, infra_ocr.PageBreak, p.cfg.OCRMaxTextLength)
+	if err != nil {
+		p.logger.Error("failed to requeue pdfs without page breaks", slog.String("error", err.Error()))
+		return
+	}
+	if len(ids) > 0 {
+		p.logger.Info("requeued pdfs without page breaks for text extraction", slog.Int("count", len(ids)))
 	}
 }
 

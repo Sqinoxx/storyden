@@ -6,8 +6,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Southclaws/opt"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/Southclaws/storyden/app/resources/asset"
 )
 
 var testNow = time.Date(2026, 11, 13, 0, 0, 0, 0, time.UTC)
@@ -173,4 +176,25 @@ func TestBuildFieldsChecksOverview(t *testing.T) {
 	require.True(t, ok)
 	assert.Equal(t, typeScript, fl.docType)
 	assert.Equal(t, []string{"Totalprothese", "Abformung"}, fl.topics)
+}
+
+func TestStoredSummarySurvivesPageBreaks(t *testing.T) {
+	cases := map[string]struct{ legacy, current string }{
+		"text layer": {"Anamnese\nBefund\nSpeicheltest", "Anamnese\n\fBefund\n\fSpeicheltest\n\f"},
+		"pdftotext":  {"Anamnese\n\nBefund", "Anamnese\n\f\nBefund\n\f"},
+		"rasterised": {"Anamnese\n\n\n\nSpeicheltest", "Anamnese\n\f\n\fSpeicheltest\n\f"},
+	}
+
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			a := &asset.Asset{Summary: opt.New(asset.Summary{HTML: "<p>x</p>", Hash: hashOf(c.legacy)})}
+
+			_, ok := stored(a, strings.TrimSpace(c.current))
+			assert.True(t, ok)
+		})
+	}
+
+	a := &asset.Asset{Summary: opt.New(asset.Summary{HTML: "<p>x</p>", Hash: hashOf("Anamnese")})}
+	_, ok := stored(a, "Kariesrisiko\n\f")
+	assert.False(t, ok)
 }

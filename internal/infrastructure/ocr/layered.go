@@ -161,5 +161,11 @@ func (c *LayeredClient) rasterizeAndOCR(ctx context.Context, pdfPath, tmpDir str
 		return "", len(pages), nil
 	}
 
-	return trimText(strings.Join(texts, "\n"+PageBreak)), len(pages), nil
+	var sb strings.Builder
+	for _, text := range texts {
+		sb.WriteString(text)
+		sb.WriteString("\n" + PageBreak)
+	}
+
+	return trimText(sb.String()), len(pages), nil
 }

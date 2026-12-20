@@ -101,7 +101,7 @@ func TestLayeredClient_RasterisedPagesKeepPageBreaks(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "pdftoppm+ocr", result.Engine)
 
-	pages := strings.Split(result.Text, PageBreak)
+	pages := strings.Split(strings.TrimSuffix(result.Text, PageBreak), PageBreak)
 	require.Len(t, pages, 3)
 	assert.Contains(t, pages[0], "Anamnese")
 	assert.Contains(t, pages[2], "Speicheltest")

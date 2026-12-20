@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"runtime/debug"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -128,10 +129,29 @@ func hashOf(text string) string {
 
 func stored(a *asset.Asset, text string) (asset.Summary, bool) {
 	s, ok := a.Summary.Get()
-	if !ok || s.Hash != hashOf(text) {
+	if !ok || !slices.Contains(textHashes(text), s.Hash) {
 		return asset.Summary{}, false
 	}
 	return s, true
+}
+
+// textHashes also covers the forms the same text was stored in before the
+// extractor kept page breaks, so extracting a PDF again does not discard
+// its summary.
+func textHashes(text string) []string {
+	hashes := []string{hashOf(text)}
+	if !strings.Contains(text, ocr.PageBreak) {
+		return hashes
+	}
+
+	for _, legacy := range []string{
+		strings.ReplaceAll(text, ocr.PageBreak, ""),
+		strings.ReplaceAll(text, ocr.PageBreak, "\n"),
+		strings.ReplaceAll(text, "\n"+ocr.PageBreak, "\n\n"),
+	} {
+		hashes = append(hashes, hashOf(strings.TrimSpace(legacy)))
+	}
+	return hashes
 }
 
 func (s *Service) load(ctx context.Context, threadID post.ID, assetID asset.AssetID) (*asset.Asset, error) {

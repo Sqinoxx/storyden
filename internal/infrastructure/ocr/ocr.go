@@ -5,8 +5,8 @@ import (
 	"strings"
 )
 
-// PageBreak separates the text of consecutive pages in extracted PDF text,
-// so a position in the text can be mapped back to the page it came from.
+// PageBreak ends the text of each page in extracted PDF text, so a position
+// in the text can be mapped back to the page it came from.
 const PageBreak = "\f"
 
 func trimText(s string) string {

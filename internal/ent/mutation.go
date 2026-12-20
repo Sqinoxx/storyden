@@ -39,6 +39,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/listing"
 	"github.com/Southclaws/storyden/internal/ent/listingfavourite"
 	"github.com/Southclaws/storyden/internal/ent/listingoffer"
+	"github.com/Southclaws/storyden/internal/ent/listingview"
 	"github.com/Southclaws/storyden/internal/ent/mentionprofile"
 	"github.com/Southclaws/storyden/internal/ent/moderationnote"
 	"github.com/Southclaws/storyden/internal/ent/node"
@@ -116,6 +117,7 @@ const (
 	TypeListing                      = "Listing"
 	TypeListingFavourite             = "ListingFavourite"
 	TypeListingOffer                 = "ListingOffer"
+	TypeListingView                  = "ListingView"
 	TypeMentionProfile               = "MentionProfile"
 	TypeModerationNote               = "ModerationNote"
 	TypeNode                         = "Node"
@@ -29060,6 +29062,8 @@ type ListingMutation struct {
 	previous_price_cents    *int
 	addprevious_price_cents *int
 	price_dropped_at        *time.Time
+	view_count              *int
+	addview_count           *int
 	clearedFields           map[string]struct{}
 	owner                   *xid.ID
 	clearedowner            bool
@@ -29072,6 +29076,9 @@ type ListingMutation struct {
 	favourites              map[xid.ID]struct{}
 	removedfavourites       map[xid.ID]struct{}
 	clearedfavourites       bool
+	views                   map[xid.ID]struct{}
+	removedviews            map[xid.ID]struct{}
+	clearedviews            bool
 	done                    bool
 	oldValue                func(context.Context) (*Listing, error)
 	predicates              []predicate.Listing
@@ -29990,6 +29997,62 @@ func (m *ListingMutation) ResetPriceDroppedAt() {
 	delete(m.clearedFields, listing.FieldPriceDroppedAt)
 }
 
+// SetViewCount sets the "view_count" field.
+func (m *ListingMutation) SetViewCount(i int) {
+	m.view_count = &i
+	m.addview_count = nil
+}
+
+// ViewCount returns the value of the "view_count" field in the mutation.
+func (m *ListingMutation) ViewCount() (r int, exists bool) {
+	v := m.view_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldViewCount returns the old "view_count" field's value of the Listing entity.
+// If the Listing object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ListingMutation) OldViewCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldViewCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldViewCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldViewCount: %w", err)
+	}
+	return oldValue.ViewCount, nil
+}
+
+// AddViewCount adds i to the "view_count" field.
+func (m *ListingMutation) AddViewCount(i int) {
+	if m.addview_count != nil {
+		*m.addview_count += i
+	} else {
+		m.addview_count = &i
+	}
+}
+
+// AddedViewCount returns the value that was added to the "view_count" field in this mutation.
+func (m *ListingMutation) AddedViewCount() (r int, exists bool) {
+	v := m.addview_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetViewCount resets all changes to the "view_count" field.
+func (m *ListingMutation) ResetViewCount() {
+	m.view_count = nil
+	m.addview_count = nil
+}
+
 // SetAccountID sets the "account_id" field.
 func (m *ListingMutation) SetAccountID(x xid.ID) {
 	m.owner = &x
@@ -30228,6 +30291,60 @@ func (m *ListingMutation) ResetFavourites() {
 	m.removedfavourites = nil
 }
 
+// AddViewIDs adds the "views" edge to the ListingView entity by ids.
+func (m *ListingMutation) AddViewIDs(ids ...xid.ID) {
+	if m.views == nil {
+		m.views = make(map[xid.ID]struct{})
+	}
+	for i := range ids {
+		m.views[ids[i]] = struct{}{}
+	}
+}
+
+// ClearViews clears the "views" edge to the ListingView entity.
+func (m *ListingMutation) ClearViews() {
+	m.clearedviews = true
+}
+
+// ViewsCleared reports if the "views" edge to the ListingView entity was cleared.
+func (m *ListingMutation) ViewsCleared() bool {
+	return m.clearedviews
+}
+
+// RemoveViewIDs removes the "views" edge to the ListingView entity by IDs.
+func (m *ListingMutation) RemoveViewIDs(ids ...xid.ID) {
+	if m.removedviews == nil {
+		m.removedviews = make(map[xid.ID]struct{})
+	}
+	for i := range ids {
+		delete(m.views, ids[i])
+		m.removedviews[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedViews returns the removed IDs of the "views" edge to the ListingView entity.
+func (m *ListingMutation) RemovedViewsIDs() (ids []xid.ID) {
+	for id := range m.removedviews {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ViewsIDs returns the "views" edge IDs in the mutation.
+func (m *ListingMutation) ViewsIDs() (ids []xid.ID) {
+	for id := range m.views {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetViews resets all changes to the "views" edge.
+func (m *ListingMutation) ResetViews() {
+	m.views = nil
+	m.clearedviews = false
+	m.removedviews = nil
+}
+
 // Where appends a list predicates to the ListingMutation builder.
 func (m *ListingMutation) Where(ps ...predicate.Listing) {
 	m.predicates = append(m.predicates, ps...)
@@ -30262,7 +30379,7 @@ func (m *ListingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ListingMutation) Fields() []string {
-	fields := make([]string, 0, 19)
+	fields := make([]string, 0, 20)
 	if m.created_at != nil {
 		fields = append(fields, listing.FieldCreatedAt)
 	}
@@ -30317,6 +30434,9 @@ func (m *ListingMutation) Fields() []string {
 	if m.price_dropped_at != nil {
 		fields = append(fields, listing.FieldPriceDroppedAt)
 	}
+	if m.view_count != nil {
+		fields = append(fields, listing.FieldViewCount)
+	}
 	if m.owner != nil {
 		fields = append(fields, listing.FieldAccountID)
 	}
@@ -30364,6 +30484,8 @@ func (m *ListingMutation) Field(name string) (ent.Value, bool) {
 		return m.PreviousPriceCents()
 	case listing.FieldPriceDroppedAt:
 		return m.PriceDroppedAt()
+	case listing.FieldViewCount:
+		return m.ViewCount()
 	case listing.FieldAccountID:
 		return m.AccountID()
 	}
@@ -30411,6 +30533,8 @@ func (m *ListingMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldPreviousPriceCents(ctx)
 	case listing.FieldPriceDroppedAt:
 		return m.OldPriceDroppedAt(ctx)
+	case listing.FieldViewCount:
+		return m.OldViewCount(ctx)
 	case listing.FieldAccountID:
 		return m.OldAccountID(ctx)
 	}
@@ -30548,6 +30672,13 @@ func (m *ListingMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetPriceDroppedAt(v)
 		return nil
+	case listing.FieldViewCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetViewCount(v)
+		return nil
 	case listing.FieldAccountID:
 		v, ok := value.(xid.ID)
 		if !ok {
@@ -30569,6 +30700,9 @@ func (m *ListingMutation) AddedFields() []string {
 	if m.addprevious_price_cents != nil {
 		fields = append(fields, listing.FieldPreviousPriceCents)
 	}
+	if m.addview_count != nil {
+		fields = append(fields, listing.FieldViewCount)
+	}
 	return fields
 }
 
@@ -30581,6 +30715,8 @@ func (m *ListingMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedPriceCents()
 	case listing.FieldPreviousPriceCents:
 		return m.AddedPreviousPriceCents()
+	case listing.FieldViewCount:
+		return m.AddedViewCount()
 	}
 	return nil, false
 }
@@ -30603,6 +30739,13 @@ func (m *ListingMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddPreviousPriceCents(v)
+		return nil
+	case listing.FieldViewCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddViewCount(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Listing numeric field %s", name)
@@ -30736,6 +30879,9 @@ func (m *ListingMutation) ResetField(name string) error {
 	case listing.FieldPriceDroppedAt:
 		m.ResetPriceDroppedAt()
 		return nil
+	case listing.FieldViewCount:
+		m.ResetViewCount()
+		return nil
 	case listing.FieldAccountID:
 		m.ResetAccountID()
 		return nil
@@ -30745,7 +30891,7 @@ func (m *ListingMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *ListingMutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.owner != nil {
 		edges = append(edges, listing.EdgeOwner)
 	}
@@ -30757,6 +30903,9 @@ func (m *ListingMutation) AddedEdges() []string {
 	}
 	if m.favourites != nil {
 		edges = append(edges, listing.EdgeFavourites)
+	}
+	if m.views != nil {
+		edges = append(edges, listing.EdgeViews)
 	}
 	return edges
 }
@@ -30787,13 +30936,19 @@ func (m *ListingMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case listing.EdgeViews:
+		ids := make([]ent.Value, 0, len(m.views))
+		for id := range m.views {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *ListingMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.removedassets != nil {
 		edges = append(edges, listing.EdgeAssets)
 	}
@@ -30802,6 +30957,9 @@ func (m *ListingMutation) RemovedEdges() []string {
 	}
 	if m.removedfavourites != nil {
 		edges = append(edges, listing.EdgeFavourites)
+	}
+	if m.removedviews != nil {
+		edges = append(edges, listing.EdgeViews)
 	}
 	return edges
 }
@@ -30828,13 +30986,19 @@ func (m *ListingMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case listing.EdgeViews:
+		ids := make([]ent.Value, 0, len(m.removedviews))
+		for id := range m.removedviews {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *ListingMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.clearedowner {
 		edges = append(edges, listing.EdgeOwner)
 	}
@@ -30846,6 +31010,9 @@ func (m *ListingMutation) ClearedEdges() []string {
 	}
 	if m.clearedfavourites {
 		edges = append(edges, listing.EdgeFavourites)
+	}
+	if m.clearedviews {
+		edges = append(edges, listing.EdgeViews)
 	}
 	return edges
 }
@@ -30862,6 +31029,8 @@ func (m *ListingMutation) EdgeCleared(name string) bool {
 		return m.clearedoffers
 	case listing.EdgeFavourites:
 		return m.clearedfavourites
+	case listing.EdgeViews:
+		return m.clearedviews
 	}
 	return false
 }
@@ -30892,6 +31061,9 @@ func (m *ListingMutation) ResetEdge(name string) error {
 		return nil
 	case listing.EdgeFavourites:
 		m.ResetFavourites()
+		return nil
+	case listing.EdgeViews:
+		m.ResetViews()
 		return nil
 	}
 	return fmt.Errorf("unknown Listing edge %s", name)
@@ -32208,6 +32380,500 @@ func (m *ListingOfferMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown ListingOffer edge %s", name)
+}
+
+// ListingViewMutation represents an operation that mutates the ListingView nodes in the graph.
+type ListingViewMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *xid.ID
+	account_id     *xid.ID
+	viewed_at      *time.Time
+	clearedFields  map[string]struct{}
+	listing        *xid.ID
+	clearedlisting bool
+	done           bool
+	oldValue       func(context.Context) (*ListingView, error)
+	predicates     []predicate.ListingView
+}
+
+var _ ent.Mutation = (*ListingViewMutation)(nil)
+
+// listingviewOption allows management of the mutation configuration using functional options.
+type listingviewOption func(*ListingViewMutation)
+
+// newListingViewMutation creates new mutation for the ListingView entity.
+func newListingViewMutation(c config, op Op, opts ...listingviewOption) *ListingViewMutation {
+	m := &ListingViewMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeListingView,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withListingViewID sets the ID field of the mutation.
+func withListingViewID(id xid.ID) listingviewOption {
+	return func(m *ListingViewMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ListingView
+		)
+		m.oldValue = func(ctx context.Context) (*ListingView, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ListingView.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withListingView sets the old ListingView of the mutation.
+func withListingView(node *ListingView) listingviewOption {
+	return func(m *ListingViewMutation) {
+		m.oldValue = func(context.Context) (*ListingView, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ListingViewMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ListingViewMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ListingView entities.
+func (m *ListingViewMutation) SetID(id xid.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ListingViewMutation) ID() (id xid.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ListingViewMutation) IDs(ctx context.Context) ([]xid.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []xid.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ListingView.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetListingID sets the "listing_id" field.
+func (m *ListingViewMutation) SetListingID(x xid.ID) {
+	m.listing = &x
+}
+
+// ListingID returns the value of the "listing_id" field in the mutation.
+func (m *ListingViewMutation) ListingID() (r xid.ID, exists bool) {
+	v := m.listing
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldListingID returns the old "listing_id" field's value of the ListingView entity.
+// If the ListingView object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ListingViewMutation) OldListingID(ctx context.Context) (v xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldListingID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldListingID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldListingID: %w", err)
+	}
+	return oldValue.ListingID, nil
+}
+
+// ResetListingID resets all changes to the "listing_id" field.
+func (m *ListingViewMutation) ResetListingID() {
+	m.listing = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *ListingViewMutation) SetAccountID(x xid.ID) {
+	m.account_id = &x
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *ListingViewMutation) AccountID() (r xid.ID, exists bool) {
+	v := m.account_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the ListingView entity.
+// If the ListingView object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ListingViewMutation) OldAccountID(ctx context.Context) (v xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *ListingViewMutation) ResetAccountID() {
+	m.account_id = nil
+}
+
+// SetViewedAt sets the "viewed_at" field.
+func (m *ListingViewMutation) SetViewedAt(t time.Time) {
+	m.viewed_at = &t
+}
+
+// ViewedAt returns the value of the "viewed_at" field in the mutation.
+func (m *ListingViewMutation) ViewedAt() (r time.Time, exists bool) {
+	v := m.viewed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldViewedAt returns the old "viewed_at" field's value of the ListingView entity.
+// If the ListingView object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ListingViewMutation) OldViewedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldViewedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldViewedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldViewedAt: %w", err)
+	}
+	return oldValue.ViewedAt, nil
+}
+
+// ResetViewedAt resets all changes to the "viewed_at" field.
+func (m *ListingViewMutation) ResetViewedAt() {
+	m.viewed_at = nil
+}
+
+// ClearListing clears the "listing" edge to the Listing entity.
+func (m *ListingViewMutation) ClearListing() {
+	m.clearedlisting = true
+	m.clearedFields[listingview.FieldListingID] = struct{}{}
+}
+
+// ListingCleared reports if the "listing" edge to the Listing entity was cleared.
+func (m *ListingViewMutation) ListingCleared() bool {
+	return m.clearedlisting
+}
+
+// ListingIDs returns the "listing" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ListingID instead. It exists only for internal usage by the builders.
+func (m *ListingViewMutation) ListingIDs() (ids []xid.ID) {
+	if id := m.listing; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetListing resets all changes to the "listing" edge.
+func (m *ListingViewMutation) ResetListing() {
+	m.listing = nil
+	m.clearedlisting = false
+}
+
+// Where appends a list predicates to the ListingViewMutation builder.
+func (m *ListingViewMutation) Where(ps ...predicate.ListingView) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ListingViewMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ListingViewMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ListingView, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ListingViewMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ListingViewMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ListingView).
+func (m *ListingViewMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ListingViewMutation) Fields() []string {
+	fields := make([]string, 0, 3)
+	if m.listing != nil {
+		fields = append(fields, listingview.FieldListingID)
+	}
+	if m.account_id != nil {
+		fields = append(fields, listingview.FieldAccountID)
+	}
+	if m.viewed_at != nil {
+		fields = append(fields, listingview.FieldViewedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ListingViewMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case listingview.FieldListingID:
+		return m.ListingID()
+	case listingview.FieldAccountID:
+		return m.AccountID()
+	case listingview.FieldViewedAt:
+		return m.ViewedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ListingViewMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case listingview.FieldListingID:
+		return m.OldListingID(ctx)
+	case listingview.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case listingview.FieldViewedAt:
+		return m.OldViewedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ListingView field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ListingViewMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case listingview.FieldListingID:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetListingID(v)
+		return nil
+	case listingview.FieldAccountID:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case listingview.FieldViewedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetViewedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ListingView field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ListingViewMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ListingViewMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ListingViewMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown ListingView numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ListingViewMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ListingViewMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ListingViewMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown ListingView nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ListingViewMutation) ResetField(name string) error {
+	switch name {
+	case listingview.FieldListingID:
+		m.ResetListingID()
+		return nil
+	case listingview.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case listingview.FieldViewedAt:
+		m.ResetViewedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ListingView field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ListingViewMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.listing != nil {
+		edges = append(edges, listingview.EdgeListing)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ListingViewMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case listingview.EdgeListing:
+		if id := m.listing; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ListingViewMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ListingViewMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ListingViewMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedlisting {
+		edges = append(edges, listingview.EdgeListing)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ListingViewMutation) EdgeCleared(name string) bool {
+	switch name {
+	case listingview.EdgeListing:
+		return m.clearedlisting
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ListingViewMutation) ClearEdge(name string) error {
+	switch name {
+	case listingview.EdgeListing:
+		m.ClearListing()
+		return nil
+	}
+	return fmt.Errorf("unknown ListingView unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ListingViewMutation) ResetEdge(name string) error {
+	switch name {
+	case listingview.EdgeListing:
+		m.ResetListing()
+		return nil
+	}
+	return fmt.Errorf("unknown ListingView edge %s", name)
 }
 
 // MentionProfileMutation represents an operation that mutates the MentionProfile nodes in the graph.

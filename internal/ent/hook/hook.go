@@ -333,6 +333,18 @@ func (f ListingOfferFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ListingOfferMutation", m)
 }
 
+// The ListingViewFunc type is an adapter to allow the use of ordinary
+// function as ListingView mutator.
+type ListingViewFunc func(context.Context, *ent.ListingViewMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ListingViewFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ListingViewMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ListingViewMutation", m)
+}
+
 // The MentionProfileFunc type is an adapter to allow the use of ordinary
 // function as MentionProfile mutator.
 type MentionProfileFunc func(context.Context, *ent.MentionProfileMutation) (ent.Value, error)

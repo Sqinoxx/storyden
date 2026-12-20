@@ -33,6 +33,7 @@ func (Listing) Fields() []ent.Field {
 		field.Time("sold_at").Optional().Nillable(),
 		field.Int("previous_price_cents").Optional().Nillable(),
 		field.Time("price_dropped_at").Optional().Nillable(),
+		field.Int("view_count").Default(0),
 		field.String("account_id").GoType(xid.ID{}),
 	}
 }
@@ -59,6 +60,9 @@ func (Listing) Edges() []ent.Edge {
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 
 		edge.To("favourites", ListingFavourite.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
+
+		edge.To("views", ListingView.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }
@@ -140,5 +144,39 @@ func (ListingFavourite) Indexes() []ent.Index {
 		index.Fields("listing_id", "account_id").
 			Unique().
 			StorageKey("unique_listing_favourite"),
+	}
+}
+
+type ListingView struct {
+	ent.Schema
+}
+
+func (ListingView) Mixin() []ent.Mixin {
+	return []ent.Mixin{Identifier{}}
+}
+
+func (ListingView) Fields() []ent.Field {
+	return []ent.Field{
+		field.String("listing_id").GoType(xid.ID{}),
+		field.String("account_id").GoType(xid.ID{}),
+		field.Time("viewed_at"),
+	}
+}
+
+func (ListingView) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.From("listing", Listing.Type).
+			Ref("views").
+			Field("listing_id").
+			Unique().
+			Required(),
+	}
+}
+
+func (ListingView) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("listing_id", "account_id").
+			Unique().
+			StorageKey("unique_listing_view"),
 	}
 }

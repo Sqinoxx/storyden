@@ -56,6 +56,8 @@ type Listing struct {
 	PreviousPriceCents *int `json:"previous_price_cents,omitempty"`
 	// PriceDroppedAt holds the value of the "price_dropped_at" field.
 	PriceDroppedAt *time.Time `json:"price_dropped_at,omitempty"`
+	// ViewCount holds the value of the "view_count" field.
+	ViewCount int `json:"view_count,omitempty"`
 	// AccountID holds the value of the "account_id" field.
 	AccountID xid.ID `json:"account_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -74,9 +76,11 @@ type ListingEdges struct {
 	Offers []*ListingOffer `json:"offers,omitempty"`
 	// Favourites holds the value of the favourites edge.
 	Favourites []*ListingFavourite `json:"favourites,omitempty"`
+	// Views holds the value of the views edge.
+	Views []*ListingView `json:"views,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [5]bool
 }
 
 // OwnerOrErr returns the Owner value or an error if the edge
@@ -117,6 +121,15 @@ func (e ListingEdges) FavouritesOrErr() ([]*ListingFavourite, error) {
 	return nil, &NotLoadedError{edge: "favourites"}
 }
 
+// ViewsOrErr returns the Views value or an error if the edge
+// was not loaded in eager-loading.
+func (e ListingEdges) ViewsOrErr() ([]*ListingView, error) {
+	if e.loadedTypes[4] {
+		return e.Views, nil
+	}
+	return nil, &NotLoadedError{edge: "views"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Listing) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -124,7 +137,7 @@ func (*Listing) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case listing.FieldAssetOrder:
 			values[i] = new([]byte)
-		case listing.FieldPriceCents, listing.FieldPreviousPriceCents:
+		case listing.FieldPriceCents, listing.FieldPreviousPriceCents, listing.FieldViewCount:
 			values[i] = new(sql.NullInt64)
 		case listing.FieldTitle, listing.FieldSlug, listing.FieldDescription, listing.FieldPriceType, listing.FieldCategory, listing.FieldCondition, listing.FieldLocation, listing.FieldStatus:
 			values[i] = new(sql.NullString)
@@ -270,6 +283,12 @@ func (_m *Listing) assignValues(columns []string, values []any) error {
 				_m.PriceDroppedAt = new(time.Time)
 				*_m.PriceDroppedAt = value.Time
 			}
+		case listing.FieldViewCount:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field view_count", values[i])
+			} else if value.Valid {
+				_m.ViewCount = int(value.Int64)
+			}
 		case listing.FieldAccountID:
 			if value, ok := values[i].(*xid.ID); !ok {
 				return fmt.Errorf("unexpected type %T for field account_id", values[i])
@@ -307,6 +326,11 @@ func (_m *Listing) QueryOffers() *ListingOfferQuery {
 // QueryFavourites queries the "favourites" edge of the Listing entity.
 func (_m *Listing) QueryFavourites() *ListingFavouriteQuery {
 	return NewListingClient(_m.config).QueryFavourites(_m)
+}
+
+// QueryViews queries the "views" edge of the Listing entity.
+func (_m *Listing) QueryViews() *ListingViewQuery {
+	return NewListingClient(_m.config).QueryViews(_m)
 }
 
 // Update returns a builder for updating this Listing.
@@ -399,6 +423,9 @@ func (_m *Listing) String() string {
 		builder.WriteString("price_dropped_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("view_count=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ViewCount))
 	builder.WriteString(", ")
 	builder.WriteString("account_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AccountID))

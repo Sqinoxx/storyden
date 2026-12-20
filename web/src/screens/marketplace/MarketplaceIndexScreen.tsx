@@ -38,13 +38,13 @@ import { AddIcon } from "@/components/ui/icons/Add";
 import { CloseIcon } from "@/components/ui/icons/Close";
 import { FilterIcon } from "@/components/ui/icons/Filter";
 import { MarketplaceIcon } from "@/components/ui/icons/Marketplace";
+import { SearchIcon } from "@/components/ui/icons/Search";
+import { Input } from "@/components/ui/input";
+import { LinkButton } from "@/components/ui/link-button";
 import {
   scrollFadeClass,
   useScrollFade,
 } from "@/components/ui/scroll-fade/useScrollFade";
-import { SearchIcon } from "@/components/ui/icons/Search";
-import { Input } from "@/components/ui/input";
-import { LinkButton } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
 import { eurosToCents, formatCents } from "@/lib/marketplace/marketplace";
 import { Box, Flex, Grid, HStack, LStack, styled } from "@/styled-system/jsx";
@@ -52,6 +52,7 @@ import { hasPermission } from "@/utils/permissions";
 import { useBorderSpotlight } from "@/utils/useBorderSpotlight";
 import { useDisclosure } from "@/utils/useDisclosure";
 import { useFlipReflow } from "@/utils/useFlipReflow";
+import { useHeadroom } from "@/utils/useHeadroom";
 import { useScrollRestoration } from "@/utils/useScrollRestoration";
 
 import { useMarketplaceFilters } from "./useMarketplaceFilters";
@@ -71,6 +72,23 @@ export function MarketplaceIndexScreen() {
   useFlipReflow(gridRef, data?.listings.map((l) => l.id) ?? []);
   useBorderSpotlight(gridRef, Boolean(data?.listings.length));
   useScrollRestoration("flohmarkt", data !== undefined);
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const pinnedRef = useRef<HTMLDivElement>(null);
+  const headroom = useHeadroom(rootRef, headerRef);
+  const [collapseOffset, setCollapseOffset] = useState(0);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    const pinned = pinnedRef.current;
+    if (!header || !pinned) return;
+    const observer = new ResizeObserver(() =>
+      setCollapseOffset(pinned.offsetTop),
+    );
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
 
   const lastBounds = useRef({ min: 0, max: 0 });
   if (data) {
@@ -230,160 +248,229 @@ export function MarketplaceIndexScreen() {
     : "\u00a0";
 
   return (
-    <LStack gap={{ base: "4", md: "5" }}>
-      <HStack w="full" gap="3" justify="space-between" alignItems="end">
-        <LStack gap="1" minW="0">
-          <Heading
-            size="2xl"
-            fontWeight="bold"
-            letterSpacing="tight"
-            lineHeight="tight"
-          >
-            {t.marketplace.title}
-          </Heading>
-          <styled.p color="fg.muted" fontSize="sm" hideBelow="md">
-            {t.marketplace.description}
-          </styled.p>
-        </LStack>
-        <LinkButton href="/flohmarkt/new" flexShrink="0" borderRadius="full">
-          <AddIcon />
-          <styled.span hideFrom="md">{t.marketplace.newShort}</styled.span>
-          <styled.span hideBelow="md">{t.marketplace.newListing}</styled.span>
-        </LinkButton>
-      </HStack>
-
-      <HStack
-        ref={scopesFadeRef}
-        className={scrollFadeClass}
+    <LStack
+      ref={rootRef}
+      gap={{ base: "4", md: "5" }}
+      css={{ "& > *:not([data-headroom])": { isolation: "isolate" } }}
+    >
+      <LStack
+        ref={headerRef}
+        data-headroom=""
+        data-stuck={headroom.stuck || undefined}
         w="full"
-        gap={{ base: "4", md: "6" }}
-        overflowX="auto"
-        scrollbar="hidden"
-        borderBottomWidth="thin"
-        borderBottomStyle="solid"
-        borderColor="border.subtle"
+        gap={{ base: "4", md: "5" }}
+        position="sticky"
+        top={HEADROOM_TOP}
+        zIndex="[1]"
+        transitionProperty="[transform]"
+        transitionDuration="slow"
+        transitionTimingFunction="default"
+        _motionReduce={{ transitionDuration: "[0s]" }}
+        style={
+          headroom.collapsed
+            ? { transform: `translateY(-${collapseOffset}px)` }
+            : undefined
+        }
+        _before={{
+          content: '""',
+          position: "absolute",
+          zIndex: "hide",
+          top: HEADROOM_COVER_TOP,
+          bottom: "0",
+          left: "[-100vw]",
+          right: "[-100vw]",
+          bg: "bg.site",
+          opacity: "0",
+          transitionProperty: "[opacity]",
+          transitionDuration: "fast",
+        }}
+        _after={{
+          content: '""',
+          position: "absolute",
+          top: "[100%]",
+          left: "[-100vw]",
+          right: "[-100vw]",
+          h: "4",
+          pointerEvents: "none",
+          background: "scroll-fade-top",
+          opacity: "0",
+          transitionProperty: "[opacity]",
+          transitionDuration: "fast",
+        }}
+        css={{
+          "&[data-stuck]::before, &[data-stuck]::after": { opacity: "1" },
+        }}
       >
-        {scopes.map((s) => (
-          <ScopeTab
-            key={s.value}
-            active={scope === s.value}
-            onClick={() =>
-              update({
-                scope:
-                  s.value === ListingScopeQueryParameter.all ? null : s.value,
-              })
-            }
-          >
-            {s.label}
-          </ScopeTab>
-        ))}
-      </HStack>
-
-      <LStack w="full" gap="3">
-        <styled.form
-          w="full"
-          display="flex"
-          gap="2"
-          role="search"
-          onSubmit={handleSearch}
-        >
-          <Box position="relative" flex="1" minW="0">
-            <Flex
-              position="absolute"
-              insetY="0"
-              left="3.5"
-              align="center"
-              pointerEvents="none"
-            >
-              <SearchIcon w="4" h="4" color="fg.muted" />
-            </Flex>
-            <Input
-              name="q"
-              type="search"
-              enterKeyHint="search"
-              h="11"
-              pl="10"
-              borderRadius="full"
-              bg="bg.default"
-              fontSize={{ base: "md", md: "sm" }}
-              placeholder={t.marketplace.searchPlaceholder}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              aria-label={t.marketplace.searchPlaceholder}
-            />
-          </Box>
-          <Button
-            type="button"
-            variant="outline"
-            h="11"
-            flexShrink="0"
-            position="relative"
-            px={{ base: "3.5", md: "4" }}
-            borderRadius="full"
-            bg="bg.default"
-            aria-label={t.marketplace.filters}
-            title={t.marketplace.filtersAndSort}
-            onClick={filterSheet.onOpen}
-          >
-            <FilterIcon />
-            <styled.span hideBelow="md">{t.marketplace.filters}</styled.span>
-            {sheetFilterCount > 0 && (
-              <styled.span
-                minW="5"
-                h="5"
-                px="1"
-                borderRadius="full"
-                bg="bg.accent"
-                color="fg.accent"
-                fontSize="xs"
-                fontWeight="semibold"
-                display="inline-flex"
-                alignItems="center"
-                justifyContent="center"
-                position={{ base: "absolute", md: "static" }}
-                top="-1"
-                right="-1"
-                aria-hidden
-              >
-                {sheetFilterCount}
-              </styled.span>
-            )}
-          </Button>
-          <NativeSelect
-            w="auto"
-            maxW="48"
-            h="11"
-            px="4"
-            borderRadius="full"
-            hideBelow="md"
-            aria-label={t.marketplace.sort}
-            value={sort}
-            onChange={(e) => updateSort(e.target.value)}
-            options={sortOptions}
-          />
-        </styled.form>
-
         <HStack
-          ref={categoriesFadeRef}
-          className={scrollFadeClass}
-          w={{ base: "[calc(100% + var(--spacing-4))]", md: "full" }}
-          mx={{ base: "-2", md: "0" }}
-          px={{ base: "2", md: "0" }}
-          gap="2"
-          overflowX="auto"
-          scrollbar="hidden"
-          scrollPaddingInline="2"
+          w="full"
+          gap="3"
+          justify="space-between"
+          alignItems="end"
+          opacity={headroom.collapsed ? "0" : "1"}
+          transitionProperty="[opacity]"
+          transitionDuration="normal"
+          inert={headroom.collapsed}
+          aria-hidden={headroom.collapsed || undefined}
         >
-          {categories.map((c) => (
-            <Chip
-              key={c.value ?? "all"}
-              active={(filters.category ?? null) === c.value}
-              onClick={() => update({ category: c.value })}
+          <LStack gap="1" minW="0">
+            <Heading
+              size="2xl"
+              fontWeight="bold"
+              letterSpacing="tight"
+              lineHeight="tight"
             >
-              {c.label}
-            </Chip>
-          ))}
+              {t.marketplace.title}
+            </Heading>
+            <styled.p color="fg.muted" fontSize="sm" hideBelow="md">
+              {t.marketplace.description}
+            </styled.p>
+          </LStack>
+          <LinkButton href="/flohmarkt/new" flexShrink="0" borderRadius="full">
+            <AddIcon />
+            <styled.span hideFrom="md">{t.marketplace.newShort}</styled.span>
+            <styled.span hideBelow="md">{t.marketplace.newListing}</styled.span>
+          </LinkButton>
         </HStack>
+
+        <LStack ref={pinnedRef} w="full" gap={{ base: "4", md: "5" }}>
+          <HStack
+            ref={scopesFadeRef}
+            className={scrollFadeClass}
+            w="full"
+            gap={{ base: "4", md: "6" }}
+            overflowX="auto"
+            scrollbar="hidden"
+            borderBottomWidth="thin"
+            borderBottomStyle="solid"
+            borderColor="border.subtle"
+          >
+            {scopes.map((s) => (
+              <ScopeTab
+                key={s.value}
+                active={scope === s.value}
+                onClick={() =>
+                  update({
+                    scope:
+                      s.value === ListingScopeQueryParameter.all
+                        ? null
+                        : s.value,
+                  })
+                }
+              >
+                {s.label}
+              </ScopeTab>
+            ))}
+          </HStack>
+
+          <LStack w="full" gap="3">
+            <styled.form
+              w="full"
+              display="flex"
+              gap="2"
+              role="search"
+              onSubmit={handleSearch}
+            >
+              <Box position="relative" flex="1" minW="0">
+                <Flex
+                  position="absolute"
+                  insetY="0"
+                  left="3.5"
+                  align="center"
+                  pointerEvents="none"
+                >
+                  <SearchIcon w="4" h="4" color="fg.muted" />
+                </Flex>
+                <Input
+                  name="q"
+                  type="search"
+                  enterKeyHint="search"
+                  h="11"
+                  pl="10"
+                  borderRadius="full"
+                  bg="bg.default"
+                  fontSize={{ base: "md", md: "sm" }}
+                  placeholder={t.marketplace.searchPlaceholder}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  aria-label={t.marketplace.searchPlaceholder}
+                />
+              </Box>
+              <Button
+                type="button"
+                variant="outline"
+                h="11"
+                flexShrink="0"
+                position="relative"
+                px={{ base: "3.5", md: "4" }}
+                borderRadius="full"
+                bg="bg.default"
+                aria-label={t.marketplace.filters}
+                title={t.marketplace.filtersAndSort}
+                onClick={filterSheet.onOpen}
+              >
+                <FilterIcon />
+                <styled.span hideBelow="md">
+                  {t.marketplace.filters}
+                </styled.span>
+                {sheetFilterCount > 0 && (
+                  <styled.span
+                    minW="5"
+                    h="5"
+                    px="1"
+                    borderRadius="full"
+                    bg="bg.accent"
+                    color="fg.accent"
+                    fontSize="xs"
+                    fontWeight="semibold"
+                    display="inline-flex"
+                    alignItems="center"
+                    justifyContent="center"
+                    position={{ base: "absolute", md: "static" }}
+                    top="-1"
+                    right="-1"
+                    aria-hidden
+                  >
+                    {sheetFilterCount}
+                  </styled.span>
+                )}
+              </Button>
+              <NativeSelect
+                w="auto"
+                maxW="48"
+                h="11"
+                px="4"
+                borderRadius="full"
+                hideBelow="md"
+                aria-label={t.marketplace.sort}
+                value={sort}
+                onChange={(e) => updateSort(e.target.value)}
+                options={sortOptions}
+              />
+            </styled.form>
+
+            <HStack
+              ref={categoriesFadeRef}
+              className={scrollFadeClass}
+              w={{ base: "[calc(100% + var(--spacing-4))]", md: "full" }}
+              mx={{ base: "-2", md: "0" }}
+              px={{ base: "2", md: "0" }}
+              gap="2"
+              overflowX="auto"
+              scrollbar="hidden"
+              scrollPaddingInline="2"
+            >
+              {categories.map((c) => (
+                <Chip
+                  key={c.value ?? "all"}
+                  active={(filters.category ?? null) === c.value}
+                  onClick={() => update({ category: c.value })}
+                >
+                  {c.label}
+                </Chip>
+              ))}
+            </HStack>
+          </LStack>
+        </LStack>
       </LStack>
 
       {showRecent && <RecentlyViewedListings />}
@@ -627,6 +714,16 @@ export function MarketplaceIndexScreen() {
     </LStack>
   );
 }
+
+const HEADROOM_TOP = {
+  base: "[calc(env(safe-area-inset-top) + var(--spacing-2))]",
+  md: "[calc(var(--grid-row-padding-top) + var(--sizes-12) + var(--grid-row-padding-inner))]",
+} as const;
+
+const HEADROOM_COVER_TOP = {
+  base: "[calc(-1 * (env(safe-area-inset-top) + var(--spacing-2)))]",
+  md: "[calc(-1 * (var(--grid-row-padding-top) + var(--sizes-12) + var(--grid-row-padding-inner)))]",
+} as const;
 
 function SheetField({ label, children }: PropsWithChildren<{ label: string }>) {
   return (

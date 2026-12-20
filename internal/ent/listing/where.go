@@ -126,6 +126,11 @@ func PriceDroppedAt(v time.Time) predicate.Listing {
 	return predicate.Listing(sql.FieldEQ(FieldPriceDroppedAt, v))
 }
 
+// ViewCount applies equality check predicate on the "view_count" field. It's identical to ViewCountEQ.
+func ViewCount(v int) predicate.Listing {
+	return predicate.Listing(sql.FieldEQ(FieldViewCount, v))
+}
+
 // AccountID applies equality check predicate on the "account_id" field. It's identical to AccountIDEQ.
 func AccountID(v xid.ID) predicate.Listing {
 	return predicate.Listing(sql.FieldEQ(FieldAccountID, v))
@@ -956,6 +961,46 @@ func PriceDroppedAtNotNil() predicate.Listing {
 	return predicate.Listing(sql.FieldNotNull(FieldPriceDroppedAt))
 }
 
+// ViewCountEQ applies the EQ predicate on the "view_count" field.
+func ViewCountEQ(v int) predicate.Listing {
+	return predicate.Listing(sql.FieldEQ(FieldViewCount, v))
+}
+
+// ViewCountNEQ applies the NEQ predicate on the "view_count" field.
+func ViewCountNEQ(v int) predicate.Listing {
+	return predicate.Listing(sql.FieldNEQ(FieldViewCount, v))
+}
+
+// ViewCountIn applies the In predicate on the "view_count" field.
+func ViewCountIn(vs ...int) predicate.Listing {
+	return predicate.Listing(sql.FieldIn(FieldViewCount, vs...))
+}
+
+// ViewCountNotIn applies the NotIn predicate on the "view_count" field.
+func ViewCountNotIn(vs ...int) predicate.Listing {
+	return predicate.Listing(sql.FieldNotIn(FieldViewCount, vs...))
+}
+
+// ViewCountGT applies the GT predicate on the "view_count" field.
+func ViewCountGT(v int) predicate.Listing {
+	return predicate.Listing(sql.FieldGT(FieldViewCount, v))
+}
+
+// ViewCountGTE applies the GTE predicate on the "view_count" field.
+func ViewCountGTE(v int) predicate.Listing {
+	return predicate.Listing(sql.FieldGTE(FieldViewCount, v))
+}
+
+// ViewCountLT applies the LT predicate on the "view_count" field.
+func ViewCountLT(v int) predicate.Listing {
+	return predicate.Listing(sql.FieldLT(FieldViewCount, v))
+}
+
+// ViewCountLTE applies the LTE predicate on the "view_count" field.
+func ViewCountLTE(v int) predicate.Listing {
+	return predicate.Listing(sql.FieldLTE(FieldViewCount, v))
+}
+
 // AccountIDEQ applies the EQ predicate on the "account_id" field.
 func AccountIDEQ(v xid.ID) predicate.Listing {
 	return predicate.Listing(sql.FieldEQ(FieldAccountID, v))
@@ -1110,6 +1155,29 @@ func HasFavourites() predicate.Listing {
 func HasFavouritesWith(preds ...predicate.ListingFavourite) predicate.Listing {
 	return predicate.Listing(func(s *sql.Selector) {
 		step := newFavouritesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasViews applies the HasEdge predicate on the "views" edge.
+func HasViews() predicate.Listing {
+	return predicate.Listing(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ViewsTable, ViewsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasViewsWith applies the HasEdge predicate on the "views" edge with a given conditions (other predicates).
+func HasViewsWith(preds ...predicate.ListingView) predicate.Listing {
+	return predicate.Listing(func(s *sql.Selector) {
+		step := newViewsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

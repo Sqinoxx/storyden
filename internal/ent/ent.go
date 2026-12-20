@@ -39,6 +39,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/listing"
 	"github.com/Southclaws/storyden/internal/ent/listingfavourite"
 	"github.com/Southclaws/storyden/internal/ent/listingoffer"
+	"github.com/Southclaws/storyden/internal/ent/listingview"
 	"github.com/Southclaws/storyden/internal/ent/mentionprofile"
 	"github.com/Southclaws/storyden/internal/ent/moderationnote"
 	"github.com/Southclaws/storyden/internal/ent/node"
@@ -162,6 +163,7 @@ func checkColumn(t, c string) error {
 			listing.Table:                      listing.ValidColumn,
 			listingfavourite.Table:             listingfavourite.ValidColumn,
 			listingoffer.Table:                 listingoffer.ValidColumn,
+			listingview.Table:                  listingview.ValidColumn,
 			mentionprofile.Table:               mentionprofile.ValidColumn,
 			moderationnote.Table:               moderationnote.ValidColumn,
 			node.Table:                         node.ValidColumn,

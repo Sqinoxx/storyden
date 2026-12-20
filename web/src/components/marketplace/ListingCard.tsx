@@ -9,7 +9,9 @@ import {
   ListingPriceType,
   ListingStatus,
 } from "@/api/openapi-schema";
+import { LikeIcon } from "@/components/ui/icons/Like";
 import { MarketplaceIcon } from "@/components/ui/icons/Marketplace";
+import { ShowIcon } from "@/components/ui/icons/ShowIcon";
 import { type Translations, useTranslation } from "@/lib/i18n";
 import { formatRemaining, listingURL } from "@/lib/marketplace/marketplace";
 import { css } from "@/styled-system/css";
@@ -31,9 +33,12 @@ type Props = {
 export function ListingCard({ listing, onChange }: Props) {
   const t = useTranslation();
 
+  const hasStats =
+    listing.view_count !== undefined || listing.favourite_count !== undefined;
+
   const showOwnerLine =
     listing.can_manage &&
-    (listing.offer_count !== undefined || !listing.is_expired);
+    (hasStats || listing.offer_count !== undefined || !listing.is_expired);
 
   return (
     <ListingCardView
@@ -45,36 +50,78 @@ export function ListingCard({ listing, onChange }: Props) {
       }
       footer={
         showOwnerLine && (
-          <HStack
-            gap="2"
-            w="full"
-            fontSize="sm"
-            minW="0"
-            justify="space-between"
-          >
-            {listing.offer_count !== undefined && (
-              <styled.span
-                fontWeight="semibold"
-                color={listing.offer_count > 0 ? "fg.default" : "fg.muted"}
-                truncate
-              >
-                {formatOfferCount(t, listing.price_type, listing.offer_count)}
-              </styled.span>
+          <Box display="flex" flexDir="column" gap="1" w="full" minW="0">
+            {hasStats && (
+              <HStack gap="3" fontSize="sm" color="fg.muted">
+                {listing.view_count !== undefined && (
+                  <Stat
+                    icon={<ShowIcon w="4" h="4" />}
+                    count={listing.view_count}
+                    label={t.marketplace.viewCount}
+                    testID="listing-card-views"
+                  />
+                )}
+                {listing.favourite_count !== undefined && (
+                  <Stat
+                    icon={<LikeIcon w="4" h="4" />}
+                    count={listing.favourite_count}
+                    label={t.marketplace.favouriteCount}
+                    testID="listing-card-favourites"
+                  />
+                )}
+              </HStack>
             )}
-            {!listing.is_expired && (
-              <styled.span
-                color="fg.subtle"
-                truncate
-                data-testid="listing-card-remaining"
-              >
-                {formatRemaining(t, listing.expires_at)}
-              </styled.span>
-            )}
-          </HStack>
+            <HStack
+              gap="2"
+              w="full"
+              fontSize="sm"
+              minW="0"
+              justify="space-between"
+            >
+              {listing.offer_count !== undefined && (
+                <styled.span
+                  fontWeight="semibold"
+                  color={listing.offer_count > 0 ? "fg.default" : "fg.muted"}
+                  truncate
+                >
+                  {formatOfferCount(t, listing.price_type, listing.offer_count)}
+                </styled.span>
+              )}
+              {!listing.is_expired && (
+                <styled.span
+                  color="fg.subtle"
+                  truncate
+                  data-testid="listing-card-remaining"
+                >
+                  {formatRemaining(t, listing.expires_at)}
+                </styled.span>
+              )}
+            </HStack>
+          </Box>
         )
       }
       data-testid="listing-card"
     />
+  );
+}
+
+function Stat({
+  icon,
+  count,
+  label,
+  testID,
+}: {
+  icon: ReactNode;
+  count: number;
+  label: string;
+  testID: string;
+}) {
+  const text = label.replace("{count}", String(count));
+  return (
+    <HStack gap="1" title={text} aria-label={text} data-testid={testID}>
+      {icon}
+      <styled.span fontVariantNumeric="tabular-nums">{count}</styled.span>
+    </HStack>
   );
 }
 

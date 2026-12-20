@@ -16459,6 +16459,12 @@ components:
         offer_count:
           type: integer
           description: Number of offers, only present for the owner.
+        view_count:
+          type: integer
+          description: Number of times other members viewed the listing, only present for the owner.
+        favourite_count:
+          type: integer
+          description: Number of members watching the listing, only present for the owner.
         my_offer:
           $ref: "#/components/schemas/ListingOffer"
           description: The authenticated account's own offer, if any.

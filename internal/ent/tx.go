@@ -68,6 +68,8 @@ type Tx struct {
 	ListingFavourite *ListingFavouriteClient
 	// ListingOffer is the client for interacting with the ListingOffer builders.
 	ListingOffer *ListingOfferClient
+	// ListingView is the client for interacting with the ListingView builders.
+	ListingView *ListingViewClient
 	// MentionProfile is the client for interacting with the MentionProfile builders.
 	MentionProfile *MentionProfileClient
 	// ModerationNote is the client for interacting with the ModerationNote builders.
@@ -298,6 +300,7 @@ func (tx *Tx) init() {
 	tx.Listing = NewListingClient(tx.config)
 	tx.ListingFavourite = NewListingFavouriteClient(tx.config)
 	tx.ListingOffer = NewListingOfferClient(tx.config)
+	tx.ListingView = NewListingViewClient(tx.config)
 	tx.MentionProfile = NewMentionProfileClient(tx.config)
 	tx.ModerationNote = NewModerationNoteClient(tx.config)
 	tx.Node = NewNodeClient(tx.config)

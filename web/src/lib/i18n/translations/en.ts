@@ -1523,6 +1523,8 @@ export const en = {
     offersOne: "1 offer",
     interests: "{count} interested",
     interestsOne: "1 interested",
+    viewCount: "Viewed {count} times",
+    favouriteCount: "Saved {count} times",
     priceDrop: {
       previousLabel: "Was ",
       percent: "{percent}% cheaper",

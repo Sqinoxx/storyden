@@ -66,6 +66,12 @@ func WithAdmin(v bool) Option {
 	}
 }
 
+func WithHidden(v bool) Option {
+	return func(cm *ent.CategoryMutation) {
+		cm.SetHidden(v)
+	}
+}
+
 func WithMeta(v map[string]any) Option {
 	return func(cm *ent.CategoryMutation) {
 		cm.SetMetadata(v)

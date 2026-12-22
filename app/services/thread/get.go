@@ -59,12 +59,16 @@ func (s *service) Get(
 		}
 	}
 
-	thr.Replies.Items = s.filterRepliesByVisibility(ctx, thr.Replies.Items, accountID)
-
 	decision, err := s.access.Resolve(ctx)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
+	if err := decision.RequireVisibleThread(ctx, thr); err != nil {
+		return nil, err
+	}
+
+	thr.Replies.Items = s.filterRepliesByVisibility(ctx, thr.Replies.Items, accountID)
+
 	decision.Redact(thr)
 
 	// recommendations, err := s.recommender.Recommend(ctx, thr)

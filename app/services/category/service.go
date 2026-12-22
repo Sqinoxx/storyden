@@ -16,6 +16,9 @@ import (
 	"github.com/Southclaws/storyden/app/resources/mark"
 	"github.com/Southclaws/storyden/app/resources/post/category"
 	"github.com/Southclaws/storyden/app/resources/post/category_cache"
+	"github.com/Southclaws/storyden/app/resources/rbac"
+	"github.com/Southclaws/storyden/app/services/access/access_check"
+	"github.com/Southclaws/storyden/app/services/authentication/session"
 	"github.com/Southclaws/storyden/internal/deletable"
 	"github.com/Southclaws/storyden/internal/infrastructure/pubsub"
 	"github.com/Southclaws/storyden/lib/plugin/rpc"
@@ -38,6 +41,7 @@ type Partial struct {
 	Parent            opt.Optional[category.CategoryID]
 	CoverImageAssetID deletable.Value[*xid.ID]
 	Related           opt.Optional[[]category.CategoryID]
+	Hidden            opt.Optional[bool]
 	Meta              opt.Optional[map[string]any]
 }
 
@@ -55,6 +59,7 @@ type service struct {
 	accountQuery  *account_querier.Querier
 	category_repo *category.Repository
 	cache         *category_cache.Cache
+	access        *access_check.Checker
 	bus           *pubsub.Bus
 }
 
@@ -62,12 +67,14 @@ func New(
 	accountQuery *account_querier.Querier,
 	category_repo *category.Repository,
 	cache *category_cache.Cache,
+	access *access_check.Checker,
 	bus *pubsub.Bus,
 ) Service {
 	return &service{
 		accountQuery:  accountQuery,
 		category_repo: category_repo,
 		cache:         cache,
+		access:        access,
 		bus:           bus,
 	}
 }
@@ -78,6 +85,10 @@ func (s *service) Create(ctx context.Context, partial Partial) (*category.Catego
 	var parentID *category.CategoryID
 
 	if v, ok := partial.Parent.Get(); ok {
+		if err := s.requireVisibleID(ctx, v); err != nil {
+			return nil, err
+		}
+
 		if err := s.category_repo.ValidateParentDepth(ctx, v); err != nil {
 			return nil, fault.Wrap(err, fctx.With(ctx))
 		}
@@ -140,6 +151,18 @@ func (s *service) Create(ctx context.Context, partial Partial) (*category.Catego
 }
 
 func (s *service) Update(ctx context.Context, slug string, partial Partial) (*category.Category, error) {
+	if partial.Hidden.Ok() {
+		if err := session.Authorise(ctx, nil, rbac.PermissionAdministrator); err != nil {
+			return nil, fault.Wrap(err, fctx.With(ctx),
+				fmsg.WithDesc("hidden state", "Only administrators can hide or show categories."))
+		}
+	}
+
+	current, decision, err := s.requireVisible(ctx, slug)
+	if err != nil {
+		return nil, err
+	}
+
 	if err := s.cache.Invalidate(ctx, slug); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -150,13 +173,8 @@ func (s *service) Update(ctx context.Context, slug string, partial Partial) (*ca
 		opts = append(opts, category.WithName(v))
 	}
 	if v, ok := partial.Slug.Get(); ok && mark.Slugify(v) != slug {
-		existing, err := s.category_repo.Get(ctx, slug)
-		if err != nil {
-			return nil, fault.Wrap(err, fctx.With(ctx))
-		}
-
-		name := partial.Name.Or(existing.Name)
-		next, err := s.uniqueSlug(ctx, mark.Slugify(v), name, existing.ParentID, &existing.ID)
+		name := partial.Name.Or(current.Name)
+		next, err := s.uniqueSlug(ctx, mark.Slugify(v), name, current.ParentID, &current.ID)
 		if err != nil {
 			return nil, fault.Wrap(err, fctx.With(ctx))
 		}
@@ -186,7 +204,17 @@ func (s *service) Update(ctx context.Context, slug string, partial Partial) (*ca
 				return nil, fault.Wrap(err, fctx.With(ctx))
 			}
 		}
+		// The editor cannot see hidden links, so carry them over rather than
+		// silently dropping them.
+		for _, rel := range current.Related {
+			if decision.CategoryHidden(rel.ID) {
+				v = append(v, rel.ID)
+			}
+		}
 		opts = append(opts, category.WithRelated(v))
+	}
+	if v, ok := partial.Hidden.Get(); ok {
+		opts = append(opts, category.WithHidden(v))
 	}
 	if v, ok := partial.Meta.Get(); ok {
 		opts = append(opts, category.WithMeta(v))
@@ -203,12 +231,12 @@ func (s *service) Update(ctx context.Context, slug string, partial Partial) (*ca
 }
 
 func (s *service) Move(ctx context.Context, slug string, move Move) ([]*category.Category, error) {
-	if err := s.cache.Invalidate(ctx, slug); err != nil {
-		return nil, fault.Wrap(err, fctx.With(ctx))
+	existing, decision, err := s.requireVisible(ctx, slug)
+	if err != nil {
+		return nil, err
 	}
 
-	existing, err := s.category_repo.Get(ctx, slug)
-	if err != nil {
+	if err := s.cache.Invalidate(ctx, slug); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
@@ -219,6 +247,9 @@ func (s *service) Move(ctx context.Context, slug string, move Move) ([]*category
 	if !deleteParent {
 		if v, ok := parentOpt.Get(); ok {
 			parentProvided = true
+			if err := decision.RequireVisibleCategory(ctx, v); err != nil {
+				return nil, err
+			}
 			pv := v
 			parentID = &pv
 		}
@@ -262,6 +293,14 @@ func (s *service) Move(ctx context.Context, slug string, move Move) ([]*category
 }
 
 func (s *service) Delete(ctx context.Context, slug string, moveToID category.CategoryID) (*category.Category, error) {
+	_, decision, err := s.requireVisible(ctx, slug)
+	if err != nil {
+		return nil, err
+	}
+	if err := decision.RequireVisibleCategory(ctx, moveToID); err != nil {
+		return nil, err
+	}
+
 	cat, err := s.category_repo.DeleteCategory(ctx, slug, moveToID)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
@@ -280,6 +319,33 @@ func (s *service) Delete(ctx context.Context, slug string, moveToID category.Cat
 	s.bus.Publish(ctx, &rpc.EventCategoryDeleted{Slug: slug})
 
 	return cat, nil
+}
+
+func (s *service) requireVisible(ctx context.Context, slug string) (*category.Category, *access_check.Decision, error) {
+	decision, err := s.access.Resolve(ctx)
+	if err != nil {
+		return nil, nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	cat, err := s.category_repo.Get(ctx, slug)
+	if err != nil {
+		return nil, nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if err := decision.RequireVisibleCategory(ctx, cat.ID); err != nil {
+		return nil, nil, err
+	}
+
+	return cat, decision, nil
+}
+
+func (s *service) requireVisibleID(ctx context.Context, id category.CategoryID) error {
+	decision, err := s.access.Resolve(ctx)
+	if err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return decision.RequireVisibleCategory(ctx, id)
 }
 
 func (s *service) invalidateByID(ctx context.Context, id category.CategoryID) error {

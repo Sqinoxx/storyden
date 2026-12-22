@@ -111,15 +111,17 @@ func (s *service) List(ctx context.Context,
 	}()
 	q = append(q, vq)
 
+	decision, err := s.access.Resolve(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+	q = append(q, thread_querier.NotInCategories(decision.HiddenCategoryIDs()))
+
 	thr, err := s.threadQuerier.List(ctx, page, size, accountID, q...)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx), fmsg.With("failed to list threads"))
 	}
 
-	decision, err := s.access.Resolve(ctx)
-	if err != nil {
-		return nil, fault.Wrap(err, fctx.With(ctx))
-	}
 	decision.RedactAll(thr.Threads)
 
 	return thr, nil

@@ -14195,6 +14195,13 @@ components:
           type: string
         sort:
           type: integer
+        hidden:
+          type: boolean
+          description: |
+            Whether an administrator has hidden this category. Hidden categories,
+            all of their descendants and every thread in them are only ever
+            returned to administrators. Descendants of a hidden category do not
+            have this set themselves.
         parent:
           $ref: "#/components/schemas/Identifier"
           description: Parent category identifier. Unset indicates a root-level category.
@@ -14261,6 +14268,11 @@ components:
           nullable: true
           description: Optional cover image asset identifier for the category.
         related: { $ref: "#/components/schemas/CategoryRelatedIDs" }
+        hidden:
+          type: boolean
+          description: |
+            Hide the category from everyone but administrators, or show it
+            again. Requires the administrator permission.
         meta: { $ref: "#/components/schemas/Metadata" }
 
     CategoryDeleteProps:

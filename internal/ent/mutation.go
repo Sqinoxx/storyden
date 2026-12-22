@@ -14366,6 +14366,7 @@ type CategoryMutation struct {
 	sort                 *int
 	addsort              *int
 	admin                *bool
+	hidden               *bool
 	metadata             *map[string]interface{}
 	clearedFields        map[string]struct{}
 	posts                map[xid.ID]struct{}
@@ -14802,6 +14803,42 @@ func (m *CategoryMutation) OldAdmin(ctx context.Context) (v bool, err error) {
 // ResetAdmin resets all changes to the "admin" field.
 func (m *CategoryMutation) ResetAdmin() {
 	m.admin = nil
+}
+
+// SetHidden sets the "hidden" field.
+func (m *CategoryMutation) SetHidden(b bool) {
+	m.hidden = &b
+}
+
+// Hidden returns the value of the "hidden" field in the mutation.
+func (m *CategoryMutation) Hidden() (r bool, exists bool) {
+	v := m.hidden
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHidden returns the old "hidden" field's value of the Category entity.
+// If the Category object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CategoryMutation) OldHidden(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHidden is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHidden requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHidden: %w", err)
+	}
+	return oldValue.Hidden, nil
+}
+
+// ResetHidden resets all changes to the "hidden" field.
+func (m *CategoryMutation) ResetHidden() {
+	m.hidden = nil
 }
 
 // SetParentCategoryID sets the "parent_category_id" field.
@@ -15335,7 +15372,7 @@ func (m *CategoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *CategoryMutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 12)
 	if m.created_at != nil {
 		fields = append(fields, category.FieldCreatedAt)
 	}
@@ -15359,6 +15396,9 @@ func (m *CategoryMutation) Fields() []string {
 	}
 	if m.admin != nil {
 		fields = append(fields, category.FieldAdmin)
+	}
+	if m.hidden != nil {
+		fields = append(fields, category.FieldHidden)
 	}
 	if m.parent != nil {
 		fields = append(fields, category.FieldParentCategoryID)
@@ -15393,6 +15433,8 @@ func (m *CategoryMutation) Field(name string) (ent.Value, bool) {
 		return m.Sort()
 	case category.FieldAdmin:
 		return m.Admin()
+	case category.FieldHidden:
+		return m.Hidden()
 	case category.FieldParentCategoryID:
 		return m.ParentCategoryID()
 	case category.FieldCoverImageAssetID:
@@ -15424,6 +15466,8 @@ func (m *CategoryMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldSort(ctx)
 	case category.FieldAdmin:
 		return m.OldAdmin(ctx)
+	case category.FieldHidden:
+		return m.OldHidden(ctx)
 	case category.FieldParentCategoryID:
 		return m.OldParentCategoryID(ctx)
 	case category.FieldCoverImageAssetID:
@@ -15494,6 +15538,13 @@ func (m *CategoryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAdmin(v)
+		return nil
+	case category.FieldHidden:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHidden(v)
 		return nil
 	case category.FieldParentCategoryID:
 		v, ok := value.(xid.ID)
@@ -15624,6 +15675,9 @@ func (m *CategoryMutation) ResetField(name string) error {
 		return nil
 	case category.FieldAdmin:
 		m.ResetAdmin()
+		return nil
+	case category.FieldHidden:
+		m.ResetHidden()
 		return nil
 	case category.FieldParentCategoryID:
 		m.ResetParentCategoryID()

@@ -37,6 +37,9 @@ type Viewer struct {
 	ManagePosts    bool
 	ManageLibrary  bool
 	ManageListings bool
+
+	// HiddenCategories are withheld from the viewer, including their own posts.
+	HiddenCategories []xid.ID
 }
 
 type Scope struct {

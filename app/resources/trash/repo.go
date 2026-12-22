@@ -245,12 +245,21 @@ func postAccess(v Viewer) []predicate.Post {
 		access = ent_post.Or(access, ent_post.VisibilityIn(ent_post.VisibilityPublished, ent_post.VisibilityReview))
 	}
 
-	return []predicate.Post{
+	predicates := []predicate.Post{
 		access,
 		ent_post.DeletedByNotNil(),
 		ent_post.DeletedAtGT(time.Now().Add(-Retention)),
 		ent_post.Or(ent_post.RootPostIDIsNil(), ent_post.HasRootWith(ent_post.DeletedAtIsNil())),
 	}
+	if len(v.HiddenCategories) > 0 {
+		hidden := ent_post.CategoryIDIn(v.HiddenCategories...)
+		predicates = append(predicates,
+			ent_post.Or(ent_post.CategoryIDIsNil(), ent_post.CategoryIDNotIn(v.HiddenCategories...)),
+			ent_post.Not(ent_post.HasRootWith(hidden)),
+		)
+	}
+
+	return predicates
 }
 
 func nodeAccess(v Viewer) []predicate.Node {

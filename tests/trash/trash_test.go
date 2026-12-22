@@ -68,11 +68,12 @@ func TestTrashPosts(t *testing.T) {
 			adminSession := sh.WithSession(adminCtx)
 			memberSession := sh.WithSession(memberCtx)
 
-			category := tests.AssertRequest(cl.CategoryCreateWithResponse(root, openapi.CategoryInitialProps{
+			created := tests.AssertRequest(cl.CategoryCreateWithResponse(root, openapi.CategoryInitialProps{
 				Colour:      "#fff",
 				Description: "trash",
 				Name:        "Trash " + uuid.NewString(),
-			}, adminSession))(t, http.StatusOK).JSON200.Id
+			}, adminSession))(t, http.StatusOK).JSON200
+			category := created.Id
 
 			as := func(t *testing.T, ctx context.Context) client {
 				return client{t: t, ctx: root, cl: cl, sess: sh.WithSession(ctx)}
@@ -165,6 +166,42 @@ func TestTrashPosts(t *testing.T) {
 				admin.restore(draft.Id, http.StatusNotFound)
 				other.restore(public.Id, http.StatusNotFound)
 				member.restore(draft.Id, http.StatusOK)
+			})
+
+			t.Run("posts_in_hidden_categories_are_only_reachable_by_admins", func(t *testing.T) {
+				r := require.New(t)
+				staffCtx, staffAccount := e2e.WithAccount(root, aw, seed.Account_004_Loki)
+				member, staff, admin := as(t, memberCtx), as(t, staffCtx), as(t, adminCtx)
+
+				role := tests.AssertRequest(cl.RoleCreateWithResponse(root, openapi.RoleCreateJSONRequestBody{
+					Name:        "Moderation " + uuid.NewString(),
+					Colour:      "blue",
+					Permissions: openapi.PermissionList{openapi.MANAGEPOSTS},
+				}, adminSession))(t, http.StatusOK).JSON200
+				tests.AssertRequest(cl.AccountAddRoleWithResponse(root, staffAccount.Handle, role.Id, adminSession))(t, http.StatusOK)
+
+				gone := createThread(t, openapi.VisibilityPublished)
+				open := createThread(t, openapi.VisibilityPublished)
+				reply := createReply(t, open.Slug)
+				tests.AssertRequest(cl.ThreadDeleteWithResponse(root, gone.Slug, memberSession))(t, http.StatusOK)
+				tests.AssertRequest(cl.PostDeleteWithResponse(root, reply, memberSession))(t, http.StatusOK)
+				ids := []string{gone.Id, reply}
+				r.Subset(staff.ids(all), ids)
+
+				setHidden := func(v bool) {
+					tests.AssertRequest(cl.CategoryUpdateWithResponse(root, created.Slug, openapi.CategoryMutableProps{Hidden: &v}, adminSession))(t, http.StatusOK)
+				}
+				setHidden(true)
+				defer setHidden(false)
+
+				for _, id := range ids {
+					r.NotContains(staff.ids(all), id)
+					r.NotContains(member.ids(mine), id)
+					staff.restore(id, http.StatusNotFound)
+					member.restore(id, http.StatusNotFound)
+				}
+				r.Subset(admin.ids(all), ids)
+				admin.restore(gone.Id, http.StatusOK)
 			})
 
 			t.Run("requires_authentication", func(t *testing.T) {

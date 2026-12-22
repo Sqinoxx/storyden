@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 
+	"github.com/Southclaws/dt"
 	"github.com/Southclaws/fault"
 	"github.com/Southclaws/fault/fctx"
 	"github.com/Southclaws/opt"
@@ -17,6 +18,8 @@ import (
 	"github.com/Southclaws/storyden/app/resources/asset/asset_writer"
 	"github.com/Southclaws/storyden/app/resources/library/node_writer"
 	"github.com/Southclaws/storyden/app/resources/message"
+	"github.com/Southclaws/storyden/app/resources/post/category"
+	"github.com/Southclaws/storyden/app/services/access/access_check"
 	"github.com/Southclaws/storyden/app/services/authentication/session"
 	"github.com/Southclaws/storyden/app/services/ocr"
 	"github.com/Southclaws/storyden/internal/infrastructure/object"
@@ -31,6 +34,7 @@ type Uploader struct {
 	querier    *asset_querier.Querier
 	objects    object.Storer
 	bus        *pubsub.Bus
+	access     *access_check.Checker
 }
 
 func New(
@@ -41,6 +45,7 @@ func New(
 	querier *asset_querier.Querier,
 	objects object.Storer,
 	bus *pubsub.Bus,
+	access *access_check.Checker,
 ) *Uploader {
 	return &Uploader{
 		logger:     logger,
@@ -49,6 +54,7 @@ func New(
 		querier:    querier,
 		objects:    objects,
 		bus:        bus,
+		access:     access,
 	}
 }
 
@@ -111,7 +117,7 @@ func (s *Uploader) Upload(ctx context.Context, or io.Reader, size int64, name as
 	}
 
 	if !opts.ParentID.Ok() {
-		dup, err := s.querier.FindDuplicates(ctx, hash, a.ID)
+		dup, err := s.findDuplicates(ctx, hash, a.ID)
 		if err != nil {
 			s.logger.Warn("failed to look up duplicate uploads", slog.String("id", a.ID.String()), slog.String("error", err.Error()))
 		} else if dup != nil {
@@ -120,6 +126,17 @@ func (s *Uploader) Upload(ctx context.Context, or io.Reader, size int64, name as
 	}
 
 	return a, nil
+}
+
+func (s *Uploader) findDuplicates(ctx context.Context, hash string, id asset.AssetID) (*asset.DuplicateInfo, error) {
+	decision, err := s.access.Resolve(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	hidden := dt.Map(decision.HiddenCategoryIDs(), func(c category.CategoryID) xid.ID { return xid.ID(c) })
+
+	return s.querier.FindDuplicates(ctx, hash, id, hidden)
 }
 
 type countingReader struct {

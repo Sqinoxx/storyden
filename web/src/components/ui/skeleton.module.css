@@ -9,6 +9,11 @@
   pointer-events: none;
 }
 
+:global(html[data-history-navigation]) .region {
+  animation-duration: 0s;
+  animation-delay: 0s;
+}
+
 .bone,
 .words {
   --bone-sheen: color-mix(in srgb, var(--colors-bg-default) 65%, transparent);

@@ -18,7 +18,7 @@ const maxDuplicateLocations = 5
 // FindDuplicates only reports locations that are published, so an identical
 // file sitting in someone's draft or a deleted thread is counted but never
 // named.
-func (q *Querier) FindDuplicates(ctx context.Context, hash string, exclude asset.AssetID) (*asset.DuplicateInfo, error) {
+func (q *Querier) FindDuplicates(ctx context.Context, hash string, exclude asset.AssetID, hiddenCategories []xid.ID) (*asset.DuplicateInfo, error) {
 	if hash == "" {
 		return nil, nil
 	}
@@ -66,6 +66,10 @@ func (q *Querier) FindDuplicates(ctx context.Context, hash string, exclude asset
 				ent_post.RootPostIDIsNil(),
 				ent_post.DeletedAtIsNil(),
 				ent_post.VisibilityEQ(ent_post.VisibilityPublished),
+				ent_post.Or(
+					ent_post.CategoryIDIsNil(),
+					ent_post.CategoryIDNotIn(hiddenCategories...),
+				),
 			).
 			Select(ent_post.FieldID, ent_post.FieldSlug, ent_post.FieldTitle).
 			Order(ent_post.ByID()).

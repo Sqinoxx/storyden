@@ -2,6 +2,10 @@
   animation: listing-in 260ms var(--easings-emphasized-out) both;
 }
 
+:global(html[data-history-navigation]) .grid > * {
+  animation-duration: 0s;
+}
+
 @keyframes listing-in {
   from {
     opacity: 0;

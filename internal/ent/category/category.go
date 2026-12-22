@@ -31,6 +31,8 @@ const (
 	FieldSort = "sort"
 	// FieldAdmin holds the string denoting the admin field in the database.
 	FieldAdmin = "admin"
+	// FieldHidden holds the string denoting the hidden field in the database.
+	FieldHidden = "hidden"
 	// FieldParentCategoryID holds the string denoting the parent_category_id field in the database.
 	FieldParentCategoryID = "parent_category_id"
 	// FieldCoverImageAssetID holds the string denoting the cover_image_asset_id field in the database.
@@ -97,6 +99,7 @@ var Columns = []string{
 	FieldColour,
 	FieldSort,
 	FieldAdmin,
+	FieldHidden,
 	FieldParentCategoryID,
 	FieldCoverImageAssetID,
 	FieldMetadata,
@@ -139,6 +142,8 @@ var (
 	DefaultSort int
 	// DefaultAdmin holds the default value on creation for the "admin" field.
 	DefaultAdmin bool
+	// DefaultHidden holds the default value on creation for the "hidden" field.
+	DefaultHidden bool
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() xid.ID
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -191,6 +196,11 @@ func BySort(opts ...sql.OrderTermOption) OrderOption {
 // ByAdmin orders the results by the admin field.
 func ByAdmin(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAdmin, opts...).ToFunc()
+}
+
+// ByHidden orders the results by the hidden field.
+func ByHidden(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldHidden, opts...).ToFunc()
 }
 
 // ByParentCategoryID orders the results by the parent_category_id field.

@@ -53,6 +53,11 @@
   }
 }
 
+html[data-history-navigation] .stagger-rows > * {
+  animation-duration: 0s;
+  animation-delay: 0s;
+}
+
 html.theme-reveal::view-transition-old(root),
 html.theme-reveal::view-transition-new(root) {
   animation: none;

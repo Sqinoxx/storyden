@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/Southclaws/dt"
 	"github.com/Southclaws/fault"
 	"github.com/Southclaws/fault/fctx"
 	"github.com/rs/xid"
@@ -17,9 +18,11 @@ import (
 	"github.com/Southclaws/storyden/app/resources/message"
 	"github.com/Southclaws/storyden/app/resources/pagination"
 	"github.com/Southclaws/storyden/app/resources/post"
+	"github.com/Southclaws/storyden/app/resources/post/category"
 	"github.com/Southclaws/storyden/app/resources/post/thread_cache"
 	"github.com/Southclaws/storyden/app/resources/rbac"
 	"github.com/Southclaws/storyden/app/resources/trash"
+	"github.com/Southclaws/storyden/app/services/access/access_check"
 	"github.com/Southclaws/storyden/app/services/authentication/session"
 	"github.com/Southclaws/storyden/internal/infrastructure/pubsub"
 )
@@ -46,6 +49,7 @@ type Service struct {
 	threadCache *thread_cache.Cache
 	nodeCache   *node_cache.Cache
 	bus         *pubsub.Bus
+	access      *access_check.Checker
 }
 
 func New(
@@ -55,6 +59,7 @@ func New(
 	threadCache *thread_cache.Cache,
 	nodeCache *node_cache.Cache,
 	bus *pubsub.Bus,
+	access *access_check.Checker,
 ) *Service {
 	return &Service{
 		logger:      logger,
@@ -63,10 +68,11 @@ func New(
 		threadCache: threadCache,
 		nodeCache:   nodeCache,
 		bus:         bus,
+		access:      access,
 	}
 }
 
-func viewer(ctx context.Context) (trash.Viewer, error) {
+func (s *Service) viewer(ctx context.Context) (trash.Viewer, error) {
 	id, err := session.GetAccountID(ctx)
 	if err != nil {
 		return trash.Viewer{}, fault.Wrap(err, fctx.With(ctx))
@@ -74,16 +80,22 @@ func viewer(ctx context.Context) (trash.Viewer, error) {
 
 	can := func(p rbac.Permission) bool { return session.Authorise(ctx, nil, p) == nil }
 
+	decision, err := s.access.Resolve(ctx)
+	if err != nil {
+		return trash.Viewer{}, fault.Wrap(err, fctx.With(ctx))
+	}
+
 	return trash.Viewer{
-		AccountID:      id,
-		ManagePosts:    can(rbac.PermissionManagePosts),
-		ManageLibrary:  can(rbac.PermissionManageLibrary),
-		ManageListings: can(rbac.PermissionManageListings),
+		AccountID:        id,
+		ManagePosts:      can(rbac.PermissionManagePosts),
+		ManageLibrary:    can(rbac.PermissionManageLibrary),
+		ManageListings:   can(rbac.PermissionManageListings),
+		HiddenCategories: dt.Map(decision.HiddenCategoryIDs(), func(c category.CategoryID) xid.ID { return xid.ID(c) }),
 	}, nil
 }
 
 func (s *Service) List(ctx context.Context, scope trash.Scope, page pagination.Parameters) (*pagination.Result[*trash.Item], error) {
-	v, err := viewer(ctx)
+	v, err := s.viewer(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -92,7 +104,7 @@ func (s *Service) List(ctx context.Context, scope trash.Scope, page pagination.P
 }
 
 func (s *Service) Restore(ctx context.Context, id xid.ID) (*trash.Item, error) {
-	v, err := viewer(ctx)
+	v, err := s.viewer(ctx)
 	if err != nil {
 		return nil, err
 	}

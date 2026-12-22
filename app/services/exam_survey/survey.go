@@ -204,6 +204,10 @@ func (m *Manager) Start(ctx context.Context, p StartParams) (*SurveyView, error)
 		return nil, err
 	}
 
+	if err := m.requireVisible(ctx, p.CategoryID); err != nil {
+		return nil, err
+	}
+
 	passes, err := m.lockPasses(ctx, p.CategoryID)
 	if err != nil {
 		return nil, err

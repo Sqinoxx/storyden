@@ -11,21 +11,43 @@ import (
 
 	"github.com/Southclaws/storyden/app/resources/cachecontrol"
 	"github.com/Southclaws/storyden/app/resources/post/category"
+	"github.com/Southclaws/storyden/app/services/access/access_check"
 	category_svc "github.com/Southclaws/storyden/app/services/category"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
 	"github.com/Southclaws/storyden/internal/deletable"
 )
 
 type Categories struct {
-	category_repo  *category.Repository
-	category_svc   category_svc.Service
+	category_repo *category.Repository
+	category_svc  category_svc.Service
+	access        *access_check.Checker
 }
 
 func NewCategories(
 	category_repo *category.Repository,
 	category_svc category_svc.Service,
+	access *access_check.Checker,
 ) Categories {
-	return Categories{category_repo, category_svc}
+	return Categories{category_repo, category_svc, access}
+}
+
+func (c Categories) visible(ctx context.Context, cats ...*category.Category) ([]*category.Category, error) {
+	decision, err := c.access.Resolve(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+	return decision.FilterCategories(cats), nil
+}
+
+func (c Categories) requireVisible(ctx context.Context, cat *category.Category) (*category.Category, error) {
+	cats, err := c.visible(ctx, cat)
+	if err != nil {
+		return nil, err
+	}
+	if len(cats) == 0 {
+		return nil, fault.Wrap(access_check.ErrHidden, fctx.With(ctx))
+	}
+	return cats[0], nil
 }
 
 func (c Categories) CategoryCreate(ctx context.Context, request openapi.CategoryCreateRequestObject) (openapi.CategoryCreateResponseObject, error) {
@@ -64,6 +86,11 @@ func (c Categories) CategoryList(ctx context.Context, request openapi.CategoryLi
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
+	cats, err = c.visible(ctx, cats...)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
 	return openapi.CategoryList200JSONResponse{
 		CategoryListOKJSONResponse: openapi.CategoryListOKJSONResponse{
 			Categories: dt.Map(cats, serialiseCategory),
@@ -75,6 +102,11 @@ const categoryGetCacheControl = "no-store"
 
 func (c Categories) CategoryGet(ctx context.Context, request openapi.CategoryGetRequestObject) (openapi.CategoryGetResponseObject, error) {
 	cat, err := c.category_repo.Get(ctx, request.CategorySlug)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	cat, err = c.requireVisible(ctx, cat)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -119,6 +151,11 @@ func (c Categories) CategoryUpdatePosition(ctx context.Context, request openapi.
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
+	cats, err = c.visible(ctx, cats...)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
 	return openapi.CategoryUpdatePosition200JSONResponse{
 		CategoryListOKJSONResponse: openapi.CategoryListOKJSONResponse{
 			Categories: dt.Map(cats, serialiseCategory),
@@ -145,8 +182,14 @@ func (c Categories) CategoryUpdate(ctx context.Context, request openapi.Category
 		Colour:            opt.NewPtr(request.Body.Colour),
 		CoverImageAssetID: coverImageAssetID,
 		Related:           related,
+		Hidden:            opt.NewPtr(request.Body.Hidden),
 		Meta:              opt.NewPtr((*map[string]any)(request.Body.Meta)),
 	})
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	cat, err = c.requireVisible(ctx, cat)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -186,6 +229,7 @@ func serialiseCategory(c *category.Category) openapi.Category {
 		Description: c.Description,
 		PostCount:   c.PostCount,
 		Sort:        c.Sort,
+		Hidden:      &c.Hidden,
 		Parent:      parentID,
 		CoverImage:  opt.Map(c.CoverImage, serialiseAsset).Ptr(),
 		Children:    children,
@@ -210,6 +254,7 @@ func serialiseCategoryReference(c category.Category) openapi.CategoryReference {
 		Colour:      c.Colour,
 		Description: c.Description,
 		Sort:        c.Sort,
+		Hidden:      &c.Hidden,
 		Parent:      parentID,
 		CoverImage:  opt.Map(c.CoverImage, serialiseAsset).Ptr(),
 		Children:    children,

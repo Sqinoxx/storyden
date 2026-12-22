@@ -41,7 +41,8 @@ func NewNotifications(
 
 // withhold keeps notifications about locked posts, so the member still learns
 // that something happened and can follow the link, but drops their text.
-func (h *Notifications) withhold(ctx context.Context, list notification.Notifications) error {
+// Notifications about posts in hidden categories are removed.
+func (h *Notifications) withhold(ctx context.Context, list notification.Notifications) (notification.Notifications, error) {
 	ids := []xid.ID{}
 	for _, n := range list {
 		if n != nil && n.Item != nil {
@@ -49,9 +50,22 @@ func (h *Notifications) withhold(ctx context.Context, list notification.Notifica
 		}
 	}
 
+	hidden, err := h.access.HiddenPosts(ctx, ids...)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	list = dt.Filter(list, func(n *notification.Notification) bool {
+		if n == nil || n.Item == nil {
+			return true
+		}
+		_, ok := hidden[n.Item.GetID()]
+		return !ok
+	})
+
 	locked, err := h.access.LockedPosts(ctx, ids...)
 	if err != nil {
-		return fault.Wrap(err, fctx.With(ctx))
+		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
 	for _, n := range list {
@@ -68,7 +82,7 @@ func (h *Notifications) withhold(ctx context.Context, list notification.Notifica
 		}
 	}
 
-	return nil
+	return list, nil
 }
 
 func (h *Notifications) NotificationList(ctx context.Context, request openapi.NotificationListRequestObject) (openapi.NotificationListResponseObject, error) {
@@ -82,7 +96,8 @@ func (h *Notifications) NotificationList(ctx context.Context, request openapi.No
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	if err := h.withhold(ctx, list); err != nil {
+	list, err = h.withhold(ctx, list)
+	if err != nil {
 		return nil, err
 	}
 

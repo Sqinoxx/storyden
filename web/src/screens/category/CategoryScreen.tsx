@@ -14,6 +14,7 @@ import {
   CategoryBreadcrumbs,
   useCategoryAncestors,
 } from "@/components/category/CategoryBreadcrumbs";
+import { CategoryHiddenBanner } from "@/components/category/CategoryHiddenBanner";
 import { CategoryLayout } from "@/components/category/CategoryIndex/CategoryCardLayout";
 import { CategoryMenu } from "@/components/category/CategoryMenu/CategoryMenu";
 import { UnreadyBanner } from "@/components/site/Unready";
@@ -117,6 +118,8 @@ export function CategoryScreen(props: ScreenProps) {
 
         <styled.p color="fg.muted">{category.description}</styled.p>
       </LStack>
+
+      <CategoryHiddenBanner category={category} />
 
       <CategoryAccessBanner categoryID={category.id} />
 

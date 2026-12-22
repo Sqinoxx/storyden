@@ -21,6 +21,7 @@ import { CategoryBadge } from "../CategoryBadge";
 import { CategoryCreateMenuItem } from "../CategoryCreate/CategoryCreateMenuItem";
 import { CategoryDeleteMenuItem } from "../CategoryDelete/CategoryDeleteMenuItem";
 import { CategoryEditMenuItem } from "../CategoryEdit/CategoryEdit";
+import { CategoryHideMenuItem } from "../CategoryHideMenuItem";
 import { useTranslation } from "@/lib/i18n";
 
 type Props = {
@@ -59,6 +60,8 @@ export function useCategoryMenu({
 
   const isEditingEnabled = hasPermission(account, Permission.MANAGE_CATEGORIES);
 
+  const isAdministrator = hasPermission(account, Permission.ADMINISTRATOR);
+
   const isSharingEnabled = useShare();
 
   const permalink = `${WEB_ADDRESS}/d/${category.slug}`;
@@ -95,6 +98,10 @@ export function useCategoryMenu({
         // Handled by item component
         return;
 
+      case "toggle-hidden":
+        // Handled by item component
+        return;
+
       case "delete":
         // Handled by item component
         return;
@@ -113,6 +120,7 @@ export function useCategoryMenu({
   return {
     isSharingEnabled,
     isEditingEnabled,
+    isAdministrator,
     handlers: {
       handleSelect,
     },
@@ -120,7 +128,7 @@ export function useCategoryMenu({
 }
 
 export function CategoryMenu(props: Props) {
-  const { isSharingEnabled, isEditingEnabled, handlers } =
+  const { isSharingEnabled, isEditingEnabled, isAdministrator, handlers } =
     useCategoryMenu(props);
   const t = useTranslation();
 
@@ -227,6 +235,9 @@ export function CategoryMenu(props: Props) {
                 <Menu.ItemGroup id="manage">
                   <CategoryCreateMenuItem parentCategory={category} />
                   <CategoryEditMenuItem {...category} />
+                  {isAdministrator && (
+                    <CategoryHideMenuItem category={category} />
+                  )}
                   <CategoryDeleteMenuItem {...category} />
                 </Menu.ItemGroup>
               </>

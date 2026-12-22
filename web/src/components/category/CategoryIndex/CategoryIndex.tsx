@@ -5,6 +5,7 @@ import { ComposeAnchor } from "@/components/site/Navigation/Anchors/Compose";
 import { SiteLogo } from "@/components/site/SiteLogo/SiteLogo";
 import { Heading } from "@/components/ui/heading";
 import { CategoryTree } from "@/lib/category/tree";
+import { useHiddenCategoryIDs } from "@/lib/category/useHiddenCategories";
 import { Settings } from "@/lib/settings/settings";
 import { ThreadFeedScreen } from "@/screens/feed/ThreadFeedScreen/ThreadFeedScreen";
 import { css } from "@/styled-system/css";
@@ -45,6 +46,7 @@ export function CategoryIndex({
 }: Props) {
   const t = useTranslation();
   const session = useSession(initialSession, initialSettings);
+  const hiddenIDs = useHiddenCategoryIDs();
 
   const canPost =
     threadListMode === "uncategorised"
@@ -74,7 +76,11 @@ export function CategoryIndex({
 
         <HStack flexWrap="wrap">
           {categories.map((c) => (
-            <CategoryBadge key={c.id} category={c} />
+            <CategoryBadge
+              key={c.id}
+              category={c}
+              muted={hiddenIDs.has(c.id)}
+            />
           ))}
         </HStack>
 

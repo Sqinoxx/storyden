@@ -46,6 +46,9 @@ func (h *Events) withhold(ctx context.Context, evt *event.Event) error {
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx))
 	}
+	if err := d.RequireVisibleThread(ctx, &evt.Thread); err != nil {
+		return err
+	}
 	d.Redact(&evt.Thread)
 	return nil
 }

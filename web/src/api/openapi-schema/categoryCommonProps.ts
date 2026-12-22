@@ -20,6 +20,12 @@ export interface CategoryCommonProps {
   colour: string;
   cover_image?: Asset;
   description: string;
+  /** Whether an administrator has hidden this category. Hidden categories,
+all of their descendants and every thread in them are only ever
+returned to administrators. Descendants of a hidden category do not
+have this set themselves.
+ */
+  hidden?: boolean;
   meta?: Metadata;
   name: CategoryName;
   /** Parent category identifier. Unset indicates a root-level category. */

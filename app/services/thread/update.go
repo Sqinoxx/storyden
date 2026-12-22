@@ -39,6 +39,14 @@ func (s *service) Update(ctx context.Context, threadID post.ID, partial Partial)
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
+	decision, err := s.access.Resolve(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+	if err := decision.RequireVisibleThread(ctx, thr); err != nil {
+		return nil, err
+	}
+
 	if err := session.Authorise(ctx, func() error {
 		if thr.Author.ID != aid {
 			if isPinOnlyMutation(partial) && session.Authorise(ctx, nil, rbac.PermissionPinPosts) == nil {

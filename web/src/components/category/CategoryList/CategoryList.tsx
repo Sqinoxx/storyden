@@ -28,8 +28,10 @@ import { Unready } from "@/components/site/Unready";
 import { BulletIcon } from "@/components/ui/icons/Bullet";
 import { ChevronRightIcon } from "@/components/ui/icons/Chevron";
 import { DiscussionIcon } from "@/components/ui/icons/Discussion";
+import { HideIcon } from "@/components/ui/icons/HideIcon";
 import { useLockedCategoryIDs } from "@/lib/access/useAccess";
 import { useCategoryEvent, useEmitCategoryEvent } from "@/lib/category/events";
+import { hiddenCategoryIDs } from "@/lib/category/hidden";
 import { CategoryTree, buildCategoryTree } from "@/lib/category/tree";
 import { css, cx } from "@/styled-system/css";
 import { HStack, LStack } from "@/styled-system/jsx";
@@ -79,6 +81,7 @@ export function CategoryListTree({
 
   const canManageCategories = hasPermission(session, "MANAGE_CATEGORIES");
   const lockedIDs = useLockedCategoryIDs();
+  const hiddenIDs = useMemo(() => hiddenCategoryIDs(categories), [categories]);
 
   const tree = buildCategoryTree(categories);
 
@@ -198,6 +201,7 @@ export function CategoryListTree({
               canManageCategories={canManageCategories}
               emitCategoryEvent={emitCategoryEvent}
               lockedIDs={lockedIDs}
+              hiddenIDs={hiddenIDs}
             />
           ))}
         </ArkTreeView.Tree>
@@ -247,6 +251,7 @@ type TreeNodeProps = {
   canManageCategories: boolean;
   emitCategoryEvent: ReturnType<typeof useEmitCategoryEvent>;
   lockedIDs: Set<string>;
+  hiddenIDs: Set<string>;
 };
 
 function CategoryTreeNode({
@@ -261,9 +266,11 @@ function CategoryTreeNode({
   canManageCategories,
   emitCategoryEvent,
   lockedIDs,
+  hiddenIDs,
 }: TreeNodeProps) {
   const t = useTranslation();
   const isLocked = lockedIDs.has(category.id);
+  const isHidden = hiddenIDs.has(category.id);
   const isHighlighted = category.slug === currentCategorySlug;
 
   const highlightStyles = css({
@@ -347,6 +354,7 @@ function CategoryTreeNode({
                 alignItems: "center",
                 gap: "2",
                 flex: "1",
+                opacity: isHidden ? "5" : undefined,
                 _hover: { textDecoration: "none" },
                 _after: {
                   content: '""',
@@ -356,6 +364,15 @@ function CategoryTreeNode({
               })}
             >
               {category.name}
+              {isHidden && (
+                <HideIcon
+                  w="3"
+                  h="3"
+                  flexShrink="0"
+                  aria-label={t.category.hidden}
+                  data-testid="category-hidden-icon"
+                />
+              )}
               {isLocked && (
                 <Lock
                   size={12}
@@ -403,6 +420,7 @@ function CategoryTreeNode({
               canManageCategories={canManageCategories}
               emitCategoryEvent={emitCategoryEvent}
               lockedIDs={lockedIDs}
+              hiddenIDs={hiddenIDs}
             />
           ))}
         </ArkTreeView.BranchContent>

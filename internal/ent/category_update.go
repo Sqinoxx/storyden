@@ -130,6 +130,20 @@ func (_u *CategoryUpdate) SetNillableAdmin(v *bool) *CategoryUpdate {
 	return _u
 }
 
+// SetHidden sets the "hidden" field.
+func (_u *CategoryUpdate) SetHidden(v bool) *CategoryUpdate {
+	_u.mutation.SetHidden(v)
+	return _u
+}
+
+// SetNillableHidden sets the "hidden" field if the given value is not nil.
+func (_u *CategoryUpdate) SetNillableHidden(v *bool) *CategoryUpdate {
+	if v != nil {
+		_u.SetHidden(*v)
+	}
+	return _u
+}
+
 // SetParentCategoryID sets the "parent_category_id" field.
 func (_u *CategoryUpdate) SetParentCategoryID(v xid.ID) *CategoryUpdate {
 	_u.mutation.SetParentCategoryID(v)
@@ -491,6 +505,9 @@ func (_u *CategoryUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Admin(); ok {
 		_spec.SetField(category.FieldAdmin, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.Hidden(); ok {
+		_spec.SetField(category.FieldHidden, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Metadata(); ok {
 		_spec.SetField(category.FieldMetadata, field.TypeJSON, value)
@@ -900,6 +917,20 @@ func (_u *CategoryUpdateOne) SetNillableAdmin(v *bool) *CategoryUpdateOne {
 	return _u
 }
 
+// SetHidden sets the "hidden" field.
+func (_u *CategoryUpdateOne) SetHidden(v bool) *CategoryUpdateOne {
+	_u.mutation.SetHidden(v)
+	return _u
+}
+
+// SetNillableHidden sets the "hidden" field if the given value is not nil.
+func (_u *CategoryUpdateOne) SetNillableHidden(v *bool) *CategoryUpdateOne {
+	if v != nil {
+		_u.SetHidden(*v)
+	}
+	return _u
+}
+
 // SetParentCategoryID sets the "parent_category_id" field.
 func (_u *CategoryUpdateOne) SetParentCategoryID(v xid.ID) *CategoryUpdateOne {
 	_u.mutation.SetParentCategoryID(v)
@@ -1291,6 +1322,9 @@ func (_u *CategoryUpdateOne) sqlSave(ctx context.Context) (_node *Category, err 
 	}
 	if value, ok := _u.mutation.Admin(); ok {
 		_spec.SetField(category.FieldAdmin, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.Hidden(); ok {
+		_spec.SetField(category.FieldHidden, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Metadata(); ok {
 		_spec.SetField(category.FieldMetadata, field.TypeJSON, value)

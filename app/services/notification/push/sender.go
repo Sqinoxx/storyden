@@ -11,12 +11,15 @@ import (
 	"github.com/Southclaws/fault/fctx"
 	"golang.org/x/sync/errgroup"
 
+	"github.com/Southclaws/storyden/app/resources/access/access_repo"
 	"github.com/Southclaws/storyden/app/resources/account"
 	"github.com/Southclaws/storyden/app/resources/account/account_querier"
 	"github.com/Southclaws/storyden/app/resources/account/notification"
 	"github.com/Southclaws/storyden/app/resources/account/notification/notify_querier"
 	"github.com/Southclaws/storyden/app/resources/account/notification/push_pref"
 	"github.com/Southclaws/storyden/app/resources/account/push_subscription"
+	"github.com/Southclaws/storyden/app/resources/datagraph"
+	"github.com/Southclaws/storyden/app/resources/rbac"
 )
 
 const (
@@ -34,6 +37,7 @@ type Sender struct {
 	prefs          *push_pref.Repository
 	accountQuerier *account_querier.Querier
 	notifyQuerier  *notify_querier.Querier
+	accessRepo     *access_repo.Repository
 }
 
 func NewSender(
@@ -44,6 +48,7 @@ func NewSender(
 	prefs *push_pref.Repository,
 	accountQuerier *account_querier.Querier,
 	notifyQuerier *notify_querier.Querier,
+	accessRepo *access_repo.Repository,
 ) *Sender {
 	return &Sender{
 		logger:         logger,
@@ -53,6 +58,7 @@ func NewSender(
 		prefs:          prefs,
 		accountQuerier: accountQuerier,
 		notifyQuerier:  notifyQuerier,
+		accessRepo:     accessRepo,
 	}
 }
 
@@ -71,8 +77,20 @@ func (s *Sender) Dispatch(ctx context.Context, targetID account.AccountID, ref *
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 
-	if acc.IsSuspended() || !entry.Permitted(acc.Roles.Permissions()) {
+	permissions := acc.Roles.Permissions()
+
+	if acc.IsSuspended() || !entry.Permitted(permissions) {
 		return nil
+	}
+
+	if item, ok := ref.ItemRef.Get(); ok && item.Kind == datagraph.KindPost && !permissions.HasAny(rbac.PermissionAdministrator) {
+		hidden, err := s.accessRepo.PostHidden(ctx, item.ID)
+		if err != nil {
+			return fault.Wrap(err, fctx.With(ctx))
+		}
+		if hidden {
+			return nil
+		}
 	}
 
 	prefs, err := s.prefs.Get(ctx, targetID)

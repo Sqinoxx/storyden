@@ -37,6 +37,7 @@ type Category struct {
 	Colour      string
 	Sort        int
 	Admin       bool
+	Hidden      bool
 	ParentID    *CategoryID
 	CoverImage  opt.Optional[asset.Asset]
 	Children    []*Category
@@ -94,6 +95,7 @@ func FromModel(c *ent.Category) *Category {
 		Colour:      c.Colour,
 		Sort:        c.Sort,
 		Admin:       c.Admin,
+		Hidden:      c.Hidden,
 		ParentID:    parentID,
 		CoverImage:  coverImage,
 		Children:    children,

@@ -26,6 +26,10 @@ func (s *Mutator) Update(ctx context.Context, replyID post.ID, partial Partial) 
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
+	if err := s.requireVisible(ctx, replyID); err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
 	p, err := s.replyQuerier.Get(ctx, replyID)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))

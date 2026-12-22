@@ -1,10 +1,14 @@
 // Package access_check decides which categories a requester may read in full
 // and withholds the content of threads under categories they have not paid
 // the student council for. Titles and metadata stay visible as a preview.
+// Categories hidden by an administrator are withheld entirely from everyone
+// else, as if they and their threads did not exist.
 package access_check
 
 import (
 	"context"
+	"maps"
+	"slices"
 	"time"
 
 	"github.com/Southclaws/fault"
@@ -27,7 +31,10 @@ import (
 	"github.com/Southclaws/storyden/app/services/authentication/session"
 )
 
-var ErrLocked = fault.New("content requires an access pass", ftag.With(ftag.PermissionDenied))
+var (
+	ErrLocked = fault.New("content requires an access pass", ftag.With(ftag.PermissionDenied))
+	ErrHidden = fault.New("content not found", ftag.With(ftag.NotFound))
+)
 
 type Checker struct {
 	repo *access_repo.Repository
@@ -39,6 +46,7 @@ func New(repo *access_repo.Repository) *Checker {
 
 type Decision struct {
 	bypass  bool
+	hidden  map[category.CategoryID]struct{}
 	account opt.Optional[account.AccountID]
 	locks   map[category.CategoryID][]access.PassRef
 	held    map[access.PassID]struct{}
@@ -50,8 +58,13 @@ func (c *Checker) Resolve(ctx context.Context) (*Decision, error) {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
+	hidden, err := c.hidden(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	if len(locks) == 0 || bypasses(ctx) {
-		return &Decision{bypass: true}, nil
+		return &Decision{bypass: true, hidden: hidden}, nil
 	}
 
 	accountID, held, err := c.held(ctx)
@@ -60,6 +73,7 @@ func (c *Checker) Resolve(ctx context.Context) (*Decision, error) {
 	}
 
 	return &Decision{
+		hidden:  hidden,
 		account: accountID,
 		locks:   locks,
 		held:    held,
@@ -73,6 +87,80 @@ func bypasses(ctx context.Context) bool {
 		return true
 	}
 	return session.Authorise(ctx, nil, rbac.PermissionManageAccess, rbac.PermissionManagePosts) == nil
+}
+
+// hidden returns the categories withheld from the requester. Only
+// administrators and internal jobs see through this, moderators do not.
+func (c *Checker) hidden(ctx context.Context) (map[category.CategoryID]struct{}, error) {
+	if SeesHidden(ctx) {
+		return nil, nil
+	}
+
+	hidden, err := c.repo.HiddenCategories(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return hidden, nil
+}
+
+func SeesHidden(ctx context.Context) bool {
+	if !session.HasContext(ctx) {
+		return true
+	}
+	return session.Authorise(ctx, nil, rbac.PermissionAdministrator) == nil
+}
+
+// unrestricted means nothing at all is withheld from the requester.
+func (d *Decision) unrestricted() bool {
+	return d.bypass && len(d.hidden) == 0
+}
+
+func (d *Decision) CategoryHidden(id category.CategoryID) bool {
+	_, ok := d.hidden[id]
+	return ok
+}
+
+func (d *Decision) HiddenCategoryIDs() []category.CategoryID {
+	return slices.Collect(maps.Keys(d.hidden))
+}
+
+// FilterCategories drops hidden categories, including those nested in or
+// linked from visible ones.
+func (d *Decision) FilterCategories(cats []*category.Category) []*category.Category {
+	if len(d.hidden) == 0 {
+		return cats
+	}
+
+	out := make([]*category.Category, 0, len(cats))
+	for _, cat := range cats {
+		if d.CategoryHidden(cat.ID) {
+			continue
+		}
+		visible := *cat
+		visible.Children = d.FilterCategories(cat.Children)
+		visible.Related = d.visibleOnly(cat.Related)
+		out = append(out, &visible)
+	}
+
+	return out
+}
+
+func (d *Decision) visibleOnly(cats []*category.Category) []*category.Category {
+	return slices.DeleteFunc(slices.Clone(cats), func(c *category.Category) bool {
+		return d.CategoryHidden(c.ID)
+	})
+}
+
+func (d *Decision) RequireVisibleCategory(ctx context.Context, id category.CategoryID) error {
+	if d.CategoryHidden(id) {
+		return hiddenError(ctx)
+	}
+	return nil
+}
+
+func (d *Decision) RequireVisibleThread(ctx context.Context, t *thread.Thread) error {
+	return d.RequireVisibleCategory(ctx, category.CategoryID(t.GetCategory()))
 }
 
 func (c *Checker) held(ctx context.Context) (opt.Optional[account.AccountID], map[access.PassID]struct{}, error) {
@@ -227,6 +315,9 @@ func (d *Decision) RedactAll(ts []*thread.Thread) {
 // RequireThread fails when the requester may not interact with the thread,
 // for writes such as replying or reacting where a preview makes no sense.
 func (d *Decision) RequireThread(ctx context.Context, t *thread.Thread) error {
+	if err := d.RequireVisibleThread(ctx, t); err != nil {
+		return err
+	}
 	if lock, locked := d.ThreadLock(t).Get(); locked {
 		return lockedError(ctx, lock)
 	}
@@ -234,6 +325,9 @@ func (d *Decision) RequireThread(ctx context.Context, t *thread.Thread) error {
 }
 
 func (d *Decision) RequireCategory(ctx context.Context, id xid.ID) error {
+	if err := d.RequireVisibleCategory(ctx, category.CategoryID(id)); err != nil {
+		return err
+	}
 	if lock, locked := d.CategoryIDLock(id).Get(); locked {
 		return lockedError(ctx, lock)
 	}
@@ -252,6 +346,14 @@ func (d *Decision) ownershipLock(o access_repo.PostOwnership) opt.Optional[acces
 	return d.CategoryIDLock(o.CategoryID)
 }
 
+func (d *Decision) ownershipHidden(o access_repo.PostOwnership) bool {
+	return d.CategoryHidden(category.CategoryID(o.CategoryID))
+}
+
+func (d *Decision) withheld(o access_repo.PostOwnership) bool {
+	return d.ownershipHidden(o) || d.ownershipLock(o).Ok()
+}
+
 // RequirePost fails when the post, thread or reply, sits in a thread the
 // requester may not read.
 func (c *Checker) RequirePost(ctx context.Context, postID xid.ID) error {
@@ -260,7 +362,7 @@ func (c *Checker) RequirePost(ctx context.Context, postID xid.ID) error {
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 
-	if d.bypass {
+	if d.unrestricted() {
 		return nil
 	}
 
@@ -272,6 +374,10 @@ func (c *Checker) RequirePost(ctx context.Context, postID xid.ID) error {
 	o, ok := owners[postID]
 	if !ok {
 		return nil
+	}
+
+	if d.ownershipHidden(o) {
+		return hiddenError(ctx)
 	}
 
 	if lock, locked := d.ownershipLock(o).Get(); locked {
@@ -294,7 +400,7 @@ func (c *Checker) LockedPosts(ctx context.Context, ids ...xid.ID) (map[xid.ID]st
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	if d.bypass {
+	if d.unrestricted() {
 		return out, nil
 	}
 
@@ -304,7 +410,7 @@ func (c *Checker) LockedPosts(ctx context.Context, ids ...xid.ID) (map[xid.ID]st
 	}
 
 	for id, o := range owners {
-		if d.ownershipLock(o).Ok() {
+		if d.withheld(o) {
 			out[id] = struct{}{}
 		}
 	}
@@ -326,7 +432,7 @@ func (c *Checker) LockedLinks(ctx context.Context, ids ...xid.ID) (map[xid.ID]st
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	if d.bypass {
+	if d.unrestricted() {
 		return out, nil
 	}
 
@@ -357,7 +463,7 @@ func (c *Checker) LockedLinks(ctx context.Context, ids ...xid.ID) (map[xid.ID]st
 		locked := true
 		for _, pid := range r.Posts {
 			o, ok := owners[pid]
-			if !ok || !d.ownershipLock(o).Ok() {
+			if !ok || !d.withheld(o) {
 				locked = false
 				break
 			}
@@ -395,7 +501,7 @@ func (c *Checker) AssetReadable(ctx context.Context, assetID xid.ID) (bool, erro
 		return false, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	if d.bypass {
+	if d.unrestricted() {
 		return true, nil
 	}
 
@@ -414,12 +520,19 @@ func (c *Checker) AssetReadable(ctx context.Context, assetID xid.ID) (bool, erro
 	}
 
 	for _, o := range owners {
-		if !d.ownershipLock(o).Ok() {
+		if !d.withheld(o) {
 			return true, nil
 		}
 	}
 
 	return false, nil
+}
+
+func hiddenError(ctx context.Context) error {
+	return fault.Wrap(ErrHidden,
+		fctx.With(ctx),
+		fmsg.WithDesc("hidden", "This content does not exist."),
+	)
 }
 
 func lockedError(ctx context.Context, lock access.Lock) error {
@@ -447,7 +560,7 @@ func (c *Checker) FilterItems(ctx context.Context, items []datagraph.Item) ([]da
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	if d.bypass {
+	if d.unrestricted() {
 		return items, nil
 	}
 
@@ -480,6 +593,10 @@ func (c *Checker) FilterItems(ctx context.Context, items []datagraph.Item) ([]da
 			continue
 		}
 
+		if d.ownershipHidden(o) {
+			continue
+		}
+
 		lock, locked := d.ownershipLock(o).Get()
 		if !locked {
 			out = append(out, it)
@@ -501,7 +618,7 @@ func (c *Checker) FilterMatches(ctx context.Context, matches datagraph.MatchList
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	if d.bypass {
+	if d.unrestricted() {
 		return matches, nil
 	}
 
@@ -524,8 +641,12 @@ func (c *Checker) FilterMatches(ctx context.Context, matches datagraph.MatchList
 	out := make(datagraph.MatchList, 0, len(matches))
 	for _, m := range matches {
 		o, ok := owners[m.ID]
-		if !isPostKind(m.Kind) || !ok || !d.ownershipLock(o).Ok() {
+		if !isPostKind(m.Kind) || !ok || !d.withheld(o) {
 			out = append(out, m)
+			continue
+		}
+
+		if d.ownershipHidden(o) {
 			continue
 		}
 
@@ -538,8 +659,36 @@ func (c *Checker) FilterMatches(ctx context.Context, matches datagraph.MatchList
 	return out, nil
 }
 
-// Covered reports whether a post sits under any pass at all, regardless of
-// who is asking. Responses for such posts differ per requester and over time
+// HiddenPosts reports which of the given posts, threads or replies, sit under
+// a category hidden from the requester.
+func (c *Checker) HiddenPosts(ctx context.Context, ids ...xid.ID) (map[xid.ID]struct{}, error) {
+	out := map[xid.ID]struct{}{}
+
+	d, err := c.Resolve(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if len(ids) == 0 || len(d.hidden) == 0 {
+		return out, nil
+	}
+
+	owners, err := c.repo.PostThreads(ctx, ids...)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	for id, o := range owners {
+		if d.ownershipHidden(o) {
+			out[id] = struct{}{}
+		}
+	}
+
+	return out, nil
+}
+
+// Covered reports whether a post sits under any pass or hidden category at all,
+// regardless of who is asking. Responses for such posts differ per requester and over time
 // as grants change or expire, so HTTP revalidation must not short-circuit.
 func (c *Checker) Covered(ctx context.Context, postID xid.ID) (bool, error) {
 	locks, err := c.repo.CategoryLocks(ctx)
@@ -547,7 +696,12 @@ func (c *Checker) Covered(ctx context.Context, postID xid.ID) (bool, error) {
 		return false, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	if len(locks) == 0 {
+	hidden, err := c.repo.HiddenCategories(ctx)
+	if err != nil {
+		return false, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if len(locks) == 0 && len(hidden) == 0 {
 		return false, nil
 	}
 
@@ -562,7 +716,8 @@ func (c *Checker) Covered(ctx context.Context, postID xid.ID) (bool, error) {
 	}
 
 	_, covered := locks[category.CategoryID(o.CategoryID)]
-	return covered, nil
+	_, isHidden := hidden[category.CategoryID(o.CategoryID)]
+	return covered || isHidden, nil
 }
 
 // FilterItem applies FilterItems to a single item and returns nil when the

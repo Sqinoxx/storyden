@@ -20,6 +20,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/profile"
 	"github.com/Southclaws/storyden/app/resources/profile/profile_search"
 	"github.com/Southclaws/storyden/app/resources/tag/tag_ref"
+	"github.com/Southclaws/storyden/app/services/access/access_check"
 	"github.com/Southclaws/storyden/app/services/search/searcher"
 	"github.com/Southclaws/storyden/internal/config"
 	"github.com/Southclaws/storyden/lib/mcp"
@@ -32,6 +33,7 @@ type searchTools struct {
 	accountQuerier *account_querier.Querier
 	profileSearch  *profile_search.Querier
 	categoryRepo   *category.Repository
+	access         *access_check.Checker
 }
 
 func newSearchTools(
@@ -42,6 +44,7 @@ func newSearchTools(
 	accountQuerier *account_querier.Querier,
 	profileSearch *profile_search.Querier,
 	categoryRepo *category.Repository,
+	access *access_check.Checker,
 ) *searchTools {
 	t := &searchTools{
 		logger:         logger,
@@ -50,6 +53,7 @@ func newSearchTools(
 		accountQuerier: accountQuerier,
 		profileSearch:  profileSearch,
 		categoryRepo:   categoryRepo,
+		access:         access,
 	}
 
 	registry.Register(t.newContentSearchTool())
@@ -481,7 +485,7 @@ func (st *searchTools) resolveCategories(ctx context.Context, names []string) (o
 
 	var validationErrors []string
 
-	categories, err := st.categoryRepo.GetCategories(ctx, false)
+	categories, err := visibleCategories(ctx, st.categoryRepo, st.access)
 	if err != nil {
 		return opt.NewEmpty[[]category.CategoryID](), []string{fmt.Sprintf("failed to look up categories: %v", err)}
 	}

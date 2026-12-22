@@ -36,6 +36,8 @@ type Category struct {
 	Sort int `json:"sort,omitempty"`
 	// Admin holds the value of the "admin" field.
 	Admin bool `json:"admin,omitempty"`
+	// Hidden holds the value of the "hidden" field.
+	Hidden bool `json:"hidden,omitempty"`
 	// ParentCategoryID holds the value of the "parent_category_id" field.
 	ParentCategoryID xid.ID `json:"parent_category_id,omitempty"`
 	// CoverImageAssetID holds the value of the "cover_image_asset_id" field.
@@ -145,7 +147,7 @@ func (*Category) scanValues(columns []string) ([]any, error) {
 			values[i] = &sql.NullScanner{S: new(xid.ID)}
 		case category.FieldMetadata:
 			values[i] = new([]byte)
-		case category.FieldAdmin:
+		case category.FieldAdmin, category.FieldHidden:
 			values[i] = new(sql.NullBool)
 		case category.FieldSort:
 			values[i] = new(sql.NullInt64)
@@ -223,6 +225,12 @@ func (_m *Category) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field admin", values[i])
 			} else if value.Valid {
 				_m.Admin = value.Bool
+			}
+		case category.FieldHidden:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field hidden", values[i])
+			} else if value.Valid {
+				_m.Hidden = value.Bool
 			}
 		case category.FieldParentCategoryID:
 			if value, ok := values[i].(*xid.ID); !ok {
@@ -339,6 +347,9 @@ func (_m *Category) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("admin=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Admin))
+	builder.WriteString(", ")
+	builder.WriteString("hidden=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Hidden))
 	builder.WriteString(", ")
 	builder.WriteString("parent_category_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ParentCategoryID))

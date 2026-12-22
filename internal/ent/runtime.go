@@ -518,6 +518,10 @@ func init() {
 	categoryDescAdmin := categoryFields[5].Descriptor()
 	// category.DefaultAdmin holds the default value on creation for the admin field.
 	category.DefaultAdmin = categoryDescAdmin.Default.(bool)
+	// categoryDescHidden is the schema descriptor for hidden field.
+	categoryDescHidden := categoryFields[6].Descriptor()
+	// category.DefaultHidden holds the default value on creation for the hidden field.
+	category.DefaultHidden = categoryDescHidden.Default.(bool)
 	// categoryDescID is the schema descriptor for id field.
 	categoryDescID := categoryMixinFields0[0].Descriptor()
 	// category.DefaultID holds the default value on creation for the id field.

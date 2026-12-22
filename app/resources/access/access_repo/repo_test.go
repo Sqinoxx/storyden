@@ -60,3 +60,19 @@ func TestReferenceCode(t *testing.T) {
 		assert.Regexp(t, pattern, code, name)
 	}
 }
+
+func TestResolveHiddenCategories(t *testing.T) {
+	books, novels, crime, open := xid.New(), xid.New(), xid.New(), xid.New()
+
+	hidden := ResolveHiddenCategories(map[xid.ID]xid.ID{
+		books:  xid.NilID(),
+		novels: books,
+		crime:  novels,
+		open:   xid.NilID(),
+	}, map[xid.ID]struct{}{novels: {}})
+
+	assert.Contains(t, hidden, category.CategoryID(novels))
+	assert.Contains(t, hidden, category.CategoryID(crime), "descendants inherit")
+	assert.NotContains(t, hidden, category.CategoryID(books))
+	assert.NotContains(t, hidden, category.CategoryID(open))
+}

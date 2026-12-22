@@ -96,6 +96,11 @@ func Admin(v bool) predicate.Category {
 	return predicate.Category(sql.FieldEQ(FieldAdmin, v))
 }
 
+// Hidden applies equality check predicate on the "hidden" field. It's identical to HiddenEQ.
+func Hidden(v bool) predicate.Category {
+	return predicate.Category(sql.FieldEQ(FieldHidden, v))
+}
+
 // ParentCategoryID applies equality check predicate on the "parent_category_id" field. It's identical to ParentCategoryIDEQ.
 func ParentCategoryID(v xid.ID) predicate.Category {
 	return predicate.Category(sql.FieldEQ(FieldParentCategoryID, v))
@@ -494,6 +499,16 @@ func AdminEQ(v bool) predicate.Category {
 // AdminNEQ applies the NEQ predicate on the "admin" field.
 func AdminNEQ(v bool) predicate.Category {
 	return predicate.Category(sql.FieldNEQ(FieldAdmin, v))
+}
+
+// HiddenEQ applies the EQ predicate on the "hidden" field.
+func HiddenEQ(v bool) predicate.Category {
+	return predicate.Category(sql.FieldEQ(FieldHidden, v))
+}
+
+// HiddenNEQ applies the NEQ predicate on the "hidden" field.
+func HiddenNEQ(v bool) predicate.Category {
+	return predicate.Category(sql.FieldNEQ(FieldHidden, v))
 }
 
 // ParentCategoryIDEQ applies the EQ predicate on the "parent_category_id" field.

@@ -21,6 +21,10 @@ export interface CategoryMutableProps {
    */
   cover_image_asset_id?: CategoryMutablePropsCoverImageAssetId;
   description?: string;
+  /** Hide the category from everyone but administrators, or show it
+again. Requires the administrator permission.
+ */
+  hidden?: boolean;
   meta?: Metadata;
   name?: CategoryName;
   related?: CategoryRelatedIDs;

@@ -6,8 +6,10 @@ import { Heading } from "@/components/ui/heading";
 import { BulletIcon } from "@/components/ui/icons/Bullet";
 import { CategoryIcon } from "@/components/ui/icons/Category";
 import { DiscussionIcon } from "@/components/ui/icons/Discussion";
+import { HideIcon } from "@/components/ui/icons/HideIcon";
 import { CardRows } from "@/components/ui/rich-card";
 import { categoryColourCSS } from "@/lib/category/colours";
+import { useHiddenCategoryIDs } from "@/lib/category/useHiddenCategories";
 import { CategoryTree } from "@/lib/category/tree";
 import { CardBox, HStack, LStack, WStack, styled } from "@/styled-system/jsx";
 import { linkOverlay } from "@/styled-system/patterns";
@@ -24,6 +26,8 @@ type CategoryCardProps = {
 export function CategoryCard({ category, showChildren }: CategoryCardProps) {
   const cssProps = categoryColourCSS(category.colour);
   const t = useTranslation();
+  const hiddenIDs = useHiddenCategoryIDs();
+  const isHidden = hiddenIDs.has(category.id);
 
   const hasSubcategories = category.children.length > 0;
 
@@ -44,6 +48,8 @@ export function CategoryCard({ category, showChildren }: CategoryCardProps) {
       gap="0"
       p="0"
       overflow="hidden"
+      opacity={isHidden ? "5" : undefined}
+      data-hidden-category={isHidden ? "" : undefined}
     >
       {coverImageURL && (
         <styled.img loading="lazy" decoding="async"
@@ -62,7 +68,12 @@ export function CategoryCard({ category, showChildren }: CategoryCardProps) {
           <LStack h="full" gap="1">
             <WStack alignItems="start">
               <Link className={linkOverlay()} href={`/d/${category.slug}`}>
-                <Heading>{category.name}</Heading>
+                <Heading display="flex" alignItems="center" gap="1">
+                  {category.name}
+                  {isHidden && (
+                    <HideIcon w="4" h="4" aria-label={t.category.hidden} />
+                  )}
+                </Heading>
               </Link>
 
               <CategoryMenu category={category} />
@@ -109,14 +120,28 @@ export function CategoryCard({ category, showChildren }: CategoryCardProps) {
                   justifyContent="space-between"
                   gap="4"
                   boxShadow="[none]"
+                  opacity={!isHidden && hiddenIDs.has(c.id) ? "5" : undefined}
                   px="2"
                   py="1"
                 >
                   <WStack alignItems="start">
                     <HStack gap="1">
                       <Link className={linkOverlay()} href={`/d/${c.slug}`}>
-                        <Heading textWrap="nowrap" fontSize="sm">
+                        <Heading
+                          display="flex"
+                          alignItems="center"
+                          gap="1"
+                          textWrap="nowrap"
+                          fontSize="sm"
+                        >
                           {c.name}
+                          {!isHidden && hiddenIDs.has(c.id) && (
+                            <HideIcon
+                              w="3"
+                              h="3"
+                              aria-label={t.category.hidden}
+                            />
+                          )}
                         </Heading>
                       </Link>
                       <BulletIcon />

@@ -123,6 +123,20 @@ func (_c *CategoryCreate) SetNillableAdmin(v *bool) *CategoryCreate {
 	return _c
 }
 
+// SetHidden sets the "hidden" field.
+func (_c *CategoryCreate) SetHidden(v bool) *CategoryCreate {
+	_c.mutation.SetHidden(v)
+	return _c
+}
+
+// SetNillableHidden sets the "hidden" field if the given value is not nil.
+func (_c *CategoryCreate) SetNillableHidden(v *bool) *CategoryCreate {
+	if v != nil {
+		_c.SetHidden(*v)
+	}
+	return _c
+}
+
 // SetParentCategoryID sets the "parent_category_id" field.
 func (_c *CategoryCreate) SetParentCategoryID(v xid.ID) *CategoryCreate {
 	_c.mutation.SetParentCategoryID(v)
@@ -343,6 +357,10 @@ func (_c *CategoryCreate) defaults() {
 		v := category.DefaultAdmin
 		_c.mutation.SetAdmin(v)
 	}
+	if _, ok := _c.mutation.Hidden(); !ok {
+		v := category.DefaultHidden
+		_c.mutation.SetHidden(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := category.DefaultID()
 		_c.mutation.SetID(v)
@@ -374,6 +392,9 @@ func (_c *CategoryCreate) check() error {
 	}
 	if _, ok := _c.mutation.Admin(); !ok {
 		return &ValidationError{Name: "admin", err: errors.New(`ent: missing required field "Category.admin"`)}
+	}
+	if _, ok := _c.mutation.Hidden(); !ok {
+		return &ValidationError{Name: "hidden", err: errors.New(`ent: missing required field "Category.hidden"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := category.IDValidator(v.String()); err != nil {
@@ -447,6 +468,10 @@ func (_c *CategoryCreate) createSpec() (*Category, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Admin(); ok {
 		_spec.SetField(category.FieldAdmin, field.TypeBool, value)
 		_node.Admin = value
+	}
+	if value, ok := _c.mutation.Hidden(); ok {
+		_spec.SetField(category.FieldHidden, field.TypeBool, value)
+		_node.Hidden = value
 	}
 	if value, ok := _c.mutation.Metadata(); ok {
 		_spec.SetField(category.FieldMetadata, field.TypeJSON, value)
@@ -708,6 +733,18 @@ func (u *CategoryUpsert) UpdateAdmin() *CategoryUpsert {
 	return u
 }
 
+// SetHidden sets the "hidden" field.
+func (u *CategoryUpsert) SetHidden(v bool) *CategoryUpsert {
+	u.Set(category.FieldHidden, v)
+	return u
+}
+
+// UpdateHidden sets the "hidden" field to the value that was provided on create.
+func (u *CategoryUpsert) UpdateHidden() *CategoryUpsert {
+	u.SetExcluded(category.FieldHidden)
+	return u
+}
+
 // SetParentCategoryID sets the "parent_category_id" field.
 func (u *CategoryUpsert) SetParentCategoryID(v xid.ID) *CategoryUpsert {
 	u.Set(category.FieldParentCategoryID, v)
@@ -915,6 +952,20 @@ func (u *CategoryUpsertOne) SetAdmin(v bool) *CategoryUpsertOne {
 func (u *CategoryUpsertOne) UpdateAdmin() *CategoryUpsertOne {
 	return u.Update(func(s *CategoryUpsert) {
 		s.UpdateAdmin()
+	})
+}
+
+// SetHidden sets the "hidden" field.
+func (u *CategoryUpsertOne) SetHidden(v bool) *CategoryUpsertOne {
+	return u.Update(func(s *CategoryUpsert) {
+		s.SetHidden(v)
+	})
+}
+
+// UpdateHidden sets the "hidden" field to the value that was provided on create.
+func (u *CategoryUpsertOne) UpdateHidden() *CategoryUpsertOne {
+	return u.Update(func(s *CategoryUpsert) {
+		s.UpdateHidden()
 	})
 }
 
@@ -1301,6 +1352,20 @@ func (u *CategoryUpsertBulk) SetAdmin(v bool) *CategoryUpsertBulk {
 func (u *CategoryUpsertBulk) UpdateAdmin() *CategoryUpsertBulk {
 	return u.Update(func(s *CategoryUpsert) {
 		s.UpdateAdmin()
+	})
+}
+
+// SetHidden sets the "hidden" field.
+func (u *CategoryUpsertBulk) SetHidden(v bool) *CategoryUpsertBulk {
+	return u.Update(func(s *CategoryUpsert) {
+		s.SetHidden(v)
+	})
+}
+
+// UpdateHidden sets the "hidden" field to the value that was provided on create.
+func (u *CategoryUpsertBulk) UpdateHidden() *CategoryUpsertBulk {
+	return u.Update(func(s *CategoryUpsert) {
+		s.UpdateHidden()
 	})
 }
 

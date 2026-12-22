@@ -213,6 +213,23 @@ func accessCutoff(now time.Time) time.Time {
 	return now.AddDate(0, -accessGraceMonths, 0)
 }
 
+func (m *Manager) requireVisible(ctx context.Context, categoryID xid.ID) error {
+	if session.Authorise(ctx, nil, rbac.PermissionAdministrator) == nil {
+		return nil
+	}
+
+	hidden, err := m.access.HiddenCategories(ctx)
+	if err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if _, ok := hidden[category.CategoryID(categoryID)]; ok {
+		return fault.Wrap(ErrNotFound, fctx.With(ctx))
+	}
+
+	return nil
+}
+
 type viewer struct {
 	accountID   account.AccountID
 	canManage   bool
@@ -228,6 +245,10 @@ func (m *Manager) authorise(ctx context.Context, id exam_protocol.SurveyID) (*ex
 	s, err := m.repo.GetSurvey(ctx, id)
 	if err != nil {
 		return nil, nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if err := m.requireVisible(ctx, s.CategoryID); err != nil {
+		return nil, nil, err
 	}
 
 	manage := canManage(ctx)

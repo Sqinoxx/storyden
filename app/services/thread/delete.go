@@ -27,6 +27,14 @@ func (s *service) Delete(ctx context.Context, id post.ID) error {
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 
+	decision, err := s.access.Resolve(ctx)
+	if err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+	if err := decision.RequireVisibleThread(ctx, thr); err != nil {
+		return err
+	}
+
 	if err := session.Authorise(ctx, func() error {
 		if thr.Author.ID != aid {
 			return fault.Wrap(rbac.ErrPermissions,

@@ -16,6 +16,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/post/reply"
 	"github.com/Southclaws/storyden/app/resources/post/reply_writer"
 	"github.com/Southclaws/storyden/app/resources/visibility"
+	"github.com/Southclaws/storyden/app/services/access/access_check"
 	"github.com/Southclaws/storyden/app/services/moderation/checker"
 	"github.com/Southclaws/storyden/lib/plugin/rpc"
 )
@@ -119,5 +120,16 @@ func (s *Mutator) requireSameThread(ctx context.Context, parentID post.ID, reply
 			fmsg.WithDesc("reply_to", "You can only reply to posts in the same thread."))
 	}
 
+	return nil
+}
+
+func (s *Mutator) requireVisible(ctx context.Context, postID post.ID) error {
+	hidden, err := s.access.HiddenPosts(ctx, xid.ID(postID))
+	if err != nil {
+		return err
+	}
+	if _, ok := hidden[xid.ID(postID)]; ok {
+		return access_check.ErrHidden
+	}
 	return nil
 }

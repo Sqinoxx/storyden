@@ -3,6 +3,7 @@ package access_repo
 import (
 	"context"
 	"crypto/rand"
+	"maps"
 	"math/big"
 	"strings"
 	"sync"
@@ -36,17 +37,23 @@ import (
 var ErrNotFound = fault.New("access pass not found", ftag.With(ftag.NotFound))
 
 type Repository struct {
-	db    *ent.Client
-	locks *categoryLockCache
+	db     *ent.Client
+	locks  *generationCache[map[category.CategoryID][]access.PassRef]
+	hidden *generationCache[map[category.CategoryID]struct{}]
 }
 
 func New(db *ent.Client) *Repository {
-	r := &Repository{db: db, locks: &categoryLockCache{}}
+	r := &Repository{
+		db:     db,
+		locks:  &generationCache[map[category.CategoryID][]access.PassRef]{clone: cloneCategoryLocks},
+		hidden: &generationCache[map[category.CategoryID]struct{}]{clone: maps.Clone[map[category.CategoryID]struct{}]},
+	}
 
 	invalidate := func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 			v, err := next.Mutate(ctx, m)
 			r.locks.invalidate()
+			r.hidden.invalidate()
 			return v, err
 		})
 	}
@@ -58,41 +65,47 @@ func New(db *ent.Client) *Repository {
 
 const categoryLocksTTL = 30 * time.Second
 
-// categoryLockCache holds the resolved category locks between requests. Every
-// access pass or category mutation through the ent client drops it; the TTL
-// bounds staleness from writes that bypass the client or land in a transaction
-// that commits after a concurrent reload.
-type categoryLockCache struct {
+// generationCache holds values resolved from the category tree between
+// requests. Every access pass or category mutation through the ent client drops
+// it; the TTL bounds staleness from writes that bypass the client or land in a
+// transaction that commits after a concurrent reload.
+type generationCache[T any] struct {
 	mu         sync.Mutex
+	clone      func(T) T
 	generation uint64
-	value      map[category.CategoryID][]access.PassRef
+	value      T
+	loaded     bool
 	loadedAt   time.Time
 }
 
-func (c *categoryLockCache) get() (map[category.CategoryID][]access.PassRef, uint64, bool) {
+func (c *generationCache[T]) get() (T, uint64, bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.value == nil || time.Since(c.loadedAt) > categoryLocksTTL {
-		return nil, c.generation, false
+	if !c.loaded || time.Since(c.loadedAt) > categoryLocksTTL {
+		var zero T
+		return zero, c.generation, false
 	}
-	return cloneCategoryLocks(c.value), c.generation, true
+	return c.clone(c.value), c.generation, true
 }
 
-func (c *categoryLockCache) set(generation uint64, v map[category.CategoryID][]access.PassRef) {
+func (c *generationCache[T]) set(generation uint64, v T) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if generation != c.generation {
 		return
 	}
-	c.value = cloneCategoryLocks(v)
+	c.value = c.clone(v)
+	c.loaded = true
 	c.loadedAt = time.Now()
 }
 
-func (c *categoryLockCache) invalidate() {
+func (c *generationCache[T]) invalidate() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	var zero T
 	c.generation++
-	c.value = nil
+	c.value = zero
+	c.loaded = false
 }
 
 func cloneCategoryLocks(m map[category.CategoryID][]access.PassRef) map[category.CategoryID][]access.PassRef {
@@ -666,6 +679,78 @@ func (r *Repository) loadCategoryLocks(ctx context.Context) (map[category.Catego
 
 // DriveFolderLocks maps each registered Drive folder covered by a pass to the
 // passes that unlock it. Folders have no hierarchy here, so nothing inherits.
+// HiddenCategories returns every category an administrator has hidden, along
+// with all of their descendants.
+func (r *Repository) HiddenCategories(ctx context.Context) (map[category.CategoryID]struct{}, error) {
+	cached, generation, ok := r.hidden.get()
+	if ok {
+		return cached, nil
+	}
+
+	cats, err := r.db.Category.Query().
+		Select(ent_category.FieldID, ent_category.FieldParentCategoryID, ent_category.FieldHidden).
+		All(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	parents := make(map[xid.ID]xid.ID, len(cats))
+	direct := map[xid.ID]struct{}{}
+	for _, c := range cats {
+		parents[c.ID] = c.ParentCategoryID
+		if c.Hidden {
+			direct[c.ID] = struct{}{}
+		}
+	}
+
+	hidden := ResolveHiddenCategories(parents, direct)
+
+	r.hidden.set(generation, hidden)
+
+	return hidden, nil
+}
+
+func ResolveHiddenCategories(parents map[xid.ID]xid.ID, direct map[xid.ID]struct{}) map[category.CategoryID]struct{} {
+	out := map[category.CategoryID]struct{}{}
+	if len(direct) == 0 {
+		return out
+	}
+
+	for id := range parents {
+		cursor := id
+		for depth := 0; !cursor.IsNil() && depth <= category.MaxCategoryDepth+1; depth++ {
+			if _, ok := direct[cursor]; ok {
+				out[category.CategoryID(id)] = struct{}{}
+				break
+			}
+			cursor = parents[cursor]
+		}
+	}
+
+	return out
+}
+
+// PostHidden reports whether a post, thread or reply, sits under a hidden
+// category.
+func (r *Repository) PostHidden(ctx context.Context, postID xid.ID) (bool, error) {
+	hidden, err := r.HiddenCategories(ctx)
+	if err != nil {
+		return false, err
+	}
+	if len(hidden) == 0 {
+		return false, nil
+	}
+
+	owners, err := r.PostThreads(ctx, postID)
+	if err != nil {
+		return false, err
+	}
+
+	_, ok := hidden[category.CategoryID(owners[postID].CategoryID)]
+
+	return ok, nil
+}
+
 func (r *Repository) DriveFolderLocks(ctx context.Context) (map[xid.ID][]access.PassRef, error) {
 	passes, err := r.db.AccessPass.Query().
 		Where(accesspass.HasDriveFolders()).

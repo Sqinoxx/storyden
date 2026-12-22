@@ -20,6 +20,10 @@ func (s *Mutator) Delete(ctx context.Context, postID post.ID) error {
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 
+	if err := s.requireVisible(ctx, postID); err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
 	p, err := s.replyQuerier.Get(ctx, postID)
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx))

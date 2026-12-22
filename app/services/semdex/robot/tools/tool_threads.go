@@ -24,6 +24,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/post/thread"
 	"github.com/Southclaws/storyden/app/resources/tag/tag_ref"
 	"github.com/Southclaws/storyden/app/resources/visibility"
+	"github.com/Southclaws/storyden/app/services/access/access_check"
 	"github.com/Southclaws/storyden/app/services/authentication/session"
 	reply_service "github.com/Southclaws/storyden/app/services/reply"
 	thread_service "github.com/Southclaws/storyden/app/services/thread"
@@ -39,6 +40,7 @@ type threadTools struct {
 	replyMutator    *reply_service.Mutator
 	thread_mark_svc thread_mark.Service
 	category_repo   *category.Repository
+	access          *access_check.Checker
 }
 
 func newThreadTools(
@@ -49,6 +51,7 @@ func newThreadTools(
 	replyMutator *reply_service.Mutator,
 	thread_mark_svc thread_mark.Service,
 	category_repo *category.Repository,
+	access *access_check.Checker,
 ) *threadTools {
 	t := &threadTools{
 		logger:          logger,
@@ -57,6 +60,7 @@ func newThreadTools(
 		replyMutator:    replyMutator,
 		thread_mark_svc: thread_mark_svc,
 		category_repo:   category_repo,
+		access:          access,
 	}
 
 	registry.Register(t.newThreadCreateTool())
@@ -129,7 +133,7 @@ func (tt *threadTools) ExecuteThreadCreate(ctx context.Context, args mcp.ToolThr
 		tagNames = opt.New(tag_ref.Names(names))
 	}
 
-	cats, err := tt.category_repo.GetCategories(ctx, false)
+	cats, err := visibleCategories(ctx, tt.category_repo, tt.access)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -480,7 +484,7 @@ func (tt *threadTools) newCategoryListTool() *Tool {
 }
 
 func (tt *threadTools) ExecuteCategoryList(ctx context.Context, args map[string]any) (*mcp.ToolCategoryListOutput, error) {
-	categories, err := tt.category_repo.GetCategories(ctx, false)
+	categories, err := visibleCategories(ctx, tt.category_repo, tt.access)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -504,4 +508,18 @@ func (tt *threadTools) ExecuteCategoryList(ctx context.Context, args map[string]
 	}
 
 	return &output, nil
+}
+
+func visibleCategories(ctx context.Context, repo *category.Repository, access *access_check.Checker) ([]*category.Category, error) {
+	cats, err := repo.GetCategories(ctx, false)
+	if err != nil {
+		return nil, err
+	}
+
+	decision, err := access.Resolve(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return decision.FilterCategories(cats), nil
 }

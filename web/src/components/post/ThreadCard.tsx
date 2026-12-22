@@ -35,6 +35,7 @@ import {
 import { timestamp } from "@/utils/date";
 import { hasPermission } from "@/utils/permissions";
 import { useLanguage } from "@/lib/i18n";
+import { useHiddenCategoryIDs } from "@/lib/category/useHiddenCategories";
 import { useSettings } from "@/lib/settings/settings-client";
 
 import { CategoryBadge } from "../category/CategoryBadge";
@@ -343,6 +344,7 @@ ThreadReferenceCard.displayName = "ThreadReferenceCard";
 const DefaultThreadReferenceCard = memo(
   ({ thread, hideCategoryBadge = false }: Props) => {
     const session = useSession();
+    const hiddenIDs = useHiddenCategoryIDs();
     const isDraft = thread.visibility === Visibility.draft;
     const permalink = isDraft ? `/new?id=${thread.id}` : `/t/${thread.slug}`;
     const isModerator = hasPermission(
@@ -481,7 +483,10 @@ const DefaultThreadReferenceCard = memo(
         controls={
           <HStack>
             {!hideCategoryBadge && thread.category && (
-              <CategoryBadge category={thread.category} />
+              <CategoryBadge
+                category={thread.category}
+                muted={hiddenIDs.has(thread.category.id)}
+              />
             )}
             {isInReview ? (
               <>

@@ -15,6 +15,7 @@ import (
 	post_reply "github.com/Southclaws/storyden/app/resources/post/reply"
 	"github.com/Southclaws/storyden/app/resources/settings"
 	"github.com/Southclaws/storyden/app/resources/visibility"
+	"github.com/Southclaws/storyden/app/services/access/access_check"
 	"github.com/Southclaws/storyden/app/services/reply"
 	"github.com/Southclaws/storyden/app/services/thread_mark"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
@@ -25,6 +26,7 @@ type Posts struct {
 	replyMutator    *reply.Mutator
 	thread_mark_svc thread_mark.Service
 	settings        *settings.SettingsRepository
+	access          *access_check.Checker
 }
 
 func NewPosts(
@@ -32,12 +34,14 @@ func NewPosts(
 	replyMutator *reply.Mutator,
 	thread_mark_svc thread_mark.Service,
 	settings *settings.SettingsRepository,
+	access *access_check.Checker,
 ) Posts {
 	return Posts{
 		post_repo:       post_repo,
 		replyMutator:    replyMutator,
 		thread_mark_svc: thread_mark_svc,
 		settings:        settings,
+		access:          access,
 	}
 }
 
@@ -94,6 +98,14 @@ func (p *Posts) PostLocationGet(ctx context.Context, request openapi.PostLocatio
 	id, err := xid.FromString(string(request.Params.Id))
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.InvalidArgument))
+	}
+
+	hidden, err := p.access.HiddenPosts(ctx, id)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+	if _, ok := hidden[id]; ok {
+		return nil, fault.Wrap(access_check.ErrHidden, fctx.With(ctx))
 	}
 
 	// The page a reply lives on depends on the configured page size, so the

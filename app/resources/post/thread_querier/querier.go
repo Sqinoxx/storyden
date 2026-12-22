@@ -10,6 +10,7 @@ import (
 
 	"github.com/Southclaws/storyden/app/resources/account"
 	"github.com/Southclaws/storyden/app/resources/account/role/role_hydrate"
+	"github.com/Southclaws/storyden/app/resources/post/category"
 	"github.com/Southclaws/storyden/app/resources/post/thread"
 	"github.com/Southclaws/storyden/app/resources/sortrule"
 	"github.com/Southclaws/storyden/app/resources/visibility"
@@ -131,6 +132,18 @@ func HasCategories(cf CategoryFilter) Query {
 				// No filter, fetch all threads.
 			}
 		}
+	}
+}
+
+func NotInCategories(ids []category.CategoryID) Query {
+	return func(q *threadListOptions) {
+		if len(ids) == 0 {
+			return
+		}
+		q.q.Where(ent_post.Or(
+			ent_post.CategoryIDIsNil(),
+			ent_post.CategoryIDNotIn(dt.Map(ids, func(id category.CategoryID) xid.ID { return xid.ID(id) })...),
+		))
 	}
 }
 

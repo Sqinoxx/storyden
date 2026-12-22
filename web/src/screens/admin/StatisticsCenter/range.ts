@@ -85,14 +85,41 @@ export function presetRange(preset: Preset, today: string): Range {
       return { from: addDays(today, -1), to: addDays(today, -1) };
     case "semester":
       return { from: termStart(today), to: today };
-    case "vorsemester": {
-      const to = addDays(termStart(today), -1);
-      return { from: termStart(to), to };
-    }
+    case "vorsemester":
+      return periodBefore("semester", today);
     case "alles":
       return { to: today };
     default:
       return { from: addDays(today, 1 - Number(preset)), to: today };
+  }
+}
+
+function monday(day: string): string {
+  return addDays(day, -((new Date(parse(day)).getUTCDay() + 6) % 7));
+}
+
+// The last whole period before the running one.
+export function periodBefore(
+  period: "week" | "month" | "semester" | "year",
+  today: string,
+): Required<Range> {
+  switch (period) {
+    case "week": {
+      const start = monday(today);
+      return { from: addDays(start, -7), to: addDays(start, -1) };
+    }
+    case "month": {
+      const to = addDays(`${today.slice(0, 7)}-01`, -1);
+      return { from: `${to.slice(0, 7)}-01`, to };
+    }
+    case "semester": {
+      const to = addDays(termStart(today), -1);
+      return { from: termStart(to), to };
+    }
+    case "year": {
+      const year = Number(today.slice(0, 4)) - 1;
+      return { from: `${year}-01-01`, to: `${year}-12-31` };
+    }
   }
 }
 

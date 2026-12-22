@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/Southclaws/storyden/internal/ent/account"
+	"github.com/Southclaws/storyden/internal/ent/analyticssubscription"
 	"github.com/Southclaws/storyden/internal/ent/invitation"
 	"github.com/Southclaws/storyden/internal/ent/schema"
 	"github.com/rs/xid"
@@ -167,11 +168,15 @@ type AccountEdges struct {
 	ListingFavourites []*ListingFavourite `json:"listing_favourites,omitempty"`
 	// Activity holds the value of the activity edge.
 	Activity []*AccountActivity `json:"activity,omitempty"`
+	// AnalyticsViews holds the value of the analytics_views edge.
+	AnalyticsViews []*AnalyticsView `json:"analytics_views,omitempty"`
+	// AnalyticsSubscription holds the value of the analytics_subscription edge.
+	AnalyticsSubscription *AnalyticsSubscription `json:"analytics_subscription,omitempty"`
 	// AccountRoles holds the value of the account_roles edge.
 	AccountRoles []*AccountRoles `json:"account_roles,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [54]bool
+	loadedTypes [56]bool
 }
 
 // SessionsOrErr returns the Sessions value or an error if the edge
@@ -653,10 +658,30 @@ func (e AccountEdges) ActivityOrErr() ([]*AccountActivity, error) {
 	return nil, &NotLoadedError{edge: "activity"}
 }
 
+// AnalyticsViewsOrErr returns the AnalyticsViews value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccountEdges) AnalyticsViewsOrErr() ([]*AnalyticsView, error) {
+	if e.loadedTypes[53] {
+		return e.AnalyticsViews, nil
+	}
+	return nil, &NotLoadedError{edge: "analytics_views"}
+}
+
+// AnalyticsSubscriptionOrErr returns the AnalyticsSubscription value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e AccountEdges) AnalyticsSubscriptionOrErr() (*AnalyticsSubscription, error) {
+	if e.AnalyticsSubscription != nil {
+		return e.AnalyticsSubscription, nil
+	} else if e.loadedTypes[54] {
+		return nil, &NotFoundError{label: analyticssubscription.Label}
+	}
+	return nil, &NotLoadedError{edge: "analytics_subscription"}
+}
+
 // AccountRolesOrErr returns the AccountRoles value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) AccountRolesOrErr() ([]*AccountRoles, error) {
-	if e.loadedTypes[53] {
+	if e.loadedTypes[55] {
 		return e.AccountRoles, nil
 	}
 	return nil, &NotLoadedError{edge: "account_roles"}
@@ -1083,6 +1108,16 @@ func (_m *Account) QueryListingFavourites() *ListingFavouriteQuery {
 // QueryActivity queries the "activity" edge of the Account entity.
 func (_m *Account) QueryActivity() *AccountActivityQuery {
 	return NewAccountClient(_m.config).QueryActivity(_m)
+}
+
+// QueryAnalyticsViews queries the "analytics_views" edge of the Account entity.
+func (_m *Account) QueryAnalyticsViews() *AnalyticsViewQuery {
+	return NewAccountClient(_m.config).QueryAnalyticsViews(_m)
+}
+
+// QueryAnalyticsSubscription queries the "analytics_subscription" edge of the Account entity.
+func (_m *Account) QueryAnalyticsSubscription() *AnalyticsSubscriptionQuery {
+	return NewAccountClient(_m.config).QueryAnalyticsSubscription(_m)
 }
 
 // QueryAccountRoles queries the "account_roles" edge of the Account entity.

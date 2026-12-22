@@ -44,6 +44,20 @@ type OperationPermissions interface {
 	AdminStatisticsTechnology() (bool, *rbac.Permission)
 	AdminStatisticsSubjectFind() (bool, *rbac.Permission)
 	AdminStatisticsSubject() (bool, *rbac.Permission)
+	AdminStatisticsViewList() (bool, *rbac.Permission)
+	AdminStatisticsViewCreate() (bool, *rbac.Permission)
+	AdminStatisticsViewDelete() (bool, *rbac.Permission)
+	AdminStatisticsWatch() (bool, *rbac.Permission)
+	AdminStatisticsGoalCreate() (bool, *rbac.Permission)
+	AdminStatisticsGoalUpdate() (bool, *rbac.Permission)
+	AdminStatisticsGoalDelete() (bool, *rbac.Permission)
+	AdminStatisticsAlertCreate() (bool, *rbac.Permission)
+	AdminStatisticsAlertUpdate() (bool, *rbac.Permission)
+	AdminStatisticsAlertDelete() (bool, *rbac.Permission)
+	AdminStatisticsSubscriptionGet() (bool, *rbac.Permission)
+	AdminStatisticsSubscriptionUpdate() (bool, *rbac.Permission)
+	AdminStatisticsWeek() (bool, *rbac.Permission)
+	AdminStatisticsWeekSend() (bool, *rbac.Permission)
 	AdminServerMetrics() (bool, *rbac.Permission)
 	AdminServerServices() (bool, *rbac.Permission)
 	AdminStorageGet() (bool, *rbac.Permission)
@@ -443,6 +457,34 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.AdminStatisticsSubjectFind()
 	case "AdminStatisticsSubject":
 		return optable.AdminStatisticsSubject()
+	case "AdminStatisticsViewList":
+		return optable.AdminStatisticsViewList()
+	case "AdminStatisticsViewCreate":
+		return optable.AdminStatisticsViewCreate()
+	case "AdminStatisticsViewDelete":
+		return optable.AdminStatisticsViewDelete()
+	case "AdminStatisticsWatch":
+		return optable.AdminStatisticsWatch()
+	case "AdminStatisticsGoalCreate":
+		return optable.AdminStatisticsGoalCreate()
+	case "AdminStatisticsGoalUpdate":
+		return optable.AdminStatisticsGoalUpdate()
+	case "AdminStatisticsGoalDelete":
+		return optable.AdminStatisticsGoalDelete()
+	case "AdminStatisticsAlertCreate":
+		return optable.AdminStatisticsAlertCreate()
+	case "AdminStatisticsAlertUpdate":
+		return optable.AdminStatisticsAlertUpdate()
+	case "AdminStatisticsAlertDelete":
+		return optable.AdminStatisticsAlertDelete()
+	case "AdminStatisticsSubscriptionGet":
+		return optable.AdminStatisticsSubscriptionGet()
+	case "AdminStatisticsSubscriptionUpdate":
+		return optable.AdminStatisticsSubscriptionUpdate()
+	case "AdminStatisticsWeek":
+		return optable.AdminStatisticsWeek()
+	case "AdminStatisticsWeekSend":
+		return optable.AdminStatisticsWeekSend()
 	case "AdminServerMetrics":
 		return optable.AdminServerMetrics()
 	case "AdminServerServices":

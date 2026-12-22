@@ -12,8 +12,12 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/accountactivity"
 	"github.com/Southclaws/storyden/internal/ent/accountfollow"
 	"github.com/Southclaws/storyden/internal/ent/accountroles"
+	"github.com/Southclaws/storyden/internal/ent/analyticsalert"
 	"github.com/Southclaws/storyden/internal/ent/analyticscounter"
 	"github.com/Southclaws/storyden/internal/ent/analyticsevent"
+	"github.com/Southclaws/storyden/internal/ent/analyticsgoal"
+	"github.com/Southclaws/storyden/internal/ent/analyticssubscription"
+	"github.com/Southclaws/storyden/internal/ent/analyticsview"
 	"github.com/Southclaws/storyden/internal/ent/asset"
 	"github.com/Southclaws/storyden/internal/ent/auditlog"
 	"github.com/Southclaws/storyden/internal/ent/authentication"
@@ -368,6 +372,53 @@ func init() {
 			return nil
 		}
 	}()
+	analyticsalertMixin := schema.AnalyticsAlert{}.Mixin()
+	analyticsalertMixinFields0 := analyticsalertMixin[0].Fields()
+	_ = analyticsalertMixinFields0
+	analyticsalertMixinFields1 := analyticsalertMixin[1].Fields()
+	_ = analyticsalertMixinFields1
+	analyticsalertFields := schema.AnalyticsAlert{}.Fields()
+	_ = analyticsalertFields
+	// analyticsalertDescCreatedAt is the schema descriptor for created_at field.
+	analyticsalertDescCreatedAt := analyticsalertMixinFields1[0].Descriptor()
+	// analyticsalert.DefaultCreatedAt holds the default value on creation for the created_at field.
+	analyticsalert.DefaultCreatedAt = analyticsalertDescCreatedAt.Default.(func() time.Time)
+	// analyticsalertDescMeasure is the schema descriptor for measure field.
+	analyticsalertDescMeasure := analyticsalertFields[0].Descriptor()
+	// analyticsalert.MeasureValidator is a validator for the "measure" field. It is called by the builders before save.
+	analyticsalert.MeasureValidator = analyticsalertDescMeasure.Validators[0].(func(string) error)
+	// analyticsalertDescCondition is the schema descriptor for condition field.
+	analyticsalertDescCondition := analyticsalertFields[1].Descriptor()
+	// analyticsalert.ConditionValidator is a validator for the "condition" field. It is called by the builders before save.
+	analyticsalert.ConditionValidator = analyticsalertDescCondition.Validators[0].(func(string) error)
+	// analyticsalertDescWindow is the schema descriptor for window field.
+	analyticsalertDescWindow := analyticsalertFields[3].Descriptor()
+	// analyticsalert.WindowValidator is a validator for the "window" field. It is called by the builders before save.
+	analyticsalert.WindowValidator = analyticsalertDescWindow.Validators[0].(func(string) error)
+	// analyticsalertDescEnabled is the schema descriptor for enabled field.
+	analyticsalertDescEnabled := analyticsalertFields[4].Descriptor()
+	// analyticsalert.DefaultEnabled holds the default value on creation for the enabled field.
+	analyticsalert.DefaultEnabled = analyticsalertDescEnabled.Default.(bool)
+	// analyticsalertDescID is the schema descriptor for id field.
+	analyticsalertDescID := analyticsalertMixinFields0[0].Descriptor()
+	// analyticsalert.DefaultID holds the default value on creation for the id field.
+	analyticsalert.DefaultID = analyticsalertDescID.Default.(func() xid.ID)
+	// analyticsalert.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	analyticsalert.IDValidator = func() func(string) error {
+		validators := analyticsalertDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
 	analyticscounterMixin := schema.AnalyticsCounter{}.Mixin()
 	analyticscounterMixinFields0 := analyticscounterMixin[0].Fields()
 	_ = analyticscounterMixinFields0
@@ -481,6 +532,135 @@ func init() {
 	// analyticsevent.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	analyticsevent.IDValidator = func() func(string) error {
 		validators := analyticseventDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	analyticsgoalMixin := schema.AnalyticsGoal{}.Mixin()
+	analyticsgoalMixinFields0 := analyticsgoalMixin[0].Fields()
+	_ = analyticsgoalMixinFields0
+	analyticsgoalMixinFields1 := analyticsgoalMixin[1].Fields()
+	_ = analyticsgoalMixinFields1
+	analyticsgoalFields := schema.AnalyticsGoal{}.Fields()
+	_ = analyticsgoalFields
+	// analyticsgoalDescCreatedAt is the schema descriptor for created_at field.
+	analyticsgoalDescCreatedAt := analyticsgoalMixinFields1[0].Descriptor()
+	// analyticsgoal.DefaultCreatedAt holds the default value on creation for the created_at field.
+	analyticsgoal.DefaultCreatedAt = analyticsgoalDescCreatedAt.Default.(func() time.Time)
+	// analyticsgoalDescMeasure is the schema descriptor for measure field.
+	analyticsgoalDescMeasure := analyticsgoalFields[0].Descriptor()
+	// analyticsgoal.MeasureValidator is a validator for the "measure" field. It is called by the builders before save.
+	analyticsgoal.MeasureValidator = analyticsgoalDescMeasure.Validators[0].(func(string) error)
+	// analyticsgoalDescPeriod is the schema descriptor for period field.
+	analyticsgoalDescPeriod := analyticsgoalFields[1].Descriptor()
+	// analyticsgoal.PeriodValidator is a validator for the "period" field. It is called by the builders before save.
+	analyticsgoal.PeriodValidator = analyticsgoalDescPeriod.Validators[0].(func(string) error)
+	// analyticsgoalDescReachedPeriod is the schema descriptor for reached_period field.
+	analyticsgoalDescReachedPeriod := analyticsgoalFields[3].Descriptor()
+	// analyticsgoal.DefaultReachedPeriod holds the default value on creation for the reached_period field.
+	analyticsgoal.DefaultReachedPeriod = analyticsgoalDescReachedPeriod.Default.(string)
+	// analyticsgoalDescID is the schema descriptor for id field.
+	analyticsgoalDescID := analyticsgoalMixinFields0[0].Descriptor()
+	// analyticsgoal.DefaultID holds the default value on creation for the id field.
+	analyticsgoal.DefaultID = analyticsgoalDescID.Default.(func() xid.ID)
+	// analyticsgoal.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	analyticsgoal.IDValidator = func() func(string) error {
+		validators := analyticsgoalDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	analyticssubscriptionMixin := schema.AnalyticsSubscription{}.Mixin()
+	analyticssubscriptionMixinFields0 := analyticssubscriptionMixin[0].Fields()
+	_ = analyticssubscriptionMixinFields0
+	analyticssubscriptionMixinFields1 := analyticssubscriptionMixin[1].Fields()
+	_ = analyticssubscriptionMixinFields1
+	analyticssubscriptionFields := schema.AnalyticsSubscription{}.Fields()
+	_ = analyticssubscriptionFields
+	// analyticssubscriptionDescCreatedAt is the schema descriptor for created_at field.
+	analyticssubscriptionDescCreatedAt := analyticssubscriptionMixinFields1[0].Descriptor()
+	// analyticssubscription.DefaultCreatedAt holds the default value on creation for the created_at field.
+	analyticssubscription.DefaultCreatedAt = analyticssubscriptionDescCreatedAt.Default.(func() time.Time)
+	// analyticssubscriptionDescReportEmail is the schema descriptor for report_email field.
+	analyticssubscriptionDescReportEmail := analyticssubscriptionFields[1].Descriptor()
+	// analyticssubscription.DefaultReportEmail holds the default value on creation for the report_email field.
+	analyticssubscription.DefaultReportEmail = analyticssubscriptionDescReportEmail.Default.(bool)
+	// analyticssubscriptionDescReportNotice is the schema descriptor for report_notice field.
+	analyticssubscriptionDescReportNotice := analyticssubscriptionFields[2].Descriptor()
+	// analyticssubscription.DefaultReportNotice holds the default value on creation for the report_notice field.
+	analyticssubscription.DefaultReportNotice = analyticssubscriptionDescReportNotice.Default.(bool)
+	// analyticssubscriptionDescAlertEmail is the schema descriptor for alert_email field.
+	analyticssubscriptionDescAlertEmail := analyticssubscriptionFields[3].Descriptor()
+	// analyticssubscription.DefaultAlertEmail holds the default value on creation for the alert_email field.
+	analyticssubscription.DefaultAlertEmail = analyticssubscriptionDescAlertEmail.Default.(bool)
+	// analyticssubscriptionDescAlertNotice is the schema descriptor for alert_notice field.
+	analyticssubscriptionDescAlertNotice := analyticssubscriptionFields[4].Descriptor()
+	// analyticssubscription.DefaultAlertNotice holds the default value on creation for the alert_notice field.
+	analyticssubscription.DefaultAlertNotice = analyticssubscriptionDescAlertNotice.Default.(bool)
+	// analyticssubscriptionDescReportWeek is the schema descriptor for report_week field.
+	analyticssubscriptionDescReportWeek := analyticssubscriptionFields[5].Descriptor()
+	// analyticssubscription.DefaultReportWeek holds the default value on creation for the report_week field.
+	analyticssubscription.DefaultReportWeek = analyticssubscriptionDescReportWeek.Default.(string)
+	// analyticssubscriptionDescID is the schema descriptor for id field.
+	analyticssubscriptionDescID := analyticssubscriptionMixinFields0[0].Descriptor()
+	// analyticssubscription.DefaultID holds the default value on creation for the id field.
+	analyticssubscription.DefaultID = analyticssubscriptionDescID.Default.(func() xid.ID)
+	// analyticssubscription.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	analyticssubscription.IDValidator = func() func(string) error {
+		validators := analyticssubscriptionDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	analyticsviewMixin := schema.AnalyticsView{}.Mixin()
+	analyticsviewMixinFields0 := analyticsviewMixin[0].Fields()
+	_ = analyticsviewMixinFields0
+	analyticsviewMixinFields1 := analyticsviewMixin[1].Fields()
+	_ = analyticsviewMixinFields1
+	analyticsviewFields := schema.AnalyticsView{}.Fields()
+	_ = analyticsviewFields
+	// analyticsviewDescCreatedAt is the schema descriptor for created_at field.
+	analyticsviewDescCreatedAt := analyticsviewMixinFields1[0].Descriptor()
+	// analyticsview.DefaultCreatedAt holds the default value on creation for the created_at field.
+	analyticsview.DefaultCreatedAt = analyticsviewDescCreatedAt.Default.(func() time.Time)
+	// analyticsviewDescShared is the schema descriptor for shared field.
+	analyticsviewDescShared := analyticsviewFields[3].Descriptor()
+	// analyticsview.DefaultShared holds the default value on creation for the shared field.
+	analyticsview.DefaultShared = analyticsviewDescShared.Default.(bool)
+	// analyticsviewDescID is the schema descriptor for id field.
+	analyticsviewDescID := analyticsviewMixinFields0[0].Descriptor()
+	// analyticsview.DefaultID holds the default value on creation for the id field.
+	analyticsview.DefaultID = analyticsviewDescID.Default.(func() xid.ID)
+	// analyticsview.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	analyticsview.IDValidator = func() func(string) error {
+		validators := analyticsviewDescID.Validators
 		fns := [...]func(string) error{
 			validators[0].(func(string) error),
 			validators[1].(func(string) error),

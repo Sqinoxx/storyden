@@ -46,4 +46,7 @@ export const NotificationEvent = {
   access_revoked: "access_revoked",
   access_expiring: "access_expiring",
   exam_protocol_reminder: "exam_protocol_reminder",
+  statistics_alert: "statistics_alert",
+  statistics_goal: "statistics_goal",
+  statistics_report: "statistics_report",
 } as const;

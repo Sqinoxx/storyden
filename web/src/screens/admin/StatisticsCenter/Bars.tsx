@@ -26,14 +26,20 @@ export function Bars({
   const scale = total || Math.max(1, ...items.map((i) => i.value));
 
   return (
-    <ol className={styles["bars"]} aria-label={label}>
+    <ol
+      className={styles["bars"]}
+      aria-label={label}
+      data-plain={total === undefined || undefined}
+    >
       {items.map((i) => (
         <li key={i.id}>
           <span className={styles["barName"]}>{i.name}</span>
           <span className={styles["barValue"]}>{format(i.value)}</span>
-          <span className={styles["barShare"]}>
-            {total !== undefined && formatShare(i.value, total)}
-          </span>
+          {total !== undefined && (
+            <span className={styles["barShare"]}>
+              {formatShare(i.value, total)}
+            </span>
+          )}
           <span className={styles["bar"]} aria-hidden>
             {i.value > 0 && (
               <i style={{ width: `${(i.value / scale) * 100}%` }} />

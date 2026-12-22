@@ -3,6 +3,7 @@
 import {
   Activity,
   ArrowLeft,
+  CalendarDays,
   ClipboardList,
   Files,
   LayoutDashboard,
@@ -11,6 +12,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Store,
+  Target,
 } from "lucide-react";
 import Link from "next/link";
 import { ReactNode, useEffect, useRef } from "react";
@@ -34,12 +36,17 @@ import { SubjectView } from "./SubjectView";
 import { TechnologySection } from "./TechnologySection";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { UsageSection } from "./UsageSection";
+import { ViewMenu } from "./ViewMenu";
+import { WatchSection } from "./WatchSection";
+import { WeekSection } from "./WeekSection";
 import { formatCount } from "./format";
 import { Filters, SECTIONS, Section, useFilters } from "./useFilters";
 
 const SECTION_LABEL: Record<Section, { label: string; icon: ReactNode }> = {
   uebersicht: { label: "Übersicht", icon: <LayoutDashboard size={18} /> },
   live: { label: "Live", icon: <Activity size={18} /> },
+  bericht: { label: "Wochenbericht", icon: <CalendarDays size={18} /> },
+  ziele: { label: "Ziele & Warnungen", icon: <Target size={18} /> },
   nutzung: { label: "Nutzung", icon: <MousePointerClick size={18} /> },
   dateien: { label: "Dateien & Wiki", icon: <Files size={18} /> },
   flohmarkt: { label: "Flohmarkt", icon: <Store size={18} /> },
@@ -54,6 +61,7 @@ export function StatisticsCenterScreen() {
   const { data: collection } = useAdminStatisticsCollectionGet();
   const settings = collection?.settings;
   const { subject } = filters;
+  const isAdmin = hasPermission(session, Permission.ADMINISTRATOR);
 
   return (
     <main className={`${styles["ink"]} ${styles["page"]}`}>
@@ -68,7 +76,8 @@ export function StatisticsCenterScreen() {
         </Link>
         <h1>Statistik</h1>
         <Online />
-        <Finder members={hasPermission(session, Permission.ADMINISTRATOR)} />
+        <Finder members={isAdmin} />
+        <ViewMenu query={filters.query} isAdmin={isAdmin} />
         {hasPermission(session, Permission.MANAGE_SETTINGS) && (
           <Link
             href="/admin?tab=statistics#erfassung"
@@ -99,7 +108,11 @@ export function StatisticsCenterScreen() {
               filters={filters}
             />
           ) : (
-            <CurrentSection filters={filters} settings={settings} />
+            <CurrentSection
+              filters={filters}
+              settings={settings}
+              isAdmin={isAdmin}
+            />
           )}
           <footer className={styles["foot"]}>
             Besuche und Seitenaufrufe erscheinen nach wenigen Sekunden, Beiträge
@@ -149,13 +162,19 @@ function Rail({ filters }: { filters: Filters }) {
 function CurrentSection({
   filters,
   settings,
+  isAdmin,
 }: {
   filters: Filters;
   settings: StatisticsServiceSettings | undefined;
+  isAdmin: boolean;
 }) {
   switch (filters.section) {
     case "live":
       return <LiveSection includesTeam={settings?.include_team !== false} />;
+    case "bericht":
+      return <WeekSection filters={filters} />;
+    case "ziele":
+      return <WatchSection today={filters.today} canEdit={isAdmin} />;
     case "nutzung":
       return <UsageSection filters={filters} />;
     case "dateien":

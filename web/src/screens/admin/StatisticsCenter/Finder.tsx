@@ -59,7 +59,7 @@ export function Finder({ members }: { members: boolean }) {
         <Combobox.Input placeholder={label} />
       </Combobox.Control>
       <Portal>
-        <Combobox.Positioner className={styles["layer"]}>
+        <Combobox.Positioner>
           {enabled && data && (
             <Combobox.Content
               className={`${styles["ink"]} ${styles["picker"]} ${styles["found"]}`}

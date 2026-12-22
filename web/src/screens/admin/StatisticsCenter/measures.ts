@@ -351,6 +351,55 @@ function add(a: number | undefined, b: number | undefined): number | undefined {
 
 export const MEASURES = GROUPS.flatMap((g) => g.measures);
 
+function served(id: string, label: string, hint: string, unit: Unit): Measure {
+  return {
+    id,
+    label,
+    hint,
+    unit,
+    metrics: [],
+    value: () => undefined,
+    ...LOWER,
+  };
+}
+
+// Only for alerts, since the server load is kept apart from the daily figures.
+export const SERVER_GROUP: MeasureGroup = {
+  title: "Server",
+  measures: [
+    served(
+      "server_cpu",
+      "Prozessorlast",
+      "Durchschnitt der Stunde mit der höchsten Last.",
+      "percent",
+    ),
+    served(
+      "server_memory",
+      "Arbeitsspeicher",
+      "Durchschnitt der Stunde mit der höchsten Belegung.",
+      "percent",
+    ),
+    served(
+      "server_disk",
+      "Belegter Speicherplatz",
+      "Der letzte gemessene Stand.",
+      "percent",
+    ),
+    served(
+      "server_latency",
+      "Antwortzeit des Servers",
+      "Durchschnitt über alle Anfragen.",
+      "duration",
+    ),
+    served(
+      "server_errors",
+      "Serverfehler",
+      "Anfragen, die der Server nicht beantworten konnte.",
+      "count",
+    ),
+  ],
+};
+
 export const CHANNELS = [
   "active_members",
   "visit",
@@ -366,6 +415,10 @@ export const ALL_METRICS = [...new Set(MEASURES.flatMap((m) => m.metrics))];
 
 export function findMeasure(id: string | null | undefined): Measure {
   return MEASURES.find((m) => m.id === id) ?? MEASURES[0]!;
+}
+
+export function findWatched(id: string): Measure {
+  return SERVER_GROUP.measures.find((m) => m.id === id) ?? findMeasure(id);
 }
 
 export function metricsOf(ids: string[]): string[] {

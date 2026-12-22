@@ -53,6 +53,20 @@ var (
 	OperationIDAdminStatisticsTechnology              = OperationID{`AdminStatisticsTechnology`}
 	OperationIDAdminStatisticsSubjectFind             = OperationID{`AdminStatisticsSubjectFind`}
 	OperationIDAdminStatisticsSubject                 = OperationID{`AdminStatisticsSubject`}
+	OperationIDAdminStatisticsViewList                = OperationID{`AdminStatisticsViewList`}
+	OperationIDAdminStatisticsViewCreate              = OperationID{`AdminStatisticsViewCreate`}
+	OperationIDAdminStatisticsViewDelete              = OperationID{`AdminStatisticsViewDelete`}
+	OperationIDAdminStatisticsWatch                   = OperationID{`AdminStatisticsWatch`}
+	OperationIDAdminStatisticsGoalCreate              = OperationID{`AdminStatisticsGoalCreate`}
+	OperationIDAdminStatisticsGoalUpdate              = OperationID{`AdminStatisticsGoalUpdate`}
+	OperationIDAdminStatisticsGoalDelete              = OperationID{`AdminStatisticsGoalDelete`}
+	OperationIDAdminStatisticsAlertCreate             = OperationID{`AdminStatisticsAlertCreate`}
+	OperationIDAdminStatisticsAlertUpdate             = OperationID{`AdminStatisticsAlertUpdate`}
+	OperationIDAdminStatisticsAlertDelete             = OperationID{`AdminStatisticsAlertDelete`}
+	OperationIDAdminStatisticsSubscriptionGet         = OperationID{`AdminStatisticsSubscriptionGet`}
+	OperationIDAdminStatisticsSubscriptionUpdate      = OperationID{`AdminStatisticsSubscriptionUpdate`}
+	OperationIDAdminStatisticsWeek                    = OperationID{`AdminStatisticsWeek`}
+	OperationIDAdminStatisticsWeekSend                = OperationID{`AdminStatisticsWeekSend`}
 	OperationIDAdminServerMetrics                     = OperationID{`AdminServerMetrics`}
 	OperationIDAdminServerServices                    = OperationID{`AdminServerServices`}
 	OperationIDAdminStorageGet                        = OperationID{`AdminStorageGet`}
@@ -487,6 +501,34 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDAdminStatisticsSubjectFind, nil
 	case string(`AdminStatisticsSubject`):
 		return OperationIDAdminStatisticsSubject, nil
+	case string(`AdminStatisticsViewList`):
+		return OperationIDAdminStatisticsViewList, nil
+	case string(`AdminStatisticsViewCreate`):
+		return OperationIDAdminStatisticsViewCreate, nil
+	case string(`AdminStatisticsViewDelete`):
+		return OperationIDAdminStatisticsViewDelete, nil
+	case string(`AdminStatisticsWatch`):
+		return OperationIDAdminStatisticsWatch, nil
+	case string(`AdminStatisticsGoalCreate`):
+		return OperationIDAdminStatisticsGoalCreate, nil
+	case string(`AdminStatisticsGoalUpdate`):
+		return OperationIDAdminStatisticsGoalUpdate, nil
+	case string(`AdminStatisticsGoalDelete`):
+		return OperationIDAdminStatisticsGoalDelete, nil
+	case string(`AdminStatisticsAlertCreate`):
+		return OperationIDAdminStatisticsAlertCreate, nil
+	case string(`AdminStatisticsAlertUpdate`):
+		return OperationIDAdminStatisticsAlertUpdate, nil
+	case string(`AdminStatisticsAlertDelete`):
+		return OperationIDAdminStatisticsAlertDelete, nil
+	case string(`AdminStatisticsSubscriptionGet`):
+		return OperationIDAdminStatisticsSubscriptionGet, nil
+	case string(`AdminStatisticsSubscriptionUpdate`):
+		return OperationIDAdminStatisticsSubscriptionUpdate, nil
+	case string(`AdminStatisticsWeek`):
+		return OperationIDAdminStatisticsWeek, nil
+	case string(`AdminStatisticsWeekSend`):
+		return OperationIDAdminStatisticsWeekSend, nil
 	case string(`AdminServerMetrics`):
 		return OperationIDAdminServerMetrics, nil
 	case string(`AdminServerServices`):

@@ -17,6 +17,7 @@ import {
   Range,
   customRange,
   daysBetween,
+  isDay,
   presetRange,
   todayInBerlin,
 } from "./range";
@@ -26,6 +27,8 @@ const STEPS = ["auto", "day", "week", "month"] as const;
 export const SECTIONS = [
   "uebersicht",
   "live",
+  "bericht",
+  "ziele",
   "nutzung",
   "dateien",
   "flohmarkt",
@@ -34,17 +37,51 @@ export const SECTIONS = [
   "technik",
 ] as const;
 
+const DEFAULTS = {
+  zeitraum: "30",
+  vergleich: "previous",
+  wer: "all",
+  schritt: "auto",
+  bereich: "uebersicht",
+} as const;
+
 const PARSERS = {
-  zeitraum: parseAsStringLiteral(PRESETS).withDefault("30"),
+  zeitraum: parseAsStringLiteral(PRESETS).withDefault(DEFAULTS.zeitraum),
   von: parseAsString,
   bis: parseAsString,
-  vergleich: parseAsStringLiteral(COMPARES).withDefault("previous"),
-  wer: parseAsString.withDefault("all"),
-  schritt: parseAsStringLiteral(STEPS).withDefault("auto"),
+  vergleich: parseAsStringLiteral(COMPARES).withDefault(DEFAULTS.vergleich),
+  wer: parseAsString.withDefault(DEFAULTS.wer),
+  schritt: parseAsStringLiteral(STEPS).withDefault(DEFAULTS.schritt),
   wert: parseAsString,
-  bereich: parseAsStringLiteral(SECTIONS).withDefault("uebersicht"),
+  bereich: parseAsStringLiteral(SECTIONS).withDefault(DEFAULTS.bereich),
   detail: parseAsString,
+  woche: parseAsString,
 };
+
+// What a saved view remembers. A report about one week is not worth keeping.
+const VIEW_KEYS = [
+  "bereich",
+  "detail",
+  "zeitraum",
+  "von",
+  "bis",
+  "vergleich",
+  "wer",
+  "schritt",
+  "wert",
+] as const;
+
+export function viewQuery(
+  state: Partial<Record<(typeof VIEW_KEYS)[number], string | null>>,
+): string {
+  const defaults: Record<string, string | undefined> = DEFAULTS;
+  const query = new URLSearchParams();
+  for (const key of VIEW_KEYS) {
+    const value = state[key];
+    if (value && value !== defaults[key]) query.set(key, value);
+  }
+  return query.toString();
+}
 
 export type Compare = (typeof COMPARES)[number];
 export type Section = (typeof SECTIONS)[number];
@@ -77,6 +114,8 @@ export function useFilters() {
     selected: state.wert,
     section: state.bereich,
     subject: parseSubject(state.detail),
+    week: isDay(state.woche) ? state.woche : undefined,
+    query: viewQuery(state),
     params,
     setPreset: (zeitraum: Preset) =>
       setState({ zeitraum, von: null, bis: null }),
@@ -86,8 +125,22 @@ export function useFilters() {
     setSegment: (wer: string) => setState({ wer }),
     setStep: (schritt: StepChoice) => setState({ schritt }),
     select: (wert: string) => setState({ wert }),
+    setWeek: (woche: string) => setState({ woche }),
     openSection: (bereich: Section) =>
-      setState({ bereich, detail: null }, { history: "push" }),
+      setState({ bereich, detail: null, woche: null }, { history: "push" }),
+    openMeasure: (wert: string, { from, to }: Range) =>
+      setState(
+        {
+          bereich: null,
+          detail: null,
+          woche: null,
+          zeitraum: null,
+          von: from ?? null,
+          bis: to,
+          wert,
+        },
+        { history: "push" },
+      ),
   };
 }
 

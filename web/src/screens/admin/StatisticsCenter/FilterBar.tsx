@@ -163,7 +163,7 @@ function PeriodPicker({
         <ChevronDown size={14} aria-hidden />
       </Popover.Trigger>
       <Portal>
-        <Popover.Positioner className={styles["layer"]}>
+        <Popover.Positioner>
           <Popover.Content className={`${styles["ink"]} ${styles["picker"]}`}>
             <Popover.Title className={styles["srOnly"]}>
               Zeitraum wählen

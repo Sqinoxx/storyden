@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/Southclaws/storyden/app/services/analytics"
+	"github.com/Southclaws/storyden/app/services/analytics/analytics_watch"
 	"github.com/Southclaws/storyden/app/services/semester_backfill"
 	"github.com/Southclaws/storyden/app/services/tag/tag_backfill"
 	"github.com/Southclaws/storyden/app/services/tag/tag_suggest"
@@ -94,6 +95,7 @@ type Admin struct {
 	storageVolumes    *storage_volumes.Service
 	usage             *analytics.Service
 	usageCollector    *analytics.Collector
+	usageWatch        *analytics_watch.Service
 	examSurveys       *exam_survey.Manager
 }
 
@@ -126,6 +128,7 @@ func NewAdmin(
 	storageVolumes *storage_volumes.Service,
 	usage *analytics.Service,
 	usageCollector *analytics.Collector,
+	usageWatch *analytics_watch.Service,
 	examSurveys *exam_survey.Manager,
 ) Admin {
 	a := Admin{
@@ -156,6 +159,7 @@ func NewAdmin(
 		storageVolumes:    storageVolumes,
 		usage:             usage,
 		usageCollector:    usageCollector,
+		usageWatch:        usageWatch,
 		examSurveys:       examSurveys,
 	}
 

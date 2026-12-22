@@ -13,7 +13,13 @@ import (
 	"github.com/Southclaws/storyden/internal/infrastructure/mailer"
 )
 
-type Action = hermes.Action
+type (
+	Action = hermes.Action
+	Body   = hermes.Body
+	Table  = hermes.Table
+	Entry  = hermes.Entry
+	Button = hermes.Button
+)
 
 type Builder struct {
 	instanceURL url.URL
@@ -32,6 +38,16 @@ func New(
 }
 
 func (b *Builder) Build(ctx context.Context, name string, intros []string, actions []hermes.Action) (*mailer.Content, error) {
+	return b.BuildBody(ctx, hermes.Body{
+		Name:      name,
+		Intros:    intros,
+		Actions:   actions,
+		Outros:    []string{},
+		Signature: "Thanks",
+	})
+}
+
+func (b *Builder) BuildBody(ctx context.Context, body hermes.Body) (*mailer.Content, error) {
 	s, err := b.settings.Get(ctx)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
@@ -48,15 +64,7 @@ func (b *Builder) Build(ctx context.Context, name string, intros []string, actio
 		},
 	}
 
-	template := hermes.Email{
-		Body: hermes.Body{
-			Name:      name,
-			Intros:    intros,
-			Actions:   actions,
-			Outros:    []string{},
-			Signature: "Thanks",
-		},
-	}
+	template := hermes.Email{Body: body}
 
 	html, err := h.GenerateHTML(template)
 	if err != nil {

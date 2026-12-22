@@ -38,6 +38,7 @@ import type {
   AdminStatisticsSubjectFindParams,
   AdminStatisticsSubjectParams,
   AdminStatisticsTechnologyParams,
+  AdminStatisticsWeekParams,
   AdminStorageOKResponse,
   AdminStorageUpdateBody,
   AdminTagBackfillApplyBody,
@@ -52,6 +53,7 @@ import type {
   EmailQueueGetOKResponse,
   EmailQueueListOKResponse,
   EmailQueueListParams,
+  Identifier,
   ModerationActionCreateBody,
   NoContentResponse,
   OAuthClientCreateBody,
@@ -71,9 +73,13 @@ import type {
   ServerErrorUpdateOKResponse,
   ServerMetrics,
   ServerServices,
+  StatisticsAlert,
+  StatisticsAlertInput,
   StatisticsCollection,
   StatisticsExams,
   StatisticsFiles,
+  StatisticsGoal,
+  StatisticsGoalInput,
   StatisticsLive,
   StatisticsMarket,
   StatisticsModeration,
@@ -82,7 +88,14 @@ import type {
   StatisticsSearches,
   StatisticsSubject,
   StatisticsSubjectFindResult,
+  StatisticsSubscription,
+  StatisticsSubscriptionInput,
   StatisticsTechnology,
+  StatisticsView,
+  StatisticsViewInput,
+  StatisticsViews,
+  StatisticsWatch,
+  StatisticsWeek,
 } from "../openapi-schema";
 import { fetcher } from "../server";
 
@@ -997,6 +1010,394 @@ export const adminStatisticsSubject = async (
     {
       ...options,
       method: "GET",
+    },
+  );
+};
+
+/**
+ * Named selections of the statistics page: the own ones and those others
+share.
+
+ */
+export type adminStatisticsViewListResponse = {
+  data: StatisticsViews;
+  status: number;
+};
+
+export const getAdminStatisticsViewListUrl = () => {
+  return `/admin/statistics/views`;
+};
+
+export const adminStatisticsViewList = async (
+  options?: RequestInit,
+): Promise<adminStatisticsViewListResponse> => {
+  return fetcher<Promise<adminStatisticsViewListResponse>>(
+    getAdminStatisticsViewListUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Saves the current selection of the statistics page under a name.
+
+ */
+export type adminStatisticsViewCreateResponse = {
+  data: StatisticsView;
+  status: number;
+};
+
+export const getAdminStatisticsViewCreateUrl = () => {
+  return `/admin/statistics/views`;
+};
+
+export const adminStatisticsViewCreate = async (
+  statisticsViewInput: StatisticsViewInput,
+  options?: RequestInit,
+): Promise<adminStatisticsViewCreateResponse> => {
+  return fetcher<Promise<adminStatisticsViewCreateResponse>>(
+    getAdminStatisticsViewCreateUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(statisticsViewInput),
+    },
+  );
+};
+
+/**
+ * Removes an own selection. Administrators may also remove shared ones.
+
+ */
+export type adminStatisticsViewDeleteResponse = {
+  data: NoContentResponse;
+  status: number;
+};
+
+export const getAdminStatisticsViewDeleteUrl = (viewId: Identifier) => {
+  return `/admin/statistics/views/${viewId}`;
+};
+
+export const adminStatisticsViewDelete = async (
+  viewId: Identifier,
+  options?: RequestInit,
+): Promise<adminStatisticsViewDeleteResponse> => {
+  return fetcher<Promise<adminStatisticsViewDeleteResponse>>(
+    getAdminStatisticsViewDeleteUrl(viewId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+/**
+ * All goals with their standing in the running period, and all alerts with
+the outcome of their last check.
+
+ */
+export type adminStatisticsWatchResponse = {
+  data: StatisticsWatch;
+  status: number;
+};
+
+export const getAdminStatisticsWatchUrl = () => {
+  return `/admin/statistics/watch`;
+};
+
+export const adminStatisticsWatch = async (
+  options?: RequestInit,
+): Promise<adminStatisticsWatchResponse> => {
+  return fetcher<Promise<adminStatisticsWatchResponse>>(
+    getAdminStatisticsWatchUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Adds a goal that starts over with every period. Admin only.
+
+ */
+export type adminStatisticsGoalCreateResponse = {
+  data: StatisticsGoal;
+  status: number;
+};
+
+export const getAdminStatisticsGoalCreateUrl = () => {
+  return `/admin/statistics/goals`;
+};
+
+export const adminStatisticsGoalCreate = async (
+  statisticsGoalInput: StatisticsGoalInput,
+  options?: RequestInit,
+): Promise<adminStatisticsGoalCreateResponse> => {
+  return fetcher<Promise<adminStatisticsGoalCreateResponse>>(
+    getAdminStatisticsGoalCreateUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(statisticsGoalInput),
+    },
+  );
+};
+
+/**
+ * Changes a goal. Admin only.
+
+ */
+export type adminStatisticsGoalUpdateResponse = {
+  data: StatisticsGoal;
+  status: number;
+};
+
+export const getAdminStatisticsGoalUpdateUrl = (goalId: Identifier) => {
+  return `/admin/statistics/goals/${goalId}`;
+};
+
+export const adminStatisticsGoalUpdate = async (
+  goalId: Identifier,
+  statisticsGoalInput: StatisticsGoalInput,
+  options?: RequestInit,
+): Promise<adminStatisticsGoalUpdateResponse> => {
+  return fetcher<Promise<adminStatisticsGoalUpdateResponse>>(
+    getAdminStatisticsGoalUpdateUrl(goalId),
+    {
+      ...options,
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(statisticsGoalInput),
+    },
+  );
+};
+
+/**
+ * Removes a goal. Admin only.
+
+ */
+export type adminStatisticsGoalDeleteResponse = {
+  data: NoContentResponse;
+  status: number;
+};
+
+export const getAdminStatisticsGoalDeleteUrl = (goalId: Identifier) => {
+  return `/admin/statistics/goals/${goalId}`;
+};
+
+export const adminStatisticsGoalDelete = async (
+  goalId: Identifier,
+  options?: RequestInit,
+): Promise<adminStatisticsGoalDeleteResponse> => {
+  return fetcher<Promise<adminStatisticsGoalDeleteResponse>>(
+    getAdminStatisticsGoalDeleteUrl(goalId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+/**
+ * Adds an alert and checks it right away without telling anyone. Admin only.
+
+ */
+export type adminStatisticsAlertCreateResponse = {
+  data: StatisticsAlert;
+  status: number;
+};
+
+export const getAdminStatisticsAlertCreateUrl = () => {
+  return `/admin/statistics/alerts`;
+};
+
+export const adminStatisticsAlertCreate = async (
+  statisticsAlertInput: StatisticsAlertInput,
+  options?: RequestInit,
+): Promise<adminStatisticsAlertCreateResponse> => {
+  return fetcher<Promise<adminStatisticsAlertCreateResponse>>(
+    getAdminStatisticsAlertCreateUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(statisticsAlertInput),
+    },
+  );
+};
+
+/**
+ * Changes an alert, which forgets what it found before. Admin only.
+
+ */
+export type adminStatisticsAlertUpdateResponse = {
+  data: StatisticsAlert;
+  status: number;
+};
+
+export const getAdminStatisticsAlertUpdateUrl = (alertId: Identifier) => {
+  return `/admin/statistics/alerts/${alertId}`;
+};
+
+export const adminStatisticsAlertUpdate = async (
+  alertId: Identifier,
+  statisticsAlertInput: StatisticsAlertInput,
+  options?: RequestInit,
+): Promise<adminStatisticsAlertUpdateResponse> => {
+  return fetcher<Promise<adminStatisticsAlertUpdateResponse>>(
+    getAdminStatisticsAlertUpdateUrl(alertId),
+    {
+      ...options,
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(statisticsAlertInput),
+    },
+  );
+};
+
+/**
+ * Removes an alert. Admin only.
+
+ */
+export type adminStatisticsAlertDeleteResponse = {
+  data: NoContentResponse;
+  status: number;
+};
+
+export const getAdminStatisticsAlertDeleteUrl = (alertId: Identifier) => {
+  return `/admin/statistics/alerts/${alertId}`;
+};
+
+export const adminStatisticsAlertDelete = async (
+  alertId: Identifier,
+  options?: RequestInit,
+): Promise<adminStatisticsAlertDeleteResponse> => {
+  return fetcher<Promise<adminStatisticsAlertDeleteResponse>>(
+    getAdminStatisticsAlertDeleteUrl(alertId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+/**
+ * What the requesting member wants to be told about.
+
+ */
+export type adminStatisticsSubscriptionGetResponse = {
+  data: StatisticsSubscription;
+  status: number;
+};
+
+export const getAdminStatisticsSubscriptionGetUrl = () => {
+  return `/admin/statistics/subscription`;
+};
+
+export const adminStatisticsSubscriptionGet = async (
+  options?: RequestInit,
+): Promise<adminStatisticsSubscriptionGetResponse> => {
+  return fetcher<Promise<adminStatisticsSubscriptionGetResponse>>(
+    getAdminStatisticsSubscriptionGetUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Changes what the requesting member wants to be told about.
+
+ */
+export type adminStatisticsSubscriptionUpdateResponse = {
+  data: StatisticsSubscription;
+  status: number;
+};
+
+export const getAdminStatisticsSubscriptionUpdateUrl = () => {
+  return `/admin/statistics/subscription`;
+};
+
+export const adminStatisticsSubscriptionUpdate = async (
+  statisticsSubscriptionInput: StatisticsSubscriptionInput,
+  options?: RequestInit,
+): Promise<adminStatisticsSubscriptionUpdateResponse> => {
+  return fetcher<Promise<adminStatisticsSubscriptionUpdateResponse>>(
+    getAdminStatisticsSubscriptionUpdateUrl(),
+    {
+      ...options,
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(statisticsSubscriptionInput),
+    },
+  );
+};
+
+/**
+ * The report about one week, Monday to Sunday.
+
+ */
+export type adminStatisticsWeekResponse = {
+  data: StatisticsWeek;
+  status: number;
+};
+
+export const getAdminStatisticsWeekUrl = (
+  params?: AdminStatisticsWeekParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  return normalizedParams.size
+    ? `/admin/statistics/week?${normalizedParams.toString()}`
+    : `/admin/statistics/week`;
+};
+
+export const adminStatisticsWeek = async (
+  params?: AdminStatisticsWeekParams,
+  options?: RequestInit,
+): Promise<adminStatisticsWeekResponse> => {
+  return fetcher<Promise<adminStatisticsWeekResponse>>(
+    getAdminStatisticsWeekUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Mails the report about the last whole week to the requesting member.
+
+ */
+export type adminStatisticsWeekSendResponse = {
+  data: NoContentResponse;
+  status: number;
+};
+
+export const getAdminStatisticsWeekSendUrl = () => {
+  return `/admin/statistics/week/send`;
+};
+
+export const adminStatisticsWeekSend = async (
+  options?: RequestInit,
+): Promise<adminStatisticsWeekSendResponse> => {
+  return fetcher<Promise<adminStatisticsWeekSendResponse>>(
+    getAdminStatisticsWeekSendUrl(),
+    {
+      ...options,
+      method: "POST",
     },
   );
 };

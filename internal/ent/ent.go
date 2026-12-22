@@ -18,8 +18,12 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/accountactivity"
 	"github.com/Southclaws/storyden/internal/ent/accountfollow"
 	"github.com/Southclaws/storyden/internal/ent/accountroles"
+	"github.com/Southclaws/storyden/internal/ent/analyticsalert"
 	"github.com/Southclaws/storyden/internal/ent/analyticscounter"
 	"github.com/Southclaws/storyden/internal/ent/analyticsevent"
+	"github.com/Southclaws/storyden/internal/ent/analyticsgoal"
+	"github.com/Southclaws/storyden/internal/ent/analyticssubscription"
+	"github.com/Southclaws/storyden/internal/ent/analyticsview"
 	"github.com/Southclaws/storyden/internal/ent/asset"
 	"github.com/Southclaws/storyden/internal/ent/auditlog"
 	"github.com/Southclaws/storyden/internal/ent/authentication"
@@ -146,8 +150,12 @@ func checkColumn(t, c string) error {
 			accountactivity.Table:              accountactivity.ValidColumn,
 			accountfollow.Table:                accountfollow.ValidColumn,
 			accountroles.Table:                 accountroles.ValidColumn,
+			analyticsalert.Table:               analyticsalert.ValidColumn,
 			analyticscounter.Table:             analyticscounter.ValidColumn,
 			analyticsevent.Table:               analyticsevent.ValidColumn,
+			analyticsgoal.Table:                analyticsgoal.ValidColumn,
+			analyticssubscription.Table:        analyticssubscription.ValidColumn,
+			analyticsview.Table:                analyticsview.ValidColumn,
 			asset.Table:                        asset.ValidColumn,
 			auditlog.Table:                     auditlog.ValidColumn,
 			authentication.Table:               authentication.ValidColumn,

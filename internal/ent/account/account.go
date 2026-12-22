@@ -154,6 +154,10 @@ const (
 	EdgeListingFavourites = "listing_favourites"
 	// EdgeActivity holds the string denoting the activity edge name in mutations.
 	EdgeActivity = "activity"
+	// EdgeAnalyticsViews holds the string denoting the analytics_views edge name in mutations.
+	EdgeAnalyticsViews = "analytics_views"
+	// EdgeAnalyticsSubscription holds the string denoting the analytics_subscription edge name in mutations.
+	EdgeAnalyticsSubscription = "analytics_subscription"
 	// EdgeAccountRoles holds the string denoting the account_roles edge name in mutations.
 	EdgeAccountRoles = "account_roles"
 	// Table holds the table name of the account in the database.
@@ -525,6 +529,20 @@ const (
 	ActivityInverseTable = "account_activities"
 	// ActivityColumn is the table column denoting the activity relation/edge.
 	ActivityColumn = "account_id"
+	// AnalyticsViewsTable is the table that holds the analytics_views relation/edge.
+	AnalyticsViewsTable = "analytics_views"
+	// AnalyticsViewsInverseTable is the table name for the AnalyticsView entity.
+	// It exists in this package in order to avoid circular dependency with the "analyticsview" package.
+	AnalyticsViewsInverseTable = "analytics_views"
+	// AnalyticsViewsColumn is the table column denoting the analytics_views relation/edge.
+	AnalyticsViewsColumn = "account_id"
+	// AnalyticsSubscriptionTable is the table that holds the analytics_subscription relation/edge.
+	AnalyticsSubscriptionTable = "analytics_subscriptions"
+	// AnalyticsSubscriptionInverseTable is the table name for the AnalyticsSubscription entity.
+	// It exists in this package in order to avoid circular dependency with the "analyticssubscription" package.
+	AnalyticsSubscriptionInverseTable = "analytics_subscriptions"
+	// AnalyticsSubscriptionColumn is the table column denoting the analytics_subscription relation/edge.
+	AnalyticsSubscriptionColumn = "account_id"
 	// AccountRolesTable is the table that holds the account_roles relation/edge.
 	AccountRolesTable = "account_roles"
 	// AccountRolesInverseTable is the table name for the AccountRoles entity.
@@ -1454,6 +1472,27 @@ func ByActivity(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByAnalyticsViewsCount orders the results by analytics_views count.
+func ByAnalyticsViewsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAnalyticsViewsStep(), opts...)
+	}
+}
+
+// ByAnalyticsViews orders the results by analytics_views terms.
+func ByAnalyticsViews(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAnalyticsViewsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByAnalyticsSubscriptionField orders the results by analytics_subscription field.
+func ByAnalyticsSubscriptionField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAnalyticsSubscriptionStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByAccountRolesCount orders the results by account_roles count.
 func ByAccountRolesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1836,6 +1875,20 @@ func newActivityStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ActivityInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, ActivityTable, ActivityColumn),
+	)
+}
+func newAnalyticsViewsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AnalyticsViewsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AnalyticsViewsTable, AnalyticsViewsColumn),
+	)
+}
+func newAnalyticsSubscriptionStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AnalyticsSubscriptionInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, AnalyticsSubscriptionTable, AnalyticsSubscriptionColumn),
 	)
 }
 func newAccountRolesStep() *sqlgraph.Step {

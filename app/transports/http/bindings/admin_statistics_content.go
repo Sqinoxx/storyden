@@ -98,18 +98,13 @@ func (a *Admin) AdminStatisticsSearches(ctx context.Context, request openapi.Adm
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	term := func(t analytics.SearchTerm) openapi.StatisticsSearchTerm {
-		return openapi.StatisticsSearchTerm{
-			Term: t.Term, Count: int(t.Count), Empty: int(t.Empty), Results: t.Results, LastDay: t.LastDay,
-		}
-	}
 	return openapi.AdminStatisticsSearches200JSONResponse{
 		From:       report.From,
 		To:         report.To,
 		Since:      nonEmpty(report.Since),
 		Total:      int(report.Total),
-		Terms:      dt.Map(report.Terms, term),
-		Unanswered: dt.Map(report.Unanswered, term),
+		Terms:      dt.Map(report.Terms, serialiseSearchTerm),
+		Unanswered: dt.Map(report.Unanswered, serialiseSearchTerm),
 		MissingPages: dt.Map(report.MissingPages, func(p analytics.MissingPage) openapi.StatisticsMissingPage {
 			return openapi.StatisticsMissingPage{Path: p.Path, Count: int(p.Count), LastDay: p.LastDay}
 		}),
@@ -290,4 +285,10 @@ func (a *Admin) AdminStatisticsSubject(ctx context.Context, request openapi.Admi
 		Lists:     lists,
 		Report:    serialiseUsageReport(&s.Report),
 	}, nil
+}
+
+func serialiseSearchTerm(t analytics.SearchTerm) openapi.StatisticsSearchTerm {
+	return openapi.StatisticsSearchTerm{
+		Term: t.Term, Count: int(t.Count), Empty: int(t.Empty), Results: t.Results, LastDay: t.LastDay,
+	}
 }

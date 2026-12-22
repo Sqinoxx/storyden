@@ -125,7 +125,7 @@ export function formatShare(part: number, total: number): string {
 }
 
 export function formatPercent(value: number): string {
-  return `${value < 10 ? oneDigit.format(value) : whole.format(value)} %`;
+  return `${value < 10 ? oneDigit.format(value) : whole.format(value)}\u00a0%`;
 }
 
 export function toCSV(rows: (string | number | undefined)[][]): string {

@@ -24,11 +24,23 @@ type AccountFollow func(*sql.Selector)
 // AccountRoles is the predicate function for accountroles builders.
 type AccountRoles func(*sql.Selector)
 
+// AnalyticsAlert is the predicate function for analyticsalert builders.
+type AnalyticsAlert func(*sql.Selector)
+
 // AnalyticsCounter is the predicate function for analyticscounter builders.
 type AnalyticsCounter func(*sql.Selector)
 
 // AnalyticsEvent is the predicate function for analyticsevent builders.
 type AnalyticsEvent func(*sql.Selector)
+
+// AnalyticsGoal is the predicate function for analyticsgoal builders.
+type AnalyticsGoal func(*sql.Selector)
+
+// AnalyticsSubscription is the predicate function for analyticssubscription builders.
+type AnalyticsSubscription func(*sql.Selector)
+
+// AnalyticsView is the predicate function for analyticsview builders.
+type AnalyticsView func(*sql.Selector)
 
 // Asset is the predicate function for asset builders.
 type Asset func(*sql.Selector)

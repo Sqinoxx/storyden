@@ -223,6 +223,27 @@ var (
 			},
 		},
 	}
+	// AnalyticsAlertsColumns holds the columns for the "analytics_alerts" table.
+	AnalyticsAlertsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 20},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "measure", Type: field.TypeString, Size: 40},
+		{Name: "condition", Type: field.TypeString, Size: 20},
+		{Name: "threshold", Type: field.TypeFloat64},
+		{Name: "window", Type: field.TypeString, Size: 20},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "triggered_at", Type: field.TypeTime, Nullable: true},
+		{Name: "last_triggered_at", Type: field.TypeTime, Nullable: true},
+		{Name: "checked_at", Type: field.TypeTime, Nullable: true},
+		{Name: "value", Type: field.TypeFloat64, Nullable: true},
+		{Name: "base", Type: field.TypeFloat64, Nullable: true},
+	}
+	// AnalyticsAlertsTable holds the schema information for the "analytics_alerts" table.
+	AnalyticsAlertsTable = &schema.Table{
+		Name:       "analytics_alerts",
+		Columns:    AnalyticsAlertsColumns,
+		PrimaryKey: []*schema.Column{AnalyticsAlertsColumns[0]},
+	}
 	// AnalyticsCountersColumns holds the columns for the "analytics_counters" table.
 	AnalyticsCountersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Size: 20},
@@ -290,6 +311,76 @@ var (
 				Name:    "analyticsevent_target_kind_target_key",
 				Unique:  false,
 				Columns: []*schema.Column{AnalyticsEventsColumns[6], AnalyticsEventsColumns[7]},
+			},
+		},
+	}
+	// AnalyticsGoalsColumns holds the columns for the "analytics_goals" table.
+	AnalyticsGoalsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 20},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "measure", Type: field.TypeString, Size: 40},
+		{Name: "period", Type: field.TypeString, Size: 20},
+		{Name: "target", Type: field.TypeFloat64},
+		{Name: "reached_period", Type: field.TypeString, Default: ""},
+	}
+	// AnalyticsGoalsTable holds the schema information for the "analytics_goals" table.
+	AnalyticsGoalsTable = &schema.Table{
+		Name:       "analytics_goals",
+		Columns:    AnalyticsGoalsColumns,
+		PrimaryKey: []*schema.Column{AnalyticsGoalsColumns[0]},
+	}
+	// AnalyticsSubscriptionsColumns holds the columns for the "analytics_subscriptions" table.
+	AnalyticsSubscriptionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 20},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "report_email", Type: field.TypeBool, Default: false},
+		{Name: "report_notice", Type: field.TypeBool, Default: false},
+		{Name: "alert_email", Type: field.TypeBool, Default: false},
+		{Name: "alert_notice", Type: field.TypeBool, Default: false},
+		{Name: "report_week", Type: field.TypeString, Default: ""},
+		{Name: "account_id", Type: field.TypeString, Unique: true, Size: 20},
+	}
+	// AnalyticsSubscriptionsTable holds the schema information for the "analytics_subscriptions" table.
+	AnalyticsSubscriptionsTable = &schema.Table{
+		Name:       "analytics_subscriptions",
+		Columns:    AnalyticsSubscriptionsColumns,
+		PrimaryKey: []*schema.Column{AnalyticsSubscriptionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "analytics_subscriptions_accounts_analytics_subscription",
+				Columns:    []*schema.Column{AnalyticsSubscriptionsColumns[7]},
+				RefColumns: []*schema.Column{AccountsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
+	// AnalyticsViewsColumns holds the columns for the "analytics_views" table.
+	AnalyticsViewsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 20},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "name", Type: field.TypeString},
+		{Name: "query", Type: field.TypeString},
+		{Name: "shared", Type: field.TypeBool, Default: false},
+		{Name: "account_id", Type: field.TypeString, Size: 20},
+	}
+	// AnalyticsViewsTable holds the schema information for the "analytics_views" table.
+	AnalyticsViewsTable = &schema.Table{
+		Name:       "analytics_views",
+		Columns:    AnalyticsViewsColumns,
+		PrimaryKey: []*schema.Column{AnalyticsViewsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "analytics_views_accounts_analytics_views",
+				Columns:    []*schema.Column{AnalyticsViewsColumns[5]},
+				RefColumns: []*schema.Column{AccountsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "analyticsview_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{AnalyticsViewsColumns[5]},
 			},
 		},
 	}
@@ -2807,8 +2898,12 @@ var (
 		AccountActivitiesTable,
 		AccountFollowsTable,
 		AccountRolesTable,
+		AnalyticsAlertsTable,
 		AnalyticsCountersTable,
 		AnalyticsEventsTable,
+		AnalyticsGoalsTable,
+		AnalyticsSubscriptionsTable,
+		AnalyticsViewsTable,
 		AssetsTable,
 		AuditLogsTable,
 		AuthenticationsTable,
@@ -2893,6 +2988,8 @@ func init() {
 	AccountFollowsTable.ForeignKeys[1].RefTable = AccountsTable
 	AccountRolesTable.ForeignKeys[0].RefTable = AccountsTable
 	AccountRolesTable.ForeignKeys[1].RefTable = RolesTable
+	AnalyticsSubscriptionsTable.ForeignKeys[0].RefTable = AccountsTable
+	AnalyticsViewsTable.ForeignKeys[0].RefTable = AccountsTable
 	AssetsTable.ForeignKeys[0].RefTable = AccountsTable
 	AssetsTable.ForeignKeys[1].RefTable = AssetsTable
 	AuditLogsTable.ForeignKeys[0].RefTable = AccountsTable

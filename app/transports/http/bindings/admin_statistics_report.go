@@ -91,15 +91,17 @@ func serialiseReportBreakdown(in analytics.ReportBreakdown) openapi.StatisticsRe
 		Metric:    in.Metric,
 		Dimension: in.Dimension,
 		Total:     in.Total,
-		Items: dt.Map(in.Items, func(i analytics.ReportBreakdownItem) openapi.StatisticsReportBreakdownItem {
-			return openapi.StatisticsReportBreakdownItem{
-				Key:           i.Key,
-				Label:         nonEmpty(i.Label),
-				Path:          nonEmpty(i.Path),
-				Count:         i.Count,
-				Sum:           i.Sum,
-				PreviousCount: i.PreviousCount,
-			}
-		}),
+		Items:     dt.Map(in.Items, serialiseReportBreakdownItem),
+	}
+}
+
+func serialiseReportBreakdownItem(in analytics.ReportBreakdownItem) openapi.StatisticsReportBreakdownItem {
+	return openapi.StatisticsReportBreakdownItem{
+		Key:           in.Key,
+		Label:         nonEmpty(in.Label),
+		Path:          nonEmpty(in.Path),
+		Count:         in.Count,
+		Sum:           in.Sum,
+		PreviousCount: in.PreviousCount,
 	}
 }

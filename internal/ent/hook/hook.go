@@ -81,6 +81,18 @@ func (f AccountRolesFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AccountRolesMutation", m)
 }
 
+// The AnalyticsAlertFunc type is an adapter to allow the use of ordinary
+// function as AnalyticsAlert mutator.
+type AnalyticsAlertFunc func(context.Context, *ent.AnalyticsAlertMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AnalyticsAlertFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AnalyticsAlertMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AnalyticsAlertMutation", m)
+}
+
 // The AnalyticsCounterFunc type is an adapter to allow the use of ordinary
 // function as AnalyticsCounter mutator.
 type AnalyticsCounterFunc func(context.Context, *ent.AnalyticsCounterMutation) (ent.Value, error)
@@ -103,6 +115,42 @@ func (f AnalyticsEventFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AnalyticsEventMutation", m)
+}
+
+// The AnalyticsGoalFunc type is an adapter to allow the use of ordinary
+// function as AnalyticsGoal mutator.
+type AnalyticsGoalFunc func(context.Context, *ent.AnalyticsGoalMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AnalyticsGoalFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AnalyticsGoalMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AnalyticsGoalMutation", m)
+}
+
+// The AnalyticsSubscriptionFunc type is an adapter to allow the use of ordinary
+// function as AnalyticsSubscription mutator.
+type AnalyticsSubscriptionFunc func(context.Context, *ent.AnalyticsSubscriptionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AnalyticsSubscriptionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AnalyticsSubscriptionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AnalyticsSubscriptionMutation", m)
+}
+
+// The AnalyticsViewFunc type is an adapter to allow the use of ordinary
+// function as AnalyticsView mutator.
+type AnalyticsViewFunc func(context.Context, *ent.AnalyticsViewMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AnalyticsViewFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AnalyticsViewMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AnalyticsViewMutation", m)
 }
 
 // The AssetFunc type is an adapter to allow the use of ordinary

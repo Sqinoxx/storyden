@@ -1226,6 +1226,282 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/StatisticsSubject" }
 
+  /admin/statistics/views:
+    get:
+      operationId: AdminStatisticsViewList
+      description: |
+        Named selections of the statistics page: the own ones and those others
+        share.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsViews" }
+    post:
+      operationId: AdminStatisticsViewCreate
+      description: |
+        Saves the current selection of the statistics page under a name.
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatisticsViewInput" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsView" }
+
+  /admin/statistics/views/{view_id}:
+    delete:
+      operationId: AdminStatisticsViewDelete
+      description: |
+        Removes an own selection. Administrators may also remove shared ones.
+      tags: [admin]
+      parameters:
+        - name: view_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Identifier" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "204": { $ref: "#/components/responses/NoContent" }
+
+  /admin/statistics/watch:
+    get:
+      operationId: AdminStatisticsWatch
+      description: |
+        All goals with their standing in the running period, and all alerts with
+        the outcome of their last check.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsWatch" }
+
+  /admin/statistics/goals:
+    post:
+      operationId: AdminStatisticsGoalCreate
+      description: |
+        Adds a goal that starts over with every period. Admin only.
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatisticsGoalInput" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsGoal" }
+
+  /admin/statistics/goals/{goal_id}:
+    put:
+      operationId: AdminStatisticsGoalUpdate
+      description: |
+        Changes a goal. Admin only.
+      tags: [admin]
+      parameters:
+        - name: goal_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Identifier" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatisticsGoalInput" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsGoal" }
+    delete:
+      operationId: AdminStatisticsGoalDelete
+      description: |
+        Removes a goal. Admin only.
+      tags: [admin]
+      parameters:
+        - name: goal_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Identifier" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "204": { $ref: "#/components/responses/NoContent" }
+
+  /admin/statistics/alerts:
+    post:
+      operationId: AdminStatisticsAlertCreate
+      description: |
+        Adds an alert and checks it right away without telling anyone. Admin only.
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatisticsAlertInput" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsAlert" }
+
+  /admin/statistics/alerts/{alert_id}:
+    put:
+      operationId: AdminStatisticsAlertUpdate
+      description: |
+        Changes an alert, which forgets what it found before. Admin only.
+      tags: [admin]
+      parameters:
+        - name: alert_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Identifier" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatisticsAlertInput" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsAlert" }
+    delete:
+      operationId: AdminStatisticsAlertDelete
+      description: |
+        Removes an alert. Admin only.
+      tags: [admin]
+      parameters:
+        - name: alert_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Identifier" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "204": { $ref: "#/components/responses/NoContent" }
+
+  /admin/statistics/subscription:
+    get:
+      operationId: AdminStatisticsSubscriptionGet
+      description: |
+        What the requesting member wants to be told about.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsSubscription" }
+    put:
+      operationId: AdminStatisticsSubscriptionUpdate
+      description: |
+        Changes what the requesting member wants to be told about.
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatisticsSubscriptionInput" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsSubscription" }
+
+  /admin/statistics/week:
+    get:
+      operationId: AdminStatisticsWeek
+      description: |
+        The report about one week, Monday to Sunday.
+      tags: [admin]
+      parameters:
+        - name: day
+          in: query
+          required: false
+          description: Any day of the week as YYYY-MM-DD, by default the last week that is over.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsWeek" }
+
+  /admin/statistics/week/send:
+    post:
+      operationId: AdminStatisticsWeekSend
+      description: |
+        Mails the report about the last whole week to the requesting member.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "204": { $ref: "#/components/responses/NoContent" }
+
   /admin/server/metrics:
     get:
       operationId: AdminServerMetrics
@@ -10664,6 +10940,214 @@ components:
           type: object
           additionalProperties: { type: integer }
 
+    StatisticsView:
+      type: object
+      required: [id, name, query, shared, own]
+      properties:
+        id: { $ref: "#/components/schemas/Identifier" }
+        name: { type: string }
+        query:
+          type: string
+          description: The query string of the statistics page.
+        shared: { type: boolean }
+        own: { type: boolean }
+
+    StatisticsViewInput:
+      type: object
+      required: [name, query, shared]
+      properties:
+        name: { type: string }
+        query: { type: string }
+        shared: { type: boolean }
+
+    StatisticsViews:
+      type: object
+      required: [views]
+      properties:
+        views:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsView" }
+
+    StatisticsGoalPeriod:
+      type: string
+      enum: [week, month, semester, year]
+      x-enum-varnames: [StatisticsGoalPeriodWeek, StatisticsGoalPeriodMonth, StatisticsGoalPeriodSemester, StatisticsGoalPeriodYear]
+
+    StatisticsGoalState:
+      type: string
+      description: |
+        `reached` and `missed` are final for the period, `open` means that
+        nothing can be said yet.
+      enum: [reached, on_track, behind, missed, open]
+      x-enum-varnames: [StatisticsGoalStateReached, StatisticsGoalStateOnTrack, StatisticsGoalStateBehind, StatisticsGoalStateMissed, StatisticsGoalStateOpen]
+
+    StatisticsGoalInput:
+      type: object
+      required: [measure, period, target]
+      properties:
+        measure: { type: string }
+        period: { $ref: "#/components/schemas/StatisticsGoalPeriod" }
+        target: { type: number, format: double }
+
+    StatisticsGoal:
+      type: object
+      required: [id, measure, period, target, lower, from, to, elapsed, state, earlier]
+      properties:
+        id: { $ref: "#/components/schemas/Identifier" }
+        measure: { type: string }
+        period: { $ref: "#/components/schemas/StatisticsGoalPeriod" }
+        target: { type: number, format: double }
+        lower:
+          type: boolean
+          description: The target is a limit that should not be exceeded.
+        from: { type: string }
+        to: { type: string }
+        elapsed:
+          type: number
+          format: double
+          description: How much of the period is over, from 0 to 1.
+        value: { type: number, format: double }
+        forecast:
+          type: number
+          format: double
+          description: Where the figure ends up if it goes on like this.
+        state: { $ref: "#/components/schemas/StatisticsGoalState" }
+        earlier:
+          type: array
+          description: The periods before, oldest first.
+          items: { $ref: "#/components/schemas/StatisticsMeasurePoint" }
+
+    StatisticsMeasurePoint:
+      type: object
+      required: [date]
+      properties:
+        date: { type: string }
+        value: { type: number, format: double }
+
+    StatisticsAlertCondition:
+      type: string
+      description: |
+        `above` and `below` compare with a fixed value, `rise` and `drop` with
+        the same weekdays one week earlier.
+      enum: [above, below, rise, drop]
+      x-enum-varnames: [StatisticsAlertConditionAbove, StatisticsAlertConditionBelow, StatisticsAlertConditionRise, StatisticsAlertConditionDrop]
+
+    StatisticsAlertWindow:
+      type: string
+      enum: [day, week]
+      x-enum-varnames: [StatisticsAlertWindowDay, StatisticsAlertWindowWeek]
+
+    StatisticsAlertInput:
+      type: object
+      required: [measure, condition, threshold, window, enabled]
+      properties:
+        measure: { type: string }
+        condition: { $ref: "#/components/schemas/StatisticsAlertCondition" }
+        threshold:
+          type: number
+          format: double
+          description: A value of the measure, or for `rise` and `drop` a share such as 0.3.
+        window: { $ref: "#/components/schemas/StatisticsAlertWindow" }
+        enabled: { type: boolean }
+
+    StatisticsAlert:
+      type: object
+      required: [id, measure, condition, threshold, window, enabled]
+      properties:
+        id: { $ref: "#/components/schemas/Identifier" }
+        measure: { type: string }
+        condition: { $ref: "#/components/schemas/StatisticsAlertCondition" }
+        threshold: { type: number, format: double }
+        window: { $ref: "#/components/schemas/StatisticsAlertWindow" }
+        enabled: { type: boolean }
+        triggered_at:
+          type: string
+          format: date-time
+          description: Since when the condition holds. Missing when it does not.
+        last_triggered_at: { type: string, format: date-time }
+        checked_at: { type: string, format: date-time }
+        value: { type: number, format: double }
+        base:
+          type: number
+          format: double
+          description: The figure one week earlier.
+
+    StatisticsWatch:
+      type: object
+      required: [goals, alerts]
+      properties:
+        goals:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsGoal" }
+        alerts:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsAlert" }
+
+    StatisticsSubscriptionInput:
+      type: object
+      required: [report_email, report_notice, alert_email, alert_notice]
+      properties:
+        report_email: { type: boolean }
+        report_notice: { type: boolean }
+        alert_email: { type: boolean }
+        alert_notice: { type: boolean }
+
+    StatisticsSubscription:
+      type: object
+      required: [report_email, report_notice, alert_email, alert_notice, mails]
+      properties:
+        report_email: { type: boolean }
+        report_notice: { type: boolean }
+        alert_email: { type: boolean }
+        alert_notice: { type: boolean }
+        address:
+          type: string
+          description: Where email goes. Missing without a confirmed address.
+        mails:
+          type: boolean
+          description: Whether this instance can send email.
+
+    StatisticsWeekFigure:
+      type: object
+      required: [measure, value, best, points]
+      properties:
+        measure: { type: string }
+        value: { type: number, format: double }
+        previous: { type: number, format: double }
+        best:
+          type: boolean
+          description: No week before in the series was as good.
+        points:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsMeasurePoint" }
+
+    StatisticsWeek:
+      type: object
+      required: [from, to, finished, figures, read, unfound, goals, alerts]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        finished: { type: boolean }
+        figures:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsWeekFigure" }
+        read:
+          type: array
+          description: The most read threads.
+          items: { $ref: "#/components/schemas/StatisticsReportBreakdownItem" }
+        unfound:
+          type: array
+          description: Searches that found nothing.
+          items: { $ref: "#/components/schemas/StatisticsSearchTerm" }
+        goals:
+          type: array
+          description: Only known for the last whole week and the running one.
+          items: { $ref: "#/components/schemas/StatisticsGoal" }
+        alerts:
+          type: array
+          description: What was triggered in this week.
+          items: { $ref: "#/components/schemas/StatisticsAlert" }
+
     StatisticsReportCompare:
       type: string
       enum: [none, previous, year]
@@ -14901,6 +15385,9 @@ components:
         - access_revoked
         - access_expiring
         - exam_protocol_reminder
+        - statistics_alert
+        - statistics_goal
+        - statistics_report
 
     PushConfig:
       type: object

@@ -18,8 +18,12 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/accountactivity"
 	"github.com/Southclaws/storyden/internal/ent/accountfollow"
 	"github.com/Southclaws/storyden/internal/ent/accountroles"
+	"github.com/Southclaws/storyden/internal/ent/analyticsalert"
 	"github.com/Southclaws/storyden/internal/ent/analyticscounter"
 	"github.com/Southclaws/storyden/internal/ent/analyticsevent"
+	"github.com/Southclaws/storyden/internal/ent/analyticsgoal"
+	"github.com/Southclaws/storyden/internal/ent/analyticssubscription"
+	"github.com/Southclaws/storyden/internal/ent/analyticsview"
 	"github.com/Southclaws/storyden/internal/ent/asset"
 	"github.com/Southclaws/storyden/internal/ent/auditlog"
 	"github.com/Southclaws/storyden/internal/ent/authentication"
@@ -100,8 +104,12 @@ const (
 	TypeAccountActivity              = "AccountActivity"
 	TypeAccountFollow                = "AccountFollow"
 	TypeAccountRoles                 = "AccountRoles"
+	TypeAnalyticsAlert               = "AnalyticsAlert"
 	TypeAnalyticsCounter             = "AnalyticsCounter"
 	TypeAnalyticsEvent               = "AnalyticsEvent"
+	TypeAnalyticsGoal                = "AnalyticsGoal"
+	TypeAnalyticsSubscription        = "AnalyticsSubscription"
+	TypeAnalyticsView                = "AnalyticsView"
 	TypeAsset                        = "Asset"
 	TypeAuditLog                     = "AuditLog"
 	TypeAuthentication               = "Authentication"
@@ -2655,6 +2663,11 @@ type AccountMutation struct {
 	activity                                    map[xid.ID]struct{}
 	removedactivity                             map[xid.ID]struct{}
 	clearedactivity                             bool
+	analytics_views                             map[xid.ID]struct{}
+	removedanalytics_views                      map[xid.ID]struct{}
+	clearedanalytics_views                      bool
+	analytics_subscription                      *xid.ID
+	clearedanalytics_subscription               bool
 	account_roles                               map[xid.ID]struct{}
 	removedaccount_roles                        map[xid.ID]struct{}
 	clearedaccount_roles                        bool
@@ -6311,6 +6324,99 @@ func (m *AccountMutation) ResetActivity() {
 	m.removedactivity = nil
 }
 
+// AddAnalyticsViewIDs adds the "analytics_views" edge to the AnalyticsView entity by ids.
+func (m *AccountMutation) AddAnalyticsViewIDs(ids ...xid.ID) {
+	if m.analytics_views == nil {
+		m.analytics_views = make(map[xid.ID]struct{})
+	}
+	for i := range ids {
+		m.analytics_views[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAnalyticsViews clears the "analytics_views" edge to the AnalyticsView entity.
+func (m *AccountMutation) ClearAnalyticsViews() {
+	m.clearedanalytics_views = true
+}
+
+// AnalyticsViewsCleared reports if the "analytics_views" edge to the AnalyticsView entity was cleared.
+func (m *AccountMutation) AnalyticsViewsCleared() bool {
+	return m.clearedanalytics_views
+}
+
+// RemoveAnalyticsViewIDs removes the "analytics_views" edge to the AnalyticsView entity by IDs.
+func (m *AccountMutation) RemoveAnalyticsViewIDs(ids ...xid.ID) {
+	if m.removedanalytics_views == nil {
+		m.removedanalytics_views = make(map[xid.ID]struct{})
+	}
+	for i := range ids {
+		delete(m.analytics_views, ids[i])
+		m.removedanalytics_views[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAnalyticsViews returns the removed IDs of the "analytics_views" edge to the AnalyticsView entity.
+func (m *AccountMutation) RemovedAnalyticsViewsIDs() (ids []xid.ID) {
+	for id := range m.removedanalytics_views {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AnalyticsViewsIDs returns the "analytics_views" edge IDs in the mutation.
+func (m *AccountMutation) AnalyticsViewsIDs() (ids []xid.ID) {
+	for id := range m.analytics_views {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAnalyticsViews resets all changes to the "analytics_views" edge.
+func (m *AccountMutation) ResetAnalyticsViews() {
+	m.analytics_views = nil
+	m.clearedanalytics_views = false
+	m.removedanalytics_views = nil
+}
+
+// SetAnalyticsSubscriptionID sets the "analytics_subscription" edge to the AnalyticsSubscription entity by id.
+func (m *AccountMutation) SetAnalyticsSubscriptionID(id xid.ID) {
+	m.analytics_subscription = &id
+}
+
+// ClearAnalyticsSubscription clears the "analytics_subscription" edge to the AnalyticsSubscription entity.
+func (m *AccountMutation) ClearAnalyticsSubscription() {
+	m.clearedanalytics_subscription = true
+}
+
+// AnalyticsSubscriptionCleared reports if the "analytics_subscription" edge to the AnalyticsSubscription entity was cleared.
+func (m *AccountMutation) AnalyticsSubscriptionCleared() bool {
+	return m.clearedanalytics_subscription
+}
+
+// AnalyticsSubscriptionID returns the "analytics_subscription" edge ID in the mutation.
+func (m *AccountMutation) AnalyticsSubscriptionID() (id xid.ID, exists bool) {
+	if m.analytics_subscription != nil {
+		return *m.analytics_subscription, true
+	}
+	return
+}
+
+// AnalyticsSubscriptionIDs returns the "analytics_subscription" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AnalyticsSubscriptionID instead. It exists only for internal usage by the builders.
+func (m *AccountMutation) AnalyticsSubscriptionIDs() (ids []xid.ID) {
+	if id := m.analytics_subscription; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAnalyticsSubscription resets all changes to the "analytics_subscription" edge.
+func (m *AccountMutation) ResetAnalyticsSubscription() {
+	m.analytics_subscription = nil
+	m.clearedanalytics_subscription = false
+}
+
 // AddAccountRoleIDs adds the "account_roles" edge to the AccountRoles entity by ids.
 func (m *AccountMutation) AddAccountRoleIDs(ids ...xid.ID) {
 	if m.account_roles == nil {
@@ -6810,7 +6916,7 @@ func (m *AccountMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AccountMutation) AddedEdges() []string {
-	edges := make([]string, 0, 54)
+	edges := make([]string, 0, 56)
 	if m.sessions != nil {
 		edges = append(edges, account.EdgeSessions)
 	}
@@ -6969,6 +7075,12 @@ func (m *AccountMutation) AddedEdges() []string {
 	}
 	if m.activity != nil {
 		edges = append(edges, account.EdgeActivity)
+	}
+	if m.analytics_views != nil {
+		edges = append(edges, account.EdgeAnalyticsViews)
+	}
+	if m.analytics_subscription != nil {
+		edges = append(edges, account.EdgeAnalyticsSubscription)
 	}
 	if m.account_roles != nil {
 		edges = append(edges, account.EdgeAccountRoles)
@@ -7296,6 +7408,16 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case account.EdgeAnalyticsViews:
+		ids := make([]ent.Value, 0, len(m.analytics_views))
+		for id := range m.analytics_views {
+			ids = append(ids, id)
+		}
+		return ids
+	case account.EdgeAnalyticsSubscription:
+		if id := m.analytics_subscription; id != nil {
+			return []ent.Value{*id}
+		}
 	case account.EdgeAccountRoles:
 		ids := make([]ent.Value, 0, len(m.account_roles))
 		for id := range m.account_roles {
@@ -7308,7 +7430,7 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AccountMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 54)
+	edges := make([]string, 0, 56)
 	if m.removedsessions != nil {
 		edges = append(edges, account.EdgeSessions)
 	}
@@ -7464,6 +7586,9 @@ func (m *AccountMutation) RemovedEdges() []string {
 	}
 	if m.removedactivity != nil {
 		edges = append(edges, account.EdgeActivity)
+	}
+	if m.removedanalytics_views != nil {
+		edges = append(edges, account.EdgeAnalyticsViews)
 	}
 	if m.removedaccount_roles != nil {
 		edges = append(edges, account.EdgeAccountRoles)
@@ -7787,6 +7912,12 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case account.EdgeAnalyticsViews:
+		ids := make([]ent.Value, 0, len(m.removedanalytics_views))
+		for id := range m.removedanalytics_views {
+			ids = append(ids, id)
+		}
+		return ids
 	case account.EdgeAccountRoles:
 		ids := make([]ent.Value, 0, len(m.removedaccount_roles))
 		for id := range m.removedaccount_roles {
@@ -7799,7 +7930,7 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AccountMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 54)
+	edges := make([]string, 0, 56)
 	if m.clearedsessions {
 		edges = append(edges, account.EdgeSessions)
 	}
@@ -7959,6 +8090,12 @@ func (m *AccountMutation) ClearedEdges() []string {
 	if m.clearedactivity {
 		edges = append(edges, account.EdgeActivity)
 	}
+	if m.clearedanalytics_views {
+		edges = append(edges, account.EdgeAnalyticsViews)
+	}
+	if m.clearedanalytics_subscription {
+		edges = append(edges, account.EdgeAnalyticsSubscription)
+	}
 	if m.clearedaccount_roles {
 		edges = append(edges, account.EdgeAccountRoles)
 	}
@@ -8075,6 +8212,10 @@ func (m *AccountMutation) EdgeCleared(name string) bool {
 		return m.clearedlisting_favourites
 	case account.EdgeActivity:
 		return m.clearedactivity
+	case account.EdgeAnalyticsViews:
+		return m.clearedanalytics_views
+	case account.EdgeAnalyticsSubscription:
+		return m.clearedanalytics_subscription
 	case account.EdgeAccountRoles:
 		return m.clearedaccount_roles
 	}
@@ -8087,6 +8228,9 @@ func (m *AccountMutation) ClearEdge(name string) error {
 	switch name {
 	case account.EdgeInvitedBy:
 		m.ClearInvitedBy()
+		return nil
+	case account.EdgeAnalyticsSubscription:
+		m.ClearAnalyticsSubscription()
 		return nil
 	}
 	return fmt.Errorf("unknown Account unique edge %s", name)
@@ -8254,6 +8398,12 @@ func (m *AccountMutation) ResetEdge(name string) error {
 		return nil
 	case account.EdgeActivity:
 		m.ResetActivity()
+		return nil
+	case account.EdgeAnalyticsViews:
+		m.ResetAnalyticsViews()
+		return nil
+	case account.EdgeAnalyticsSubscription:
+		m.ResetAnalyticsSubscription()
 		return nil
 	case account.EdgeAccountRoles:
 		m.ResetAccountRoles()
@@ -10349,6 +10499,1080 @@ func (m *AccountRolesMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown AccountRoles edge %s", name)
 }
 
+// AnalyticsAlertMutation represents an operation that mutates the AnalyticsAlert nodes in the graph.
+type AnalyticsAlertMutation struct {
+	config
+	op                Op
+	typ               string
+	id                *xid.ID
+	created_at        *time.Time
+	measure           *string
+	condition         *string
+	threshold         *float64
+	addthreshold      *float64
+	window            *string
+	enabled           *bool
+	triggered_at      *time.Time
+	last_triggered_at *time.Time
+	checked_at        *time.Time
+	value             *float64
+	addvalue          *float64
+	base              *float64
+	addbase           *float64
+	clearedFields     map[string]struct{}
+	done              bool
+	oldValue          func(context.Context) (*AnalyticsAlert, error)
+	predicates        []predicate.AnalyticsAlert
+}
+
+var _ ent.Mutation = (*AnalyticsAlertMutation)(nil)
+
+// analyticsalertOption allows management of the mutation configuration using functional options.
+type analyticsalertOption func(*AnalyticsAlertMutation)
+
+// newAnalyticsAlertMutation creates new mutation for the AnalyticsAlert entity.
+func newAnalyticsAlertMutation(c config, op Op, opts ...analyticsalertOption) *AnalyticsAlertMutation {
+	m := &AnalyticsAlertMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAnalyticsAlert,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAnalyticsAlertID sets the ID field of the mutation.
+func withAnalyticsAlertID(id xid.ID) analyticsalertOption {
+	return func(m *AnalyticsAlertMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AnalyticsAlert
+		)
+		m.oldValue = func(ctx context.Context) (*AnalyticsAlert, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AnalyticsAlert.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAnalyticsAlert sets the old AnalyticsAlert of the mutation.
+func withAnalyticsAlert(node *AnalyticsAlert) analyticsalertOption {
+	return func(m *AnalyticsAlertMutation) {
+		m.oldValue = func(context.Context) (*AnalyticsAlert, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AnalyticsAlertMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AnalyticsAlertMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AnalyticsAlert entities.
+func (m *AnalyticsAlertMutation) SetID(id xid.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AnalyticsAlertMutation) ID() (id xid.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AnalyticsAlertMutation) IDs(ctx context.Context) ([]xid.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []xid.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AnalyticsAlert.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AnalyticsAlertMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AnalyticsAlertMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AnalyticsAlert entity.
+// If the AnalyticsAlert object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsAlertMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AnalyticsAlertMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetMeasure sets the "measure" field.
+func (m *AnalyticsAlertMutation) SetMeasure(s string) {
+	m.measure = &s
+}
+
+// Measure returns the value of the "measure" field in the mutation.
+func (m *AnalyticsAlertMutation) Measure() (r string, exists bool) {
+	v := m.measure
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMeasure returns the old "measure" field's value of the AnalyticsAlert entity.
+// If the AnalyticsAlert object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsAlertMutation) OldMeasure(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMeasure is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMeasure requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMeasure: %w", err)
+	}
+	return oldValue.Measure, nil
+}
+
+// ResetMeasure resets all changes to the "measure" field.
+func (m *AnalyticsAlertMutation) ResetMeasure() {
+	m.measure = nil
+}
+
+// SetCondition sets the "condition" field.
+func (m *AnalyticsAlertMutation) SetCondition(s string) {
+	m.condition = &s
+}
+
+// Condition returns the value of the "condition" field in the mutation.
+func (m *AnalyticsAlertMutation) Condition() (r string, exists bool) {
+	v := m.condition
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCondition returns the old "condition" field's value of the AnalyticsAlert entity.
+// If the AnalyticsAlert object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsAlertMutation) OldCondition(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCondition is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCondition requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCondition: %w", err)
+	}
+	return oldValue.Condition, nil
+}
+
+// ResetCondition resets all changes to the "condition" field.
+func (m *AnalyticsAlertMutation) ResetCondition() {
+	m.condition = nil
+}
+
+// SetThreshold sets the "threshold" field.
+func (m *AnalyticsAlertMutation) SetThreshold(f float64) {
+	m.threshold = &f
+	m.addthreshold = nil
+}
+
+// Threshold returns the value of the "threshold" field in the mutation.
+func (m *AnalyticsAlertMutation) Threshold() (r float64, exists bool) {
+	v := m.threshold
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldThreshold returns the old "threshold" field's value of the AnalyticsAlert entity.
+// If the AnalyticsAlert object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsAlertMutation) OldThreshold(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldThreshold is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldThreshold requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldThreshold: %w", err)
+	}
+	return oldValue.Threshold, nil
+}
+
+// AddThreshold adds f to the "threshold" field.
+func (m *AnalyticsAlertMutation) AddThreshold(f float64) {
+	if m.addthreshold != nil {
+		*m.addthreshold += f
+	} else {
+		m.addthreshold = &f
+	}
+}
+
+// AddedThreshold returns the value that was added to the "threshold" field in this mutation.
+func (m *AnalyticsAlertMutation) AddedThreshold() (r float64, exists bool) {
+	v := m.addthreshold
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetThreshold resets all changes to the "threshold" field.
+func (m *AnalyticsAlertMutation) ResetThreshold() {
+	m.threshold = nil
+	m.addthreshold = nil
+}
+
+// SetWindow sets the "window" field.
+func (m *AnalyticsAlertMutation) SetWindow(s string) {
+	m.window = &s
+}
+
+// Window returns the value of the "window" field in the mutation.
+func (m *AnalyticsAlertMutation) Window() (r string, exists bool) {
+	v := m.window
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWindow returns the old "window" field's value of the AnalyticsAlert entity.
+// If the AnalyticsAlert object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsAlertMutation) OldWindow(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWindow is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWindow requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWindow: %w", err)
+	}
+	return oldValue.Window, nil
+}
+
+// ResetWindow resets all changes to the "window" field.
+func (m *AnalyticsAlertMutation) ResetWindow() {
+	m.window = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *AnalyticsAlertMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *AnalyticsAlertMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the AnalyticsAlert entity.
+// If the AnalyticsAlert object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsAlertMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *AnalyticsAlertMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetTriggeredAt sets the "triggered_at" field.
+func (m *AnalyticsAlertMutation) SetTriggeredAt(t time.Time) {
+	m.triggered_at = &t
+}
+
+// TriggeredAt returns the value of the "triggered_at" field in the mutation.
+func (m *AnalyticsAlertMutation) TriggeredAt() (r time.Time, exists bool) {
+	v := m.triggered_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTriggeredAt returns the old "triggered_at" field's value of the AnalyticsAlert entity.
+// If the AnalyticsAlert object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsAlertMutation) OldTriggeredAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTriggeredAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTriggeredAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTriggeredAt: %w", err)
+	}
+	return oldValue.TriggeredAt, nil
+}
+
+// ClearTriggeredAt clears the value of the "triggered_at" field.
+func (m *AnalyticsAlertMutation) ClearTriggeredAt() {
+	m.triggered_at = nil
+	m.clearedFields[analyticsalert.FieldTriggeredAt] = struct{}{}
+}
+
+// TriggeredAtCleared returns if the "triggered_at" field was cleared in this mutation.
+func (m *AnalyticsAlertMutation) TriggeredAtCleared() bool {
+	_, ok := m.clearedFields[analyticsalert.FieldTriggeredAt]
+	return ok
+}
+
+// ResetTriggeredAt resets all changes to the "triggered_at" field.
+func (m *AnalyticsAlertMutation) ResetTriggeredAt() {
+	m.triggered_at = nil
+	delete(m.clearedFields, analyticsalert.FieldTriggeredAt)
+}
+
+// SetLastTriggeredAt sets the "last_triggered_at" field.
+func (m *AnalyticsAlertMutation) SetLastTriggeredAt(t time.Time) {
+	m.last_triggered_at = &t
+}
+
+// LastTriggeredAt returns the value of the "last_triggered_at" field in the mutation.
+func (m *AnalyticsAlertMutation) LastTriggeredAt() (r time.Time, exists bool) {
+	v := m.last_triggered_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastTriggeredAt returns the old "last_triggered_at" field's value of the AnalyticsAlert entity.
+// If the AnalyticsAlert object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsAlertMutation) OldLastTriggeredAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastTriggeredAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastTriggeredAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastTriggeredAt: %w", err)
+	}
+	return oldValue.LastTriggeredAt, nil
+}
+
+// ClearLastTriggeredAt clears the value of the "last_triggered_at" field.
+func (m *AnalyticsAlertMutation) ClearLastTriggeredAt() {
+	m.last_triggered_at = nil
+	m.clearedFields[analyticsalert.FieldLastTriggeredAt] = struct{}{}
+}
+
+// LastTriggeredAtCleared returns if the "last_triggered_at" field was cleared in this mutation.
+func (m *AnalyticsAlertMutation) LastTriggeredAtCleared() bool {
+	_, ok := m.clearedFields[analyticsalert.FieldLastTriggeredAt]
+	return ok
+}
+
+// ResetLastTriggeredAt resets all changes to the "last_triggered_at" field.
+func (m *AnalyticsAlertMutation) ResetLastTriggeredAt() {
+	m.last_triggered_at = nil
+	delete(m.clearedFields, analyticsalert.FieldLastTriggeredAt)
+}
+
+// SetCheckedAt sets the "checked_at" field.
+func (m *AnalyticsAlertMutation) SetCheckedAt(t time.Time) {
+	m.checked_at = &t
+}
+
+// CheckedAt returns the value of the "checked_at" field in the mutation.
+func (m *AnalyticsAlertMutation) CheckedAt() (r time.Time, exists bool) {
+	v := m.checked_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCheckedAt returns the old "checked_at" field's value of the AnalyticsAlert entity.
+// If the AnalyticsAlert object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsAlertMutation) OldCheckedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCheckedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCheckedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCheckedAt: %w", err)
+	}
+	return oldValue.CheckedAt, nil
+}
+
+// ClearCheckedAt clears the value of the "checked_at" field.
+func (m *AnalyticsAlertMutation) ClearCheckedAt() {
+	m.checked_at = nil
+	m.clearedFields[analyticsalert.FieldCheckedAt] = struct{}{}
+}
+
+// CheckedAtCleared returns if the "checked_at" field was cleared in this mutation.
+func (m *AnalyticsAlertMutation) CheckedAtCleared() bool {
+	_, ok := m.clearedFields[analyticsalert.FieldCheckedAt]
+	return ok
+}
+
+// ResetCheckedAt resets all changes to the "checked_at" field.
+func (m *AnalyticsAlertMutation) ResetCheckedAt() {
+	m.checked_at = nil
+	delete(m.clearedFields, analyticsalert.FieldCheckedAt)
+}
+
+// SetValue sets the "value" field.
+func (m *AnalyticsAlertMutation) SetValue(f float64) {
+	m.value = &f
+	m.addvalue = nil
+}
+
+// Value returns the value of the "value" field in the mutation.
+func (m *AnalyticsAlertMutation) Value() (r float64, exists bool) {
+	v := m.value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldValue returns the old "value" field's value of the AnalyticsAlert entity.
+// If the AnalyticsAlert object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsAlertMutation) OldValue(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldValue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldValue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldValue: %w", err)
+	}
+	return oldValue.Value, nil
+}
+
+// AddValue adds f to the "value" field.
+func (m *AnalyticsAlertMutation) AddValue(f float64) {
+	if m.addvalue != nil {
+		*m.addvalue += f
+	} else {
+		m.addvalue = &f
+	}
+}
+
+// AddedValue returns the value that was added to the "value" field in this mutation.
+func (m *AnalyticsAlertMutation) AddedValue() (r float64, exists bool) {
+	v := m.addvalue
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearValue clears the value of the "value" field.
+func (m *AnalyticsAlertMutation) ClearValue() {
+	m.value = nil
+	m.addvalue = nil
+	m.clearedFields[analyticsalert.FieldValue] = struct{}{}
+}
+
+// ValueCleared returns if the "value" field was cleared in this mutation.
+func (m *AnalyticsAlertMutation) ValueCleared() bool {
+	_, ok := m.clearedFields[analyticsalert.FieldValue]
+	return ok
+}
+
+// ResetValue resets all changes to the "value" field.
+func (m *AnalyticsAlertMutation) ResetValue() {
+	m.value = nil
+	m.addvalue = nil
+	delete(m.clearedFields, analyticsalert.FieldValue)
+}
+
+// SetBase sets the "base" field.
+func (m *AnalyticsAlertMutation) SetBase(f float64) {
+	m.base = &f
+	m.addbase = nil
+}
+
+// Base returns the value of the "base" field in the mutation.
+func (m *AnalyticsAlertMutation) Base() (r float64, exists bool) {
+	v := m.base
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBase returns the old "base" field's value of the AnalyticsAlert entity.
+// If the AnalyticsAlert object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsAlertMutation) OldBase(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBase is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBase requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBase: %w", err)
+	}
+	return oldValue.Base, nil
+}
+
+// AddBase adds f to the "base" field.
+func (m *AnalyticsAlertMutation) AddBase(f float64) {
+	if m.addbase != nil {
+		*m.addbase += f
+	} else {
+		m.addbase = &f
+	}
+}
+
+// AddedBase returns the value that was added to the "base" field in this mutation.
+func (m *AnalyticsAlertMutation) AddedBase() (r float64, exists bool) {
+	v := m.addbase
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearBase clears the value of the "base" field.
+func (m *AnalyticsAlertMutation) ClearBase() {
+	m.base = nil
+	m.addbase = nil
+	m.clearedFields[analyticsalert.FieldBase] = struct{}{}
+}
+
+// BaseCleared returns if the "base" field was cleared in this mutation.
+func (m *AnalyticsAlertMutation) BaseCleared() bool {
+	_, ok := m.clearedFields[analyticsalert.FieldBase]
+	return ok
+}
+
+// ResetBase resets all changes to the "base" field.
+func (m *AnalyticsAlertMutation) ResetBase() {
+	m.base = nil
+	m.addbase = nil
+	delete(m.clearedFields, analyticsalert.FieldBase)
+}
+
+// Where appends a list predicates to the AnalyticsAlertMutation builder.
+func (m *AnalyticsAlertMutation) Where(ps ...predicate.AnalyticsAlert) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AnalyticsAlertMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AnalyticsAlertMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AnalyticsAlert, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AnalyticsAlertMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AnalyticsAlertMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AnalyticsAlert).
+func (m *AnalyticsAlertMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AnalyticsAlertMutation) Fields() []string {
+	fields := make([]string, 0, 11)
+	if m.created_at != nil {
+		fields = append(fields, analyticsalert.FieldCreatedAt)
+	}
+	if m.measure != nil {
+		fields = append(fields, analyticsalert.FieldMeasure)
+	}
+	if m.condition != nil {
+		fields = append(fields, analyticsalert.FieldCondition)
+	}
+	if m.threshold != nil {
+		fields = append(fields, analyticsalert.FieldThreshold)
+	}
+	if m.window != nil {
+		fields = append(fields, analyticsalert.FieldWindow)
+	}
+	if m.enabled != nil {
+		fields = append(fields, analyticsalert.FieldEnabled)
+	}
+	if m.triggered_at != nil {
+		fields = append(fields, analyticsalert.FieldTriggeredAt)
+	}
+	if m.last_triggered_at != nil {
+		fields = append(fields, analyticsalert.FieldLastTriggeredAt)
+	}
+	if m.checked_at != nil {
+		fields = append(fields, analyticsalert.FieldCheckedAt)
+	}
+	if m.value != nil {
+		fields = append(fields, analyticsalert.FieldValue)
+	}
+	if m.base != nil {
+		fields = append(fields, analyticsalert.FieldBase)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AnalyticsAlertMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case analyticsalert.FieldCreatedAt:
+		return m.CreatedAt()
+	case analyticsalert.FieldMeasure:
+		return m.Measure()
+	case analyticsalert.FieldCondition:
+		return m.Condition()
+	case analyticsalert.FieldThreshold:
+		return m.Threshold()
+	case analyticsalert.FieldWindow:
+		return m.Window()
+	case analyticsalert.FieldEnabled:
+		return m.Enabled()
+	case analyticsalert.FieldTriggeredAt:
+		return m.TriggeredAt()
+	case analyticsalert.FieldLastTriggeredAt:
+		return m.LastTriggeredAt()
+	case analyticsalert.FieldCheckedAt:
+		return m.CheckedAt()
+	case analyticsalert.FieldValue:
+		return m.Value()
+	case analyticsalert.FieldBase:
+		return m.Base()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AnalyticsAlertMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case analyticsalert.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case analyticsalert.FieldMeasure:
+		return m.OldMeasure(ctx)
+	case analyticsalert.FieldCondition:
+		return m.OldCondition(ctx)
+	case analyticsalert.FieldThreshold:
+		return m.OldThreshold(ctx)
+	case analyticsalert.FieldWindow:
+		return m.OldWindow(ctx)
+	case analyticsalert.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case analyticsalert.FieldTriggeredAt:
+		return m.OldTriggeredAt(ctx)
+	case analyticsalert.FieldLastTriggeredAt:
+		return m.OldLastTriggeredAt(ctx)
+	case analyticsalert.FieldCheckedAt:
+		return m.OldCheckedAt(ctx)
+	case analyticsalert.FieldValue:
+		return m.OldValue(ctx)
+	case analyticsalert.FieldBase:
+		return m.OldBase(ctx)
+	}
+	return nil, fmt.Errorf("unknown AnalyticsAlert field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AnalyticsAlertMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case analyticsalert.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case analyticsalert.FieldMeasure:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMeasure(v)
+		return nil
+	case analyticsalert.FieldCondition:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCondition(v)
+		return nil
+	case analyticsalert.FieldThreshold:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetThreshold(v)
+		return nil
+	case analyticsalert.FieldWindow:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWindow(v)
+		return nil
+	case analyticsalert.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case analyticsalert.FieldTriggeredAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTriggeredAt(v)
+		return nil
+	case analyticsalert.FieldLastTriggeredAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastTriggeredAt(v)
+		return nil
+	case analyticsalert.FieldCheckedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCheckedAt(v)
+		return nil
+	case analyticsalert.FieldValue:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetValue(v)
+		return nil
+	case analyticsalert.FieldBase:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBase(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsAlert field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AnalyticsAlertMutation) AddedFields() []string {
+	var fields []string
+	if m.addthreshold != nil {
+		fields = append(fields, analyticsalert.FieldThreshold)
+	}
+	if m.addvalue != nil {
+		fields = append(fields, analyticsalert.FieldValue)
+	}
+	if m.addbase != nil {
+		fields = append(fields, analyticsalert.FieldBase)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AnalyticsAlertMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case analyticsalert.FieldThreshold:
+		return m.AddedThreshold()
+	case analyticsalert.FieldValue:
+		return m.AddedValue()
+	case analyticsalert.FieldBase:
+		return m.AddedBase()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AnalyticsAlertMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case analyticsalert.FieldThreshold:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddThreshold(v)
+		return nil
+	case analyticsalert.FieldValue:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddValue(v)
+		return nil
+	case analyticsalert.FieldBase:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBase(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsAlert numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AnalyticsAlertMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(analyticsalert.FieldTriggeredAt) {
+		fields = append(fields, analyticsalert.FieldTriggeredAt)
+	}
+	if m.FieldCleared(analyticsalert.FieldLastTriggeredAt) {
+		fields = append(fields, analyticsalert.FieldLastTriggeredAt)
+	}
+	if m.FieldCleared(analyticsalert.FieldCheckedAt) {
+		fields = append(fields, analyticsalert.FieldCheckedAt)
+	}
+	if m.FieldCleared(analyticsalert.FieldValue) {
+		fields = append(fields, analyticsalert.FieldValue)
+	}
+	if m.FieldCleared(analyticsalert.FieldBase) {
+		fields = append(fields, analyticsalert.FieldBase)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AnalyticsAlertMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AnalyticsAlertMutation) ClearField(name string) error {
+	switch name {
+	case analyticsalert.FieldTriggeredAt:
+		m.ClearTriggeredAt()
+		return nil
+	case analyticsalert.FieldLastTriggeredAt:
+		m.ClearLastTriggeredAt()
+		return nil
+	case analyticsalert.FieldCheckedAt:
+		m.ClearCheckedAt()
+		return nil
+	case analyticsalert.FieldValue:
+		m.ClearValue()
+		return nil
+	case analyticsalert.FieldBase:
+		m.ClearBase()
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsAlert nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AnalyticsAlertMutation) ResetField(name string) error {
+	switch name {
+	case analyticsalert.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case analyticsalert.FieldMeasure:
+		m.ResetMeasure()
+		return nil
+	case analyticsalert.FieldCondition:
+		m.ResetCondition()
+		return nil
+	case analyticsalert.FieldThreshold:
+		m.ResetThreshold()
+		return nil
+	case analyticsalert.FieldWindow:
+		m.ResetWindow()
+		return nil
+	case analyticsalert.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case analyticsalert.FieldTriggeredAt:
+		m.ResetTriggeredAt()
+		return nil
+	case analyticsalert.FieldLastTriggeredAt:
+		m.ResetLastTriggeredAt()
+		return nil
+	case analyticsalert.FieldCheckedAt:
+		m.ResetCheckedAt()
+		return nil
+	case analyticsalert.FieldValue:
+		m.ResetValue()
+		return nil
+	case analyticsalert.FieldBase:
+		m.ResetBase()
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsAlert field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AnalyticsAlertMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AnalyticsAlertMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AnalyticsAlertMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AnalyticsAlertMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AnalyticsAlertMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AnalyticsAlertMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AnalyticsAlertMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AnalyticsAlert unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AnalyticsAlertMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AnalyticsAlert edge %s", name)
+}
+
 // AnalyticsCounterMutation represents an operation that mutates the AnalyticsCounter nodes in the graph.
 type AnalyticsCounterMutation struct {
 	config
@@ -12231,6 +13455,1902 @@ func (m *AnalyticsEventMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *AnalyticsEventMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown AnalyticsEvent edge %s", name)
+}
+
+// AnalyticsGoalMutation represents an operation that mutates the AnalyticsGoal nodes in the graph.
+type AnalyticsGoalMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *xid.ID
+	created_at     *time.Time
+	measure        *string
+	period         *string
+	target         *float64
+	addtarget      *float64
+	reached_period *string
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*AnalyticsGoal, error)
+	predicates     []predicate.AnalyticsGoal
+}
+
+var _ ent.Mutation = (*AnalyticsGoalMutation)(nil)
+
+// analyticsgoalOption allows management of the mutation configuration using functional options.
+type analyticsgoalOption func(*AnalyticsGoalMutation)
+
+// newAnalyticsGoalMutation creates new mutation for the AnalyticsGoal entity.
+func newAnalyticsGoalMutation(c config, op Op, opts ...analyticsgoalOption) *AnalyticsGoalMutation {
+	m := &AnalyticsGoalMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAnalyticsGoal,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAnalyticsGoalID sets the ID field of the mutation.
+func withAnalyticsGoalID(id xid.ID) analyticsgoalOption {
+	return func(m *AnalyticsGoalMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AnalyticsGoal
+		)
+		m.oldValue = func(ctx context.Context) (*AnalyticsGoal, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AnalyticsGoal.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAnalyticsGoal sets the old AnalyticsGoal of the mutation.
+func withAnalyticsGoal(node *AnalyticsGoal) analyticsgoalOption {
+	return func(m *AnalyticsGoalMutation) {
+		m.oldValue = func(context.Context) (*AnalyticsGoal, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AnalyticsGoalMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AnalyticsGoalMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AnalyticsGoal entities.
+func (m *AnalyticsGoalMutation) SetID(id xid.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AnalyticsGoalMutation) ID() (id xid.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AnalyticsGoalMutation) IDs(ctx context.Context) ([]xid.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []xid.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AnalyticsGoal.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AnalyticsGoalMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AnalyticsGoalMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AnalyticsGoal entity.
+// If the AnalyticsGoal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsGoalMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AnalyticsGoalMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetMeasure sets the "measure" field.
+func (m *AnalyticsGoalMutation) SetMeasure(s string) {
+	m.measure = &s
+}
+
+// Measure returns the value of the "measure" field in the mutation.
+func (m *AnalyticsGoalMutation) Measure() (r string, exists bool) {
+	v := m.measure
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMeasure returns the old "measure" field's value of the AnalyticsGoal entity.
+// If the AnalyticsGoal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsGoalMutation) OldMeasure(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMeasure is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMeasure requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMeasure: %w", err)
+	}
+	return oldValue.Measure, nil
+}
+
+// ResetMeasure resets all changes to the "measure" field.
+func (m *AnalyticsGoalMutation) ResetMeasure() {
+	m.measure = nil
+}
+
+// SetPeriod sets the "period" field.
+func (m *AnalyticsGoalMutation) SetPeriod(s string) {
+	m.period = &s
+}
+
+// Period returns the value of the "period" field in the mutation.
+func (m *AnalyticsGoalMutation) Period() (r string, exists bool) {
+	v := m.period
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPeriod returns the old "period" field's value of the AnalyticsGoal entity.
+// If the AnalyticsGoal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsGoalMutation) OldPeriod(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPeriod is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPeriod requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPeriod: %w", err)
+	}
+	return oldValue.Period, nil
+}
+
+// ResetPeriod resets all changes to the "period" field.
+func (m *AnalyticsGoalMutation) ResetPeriod() {
+	m.period = nil
+}
+
+// SetTarget sets the "target" field.
+func (m *AnalyticsGoalMutation) SetTarget(f float64) {
+	m.target = &f
+	m.addtarget = nil
+}
+
+// Target returns the value of the "target" field in the mutation.
+func (m *AnalyticsGoalMutation) Target() (r float64, exists bool) {
+	v := m.target
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTarget returns the old "target" field's value of the AnalyticsGoal entity.
+// If the AnalyticsGoal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsGoalMutation) OldTarget(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTarget is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTarget requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTarget: %w", err)
+	}
+	return oldValue.Target, nil
+}
+
+// AddTarget adds f to the "target" field.
+func (m *AnalyticsGoalMutation) AddTarget(f float64) {
+	if m.addtarget != nil {
+		*m.addtarget += f
+	} else {
+		m.addtarget = &f
+	}
+}
+
+// AddedTarget returns the value that was added to the "target" field in this mutation.
+func (m *AnalyticsGoalMutation) AddedTarget() (r float64, exists bool) {
+	v := m.addtarget
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTarget resets all changes to the "target" field.
+func (m *AnalyticsGoalMutation) ResetTarget() {
+	m.target = nil
+	m.addtarget = nil
+}
+
+// SetReachedPeriod sets the "reached_period" field.
+func (m *AnalyticsGoalMutation) SetReachedPeriod(s string) {
+	m.reached_period = &s
+}
+
+// ReachedPeriod returns the value of the "reached_period" field in the mutation.
+func (m *AnalyticsGoalMutation) ReachedPeriod() (r string, exists bool) {
+	v := m.reached_period
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReachedPeriod returns the old "reached_period" field's value of the AnalyticsGoal entity.
+// If the AnalyticsGoal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsGoalMutation) OldReachedPeriod(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReachedPeriod is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReachedPeriod requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReachedPeriod: %w", err)
+	}
+	return oldValue.ReachedPeriod, nil
+}
+
+// ResetReachedPeriod resets all changes to the "reached_period" field.
+func (m *AnalyticsGoalMutation) ResetReachedPeriod() {
+	m.reached_period = nil
+}
+
+// Where appends a list predicates to the AnalyticsGoalMutation builder.
+func (m *AnalyticsGoalMutation) Where(ps ...predicate.AnalyticsGoal) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AnalyticsGoalMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AnalyticsGoalMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AnalyticsGoal, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AnalyticsGoalMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AnalyticsGoalMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AnalyticsGoal).
+func (m *AnalyticsGoalMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AnalyticsGoalMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.created_at != nil {
+		fields = append(fields, analyticsgoal.FieldCreatedAt)
+	}
+	if m.measure != nil {
+		fields = append(fields, analyticsgoal.FieldMeasure)
+	}
+	if m.period != nil {
+		fields = append(fields, analyticsgoal.FieldPeriod)
+	}
+	if m.target != nil {
+		fields = append(fields, analyticsgoal.FieldTarget)
+	}
+	if m.reached_period != nil {
+		fields = append(fields, analyticsgoal.FieldReachedPeriod)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AnalyticsGoalMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case analyticsgoal.FieldCreatedAt:
+		return m.CreatedAt()
+	case analyticsgoal.FieldMeasure:
+		return m.Measure()
+	case analyticsgoal.FieldPeriod:
+		return m.Period()
+	case analyticsgoal.FieldTarget:
+		return m.Target()
+	case analyticsgoal.FieldReachedPeriod:
+		return m.ReachedPeriod()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AnalyticsGoalMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case analyticsgoal.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case analyticsgoal.FieldMeasure:
+		return m.OldMeasure(ctx)
+	case analyticsgoal.FieldPeriod:
+		return m.OldPeriod(ctx)
+	case analyticsgoal.FieldTarget:
+		return m.OldTarget(ctx)
+	case analyticsgoal.FieldReachedPeriod:
+		return m.OldReachedPeriod(ctx)
+	}
+	return nil, fmt.Errorf("unknown AnalyticsGoal field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AnalyticsGoalMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case analyticsgoal.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case analyticsgoal.FieldMeasure:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMeasure(v)
+		return nil
+	case analyticsgoal.FieldPeriod:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPeriod(v)
+		return nil
+	case analyticsgoal.FieldTarget:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTarget(v)
+		return nil
+	case analyticsgoal.FieldReachedPeriod:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReachedPeriod(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsGoal field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AnalyticsGoalMutation) AddedFields() []string {
+	var fields []string
+	if m.addtarget != nil {
+		fields = append(fields, analyticsgoal.FieldTarget)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AnalyticsGoalMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case analyticsgoal.FieldTarget:
+		return m.AddedTarget()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AnalyticsGoalMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case analyticsgoal.FieldTarget:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTarget(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsGoal numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AnalyticsGoalMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AnalyticsGoalMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AnalyticsGoalMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AnalyticsGoal nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AnalyticsGoalMutation) ResetField(name string) error {
+	switch name {
+	case analyticsgoal.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case analyticsgoal.FieldMeasure:
+		m.ResetMeasure()
+		return nil
+	case analyticsgoal.FieldPeriod:
+		m.ResetPeriod()
+		return nil
+	case analyticsgoal.FieldTarget:
+		m.ResetTarget()
+		return nil
+	case analyticsgoal.FieldReachedPeriod:
+		m.ResetReachedPeriod()
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsGoal field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AnalyticsGoalMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AnalyticsGoalMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AnalyticsGoalMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AnalyticsGoalMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AnalyticsGoalMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AnalyticsGoalMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AnalyticsGoalMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AnalyticsGoal unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AnalyticsGoalMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AnalyticsGoal edge %s", name)
+}
+
+// AnalyticsSubscriptionMutation represents an operation that mutates the AnalyticsSubscription nodes in the graph.
+type AnalyticsSubscriptionMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *xid.ID
+	created_at     *time.Time
+	report_email   *bool
+	report_notice  *bool
+	alert_email    *bool
+	alert_notice   *bool
+	report_week    *string
+	clearedFields  map[string]struct{}
+	account        *xid.ID
+	clearedaccount bool
+	done           bool
+	oldValue       func(context.Context) (*AnalyticsSubscription, error)
+	predicates     []predicate.AnalyticsSubscription
+}
+
+var _ ent.Mutation = (*AnalyticsSubscriptionMutation)(nil)
+
+// analyticssubscriptionOption allows management of the mutation configuration using functional options.
+type analyticssubscriptionOption func(*AnalyticsSubscriptionMutation)
+
+// newAnalyticsSubscriptionMutation creates new mutation for the AnalyticsSubscription entity.
+func newAnalyticsSubscriptionMutation(c config, op Op, opts ...analyticssubscriptionOption) *AnalyticsSubscriptionMutation {
+	m := &AnalyticsSubscriptionMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAnalyticsSubscription,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAnalyticsSubscriptionID sets the ID field of the mutation.
+func withAnalyticsSubscriptionID(id xid.ID) analyticssubscriptionOption {
+	return func(m *AnalyticsSubscriptionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AnalyticsSubscription
+		)
+		m.oldValue = func(ctx context.Context) (*AnalyticsSubscription, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AnalyticsSubscription.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAnalyticsSubscription sets the old AnalyticsSubscription of the mutation.
+func withAnalyticsSubscription(node *AnalyticsSubscription) analyticssubscriptionOption {
+	return func(m *AnalyticsSubscriptionMutation) {
+		m.oldValue = func(context.Context) (*AnalyticsSubscription, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AnalyticsSubscriptionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AnalyticsSubscriptionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AnalyticsSubscription entities.
+func (m *AnalyticsSubscriptionMutation) SetID(id xid.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AnalyticsSubscriptionMutation) ID() (id xid.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AnalyticsSubscriptionMutation) IDs(ctx context.Context) ([]xid.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []xid.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AnalyticsSubscription.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AnalyticsSubscriptionMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AnalyticsSubscriptionMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AnalyticsSubscription entity.
+// If the AnalyticsSubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsSubscriptionMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AnalyticsSubscriptionMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *AnalyticsSubscriptionMutation) SetAccountID(x xid.ID) {
+	m.account = &x
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *AnalyticsSubscriptionMutation) AccountID() (r xid.ID, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the AnalyticsSubscription entity.
+// If the AnalyticsSubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsSubscriptionMutation) OldAccountID(ctx context.Context) (v xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *AnalyticsSubscriptionMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetReportEmail sets the "report_email" field.
+func (m *AnalyticsSubscriptionMutation) SetReportEmail(b bool) {
+	m.report_email = &b
+}
+
+// ReportEmail returns the value of the "report_email" field in the mutation.
+func (m *AnalyticsSubscriptionMutation) ReportEmail() (r bool, exists bool) {
+	v := m.report_email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReportEmail returns the old "report_email" field's value of the AnalyticsSubscription entity.
+// If the AnalyticsSubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsSubscriptionMutation) OldReportEmail(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReportEmail is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReportEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReportEmail: %w", err)
+	}
+	return oldValue.ReportEmail, nil
+}
+
+// ResetReportEmail resets all changes to the "report_email" field.
+func (m *AnalyticsSubscriptionMutation) ResetReportEmail() {
+	m.report_email = nil
+}
+
+// SetReportNotice sets the "report_notice" field.
+func (m *AnalyticsSubscriptionMutation) SetReportNotice(b bool) {
+	m.report_notice = &b
+}
+
+// ReportNotice returns the value of the "report_notice" field in the mutation.
+func (m *AnalyticsSubscriptionMutation) ReportNotice() (r bool, exists bool) {
+	v := m.report_notice
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReportNotice returns the old "report_notice" field's value of the AnalyticsSubscription entity.
+// If the AnalyticsSubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsSubscriptionMutation) OldReportNotice(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReportNotice is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReportNotice requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReportNotice: %w", err)
+	}
+	return oldValue.ReportNotice, nil
+}
+
+// ResetReportNotice resets all changes to the "report_notice" field.
+func (m *AnalyticsSubscriptionMutation) ResetReportNotice() {
+	m.report_notice = nil
+}
+
+// SetAlertEmail sets the "alert_email" field.
+func (m *AnalyticsSubscriptionMutation) SetAlertEmail(b bool) {
+	m.alert_email = &b
+}
+
+// AlertEmail returns the value of the "alert_email" field in the mutation.
+func (m *AnalyticsSubscriptionMutation) AlertEmail() (r bool, exists bool) {
+	v := m.alert_email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAlertEmail returns the old "alert_email" field's value of the AnalyticsSubscription entity.
+// If the AnalyticsSubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsSubscriptionMutation) OldAlertEmail(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAlertEmail is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAlertEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAlertEmail: %w", err)
+	}
+	return oldValue.AlertEmail, nil
+}
+
+// ResetAlertEmail resets all changes to the "alert_email" field.
+func (m *AnalyticsSubscriptionMutation) ResetAlertEmail() {
+	m.alert_email = nil
+}
+
+// SetAlertNotice sets the "alert_notice" field.
+func (m *AnalyticsSubscriptionMutation) SetAlertNotice(b bool) {
+	m.alert_notice = &b
+}
+
+// AlertNotice returns the value of the "alert_notice" field in the mutation.
+func (m *AnalyticsSubscriptionMutation) AlertNotice() (r bool, exists bool) {
+	v := m.alert_notice
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAlertNotice returns the old "alert_notice" field's value of the AnalyticsSubscription entity.
+// If the AnalyticsSubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsSubscriptionMutation) OldAlertNotice(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAlertNotice is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAlertNotice requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAlertNotice: %w", err)
+	}
+	return oldValue.AlertNotice, nil
+}
+
+// ResetAlertNotice resets all changes to the "alert_notice" field.
+func (m *AnalyticsSubscriptionMutation) ResetAlertNotice() {
+	m.alert_notice = nil
+}
+
+// SetReportWeek sets the "report_week" field.
+func (m *AnalyticsSubscriptionMutation) SetReportWeek(s string) {
+	m.report_week = &s
+}
+
+// ReportWeek returns the value of the "report_week" field in the mutation.
+func (m *AnalyticsSubscriptionMutation) ReportWeek() (r string, exists bool) {
+	v := m.report_week
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReportWeek returns the old "report_week" field's value of the AnalyticsSubscription entity.
+// If the AnalyticsSubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsSubscriptionMutation) OldReportWeek(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReportWeek is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReportWeek requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReportWeek: %w", err)
+	}
+	return oldValue.ReportWeek, nil
+}
+
+// ResetReportWeek resets all changes to the "report_week" field.
+func (m *AnalyticsSubscriptionMutation) ResetReportWeek() {
+	m.report_week = nil
+}
+
+// ClearAccount clears the "account" edge to the Account entity.
+func (m *AnalyticsSubscriptionMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[analyticssubscription.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the Account entity was cleared.
+func (m *AnalyticsSubscriptionMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *AnalyticsSubscriptionMutation) AccountIDs() (ids []xid.ID) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *AnalyticsSubscriptionMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the AnalyticsSubscriptionMutation builder.
+func (m *AnalyticsSubscriptionMutation) Where(ps ...predicate.AnalyticsSubscription) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AnalyticsSubscriptionMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AnalyticsSubscriptionMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AnalyticsSubscription, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AnalyticsSubscriptionMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AnalyticsSubscriptionMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AnalyticsSubscription).
+func (m *AnalyticsSubscriptionMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AnalyticsSubscriptionMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, analyticssubscription.FieldCreatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, analyticssubscription.FieldAccountID)
+	}
+	if m.report_email != nil {
+		fields = append(fields, analyticssubscription.FieldReportEmail)
+	}
+	if m.report_notice != nil {
+		fields = append(fields, analyticssubscription.FieldReportNotice)
+	}
+	if m.alert_email != nil {
+		fields = append(fields, analyticssubscription.FieldAlertEmail)
+	}
+	if m.alert_notice != nil {
+		fields = append(fields, analyticssubscription.FieldAlertNotice)
+	}
+	if m.report_week != nil {
+		fields = append(fields, analyticssubscription.FieldReportWeek)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AnalyticsSubscriptionMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case analyticssubscription.FieldCreatedAt:
+		return m.CreatedAt()
+	case analyticssubscription.FieldAccountID:
+		return m.AccountID()
+	case analyticssubscription.FieldReportEmail:
+		return m.ReportEmail()
+	case analyticssubscription.FieldReportNotice:
+		return m.ReportNotice()
+	case analyticssubscription.FieldAlertEmail:
+		return m.AlertEmail()
+	case analyticssubscription.FieldAlertNotice:
+		return m.AlertNotice()
+	case analyticssubscription.FieldReportWeek:
+		return m.ReportWeek()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AnalyticsSubscriptionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case analyticssubscription.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case analyticssubscription.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case analyticssubscription.FieldReportEmail:
+		return m.OldReportEmail(ctx)
+	case analyticssubscription.FieldReportNotice:
+		return m.OldReportNotice(ctx)
+	case analyticssubscription.FieldAlertEmail:
+		return m.OldAlertEmail(ctx)
+	case analyticssubscription.FieldAlertNotice:
+		return m.OldAlertNotice(ctx)
+	case analyticssubscription.FieldReportWeek:
+		return m.OldReportWeek(ctx)
+	}
+	return nil, fmt.Errorf("unknown AnalyticsSubscription field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AnalyticsSubscriptionMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case analyticssubscription.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case analyticssubscription.FieldAccountID:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case analyticssubscription.FieldReportEmail:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReportEmail(v)
+		return nil
+	case analyticssubscription.FieldReportNotice:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReportNotice(v)
+		return nil
+	case analyticssubscription.FieldAlertEmail:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAlertEmail(v)
+		return nil
+	case analyticssubscription.FieldAlertNotice:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAlertNotice(v)
+		return nil
+	case analyticssubscription.FieldReportWeek:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReportWeek(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsSubscription field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AnalyticsSubscriptionMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AnalyticsSubscriptionMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AnalyticsSubscriptionMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown AnalyticsSubscription numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AnalyticsSubscriptionMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AnalyticsSubscriptionMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AnalyticsSubscriptionMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AnalyticsSubscription nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AnalyticsSubscriptionMutation) ResetField(name string) error {
+	switch name {
+	case analyticssubscription.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case analyticssubscription.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case analyticssubscription.FieldReportEmail:
+		m.ResetReportEmail()
+		return nil
+	case analyticssubscription.FieldReportNotice:
+		m.ResetReportNotice()
+		return nil
+	case analyticssubscription.FieldAlertEmail:
+		m.ResetAlertEmail()
+		return nil
+	case analyticssubscription.FieldAlertNotice:
+		m.ResetAlertNotice()
+		return nil
+	case analyticssubscription.FieldReportWeek:
+		m.ResetReportWeek()
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsSubscription field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AnalyticsSubscriptionMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, analyticssubscription.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AnalyticsSubscriptionMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case analyticssubscription.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AnalyticsSubscriptionMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AnalyticsSubscriptionMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AnalyticsSubscriptionMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, analyticssubscription.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AnalyticsSubscriptionMutation) EdgeCleared(name string) bool {
+	switch name {
+	case analyticssubscription.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AnalyticsSubscriptionMutation) ClearEdge(name string) error {
+	switch name {
+	case analyticssubscription.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsSubscription unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AnalyticsSubscriptionMutation) ResetEdge(name string) error {
+	switch name {
+	case analyticssubscription.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsSubscription edge %s", name)
+}
+
+// AnalyticsViewMutation represents an operation that mutates the AnalyticsView nodes in the graph.
+type AnalyticsViewMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *xid.ID
+	created_at     *time.Time
+	name           *string
+	query          *string
+	shared         *bool
+	clearedFields  map[string]struct{}
+	account        *xid.ID
+	clearedaccount bool
+	done           bool
+	oldValue       func(context.Context) (*AnalyticsView, error)
+	predicates     []predicate.AnalyticsView
+}
+
+var _ ent.Mutation = (*AnalyticsViewMutation)(nil)
+
+// analyticsviewOption allows management of the mutation configuration using functional options.
+type analyticsviewOption func(*AnalyticsViewMutation)
+
+// newAnalyticsViewMutation creates new mutation for the AnalyticsView entity.
+func newAnalyticsViewMutation(c config, op Op, opts ...analyticsviewOption) *AnalyticsViewMutation {
+	m := &AnalyticsViewMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAnalyticsView,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAnalyticsViewID sets the ID field of the mutation.
+func withAnalyticsViewID(id xid.ID) analyticsviewOption {
+	return func(m *AnalyticsViewMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AnalyticsView
+		)
+		m.oldValue = func(ctx context.Context) (*AnalyticsView, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AnalyticsView.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAnalyticsView sets the old AnalyticsView of the mutation.
+func withAnalyticsView(node *AnalyticsView) analyticsviewOption {
+	return func(m *AnalyticsViewMutation) {
+		m.oldValue = func(context.Context) (*AnalyticsView, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AnalyticsViewMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AnalyticsViewMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AnalyticsView entities.
+func (m *AnalyticsViewMutation) SetID(id xid.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AnalyticsViewMutation) ID() (id xid.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AnalyticsViewMutation) IDs(ctx context.Context) ([]xid.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []xid.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AnalyticsView.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AnalyticsViewMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AnalyticsViewMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AnalyticsView entity.
+// If the AnalyticsView object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsViewMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AnalyticsViewMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *AnalyticsViewMutation) SetAccountID(x xid.ID) {
+	m.account = &x
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *AnalyticsViewMutation) AccountID() (r xid.ID, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the AnalyticsView entity.
+// If the AnalyticsView object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsViewMutation) OldAccountID(ctx context.Context) (v xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *AnalyticsViewMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetName sets the "name" field.
+func (m *AnalyticsViewMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *AnalyticsViewMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the AnalyticsView entity.
+// If the AnalyticsView object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsViewMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *AnalyticsViewMutation) ResetName() {
+	m.name = nil
+}
+
+// SetQuery sets the "query" field.
+func (m *AnalyticsViewMutation) SetQuery(s string) {
+	m.query = &s
+}
+
+// Query returns the value of the "query" field in the mutation.
+func (m *AnalyticsViewMutation) Query() (r string, exists bool) {
+	v := m.query
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQuery returns the old "query" field's value of the AnalyticsView entity.
+// If the AnalyticsView object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsViewMutation) OldQuery(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQuery is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQuery requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQuery: %w", err)
+	}
+	return oldValue.Query, nil
+}
+
+// ResetQuery resets all changes to the "query" field.
+func (m *AnalyticsViewMutation) ResetQuery() {
+	m.query = nil
+}
+
+// SetShared sets the "shared" field.
+func (m *AnalyticsViewMutation) SetShared(b bool) {
+	m.shared = &b
+}
+
+// Shared returns the value of the "shared" field in the mutation.
+func (m *AnalyticsViewMutation) Shared() (r bool, exists bool) {
+	v := m.shared
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldShared returns the old "shared" field's value of the AnalyticsView entity.
+// If the AnalyticsView object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsViewMutation) OldShared(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldShared is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldShared requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldShared: %w", err)
+	}
+	return oldValue.Shared, nil
+}
+
+// ResetShared resets all changes to the "shared" field.
+func (m *AnalyticsViewMutation) ResetShared() {
+	m.shared = nil
+}
+
+// ClearAccount clears the "account" edge to the Account entity.
+func (m *AnalyticsViewMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[analyticsview.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the Account entity was cleared.
+func (m *AnalyticsViewMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *AnalyticsViewMutation) AccountIDs() (ids []xid.ID) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *AnalyticsViewMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the AnalyticsViewMutation builder.
+func (m *AnalyticsViewMutation) Where(ps ...predicate.AnalyticsView) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AnalyticsViewMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AnalyticsViewMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AnalyticsView, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AnalyticsViewMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AnalyticsViewMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AnalyticsView).
+func (m *AnalyticsViewMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AnalyticsViewMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.created_at != nil {
+		fields = append(fields, analyticsview.FieldCreatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, analyticsview.FieldAccountID)
+	}
+	if m.name != nil {
+		fields = append(fields, analyticsview.FieldName)
+	}
+	if m.query != nil {
+		fields = append(fields, analyticsview.FieldQuery)
+	}
+	if m.shared != nil {
+		fields = append(fields, analyticsview.FieldShared)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AnalyticsViewMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case analyticsview.FieldCreatedAt:
+		return m.CreatedAt()
+	case analyticsview.FieldAccountID:
+		return m.AccountID()
+	case analyticsview.FieldName:
+		return m.Name()
+	case analyticsview.FieldQuery:
+		return m.Query()
+	case analyticsview.FieldShared:
+		return m.Shared()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AnalyticsViewMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case analyticsview.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case analyticsview.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case analyticsview.FieldName:
+		return m.OldName(ctx)
+	case analyticsview.FieldQuery:
+		return m.OldQuery(ctx)
+	case analyticsview.FieldShared:
+		return m.OldShared(ctx)
+	}
+	return nil, fmt.Errorf("unknown AnalyticsView field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AnalyticsViewMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case analyticsview.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case analyticsview.FieldAccountID:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case analyticsview.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case analyticsview.FieldQuery:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQuery(v)
+		return nil
+	case analyticsview.FieldShared:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetShared(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsView field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AnalyticsViewMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AnalyticsViewMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AnalyticsViewMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown AnalyticsView numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AnalyticsViewMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AnalyticsViewMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AnalyticsViewMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AnalyticsView nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AnalyticsViewMutation) ResetField(name string) error {
+	switch name {
+	case analyticsview.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case analyticsview.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case analyticsview.FieldName:
+		m.ResetName()
+		return nil
+	case analyticsview.FieldQuery:
+		m.ResetQuery()
+		return nil
+	case analyticsview.FieldShared:
+		m.ResetShared()
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsView field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AnalyticsViewMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, analyticsview.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AnalyticsViewMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case analyticsview.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AnalyticsViewMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AnalyticsViewMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AnalyticsViewMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, analyticsview.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AnalyticsViewMutation) EdgeCleared(name string) bool {
+	switch name {
+	case analyticsview.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AnalyticsViewMutation) ClearEdge(name string) error {
+	switch name {
+	case analyticsview.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsView unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AnalyticsViewMutation) ResetEdge(name string) error {
+	switch name {
+	case analyticsview.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsView edge %s", name)
 }
 
 // AssetMutation represents an operation that mutates the Asset nodes in the graph.

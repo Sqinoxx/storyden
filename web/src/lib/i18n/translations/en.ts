@@ -994,6 +994,9 @@ export const en = {
       access_revoked: "Access revoked",
       access_expiring: "Access about to expire",
       exam_protocol_reminder: "Reminders about exam protocols",
+      statistics_alert: "Alerts from the statistics",
+      statistics_goal: "Goals reached in the statistics",
+      statistics_report: "Weekly statistics report",
     },
     prompt: {
       listing_create: {
@@ -1069,6 +1072,9 @@ export const en = {
       accessRevoked: "revoked your access",
       accessExpiring: "your access expires soon",
       examProtocolReminder: "reminds you about your open exam protocols",
+      statisticsAlert: "A figure in the statistics stands out",
+      statisticsGoal: "A goal from the statistics was reached",
+      statisticsReport: "Your weekly report is here",
     },
   },
   toasts: {

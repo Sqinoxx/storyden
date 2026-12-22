@@ -40,6 +40,9 @@ var (
 	EventAccessRevoked         = Event{eventAccessRevoked}
 	EventAccessExpiring        = Event{eventAccessExpiring}
 	EventExamProtocolReminder  = Event{eventExamProtocolReminder}
+	EventStatisticsAlert       = Event{eventStatisticsAlert}
+	EventStatisticsGoal        = Event{eventStatisticsGoal}
+	EventStatisticsReport      = Event{eventStatisticsReport}
 )
 
 func (r Event) Format(f fmt.State, verb rune) {
@@ -135,6 +138,12 @@ func NewEvent(__iNpUt__ string) (Event, error) {
 		return EventAccessExpiring, nil
 	case string(eventExamProtocolReminder):
 		return EventExamProtocolReminder, nil
+	case string(eventStatisticsAlert):
+		return EventStatisticsAlert, nil
+	case string(eventStatisticsGoal):
+		return EventStatisticsGoal, nil
+	case string(eventStatisticsReport):
+		return EventStatisticsReport, nil
 	default:
 		return Event{}, fmt.Errorf("invalid value for type 'Event': '%s'", __iNpUt__)
 	}

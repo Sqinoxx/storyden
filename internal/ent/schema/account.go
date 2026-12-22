@@ -215,5 +215,12 @@ func (Account) Edges() []ent.Edge {
 
 		edge.To("activity", AccountActivity.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
+
+		edge.To("analytics_views", AnalyticsView.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
+
+		edge.To("analytics_subscription", AnalyticsSubscription.Type).
+			Unique().
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }

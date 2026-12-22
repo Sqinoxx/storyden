@@ -993,6 +993,9 @@ export const de: Translations = {
       access_revoked: "Zugang entzogen",
       access_expiring: "Zugang läuft bald ab",
       exam_protocol_reminder: "Erinnerungen an Gedankenprotokolle",
+      statistics_alert: "Warnungen aus der Statistik",
+      statistics_goal: "Erreichte Ziele aus der Statistik",
+      statistics_report: "Wochenbericht der Statistik",
     },
     prompt: {
       listing_create: {
@@ -1068,6 +1071,9 @@ export const de: Translations = {
       accessRevoked: "hat dir einen Zugang entzogen",
       accessExpiring: "dein Zugang läuft bald ab",
       examProtocolReminder: "erinnert dich an deine offenen Gedankenprotokolle",
+      statisticsAlert: "Eine Kennzahl aus der Statistik ist auffällig",
+      statisticsGoal: "Ein Ziel aus der Statistik ist erreicht",
+      statisticsReport: "Dein Wochenbericht ist da",
     },
   },
   toasts: {

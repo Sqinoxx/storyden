@@ -9,6 +9,7 @@ import { CookieNotice } from "@/components/site/CookieNotice/CookieNotice";
 import { AttachmentFocusHost } from "@/components/search/AttachmentFocus/AttachmentFocusHost";
 import { PushPromptProvider } from "@/components/notifications/PushPrompt/PushPromptProvider";
 import { KonamiEasterEgg } from "@/components/site/KonamiEasterEgg/KonamiEasterEgg";
+import { HistoryNavigation } from "@/components/site/HistoryNavigation/HistoryNavigation";
 import { RouteProgress } from "@/components/site/RouteProgress/RouteProgress";
 import { SiteToaster } from "@/components/site/SiteToaster/SiteToaster";
 import { DndProvider } from "@/lib/dragdrop/provider";
@@ -29,6 +30,7 @@ export function Providers({ children }: PropsWithChildren) {
           >
             <DndProvider>
               <PushPromptProvider>
+                <HistoryNavigation />
                 <RouteProgress />
                 <SiteToaster />
                 <CookieNotice />

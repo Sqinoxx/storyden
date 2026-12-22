@@ -379,6 +379,72 @@ test.describe("Flea market", () => {
     await buyerContext.close();
   });
 
+  test("going back shows the listings without fading in again", async ({
+    browser,
+  }) => {
+    await setMarketplaceEnabled(true);
+
+    const context = await newContext(browser, {
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const page = await context.newPage();
+    const title = unique("Otoskop");
+
+    await registerUser(page, unique("seller"));
+    await setPhone(page, "+49 151 99887766");
+    const listingURL = await createFixedPriceListing(page, title, 20);
+
+    await page.goto("/flohmarkt");
+    await clearOverlays(page);
+    const card = page.getByTestId("listing-card").filter({ hasText: title });
+    await expect(card).toBeVisible({ timeout: 10000 });
+    await card.getByRole("link", { name: title }).last().click();
+    await expect(page).toHaveURL(listingURL);
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+
+    const frames = await page.evaluate(
+      () =>
+        new Promise<{ at: number; opacity: number | null }[]>((resolve) => {
+          const frames: { at: number; opacity: number | null }[] = [];
+          window.addEventListener(
+            "popstate",
+            () => {
+              const start = performance.now();
+              const sample = () => {
+                const at = performance.now() - start;
+                let node: Element | null = document.querySelector(
+                  '[data-testid="listing-card"]',
+                );
+                let opacity: number | null = node ? 1 : null;
+                while (node && opacity !== null) {
+                  opacity *= Number(getComputedStyle(node).opacity);
+                  node = node.parentElement;
+                }
+                frames.push({ at: Math.round(at), opacity });
+                if (at < 1200) requestAnimationFrame(sample);
+                else resolve(frames);
+              };
+              requestAnimationFrame(sample);
+            },
+            { once: true },
+          );
+          window.history.back();
+        }),
+    );
+
+    await expect(page).toHaveURL("/flohmarkt");
+    const shown = frames.filter((f) => f.opacity !== null);
+    expect(shown.length).toBeGreaterThan(0);
+    expect(
+      shown.filter((f) => f.opacity !== 1),
+      JSON.stringify(frames.slice(0, 40)),
+    ).toEqual([]);
+
+    await context.close();
+  });
+
   test("price slider shows prices above the thumbs", async ({ browser }) => {
     await setMarketplaceEnabled(true);
 

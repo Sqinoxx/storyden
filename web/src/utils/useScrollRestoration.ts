@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 const STORAGE_PREFIX = "scroll-restoration:";
 
@@ -66,7 +66,7 @@ export function useScrollRestoration(scope: string, ready: boolean) {
     };
   }, [scope]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (shouldRestore.current === null) {
       shouldRestore.current = isHistoryNavigation();
       poppedHref = null;
@@ -78,8 +78,8 @@ export function useScrollRestoration(scope: string, ready: boolean) {
     const y = read(storageKey(scope));
     if (!y) return;
 
-    requestAnimationFrame(() => {
-      window.scrollTo({ top: y, behavior: "instant" });
-    });
+    const restore = () => window.scrollTo({ top: y, behavior: "instant" });
+    restore();
+    requestAnimationFrame(restore);
   }, [scope, ready]);
 }

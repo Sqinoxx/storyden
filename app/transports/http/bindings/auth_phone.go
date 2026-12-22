@@ -6,6 +6,7 @@ import (
 	"github.com/Southclaws/fault"
 	"github.com/Southclaws/fault/fctx"
 
+	"github.com/Southclaws/storyden/app/services/analytics"
 	"github.com/Southclaws/storyden/app/services/authentication/provider/phone"
 	"github.com/Southclaws/storyden/app/services/authentication/session"
 	"github.com/Southclaws/storyden/app/transports/http/middleware/session_cookie"
@@ -16,10 +17,12 @@ type PhoneAuth struct {
 	pp *phone.Provider
 	cj *session_cookie.Jar
 	si *session.Issuer
+
+	usage *analytics.Collector
 }
 
-func NewPhoneAuth(pp *phone.Provider, cj *session_cookie.Jar, si *session.Issuer) PhoneAuth {
-	return PhoneAuth{pp, cj, si}
+func NewPhoneAuth(pp *phone.Provider, cj *session_cookie.Jar, si *session.Issuer, usage *analytics.Collector) PhoneAuth {
+	return PhoneAuth{pp, cj, si, usage}
 }
 
 func (i *PhoneAuth) PhoneRequestCode(ctx context.Context, request openapi.PhoneRequestCodeRequestObject) (openapi.PhoneRequestCodeResponseObject, error) {
@@ -43,6 +46,7 @@ func (i *PhoneAuth) PhoneRequestCode(ctx context.Context, request openapi.PhoneR
 func (i *PhoneAuth) PhoneSubmitCode(ctx context.Context, request openapi.PhoneSubmitCodeRequestObject) (openapi.PhoneSubmitCodeResponseObject, error) {
 	acc, err := i.pp.Login(ctx, request.AccountHandle, request.Body.Code)
 	if err != nil {
+		countFailedLogin(ctx, i.usage, "phone", err)
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
@@ -50,6 +54,7 @@ func (i *PhoneAuth) PhoneSubmitCode(ctx context.Context, request openapi.PhoneSu
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
+	i.usage.Login(ctx, "phone")
 
 	return openapi.PhoneSubmitCode200JSONResponse{
 		AuthSuccessOKJSONResponse: openapi.AuthSuccessOKJSONResponse{

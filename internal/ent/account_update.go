@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/Southclaws/storyden/internal/ent/accessgrant"
 	"github.com/Southclaws/storyden/internal/ent/account"
+	"github.com/Southclaws/storyden/internal/ent/accountactivity"
 	"github.com/Southclaws/storyden/internal/ent/accountfollow"
 	"github.com/Southclaws/storyden/internal/ent/accountroles"
 	"github.com/Southclaws/storyden/internal/ent/asset"
@@ -1084,6 +1085,21 @@ func (_u *AccountUpdate) AddListingFavourites(v ...*ListingFavourite) *AccountUp
 		ids[i] = v[i].ID
 	}
 	return _u.AddListingFavouriteIDs(ids...)
+}
+
+// AddActivityIDs adds the "activity" edge to the AccountActivity entity by IDs.
+func (_u *AccountUpdate) AddActivityIDs(ids ...xid.ID) *AccountUpdate {
+	_u.mutation.AddActivityIDs(ids...)
+	return _u
+}
+
+// AddActivity adds the "activity" edges to the AccountActivity entity.
+func (_u *AccountUpdate) AddActivity(v ...*AccountActivity) *AccountUpdate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddActivityIDs(ids...)
 }
 
 // AddAccountRoleIDs adds the "account_roles" edge to the AccountRoles entity by IDs.
@@ -2181,6 +2197,27 @@ func (_u *AccountUpdate) RemoveListingFavourites(v ...*ListingFavourite) *Accoun
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveListingFavouriteIDs(ids...)
+}
+
+// ClearActivity clears all "activity" edges to the AccountActivity entity.
+func (_u *AccountUpdate) ClearActivity() *AccountUpdate {
+	_u.mutation.ClearActivity()
+	return _u
+}
+
+// RemoveActivityIDs removes the "activity" edge to AccountActivity entities by IDs.
+func (_u *AccountUpdate) RemoveActivityIDs(ids ...xid.ID) *AccountUpdate {
+	_u.mutation.RemoveActivityIDs(ids...)
+	return _u
+}
+
+// RemoveActivity removes "activity" edges to AccountActivity entities.
+func (_u *AccountUpdate) RemoveActivity(v ...*AccountActivity) *AccountUpdate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveActivityIDs(ids...)
 }
 
 // ClearAccountRoles clears all "account_roles" edges to the AccountRoles entity.
@@ -4699,6 +4736,51 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ActivityCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ActivityTable,
+			Columns: []string{account.ActivityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accountactivity.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedActivityIDs(); len(nodes) > 0 && !_u.mutation.ActivityCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ActivityTable,
+			Columns: []string{account.ActivityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accountactivity.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ActivityIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ActivityTable,
+			Columns: []string{account.ActivityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accountactivity.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.AccountRolesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -5772,6 +5854,21 @@ func (_u *AccountUpdateOne) AddListingFavourites(v ...*ListingFavourite) *Accoun
 		ids[i] = v[i].ID
 	}
 	return _u.AddListingFavouriteIDs(ids...)
+}
+
+// AddActivityIDs adds the "activity" edge to the AccountActivity entity by IDs.
+func (_u *AccountUpdateOne) AddActivityIDs(ids ...xid.ID) *AccountUpdateOne {
+	_u.mutation.AddActivityIDs(ids...)
+	return _u
+}
+
+// AddActivity adds the "activity" edges to the AccountActivity entity.
+func (_u *AccountUpdateOne) AddActivity(v ...*AccountActivity) *AccountUpdateOne {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddActivityIDs(ids...)
 }
 
 // AddAccountRoleIDs adds the "account_roles" edge to the AccountRoles entity by IDs.
@@ -6869,6 +6966,27 @@ func (_u *AccountUpdateOne) RemoveListingFavourites(v ...*ListingFavourite) *Acc
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveListingFavouriteIDs(ids...)
+}
+
+// ClearActivity clears all "activity" edges to the AccountActivity entity.
+func (_u *AccountUpdateOne) ClearActivity() *AccountUpdateOne {
+	_u.mutation.ClearActivity()
+	return _u
+}
+
+// RemoveActivityIDs removes the "activity" edge to AccountActivity entities by IDs.
+func (_u *AccountUpdateOne) RemoveActivityIDs(ids ...xid.ID) *AccountUpdateOne {
+	_u.mutation.RemoveActivityIDs(ids...)
+	return _u
+}
+
+// RemoveActivity removes "activity" edges to AccountActivity entities.
+func (_u *AccountUpdateOne) RemoveActivity(v ...*AccountActivity) *AccountUpdateOne {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveActivityIDs(ids...)
 }
 
 // ClearAccountRoles clears all "account_roles" edges to the AccountRoles entity.
@@ -9410,6 +9528,51 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(listingfavourite.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ActivityCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ActivityTable,
+			Columns: []string{account.ActivityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accountactivity.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedActivityIDs(); len(nodes) > 0 && !_u.mutation.ActivityCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ActivityTable,
+			Columns: []string{account.ActivityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accountactivity.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ActivityIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ActivityTable,
+			Columns: []string{account.ActivityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accountactivity.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

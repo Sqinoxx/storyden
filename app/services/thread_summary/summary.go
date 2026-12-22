@@ -167,7 +167,7 @@ func (s *Summariser) join(ctx context.Context, j *job) (*summary_stream.Broadcas
 	}
 
 	gctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), modelTimeout)
-	it, err := s.prompter.PromptStream(gctx, j.in.text, ai.WithSystem(instructions), ai.WithMaxTokens(maxTokens), ai.WithTemperature(temperature))
+	it, err := s.prompter.PromptStream(gctx, j.in.text, ai.WithFeature("thread_summary"), ai.WithSystem(instructions), ai.WithMaxTokens(maxTokens), ai.WithTemperature(temperature))
 	if err != nil {
 		cancel()
 		b.Finish("", err)

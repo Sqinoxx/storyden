@@ -86,6 +86,7 @@ func (s *SessionNamer) MaybeNameSession(
 		"Generate a session name based on the user's first message",
 		prompt,
 		SessionNameResponse{},
+		ai.WithFeature("robot_naming"),
 	)
 	if err != nil {
 		s.logger.WarnContext(ctx, "failed to generate session name",

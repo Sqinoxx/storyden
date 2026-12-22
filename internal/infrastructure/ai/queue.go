@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/Southclaws/fault"
@@ -42,6 +43,8 @@ type Queue struct {
 
 	embeds    *embedCache
 	embedSlot chan struct{}
+
+	observer atomic.Pointer[func(Usage)]
 }
 
 func NewQueue(inner Prompter) *Queue {
@@ -143,13 +146,17 @@ func preempted(ctx context.Context, err error) error {
 	return err
 }
 
-func (q *Queue) Prompt(ctx context.Context, input string, opts ...Option) (*Result, error) {
+func (q *Queue) Prompt(ctx context.Context, input string, opts ...Option) (result *Result, err error) {
 	o := applyOptions(opts)
+	start := q.now()
+	defer func() { q.report(o.Feature, start, err) }()
+
 	jctx, release, err := q.acquire(ctx, o.Priority)
 	if err != nil {
 		return nil, err
 	}
 	defer release()
+	start = q.now()
 
 	res, err := q.inner.Prompt(jctx, input, opts...)
 	if err != nil {
@@ -163,10 +170,13 @@ func (q *Queue) Prompt(ctx context.Context, input string, opts ...Option) (*Resu
 
 func (q *Queue) PromptStream(ctx context.Context, input string, opts ...Option) (func(yield func(string, error) bool), error) {
 	o := applyOptions(opts)
+	start := q.now()
 	jctx, release, err := q.acquire(ctx, o.Priority)
 	if err != nil {
+		q.report(o.Feature, start, err)
 		return nil, err
 	}
+	start = q.now()
 
 	stop := context.AfterFunc(jctx, release)
 
@@ -174,17 +184,26 @@ func (q *Queue) PromptStream(ctx context.Context, input string, opts ...Option) 
 	if err != nil || inner == nil {
 		stop()
 		release()
+		if err != nil {
+			q.report(o.Feature, start, err)
+		}
 		return inner, err
 	}
 
 	return func(yield func(string, error) bool) {
+		var failure error
+		defer func() { q.report(o.Feature, start, failure) }()
 		defer release()
 		defer stop()
 		for chunk, err := range inner {
 			if err != nil {
 				err = preempted(jctx, err)
+				failure = err
 			}
 			if !yield(chunk, err) {
+				if failure == nil {
+					failure = context.Canceled
+				}
 				return
 			}
 		}

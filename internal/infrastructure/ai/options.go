@@ -16,6 +16,7 @@ type Options struct {
 	Priority    Priority
 	System      string
 	Temperature *float64
+	Feature     string
 }
 
 type Option func(*Options)

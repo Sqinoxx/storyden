@@ -15,8 +15,11 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/accessgrant"
 	"github.com/Southclaws/storyden/internal/ent/accesspass"
 	"github.com/Southclaws/storyden/internal/ent/account"
+	"github.com/Southclaws/storyden/internal/ent/accountactivity"
 	"github.com/Southclaws/storyden/internal/ent/accountfollow"
 	"github.com/Southclaws/storyden/internal/ent/accountroles"
+	"github.com/Southclaws/storyden/internal/ent/analyticscounter"
+	"github.com/Southclaws/storyden/internal/ent/analyticsevent"
 	"github.com/Southclaws/storyden/internal/ent/asset"
 	"github.com/Southclaws/storyden/internal/ent/auditlog"
 	"github.com/Southclaws/storyden/internal/ent/authentication"
@@ -74,6 +77,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/role"
 	"github.com/Southclaws/storyden/internal/ent/schema"
 	"github.com/Southclaws/storyden/internal/ent/servererror"
+	"github.com/Southclaws/storyden/internal/ent/servermetrichour"
 	"github.com/Southclaws/storyden/internal/ent/session"
 	"github.com/Southclaws/storyden/internal/ent/setting"
 	"github.com/Southclaws/storyden/internal/ent/tag"
@@ -93,8 +97,11 @@ const (
 	TypeAccessGrant                  = "AccessGrant"
 	TypeAccessPass                   = "AccessPass"
 	TypeAccount                      = "Account"
+	TypeAccountActivity              = "AccountActivity"
 	TypeAccountFollow                = "AccountFollow"
 	TypeAccountRoles                 = "AccountRoles"
+	TypeAnalyticsCounter             = "AnalyticsCounter"
+	TypeAnalyticsEvent               = "AnalyticsEvent"
 	TypeAsset                        = "Asset"
 	TypeAuditLog                     = "AuditLog"
 	TypeAuthentication               = "Authentication"
@@ -150,6 +157,7 @@ const (
 	TypeRobotWorkspaceInstance       = "RobotWorkspaceInstance"
 	TypeRole                         = "Role"
 	TypeServerError                  = "ServerError"
+	TypeServerMetricHour             = "ServerMetricHour"
 	TypeSession                      = "Session"
 	TypeSetting                      = "Setting"
 	TypeTag                          = "Tag"
@@ -2644,6 +2652,9 @@ type AccountMutation struct {
 	listing_favourites                          map[xid.ID]struct{}
 	removedlisting_favourites                   map[xid.ID]struct{}
 	clearedlisting_favourites                   bool
+	activity                                    map[xid.ID]struct{}
+	removedactivity                             map[xid.ID]struct{}
+	clearedactivity                             bool
 	account_roles                               map[xid.ID]struct{}
 	removedaccount_roles                        map[xid.ID]struct{}
 	clearedaccount_roles                        bool
@@ -6246,6 +6257,60 @@ func (m *AccountMutation) ResetListingFavourites() {
 	m.removedlisting_favourites = nil
 }
 
+// AddActivityIDs adds the "activity" edge to the AccountActivity entity by ids.
+func (m *AccountMutation) AddActivityIDs(ids ...xid.ID) {
+	if m.activity == nil {
+		m.activity = make(map[xid.ID]struct{})
+	}
+	for i := range ids {
+		m.activity[ids[i]] = struct{}{}
+	}
+}
+
+// ClearActivity clears the "activity" edge to the AccountActivity entity.
+func (m *AccountMutation) ClearActivity() {
+	m.clearedactivity = true
+}
+
+// ActivityCleared reports if the "activity" edge to the AccountActivity entity was cleared.
+func (m *AccountMutation) ActivityCleared() bool {
+	return m.clearedactivity
+}
+
+// RemoveActivityIDs removes the "activity" edge to the AccountActivity entity by IDs.
+func (m *AccountMutation) RemoveActivityIDs(ids ...xid.ID) {
+	if m.removedactivity == nil {
+		m.removedactivity = make(map[xid.ID]struct{})
+	}
+	for i := range ids {
+		delete(m.activity, ids[i])
+		m.removedactivity[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedActivity returns the removed IDs of the "activity" edge to the AccountActivity entity.
+func (m *AccountMutation) RemovedActivityIDs() (ids []xid.ID) {
+	for id := range m.removedactivity {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ActivityIDs returns the "activity" edge IDs in the mutation.
+func (m *AccountMutation) ActivityIDs() (ids []xid.ID) {
+	for id := range m.activity {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetActivity resets all changes to the "activity" edge.
+func (m *AccountMutation) ResetActivity() {
+	m.activity = nil
+	m.clearedactivity = false
+	m.removedactivity = nil
+}
+
 // AddAccountRoleIDs adds the "account_roles" edge to the AccountRoles entity by ids.
 func (m *AccountMutation) AddAccountRoleIDs(ids ...xid.ID) {
 	if m.account_roles == nil {
@@ -6745,7 +6810,7 @@ func (m *AccountMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AccountMutation) AddedEdges() []string {
-	edges := make([]string, 0, 53)
+	edges := make([]string, 0, 54)
 	if m.sessions != nil {
 		edges = append(edges, account.EdgeSessions)
 	}
@@ -6901,6 +6966,9 @@ func (m *AccountMutation) AddedEdges() []string {
 	}
 	if m.listing_favourites != nil {
 		edges = append(edges, account.EdgeListingFavourites)
+	}
+	if m.activity != nil {
+		edges = append(edges, account.EdgeActivity)
 	}
 	if m.account_roles != nil {
 		edges = append(edges, account.EdgeAccountRoles)
@@ -7222,6 +7290,12 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case account.EdgeActivity:
+		ids := make([]ent.Value, 0, len(m.activity))
+		for id := range m.activity {
+			ids = append(ids, id)
+		}
+		return ids
 	case account.EdgeAccountRoles:
 		ids := make([]ent.Value, 0, len(m.account_roles))
 		for id := range m.account_roles {
@@ -7234,7 +7308,7 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AccountMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 53)
+	edges := make([]string, 0, 54)
 	if m.removedsessions != nil {
 		edges = append(edges, account.EdgeSessions)
 	}
@@ -7387,6 +7461,9 @@ func (m *AccountMutation) RemovedEdges() []string {
 	}
 	if m.removedlisting_favourites != nil {
 		edges = append(edges, account.EdgeListingFavourites)
+	}
+	if m.removedactivity != nil {
+		edges = append(edges, account.EdgeActivity)
 	}
 	if m.removedaccount_roles != nil {
 		edges = append(edges, account.EdgeAccountRoles)
@@ -7704,6 +7781,12 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case account.EdgeActivity:
+		ids := make([]ent.Value, 0, len(m.removedactivity))
+		for id := range m.removedactivity {
+			ids = append(ids, id)
+		}
+		return ids
 	case account.EdgeAccountRoles:
 		ids := make([]ent.Value, 0, len(m.removedaccount_roles))
 		for id := range m.removedaccount_roles {
@@ -7716,7 +7799,7 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AccountMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 53)
+	edges := make([]string, 0, 54)
 	if m.clearedsessions {
 		edges = append(edges, account.EdgeSessions)
 	}
@@ -7873,6 +7956,9 @@ func (m *AccountMutation) ClearedEdges() []string {
 	if m.clearedlisting_favourites {
 		edges = append(edges, account.EdgeListingFavourites)
 	}
+	if m.clearedactivity {
+		edges = append(edges, account.EdgeActivity)
+	}
 	if m.clearedaccount_roles {
 		edges = append(edges, account.EdgeAccountRoles)
 	}
@@ -7987,6 +8073,8 @@ func (m *AccountMutation) EdgeCleared(name string) bool {
 		return m.clearedlisting_offers
 	case account.EdgeListingFavourites:
 		return m.clearedlisting_favourites
+	case account.EdgeActivity:
+		return m.clearedactivity
 	case account.EdgeAccountRoles:
 		return m.clearedaccount_roles
 	}
@@ -8164,11 +8252,919 @@ func (m *AccountMutation) ResetEdge(name string) error {
 	case account.EdgeListingFavourites:
 		m.ResetListingFavourites()
 		return nil
+	case account.EdgeActivity:
+		m.ResetActivity()
+		return nil
 	case account.EdgeAccountRoles:
 		m.ResetAccountRoles()
 		return nil
 	}
 	return fmt.Errorf("unknown Account edge %s", name)
+}
+
+// AccountActivityMutation represents an operation that mutates the AccountActivity nodes in the graph.
+type AccountActivityMutation struct {
+	config
+	op                Op
+	typ               string
+	id                *xid.ID
+	day               *string
+	first_seen_at     *time.Time
+	last_seen_at      *time.Time
+	active_seconds    *int
+	addactive_seconds *int
+	page_views        *int
+	addpage_views     *int
+	visits            *int
+	addvisits         *int
+	clients           *[]string
+	appendclients     []string
+	clearedFields     map[string]struct{}
+	account           *xid.ID
+	clearedaccount    bool
+	done              bool
+	oldValue          func(context.Context) (*AccountActivity, error)
+	predicates        []predicate.AccountActivity
+}
+
+var _ ent.Mutation = (*AccountActivityMutation)(nil)
+
+// accountactivityOption allows management of the mutation configuration using functional options.
+type accountactivityOption func(*AccountActivityMutation)
+
+// newAccountActivityMutation creates new mutation for the AccountActivity entity.
+func newAccountActivityMutation(c config, op Op, opts ...accountactivityOption) *AccountActivityMutation {
+	m := &AccountActivityMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAccountActivity,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAccountActivityID sets the ID field of the mutation.
+func withAccountActivityID(id xid.ID) accountactivityOption {
+	return func(m *AccountActivityMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AccountActivity
+		)
+		m.oldValue = func(ctx context.Context) (*AccountActivity, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AccountActivity.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAccountActivity sets the old AccountActivity of the mutation.
+func withAccountActivity(node *AccountActivity) accountactivityOption {
+	return func(m *AccountActivityMutation) {
+		m.oldValue = func(context.Context) (*AccountActivity, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AccountActivityMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AccountActivityMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AccountActivity entities.
+func (m *AccountActivityMutation) SetID(id xid.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AccountActivityMutation) ID() (id xid.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AccountActivityMutation) IDs(ctx context.Context) ([]xid.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []xid.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AccountActivity.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *AccountActivityMutation) SetAccountID(x xid.ID) {
+	m.account = &x
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *AccountActivityMutation) AccountID() (r xid.ID, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the AccountActivity entity.
+// If the AccountActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountActivityMutation) OldAccountID(ctx context.Context) (v xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *AccountActivityMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetDay sets the "day" field.
+func (m *AccountActivityMutation) SetDay(s string) {
+	m.day = &s
+}
+
+// Day returns the value of the "day" field in the mutation.
+func (m *AccountActivityMutation) Day() (r string, exists bool) {
+	v := m.day
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDay returns the old "day" field's value of the AccountActivity entity.
+// If the AccountActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountActivityMutation) OldDay(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDay is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDay requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDay: %w", err)
+	}
+	return oldValue.Day, nil
+}
+
+// ResetDay resets all changes to the "day" field.
+func (m *AccountActivityMutation) ResetDay() {
+	m.day = nil
+}
+
+// SetFirstSeenAt sets the "first_seen_at" field.
+func (m *AccountActivityMutation) SetFirstSeenAt(t time.Time) {
+	m.first_seen_at = &t
+}
+
+// FirstSeenAt returns the value of the "first_seen_at" field in the mutation.
+func (m *AccountActivityMutation) FirstSeenAt() (r time.Time, exists bool) {
+	v := m.first_seen_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFirstSeenAt returns the old "first_seen_at" field's value of the AccountActivity entity.
+// If the AccountActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountActivityMutation) OldFirstSeenAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFirstSeenAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFirstSeenAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFirstSeenAt: %w", err)
+	}
+	return oldValue.FirstSeenAt, nil
+}
+
+// ResetFirstSeenAt resets all changes to the "first_seen_at" field.
+func (m *AccountActivityMutation) ResetFirstSeenAt() {
+	m.first_seen_at = nil
+}
+
+// SetLastSeenAt sets the "last_seen_at" field.
+func (m *AccountActivityMutation) SetLastSeenAt(t time.Time) {
+	m.last_seen_at = &t
+}
+
+// LastSeenAt returns the value of the "last_seen_at" field in the mutation.
+func (m *AccountActivityMutation) LastSeenAt() (r time.Time, exists bool) {
+	v := m.last_seen_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastSeenAt returns the old "last_seen_at" field's value of the AccountActivity entity.
+// If the AccountActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountActivityMutation) OldLastSeenAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastSeenAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastSeenAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastSeenAt: %w", err)
+	}
+	return oldValue.LastSeenAt, nil
+}
+
+// ResetLastSeenAt resets all changes to the "last_seen_at" field.
+func (m *AccountActivityMutation) ResetLastSeenAt() {
+	m.last_seen_at = nil
+}
+
+// SetActiveSeconds sets the "active_seconds" field.
+func (m *AccountActivityMutation) SetActiveSeconds(i int) {
+	m.active_seconds = &i
+	m.addactive_seconds = nil
+}
+
+// ActiveSeconds returns the value of the "active_seconds" field in the mutation.
+func (m *AccountActivityMutation) ActiveSeconds() (r int, exists bool) {
+	v := m.active_seconds
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActiveSeconds returns the old "active_seconds" field's value of the AccountActivity entity.
+// If the AccountActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountActivityMutation) OldActiveSeconds(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActiveSeconds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActiveSeconds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActiveSeconds: %w", err)
+	}
+	return oldValue.ActiveSeconds, nil
+}
+
+// AddActiveSeconds adds i to the "active_seconds" field.
+func (m *AccountActivityMutation) AddActiveSeconds(i int) {
+	if m.addactive_seconds != nil {
+		*m.addactive_seconds += i
+	} else {
+		m.addactive_seconds = &i
+	}
+}
+
+// AddedActiveSeconds returns the value that was added to the "active_seconds" field in this mutation.
+func (m *AccountActivityMutation) AddedActiveSeconds() (r int, exists bool) {
+	v := m.addactive_seconds
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetActiveSeconds resets all changes to the "active_seconds" field.
+func (m *AccountActivityMutation) ResetActiveSeconds() {
+	m.active_seconds = nil
+	m.addactive_seconds = nil
+}
+
+// SetPageViews sets the "page_views" field.
+func (m *AccountActivityMutation) SetPageViews(i int) {
+	m.page_views = &i
+	m.addpage_views = nil
+}
+
+// PageViews returns the value of the "page_views" field in the mutation.
+func (m *AccountActivityMutation) PageViews() (r int, exists bool) {
+	v := m.page_views
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPageViews returns the old "page_views" field's value of the AccountActivity entity.
+// If the AccountActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountActivityMutation) OldPageViews(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPageViews is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPageViews requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPageViews: %w", err)
+	}
+	return oldValue.PageViews, nil
+}
+
+// AddPageViews adds i to the "page_views" field.
+func (m *AccountActivityMutation) AddPageViews(i int) {
+	if m.addpage_views != nil {
+		*m.addpage_views += i
+	} else {
+		m.addpage_views = &i
+	}
+}
+
+// AddedPageViews returns the value that was added to the "page_views" field in this mutation.
+func (m *AccountActivityMutation) AddedPageViews() (r int, exists bool) {
+	v := m.addpage_views
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPageViews resets all changes to the "page_views" field.
+func (m *AccountActivityMutation) ResetPageViews() {
+	m.page_views = nil
+	m.addpage_views = nil
+}
+
+// SetVisits sets the "visits" field.
+func (m *AccountActivityMutation) SetVisits(i int) {
+	m.visits = &i
+	m.addvisits = nil
+}
+
+// Visits returns the value of the "visits" field in the mutation.
+func (m *AccountActivityMutation) Visits() (r int, exists bool) {
+	v := m.visits
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVisits returns the old "visits" field's value of the AccountActivity entity.
+// If the AccountActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountActivityMutation) OldVisits(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVisits is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVisits requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVisits: %w", err)
+	}
+	return oldValue.Visits, nil
+}
+
+// AddVisits adds i to the "visits" field.
+func (m *AccountActivityMutation) AddVisits(i int) {
+	if m.addvisits != nil {
+		*m.addvisits += i
+	} else {
+		m.addvisits = &i
+	}
+}
+
+// AddedVisits returns the value that was added to the "visits" field in this mutation.
+func (m *AccountActivityMutation) AddedVisits() (r int, exists bool) {
+	v := m.addvisits
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetVisits resets all changes to the "visits" field.
+func (m *AccountActivityMutation) ResetVisits() {
+	m.visits = nil
+	m.addvisits = nil
+}
+
+// SetClients sets the "clients" field.
+func (m *AccountActivityMutation) SetClients(s []string) {
+	m.clients = &s
+	m.appendclients = nil
+}
+
+// Clients returns the value of the "clients" field in the mutation.
+func (m *AccountActivityMutation) Clients() (r []string, exists bool) {
+	v := m.clients
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClients returns the old "clients" field's value of the AccountActivity entity.
+// If the AccountActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountActivityMutation) OldClients(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClients is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClients requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClients: %w", err)
+	}
+	return oldValue.Clients, nil
+}
+
+// AppendClients adds s to the "clients" field.
+func (m *AccountActivityMutation) AppendClients(s []string) {
+	m.appendclients = append(m.appendclients, s...)
+}
+
+// AppendedClients returns the list of values that were appended to the "clients" field in this mutation.
+func (m *AccountActivityMutation) AppendedClients() ([]string, bool) {
+	if len(m.appendclients) == 0 {
+		return nil, false
+	}
+	return m.appendclients, true
+}
+
+// ClearClients clears the value of the "clients" field.
+func (m *AccountActivityMutation) ClearClients() {
+	m.clients = nil
+	m.appendclients = nil
+	m.clearedFields[accountactivity.FieldClients] = struct{}{}
+}
+
+// ClientsCleared returns if the "clients" field was cleared in this mutation.
+func (m *AccountActivityMutation) ClientsCleared() bool {
+	_, ok := m.clearedFields[accountactivity.FieldClients]
+	return ok
+}
+
+// ResetClients resets all changes to the "clients" field.
+func (m *AccountActivityMutation) ResetClients() {
+	m.clients = nil
+	m.appendclients = nil
+	delete(m.clearedFields, accountactivity.FieldClients)
+}
+
+// ClearAccount clears the "account" edge to the Account entity.
+func (m *AccountActivityMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[accountactivity.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the Account entity was cleared.
+func (m *AccountActivityMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *AccountActivityMutation) AccountIDs() (ids []xid.ID) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *AccountActivityMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the AccountActivityMutation builder.
+func (m *AccountActivityMutation) Where(ps ...predicate.AccountActivity) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AccountActivityMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AccountActivityMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AccountActivity, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AccountActivityMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AccountActivityMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AccountActivity).
+func (m *AccountActivityMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AccountActivityMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.account != nil {
+		fields = append(fields, accountactivity.FieldAccountID)
+	}
+	if m.day != nil {
+		fields = append(fields, accountactivity.FieldDay)
+	}
+	if m.first_seen_at != nil {
+		fields = append(fields, accountactivity.FieldFirstSeenAt)
+	}
+	if m.last_seen_at != nil {
+		fields = append(fields, accountactivity.FieldLastSeenAt)
+	}
+	if m.active_seconds != nil {
+		fields = append(fields, accountactivity.FieldActiveSeconds)
+	}
+	if m.page_views != nil {
+		fields = append(fields, accountactivity.FieldPageViews)
+	}
+	if m.visits != nil {
+		fields = append(fields, accountactivity.FieldVisits)
+	}
+	if m.clients != nil {
+		fields = append(fields, accountactivity.FieldClients)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AccountActivityMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case accountactivity.FieldAccountID:
+		return m.AccountID()
+	case accountactivity.FieldDay:
+		return m.Day()
+	case accountactivity.FieldFirstSeenAt:
+		return m.FirstSeenAt()
+	case accountactivity.FieldLastSeenAt:
+		return m.LastSeenAt()
+	case accountactivity.FieldActiveSeconds:
+		return m.ActiveSeconds()
+	case accountactivity.FieldPageViews:
+		return m.PageViews()
+	case accountactivity.FieldVisits:
+		return m.Visits()
+	case accountactivity.FieldClients:
+		return m.Clients()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AccountActivityMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case accountactivity.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case accountactivity.FieldDay:
+		return m.OldDay(ctx)
+	case accountactivity.FieldFirstSeenAt:
+		return m.OldFirstSeenAt(ctx)
+	case accountactivity.FieldLastSeenAt:
+		return m.OldLastSeenAt(ctx)
+	case accountactivity.FieldActiveSeconds:
+		return m.OldActiveSeconds(ctx)
+	case accountactivity.FieldPageViews:
+		return m.OldPageViews(ctx)
+	case accountactivity.FieldVisits:
+		return m.OldVisits(ctx)
+	case accountactivity.FieldClients:
+		return m.OldClients(ctx)
+	}
+	return nil, fmt.Errorf("unknown AccountActivity field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AccountActivityMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case accountactivity.FieldAccountID:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case accountactivity.FieldDay:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDay(v)
+		return nil
+	case accountactivity.FieldFirstSeenAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFirstSeenAt(v)
+		return nil
+	case accountactivity.FieldLastSeenAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastSeenAt(v)
+		return nil
+	case accountactivity.FieldActiveSeconds:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActiveSeconds(v)
+		return nil
+	case accountactivity.FieldPageViews:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPageViews(v)
+		return nil
+	case accountactivity.FieldVisits:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVisits(v)
+		return nil
+	case accountactivity.FieldClients:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClients(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AccountActivity field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AccountActivityMutation) AddedFields() []string {
+	var fields []string
+	if m.addactive_seconds != nil {
+		fields = append(fields, accountactivity.FieldActiveSeconds)
+	}
+	if m.addpage_views != nil {
+		fields = append(fields, accountactivity.FieldPageViews)
+	}
+	if m.addvisits != nil {
+		fields = append(fields, accountactivity.FieldVisits)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AccountActivityMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case accountactivity.FieldActiveSeconds:
+		return m.AddedActiveSeconds()
+	case accountactivity.FieldPageViews:
+		return m.AddedPageViews()
+	case accountactivity.FieldVisits:
+		return m.AddedVisits()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AccountActivityMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case accountactivity.FieldActiveSeconds:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddActiveSeconds(v)
+		return nil
+	case accountactivity.FieldPageViews:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPageViews(v)
+		return nil
+	case accountactivity.FieldVisits:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddVisits(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AccountActivity numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AccountActivityMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(accountactivity.FieldClients) {
+		fields = append(fields, accountactivity.FieldClients)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AccountActivityMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AccountActivityMutation) ClearField(name string) error {
+	switch name {
+	case accountactivity.FieldClients:
+		m.ClearClients()
+		return nil
+	}
+	return fmt.Errorf("unknown AccountActivity nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AccountActivityMutation) ResetField(name string) error {
+	switch name {
+	case accountactivity.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case accountactivity.FieldDay:
+		m.ResetDay()
+		return nil
+	case accountactivity.FieldFirstSeenAt:
+		m.ResetFirstSeenAt()
+		return nil
+	case accountactivity.FieldLastSeenAt:
+		m.ResetLastSeenAt()
+		return nil
+	case accountactivity.FieldActiveSeconds:
+		m.ResetActiveSeconds()
+		return nil
+	case accountactivity.FieldPageViews:
+		m.ResetPageViews()
+		return nil
+	case accountactivity.FieldVisits:
+		m.ResetVisits()
+		return nil
+	case accountactivity.FieldClients:
+		m.ResetClients()
+		return nil
+	}
+	return fmt.Errorf("unknown AccountActivity field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AccountActivityMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, accountactivity.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AccountActivityMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case accountactivity.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AccountActivityMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AccountActivityMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AccountActivityMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, accountactivity.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AccountActivityMutation) EdgeCleared(name string) bool {
+	switch name {
+	case accountactivity.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AccountActivityMutation) ClearEdge(name string) error {
+	switch name {
+	case accountactivity.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown AccountActivity unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AccountActivityMutation) ResetEdge(name string) error {
+	switch name {
+	case accountactivity.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown AccountActivity edge %s", name)
 }
 
 // AccountFollowMutation represents an operation that mutates the AccountFollow nodes in the graph.
@@ -9351,6 +10347,1890 @@ func (m *AccountRolesMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown AccountRoles edge %s", name)
+}
+
+// AnalyticsCounterMutation represents an operation that mutates the AnalyticsCounter nodes in the graph.
+type AnalyticsCounterMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *xid.ID
+	day           *string
+	metric        *string
+	dimension     *string
+	key           *string
+	count         *int64
+	addcount      *int64
+	sum           *int64
+	addsum        *int64
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*AnalyticsCounter, error)
+	predicates    []predicate.AnalyticsCounter
+}
+
+var _ ent.Mutation = (*AnalyticsCounterMutation)(nil)
+
+// analyticscounterOption allows management of the mutation configuration using functional options.
+type analyticscounterOption func(*AnalyticsCounterMutation)
+
+// newAnalyticsCounterMutation creates new mutation for the AnalyticsCounter entity.
+func newAnalyticsCounterMutation(c config, op Op, opts ...analyticscounterOption) *AnalyticsCounterMutation {
+	m := &AnalyticsCounterMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAnalyticsCounter,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAnalyticsCounterID sets the ID field of the mutation.
+func withAnalyticsCounterID(id xid.ID) analyticscounterOption {
+	return func(m *AnalyticsCounterMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AnalyticsCounter
+		)
+		m.oldValue = func(ctx context.Context) (*AnalyticsCounter, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AnalyticsCounter.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAnalyticsCounter sets the old AnalyticsCounter of the mutation.
+func withAnalyticsCounter(node *AnalyticsCounter) analyticscounterOption {
+	return func(m *AnalyticsCounterMutation) {
+		m.oldValue = func(context.Context) (*AnalyticsCounter, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AnalyticsCounterMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AnalyticsCounterMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AnalyticsCounter entities.
+func (m *AnalyticsCounterMutation) SetID(id xid.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AnalyticsCounterMutation) ID() (id xid.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AnalyticsCounterMutation) IDs(ctx context.Context) ([]xid.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []xid.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AnalyticsCounter.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetDay sets the "day" field.
+func (m *AnalyticsCounterMutation) SetDay(s string) {
+	m.day = &s
+}
+
+// Day returns the value of the "day" field in the mutation.
+func (m *AnalyticsCounterMutation) Day() (r string, exists bool) {
+	v := m.day
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDay returns the old "day" field's value of the AnalyticsCounter entity.
+// If the AnalyticsCounter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsCounterMutation) OldDay(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDay is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDay requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDay: %w", err)
+	}
+	return oldValue.Day, nil
+}
+
+// ResetDay resets all changes to the "day" field.
+func (m *AnalyticsCounterMutation) ResetDay() {
+	m.day = nil
+}
+
+// SetMetric sets the "metric" field.
+func (m *AnalyticsCounterMutation) SetMetric(s string) {
+	m.metric = &s
+}
+
+// Metric returns the value of the "metric" field in the mutation.
+func (m *AnalyticsCounterMutation) Metric() (r string, exists bool) {
+	v := m.metric
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMetric returns the old "metric" field's value of the AnalyticsCounter entity.
+// If the AnalyticsCounter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsCounterMutation) OldMetric(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMetric is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMetric requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMetric: %w", err)
+	}
+	return oldValue.Metric, nil
+}
+
+// ResetMetric resets all changes to the "metric" field.
+func (m *AnalyticsCounterMutation) ResetMetric() {
+	m.metric = nil
+}
+
+// SetDimension sets the "dimension" field.
+func (m *AnalyticsCounterMutation) SetDimension(s string) {
+	m.dimension = &s
+}
+
+// Dimension returns the value of the "dimension" field in the mutation.
+func (m *AnalyticsCounterMutation) Dimension() (r string, exists bool) {
+	v := m.dimension
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDimension returns the old "dimension" field's value of the AnalyticsCounter entity.
+// If the AnalyticsCounter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsCounterMutation) OldDimension(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDimension is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDimension requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDimension: %w", err)
+	}
+	return oldValue.Dimension, nil
+}
+
+// ResetDimension resets all changes to the "dimension" field.
+func (m *AnalyticsCounterMutation) ResetDimension() {
+	m.dimension = nil
+}
+
+// SetKey sets the "key" field.
+func (m *AnalyticsCounterMutation) SetKey(s string) {
+	m.key = &s
+}
+
+// Key returns the value of the "key" field in the mutation.
+func (m *AnalyticsCounterMutation) Key() (r string, exists bool) {
+	v := m.key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKey returns the old "key" field's value of the AnalyticsCounter entity.
+// If the AnalyticsCounter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsCounterMutation) OldKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKey: %w", err)
+	}
+	return oldValue.Key, nil
+}
+
+// ResetKey resets all changes to the "key" field.
+func (m *AnalyticsCounterMutation) ResetKey() {
+	m.key = nil
+}
+
+// SetCount sets the "count" field.
+func (m *AnalyticsCounterMutation) SetCount(i int64) {
+	m.count = &i
+	m.addcount = nil
+}
+
+// Count returns the value of the "count" field in the mutation.
+func (m *AnalyticsCounterMutation) Count() (r int64, exists bool) {
+	v := m.count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCount returns the old "count" field's value of the AnalyticsCounter entity.
+// If the AnalyticsCounter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsCounterMutation) OldCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCount: %w", err)
+	}
+	return oldValue.Count, nil
+}
+
+// AddCount adds i to the "count" field.
+func (m *AnalyticsCounterMutation) AddCount(i int64) {
+	if m.addcount != nil {
+		*m.addcount += i
+	} else {
+		m.addcount = &i
+	}
+}
+
+// AddedCount returns the value that was added to the "count" field in this mutation.
+func (m *AnalyticsCounterMutation) AddedCount() (r int64, exists bool) {
+	v := m.addcount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCount resets all changes to the "count" field.
+func (m *AnalyticsCounterMutation) ResetCount() {
+	m.count = nil
+	m.addcount = nil
+}
+
+// SetSum sets the "sum" field.
+func (m *AnalyticsCounterMutation) SetSum(i int64) {
+	m.sum = &i
+	m.addsum = nil
+}
+
+// Sum returns the value of the "sum" field in the mutation.
+func (m *AnalyticsCounterMutation) Sum() (r int64, exists bool) {
+	v := m.sum
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSum returns the old "sum" field's value of the AnalyticsCounter entity.
+// If the AnalyticsCounter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsCounterMutation) OldSum(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSum is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSum requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSum: %w", err)
+	}
+	return oldValue.Sum, nil
+}
+
+// AddSum adds i to the "sum" field.
+func (m *AnalyticsCounterMutation) AddSum(i int64) {
+	if m.addsum != nil {
+		*m.addsum += i
+	} else {
+		m.addsum = &i
+	}
+}
+
+// AddedSum returns the value that was added to the "sum" field in this mutation.
+func (m *AnalyticsCounterMutation) AddedSum() (r int64, exists bool) {
+	v := m.addsum
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSum resets all changes to the "sum" field.
+func (m *AnalyticsCounterMutation) ResetSum() {
+	m.sum = nil
+	m.addsum = nil
+}
+
+// Where appends a list predicates to the AnalyticsCounterMutation builder.
+func (m *AnalyticsCounterMutation) Where(ps ...predicate.AnalyticsCounter) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AnalyticsCounterMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AnalyticsCounterMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AnalyticsCounter, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AnalyticsCounterMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AnalyticsCounterMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AnalyticsCounter).
+func (m *AnalyticsCounterMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AnalyticsCounterMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.day != nil {
+		fields = append(fields, analyticscounter.FieldDay)
+	}
+	if m.metric != nil {
+		fields = append(fields, analyticscounter.FieldMetric)
+	}
+	if m.dimension != nil {
+		fields = append(fields, analyticscounter.FieldDimension)
+	}
+	if m.key != nil {
+		fields = append(fields, analyticscounter.FieldKey)
+	}
+	if m.count != nil {
+		fields = append(fields, analyticscounter.FieldCount)
+	}
+	if m.sum != nil {
+		fields = append(fields, analyticscounter.FieldSum)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AnalyticsCounterMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case analyticscounter.FieldDay:
+		return m.Day()
+	case analyticscounter.FieldMetric:
+		return m.Metric()
+	case analyticscounter.FieldDimension:
+		return m.Dimension()
+	case analyticscounter.FieldKey:
+		return m.Key()
+	case analyticscounter.FieldCount:
+		return m.Count()
+	case analyticscounter.FieldSum:
+		return m.Sum()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AnalyticsCounterMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case analyticscounter.FieldDay:
+		return m.OldDay(ctx)
+	case analyticscounter.FieldMetric:
+		return m.OldMetric(ctx)
+	case analyticscounter.FieldDimension:
+		return m.OldDimension(ctx)
+	case analyticscounter.FieldKey:
+		return m.OldKey(ctx)
+	case analyticscounter.FieldCount:
+		return m.OldCount(ctx)
+	case analyticscounter.FieldSum:
+		return m.OldSum(ctx)
+	}
+	return nil, fmt.Errorf("unknown AnalyticsCounter field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AnalyticsCounterMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case analyticscounter.FieldDay:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDay(v)
+		return nil
+	case analyticscounter.FieldMetric:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMetric(v)
+		return nil
+	case analyticscounter.FieldDimension:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDimension(v)
+		return nil
+	case analyticscounter.FieldKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKey(v)
+		return nil
+	case analyticscounter.FieldCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCount(v)
+		return nil
+	case analyticscounter.FieldSum:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSum(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsCounter field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AnalyticsCounterMutation) AddedFields() []string {
+	var fields []string
+	if m.addcount != nil {
+		fields = append(fields, analyticscounter.FieldCount)
+	}
+	if m.addsum != nil {
+		fields = append(fields, analyticscounter.FieldSum)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AnalyticsCounterMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case analyticscounter.FieldCount:
+		return m.AddedCount()
+	case analyticscounter.FieldSum:
+		return m.AddedSum()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AnalyticsCounterMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case analyticscounter.FieldCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCount(v)
+		return nil
+	case analyticscounter.FieldSum:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSum(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsCounter numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AnalyticsCounterMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AnalyticsCounterMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AnalyticsCounterMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AnalyticsCounter nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AnalyticsCounterMutation) ResetField(name string) error {
+	switch name {
+	case analyticscounter.FieldDay:
+		m.ResetDay()
+		return nil
+	case analyticscounter.FieldMetric:
+		m.ResetMetric()
+		return nil
+	case analyticscounter.FieldDimension:
+		m.ResetDimension()
+		return nil
+	case analyticscounter.FieldKey:
+		m.ResetKey()
+		return nil
+	case analyticscounter.FieldCount:
+		m.ResetCount()
+		return nil
+	case analyticscounter.FieldSum:
+		m.ResetSum()
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsCounter field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AnalyticsCounterMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AnalyticsCounterMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AnalyticsCounterMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AnalyticsCounterMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AnalyticsCounterMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AnalyticsCounterMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AnalyticsCounterMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AnalyticsCounter unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AnalyticsCounterMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AnalyticsCounter edge %s", name)
+}
+
+// AnalyticsEventMutation represents an operation that mutates the AnalyticsEvent nodes in the graph.
+type AnalyticsEventMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *xid.ID
+	day            *string
+	hour           *int
+	addhour        *int
+	kind           *string
+	route          *string
+	previous_route *string
+	target_kind    *string
+	target_key     *string
+	label          *string
+	referrer       *string
+	device         *string
+	audience       *string
+	semester       *int
+	addsemester    *int
+	entry          *bool
+	first_today    *bool
+	value          *int64
+	addvalue       *int64
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*AnalyticsEvent, error)
+	predicates     []predicate.AnalyticsEvent
+}
+
+var _ ent.Mutation = (*AnalyticsEventMutation)(nil)
+
+// analyticseventOption allows management of the mutation configuration using functional options.
+type analyticseventOption func(*AnalyticsEventMutation)
+
+// newAnalyticsEventMutation creates new mutation for the AnalyticsEvent entity.
+func newAnalyticsEventMutation(c config, op Op, opts ...analyticseventOption) *AnalyticsEventMutation {
+	m := &AnalyticsEventMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAnalyticsEvent,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAnalyticsEventID sets the ID field of the mutation.
+func withAnalyticsEventID(id xid.ID) analyticseventOption {
+	return func(m *AnalyticsEventMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AnalyticsEvent
+		)
+		m.oldValue = func(ctx context.Context) (*AnalyticsEvent, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AnalyticsEvent.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAnalyticsEvent sets the old AnalyticsEvent of the mutation.
+func withAnalyticsEvent(node *AnalyticsEvent) analyticseventOption {
+	return func(m *AnalyticsEventMutation) {
+		m.oldValue = func(context.Context) (*AnalyticsEvent, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AnalyticsEventMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AnalyticsEventMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AnalyticsEvent entities.
+func (m *AnalyticsEventMutation) SetID(id xid.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AnalyticsEventMutation) ID() (id xid.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AnalyticsEventMutation) IDs(ctx context.Context) ([]xid.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []xid.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AnalyticsEvent.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetDay sets the "day" field.
+func (m *AnalyticsEventMutation) SetDay(s string) {
+	m.day = &s
+}
+
+// Day returns the value of the "day" field in the mutation.
+func (m *AnalyticsEventMutation) Day() (r string, exists bool) {
+	v := m.day
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDay returns the old "day" field's value of the AnalyticsEvent entity.
+// If the AnalyticsEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsEventMutation) OldDay(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDay is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDay requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDay: %w", err)
+	}
+	return oldValue.Day, nil
+}
+
+// ResetDay resets all changes to the "day" field.
+func (m *AnalyticsEventMutation) ResetDay() {
+	m.day = nil
+}
+
+// SetHour sets the "hour" field.
+func (m *AnalyticsEventMutation) SetHour(i int) {
+	m.hour = &i
+	m.addhour = nil
+}
+
+// Hour returns the value of the "hour" field in the mutation.
+func (m *AnalyticsEventMutation) Hour() (r int, exists bool) {
+	v := m.hour
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHour returns the old "hour" field's value of the AnalyticsEvent entity.
+// If the AnalyticsEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsEventMutation) OldHour(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHour is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHour requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHour: %w", err)
+	}
+	return oldValue.Hour, nil
+}
+
+// AddHour adds i to the "hour" field.
+func (m *AnalyticsEventMutation) AddHour(i int) {
+	if m.addhour != nil {
+		*m.addhour += i
+	} else {
+		m.addhour = &i
+	}
+}
+
+// AddedHour returns the value that was added to the "hour" field in this mutation.
+func (m *AnalyticsEventMutation) AddedHour() (r int, exists bool) {
+	v := m.addhour
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetHour resets all changes to the "hour" field.
+func (m *AnalyticsEventMutation) ResetHour() {
+	m.hour = nil
+	m.addhour = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *AnalyticsEventMutation) SetKind(s string) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *AnalyticsEventMutation) Kind() (r string, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the AnalyticsEvent entity.
+// If the AnalyticsEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsEventMutation) OldKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *AnalyticsEventMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetRoute sets the "route" field.
+func (m *AnalyticsEventMutation) SetRoute(s string) {
+	m.route = &s
+}
+
+// Route returns the value of the "route" field in the mutation.
+func (m *AnalyticsEventMutation) Route() (r string, exists bool) {
+	v := m.route
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRoute returns the old "route" field's value of the AnalyticsEvent entity.
+// If the AnalyticsEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsEventMutation) OldRoute(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRoute is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRoute requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRoute: %w", err)
+	}
+	return oldValue.Route, nil
+}
+
+// ResetRoute resets all changes to the "route" field.
+func (m *AnalyticsEventMutation) ResetRoute() {
+	m.route = nil
+}
+
+// SetPreviousRoute sets the "previous_route" field.
+func (m *AnalyticsEventMutation) SetPreviousRoute(s string) {
+	m.previous_route = &s
+}
+
+// PreviousRoute returns the value of the "previous_route" field in the mutation.
+func (m *AnalyticsEventMutation) PreviousRoute() (r string, exists bool) {
+	v := m.previous_route
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPreviousRoute returns the old "previous_route" field's value of the AnalyticsEvent entity.
+// If the AnalyticsEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsEventMutation) OldPreviousRoute(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPreviousRoute is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPreviousRoute requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPreviousRoute: %w", err)
+	}
+	return oldValue.PreviousRoute, nil
+}
+
+// ResetPreviousRoute resets all changes to the "previous_route" field.
+func (m *AnalyticsEventMutation) ResetPreviousRoute() {
+	m.previous_route = nil
+}
+
+// SetTargetKind sets the "target_kind" field.
+func (m *AnalyticsEventMutation) SetTargetKind(s string) {
+	m.target_kind = &s
+}
+
+// TargetKind returns the value of the "target_kind" field in the mutation.
+func (m *AnalyticsEventMutation) TargetKind() (r string, exists bool) {
+	v := m.target_kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTargetKind returns the old "target_kind" field's value of the AnalyticsEvent entity.
+// If the AnalyticsEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsEventMutation) OldTargetKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTargetKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTargetKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTargetKind: %w", err)
+	}
+	return oldValue.TargetKind, nil
+}
+
+// ResetTargetKind resets all changes to the "target_kind" field.
+func (m *AnalyticsEventMutation) ResetTargetKind() {
+	m.target_kind = nil
+}
+
+// SetTargetKey sets the "target_key" field.
+func (m *AnalyticsEventMutation) SetTargetKey(s string) {
+	m.target_key = &s
+}
+
+// TargetKey returns the value of the "target_key" field in the mutation.
+func (m *AnalyticsEventMutation) TargetKey() (r string, exists bool) {
+	v := m.target_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTargetKey returns the old "target_key" field's value of the AnalyticsEvent entity.
+// If the AnalyticsEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsEventMutation) OldTargetKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTargetKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTargetKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTargetKey: %w", err)
+	}
+	return oldValue.TargetKey, nil
+}
+
+// ResetTargetKey resets all changes to the "target_key" field.
+func (m *AnalyticsEventMutation) ResetTargetKey() {
+	m.target_key = nil
+}
+
+// SetLabel sets the "label" field.
+func (m *AnalyticsEventMutation) SetLabel(s string) {
+	m.label = &s
+}
+
+// Label returns the value of the "label" field in the mutation.
+func (m *AnalyticsEventMutation) Label() (r string, exists bool) {
+	v := m.label
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLabel returns the old "label" field's value of the AnalyticsEvent entity.
+// If the AnalyticsEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsEventMutation) OldLabel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLabel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLabel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLabel: %w", err)
+	}
+	return oldValue.Label, nil
+}
+
+// ResetLabel resets all changes to the "label" field.
+func (m *AnalyticsEventMutation) ResetLabel() {
+	m.label = nil
+}
+
+// SetReferrer sets the "referrer" field.
+func (m *AnalyticsEventMutation) SetReferrer(s string) {
+	m.referrer = &s
+}
+
+// Referrer returns the value of the "referrer" field in the mutation.
+func (m *AnalyticsEventMutation) Referrer() (r string, exists bool) {
+	v := m.referrer
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReferrer returns the old "referrer" field's value of the AnalyticsEvent entity.
+// If the AnalyticsEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsEventMutation) OldReferrer(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReferrer is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReferrer requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReferrer: %w", err)
+	}
+	return oldValue.Referrer, nil
+}
+
+// ResetReferrer resets all changes to the "referrer" field.
+func (m *AnalyticsEventMutation) ResetReferrer() {
+	m.referrer = nil
+}
+
+// SetDevice sets the "device" field.
+func (m *AnalyticsEventMutation) SetDevice(s string) {
+	m.device = &s
+}
+
+// Device returns the value of the "device" field in the mutation.
+func (m *AnalyticsEventMutation) Device() (r string, exists bool) {
+	v := m.device
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDevice returns the old "device" field's value of the AnalyticsEvent entity.
+// If the AnalyticsEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsEventMutation) OldDevice(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDevice is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDevice requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDevice: %w", err)
+	}
+	return oldValue.Device, nil
+}
+
+// ResetDevice resets all changes to the "device" field.
+func (m *AnalyticsEventMutation) ResetDevice() {
+	m.device = nil
+}
+
+// SetAudience sets the "audience" field.
+func (m *AnalyticsEventMutation) SetAudience(s string) {
+	m.audience = &s
+}
+
+// Audience returns the value of the "audience" field in the mutation.
+func (m *AnalyticsEventMutation) Audience() (r string, exists bool) {
+	v := m.audience
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAudience returns the old "audience" field's value of the AnalyticsEvent entity.
+// If the AnalyticsEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsEventMutation) OldAudience(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAudience is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAudience requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAudience: %w", err)
+	}
+	return oldValue.Audience, nil
+}
+
+// ResetAudience resets all changes to the "audience" field.
+func (m *AnalyticsEventMutation) ResetAudience() {
+	m.audience = nil
+}
+
+// SetSemester sets the "semester" field.
+func (m *AnalyticsEventMutation) SetSemester(i int) {
+	m.semester = &i
+	m.addsemester = nil
+}
+
+// Semester returns the value of the "semester" field in the mutation.
+func (m *AnalyticsEventMutation) Semester() (r int, exists bool) {
+	v := m.semester
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSemester returns the old "semester" field's value of the AnalyticsEvent entity.
+// If the AnalyticsEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsEventMutation) OldSemester(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSemester is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSemester requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSemester: %w", err)
+	}
+	return oldValue.Semester, nil
+}
+
+// AddSemester adds i to the "semester" field.
+func (m *AnalyticsEventMutation) AddSemester(i int) {
+	if m.addsemester != nil {
+		*m.addsemester += i
+	} else {
+		m.addsemester = &i
+	}
+}
+
+// AddedSemester returns the value that was added to the "semester" field in this mutation.
+func (m *AnalyticsEventMutation) AddedSemester() (r int, exists bool) {
+	v := m.addsemester
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSemester clears the value of the "semester" field.
+func (m *AnalyticsEventMutation) ClearSemester() {
+	m.semester = nil
+	m.addsemester = nil
+	m.clearedFields[analyticsevent.FieldSemester] = struct{}{}
+}
+
+// SemesterCleared returns if the "semester" field was cleared in this mutation.
+func (m *AnalyticsEventMutation) SemesterCleared() bool {
+	_, ok := m.clearedFields[analyticsevent.FieldSemester]
+	return ok
+}
+
+// ResetSemester resets all changes to the "semester" field.
+func (m *AnalyticsEventMutation) ResetSemester() {
+	m.semester = nil
+	m.addsemester = nil
+	delete(m.clearedFields, analyticsevent.FieldSemester)
+}
+
+// SetEntry sets the "entry" field.
+func (m *AnalyticsEventMutation) SetEntry(b bool) {
+	m.entry = &b
+}
+
+// Entry returns the value of the "entry" field in the mutation.
+func (m *AnalyticsEventMutation) Entry() (r bool, exists bool) {
+	v := m.entry
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntry returns the old "entry" field's value of the AnalyticsEvent entity.
+// If the AnalyticsEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsEventMutation) OldEntry(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntry is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntry requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntry: %w", err)
+	}
+	return oldValue.Entry, nil
+}
+
+// ResetEntry resets all changes to the "entry" field.
+func (m *AnalyticsEventMutation) ResetEntry() {
+	m.entry = nil
+}
+
+// SetFirstToday sets the "first_today" field.
+func (m *AnalyticsEventMutation) SetFirstToday(b bool) {
+	m.first_today = &b
+}
+
+// FirstToday returns the value of the "first_today" field in the mutation.
+func (m *AnalyticsEventMutation) FirstToday() (r bool, exists bool) {
+	v := m.first_today
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFirstToday returns the old "first_today" field's value of the AnalyticsEvent entity.
+// If the AnalyticsEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsEventMutation) OldFirstToday(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFirstToday is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFirstToday requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFirstToday: %w", err)
+	}
+	return oldValue.FirstToday, nil
+}
+
+// ResetFirstToday resets all changes to the "first_today" field.
+func (m *AnalyticsEventMutation) ResetFirstToday() {
+	m.first_today = nil
+}
+
+// SetValue sets the "value" field.
+func (m *AnalyticsEventMutation) SetValue(i int64) {
+	m.value = &i
+	m.addvalue = nil
+}
+
+// Value returns the value of the "value" field in the mutation.
+func (m *AnalyticsEventMutation) Value() (r int64, exists bool) {
+	v := m.value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldValue returns the old "value" field's value of the AnalyticsEvent entity.
+// If the AnalyticsEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsEventMutation) OldValue(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldValue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldValue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldValue: %w", err)
+	}
+	return oldValue.Value, nil
+}
+
+// AddValue adds i to the "value" field.
+func (m *AnalyticsEventMutation) AddValue(i int64) {
+	if m.addvalue != nil {
+		*m.addvalue += i
+	} else {
+		m.addvalue = &i
+	}
+}
+
+// AddedValue returns the value that was added to the "value" field in this mutation.
+func (m *AnalyticsEventMutation) AddedValue() (r int64, exists bool) {
+	v := m.addvalue
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetValue resets all changes to the "value" field.
+func (m *AnalyticsEventMutation) ResetValue() {
+	m.value = nil
+	m.addvalue = nil
+}
+
+// Where appends a list predicates to the AnalyticsEventMutation builder.
+func (m *AnalyticsEventMutation) Where(ps ...predicate.AnalyticsEvent) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AnalyticsEventMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AnalyticsEventMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AnalyticsEvent, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AnalyticsEventMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AnalyticsEventMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AnalyticsEvent).
+func (m *AnalyticsEventMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AnalyticsEventMutation) Fields() []string {
+	fields := make([]string, 0, 15)
+	if m.day != nil {
+		fields = append(fields, analyticsevent.FieldDay)
+	}
+	if m.hour != nil {
+		fields = append(fields, analyticsevent.FieldHour)
+	}
+	if m.kind != nil {
+		fields = append(fields, analyticsevent.FieldKind)
+	}
+	if m.route != nil {
+		fields = append(fields, analyticsevent.FieldRoute)
+	}
+	if m.previous_route != nil {
+		fields = append(fields, analyticsevent.FieldPreviousRoute)
+	}
+	if m.target_kind != nil {
+		fields = append(fields, analyticsevent.FieldTargetKind)
+	}
+	if m.target_key != nil {
+		fields = append(fields, analyticsevent.FieldTargetKey)
+	}
+	if m.label != nil {
+		fields = append(fields, analyticsevent.FieldLabel)
+	}
+	if m.referrer != nil {
+		fields = append(fields, analyticsevent.FieldReferrer)
+	}
+	if m.device != nil {
+		fields = append(fields, analyticsevent.FieldDevice)
+	}
+	if m.audience != nil {
+		fields = append(fields, analyticsevent.FieldAudience)
+	}
+	if m.semester != nil {
+		fields = append(fields, analyticsevent.FieldSemester)
+	}
+	if m.entry != nil {
+		fields = append(fields, analyticsevent.FieldEntry)
+	}
+	if m.first_today != nil {
+		fields = append(fields, analyticsevent.FieldFirstToday)
+	}
+	if m.value != nil {
+		fields = append(fields, analyticsevent.FieldValue)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AnalyticsEventMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case analyticsevent.FieldDay:
+		return m.Day()
+	case analyticsevent.FieldHour:
+		return m.Hour()
+	case analyticsevent.FieldKind:
+		return m.Kind()
+	case analyticsevent.FieldRoute:
+		return m.Route()
+	case analyticsevent.FieldPreviousRoute:
+		return m.PreviousRoute()
+	case analyticsevent.FieldTargetKind:
+		return m.TargetKind()
+	case analyticsevent.FieldTargetKey:
+		return m.TargetKey()
+	case analyticsevent.FieldLabel:
+		return m.Label()
+	case analyticsevent.FieldReferrer:
+		return m.Referrer()
+	case analyticsevent.FieldDevice:
+		return m.Device()
+	case analyticsevent.FieldAudience:
+		return m.Audience()
+	case analyticsevent.FieldSemester:
+		return m.Semester()
+	case analyticsevent.FieldEntry:
+		return m.Entry()
+	case analyticsevent.FieldFirstToday:
+		return m.FirstToday()
+	case analyticsevent.FieldValue:
+		return m.Value()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AnalyticsEventMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case analyticsevent.FieldDay:
+		return m.OldDay(ctx)
+	case analyticsevent.FieldHour:
+		return m.OldHour(ctx)
+	case analyticsevent.FieldKind:
+		return m.OldKind(ctx)
+	case analyticsevent.FieldRoute:
+		return m.OldRoute(ctx)
+	case analyticsevent.FieldPreviousRoute:
+		return m.OldPreviousRoute(ctx)
+	case analyticsevent.FieldTargetKind:
+		return m.OldTargetKind(ctx)
+	case analyticsevent.FieldTargetKey:
+		return m.OldTargetKey(ctx)
+	case analyticsevent.FieldLabel:
+		return m.OldLabel(ctx)
+	case analyticsevent.FieldReferrer:
+		return m.OldReferrer(ctx)
+	case analyticsevent.FieldDevice:
+		return m.OldDevice(ctx)
+	case analyticsevent.FieldAudience:
+		return m.OldAudience(ctx)
+	case analyticsevent.FieldSemester:
+		return m.OldSemester(ctx)
+	case analyticsevent.FieldEntry:
+		return m.OldEntry(ctx)
+	case analyticsevent.FieldFirstToday:
+		return m.OldFirstToday(ctx)
+	case analyticsevent.FieldValue:
+		return m.OldValue(ctx)
+	}
+	return nil, fmt.Errorf("unknown AnalyticsEvent field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AnalyticsEventMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case analyticsevent.FieldDay:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDay(v)
+		return nil
+	case analyticsevent.FieldHour:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHour(v)
+		return nil
+	case analyticsevent.FieldKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case analyticsevent.FieldRoute:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRoute(v)
+		return nil
+	case analyticsevent.FieldPreviousRoute:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPreviousRoute(v)
+		return nil
+	case analyticsevent.FieldTargetKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTargetKind(v)
+		return nil
+	case analyticsevent.FieldTargetKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTargetKey(v)
+		return nil
+	case analyticsevent.FieldLabel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLabel(v)
+		return nil
+	case analyticsevent.FieldReferrer:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReferrer(v)
+		return nil
+	case analyticsevent.FieldDevice:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDevice(v)
+		return nil
+	case analyticsevent.FieldAudience:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAudience(v)
+		return nil
+	case analyticsevent.FieldSemester:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSemester(v)
+		return nil
+	case analyticsevent.FieldEntry:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntry(v)
+		return nil
+	case analyticsevent.FieldFirstToday:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFirstToday(v)
+		return nil
+	case analyticsevent.FieldValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetValue(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsEvent field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AnalyticsEventMutation) AddedFields() []string {
+	var fields []string
+	if m.addhour != nil {
+		fields = append(fields, analyticsevent.FieldHour)
+	}
+	if m.addsemester != nil {
+		fields = append(fields, analyticsevent.FieldSemester)
+	}
+	if m.addvalue != nil {
+		fields = append(fields, analyticsevent.FieldValue)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AnalyticsEventMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case analyticsevent.FieldHour:
+		return m.AddedHour()
+	case analyticsevent.FieldSemester:
+		return m.AddedSemester()
+	case analyticsevent.FieldValue:
+		return m.AddedValue()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AnalyticsEventMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case analyticsevent.FieldHour:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddHour(v)
+		return nil
+	case analyticsevent.FieldSemester:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSemester(v)
+		return nil
+	case analyticsevent.FieldValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddValue(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsEvent numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AnalyticsEventMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(analyticsevent.FieldSemester) {
+		fields = append(fields, analyticsevent.FieldSemester)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AnalyticsEventMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AnalyticsEventMutation) ClearField(name string) error {
+	switch name {
+	case analyticsevent.FieldSemester:
+		m.ClearSemester()
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsEvent nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AnalyticsEventMutation) ResetField(name string) error {
+	switch name {
+	case analyticsevent.FieldDay:
+		m.ResetDay()
+		return nil
+	case analyticsevent.FieldHour:
+		m.ResetHour()
+		return nil
+	case analyticsevent.FieldKind:
+		m.ResetKind()
+		return nil
+	case analyticsevent.FieldRoute:
+		m.ResetRoute()
+		return nil
+	case analyticsevent.FieldPreviousRoute:
+		m.ResetPreviousRoute()
+		return nil
+	case analyticsevent.FieldTargetKind:
+		m.ResetTargetKind()
+		return nil
+	case analyticsevent.FieldTargetKey:
+		m.ResetTargetKey()
+		return nil
+	case analyticsevent.FieldLabel:
+		m.ResetLabel()
+		return nil
+	case analyticsevent.FieldReferrer:
+		m.ResetReferrer()
+		return nil
+	case analyticsevent.FieldDevice:
+		m.ResetDevice()
+		return nil
+	case analyticsevent.FieldAudience:
+		m.ResetAudience()
+		return nil
+	case analyticsevent.FieldSemester:
+		m.ResetSemester()
+		return nil
+	case analyticsevent.FieldEntry:
+		m.ResetEntry()
+		return nil
+	case analyticsevent.FieldFirstToday:
+		m.ResetFirstToday()
+		return nil
+	case analyticsevent.FieldValue:
+		m.ResetValue()
+		return nil
+	}
+	return fmt.Errorf("unknown AnalyticsEvent field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AnalyticsEventMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AnalyticsEventMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AnalyticsEventMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AnalyticsEventMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AnalyticsEventMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AnalyticsEventMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AnalyticsEventMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AnalyticsEvent unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AnalyticsEventMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AnalyticsEvent edge %s", name)
 }
 
 // AssetMutation represents an operation that mutates the Asset nodes in the graph.
@@ -66534,6 +69414,2048 @@ func (m *ServerErrorMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *ServerErrorMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown ServerError edge %s", name)
+}
+
+// ServerMetricHourMutation represents an operation that mutates the ServerMetricHour nodes in the graph.
+type ServerMetricHourMutation struct {
+	config
+	op                     Op
+	typ                    string
+	id                     *xid.ID
+	hour                   *time.Time
+	samples                *int
+	addsamples             *int
+	cpu_avg                *float64
+	addcpu_avg             *float64
+	cpu_max                *float64
+	addcpu_max             *float64
+	mem_avg                *float64
+	addmem_avg             *float64
+	mem_max                *float64
+	addmem_max             *float64
+	temperature_samples    *int
+	addtemperature_samples *int
+	temperature_avg        *float64
+	addtemperature_avg     *float64
+	temperature_max        *float64
+	addtemperature_max     *float64
+	disk_used_bytes        *int64
+	adddisk_used_bytes     *int64
+	disk_total_bytes       *int64
+	adddisk_total_bytes    *int64
+	db_size_bytes          *int64
+	adddb_size_bytes       *int64
+	net_in_bytes           *int64
+	addnet_in_bytes        *int64
+	net_out_bytes          *int64
+	addnet_out_bytes       *int64
+	disk_read_bytes        *int64
+	adddisk_read_bytes     *int64
+	disk_write_bytes       *int64
+	adddisk_write_bytes    *int64
+	requests               *int64
+	addrequests            *int64
+	errors                 *int64
+	adderrors              *int64
+	latency_avg_ms         *float64
+	addlatency_avg_ms      *float64
+	latency_p95_max_ms     *float64
+	addlatency_p95_max_ms  *float64
+	updated_at             *time.Time
+	clearedFields          map[string]struct{}
+	done                   bool
+	oldValue               func(context.Context) (*ServerMetricHour, error)
+	predicates             []predicate.ServerMetricHour
+}
+
+var _ ent.Mutation = (*ServerMetricHourMutation)(nil)
+
+// servermetrichourOption allows management of the mutation configuration using functional options.
+type servermetrichourOption func(*ServerMetricHourMutation)
+
+// newServerMetricHourMutation creates new mutation for the ServerMetricHour entity.
+func newServerMetricHourMutation(c config, op Op, opts ...servermetrichourOption) *ServerMetricHourMutation {
+	m := &ServerMetricHourMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeServerMetricHour,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withServerMetricHourID sets the ID field of the mutation.
+func withServerMetricHourID(id xid.ID) servermetrichourOption {
+	return func(m *ServerMetricHourMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ServerMetricHour
+		)
+		m.oldValue = func(ctx context.Context) (*ServerMetricHour, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ServerMetricHour.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withServerMetricHour sets the old ServerMetricHour of the mutation.
+func withServerMetricHour(node *ServerMetricHour) servermetrichourOption {
+	return func(m *ServerMetricHourMutation) {
+		m.oldValue = func(context.Context) (*ServerMetricHour, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ServerMetricHourMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ServerMetricHourMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ServerMetricHour entities.
+func (m *ServerMetricHourMutation) SetID(id xid.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ServerMetricHourMutation) ID() (id xid.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ServerMetricHourMutation) IDs(ctx context.Context) ([]xid.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []xid.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ServerMetricHour.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetHour sets the "hour" field.
+func (m *ServerMetricHourMutation) SetHour(t time.Time) {
+	m.hour = &t
+}
+
+// Hour returns the value of the "hour" field in the mutation.
+func (m *ServerMetricHourMutation) Hour() (r time.Time, exists bool) {
+	v := m.hour
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHour returns the old "hour" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldHour(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHour is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHour requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHour: %w", err)
+	}
+	return oldValue.Hour, nil
+}
+
+// ResetHour resets all changes to the "hour" field.
+func (m *ServerMetricHourMutation) ResetHour() {
+	m.hour = nil
+}
+
+// SetSamples sets the "samples" field.
+func (m *ServerMetricHourMutation) SetSamples(i int) {
+	m.samples = &i
+	m.addsamples = nil
+}
+
+// Samples returns the value of the "samples" field in the mutation.
+func (m *ServerMetricHourMutation) Samples() (r int, exists bool) {
+	v := m.samples
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSamples returns the old "samples" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldSamples(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSamples is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSamples requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSamples: %w", err)
+	}
+	return oldValue.Samples, nil
+}
+
+// AddSamples adds i to the "samples" field.
+func (m *ServerMetricHourMutation) AddSamples(i int) {
+	if m.addsamples != nil {
+		*m.addsamples += i
+	} else {
+		m.addsamples = &i
+	}
+}
+
+// AddedSamples returns the value that was added to the "samples" field in this mutation.
+func (m *ServerMetricHourMutation) AddedSamples() (r int, exists bool) {
+	v := m.addsamples
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSamples resets all changes to the "samples" field.
+func (m *ServerMetricHourMutation) ResetSamples() {
+	m.samples = nil
+	m.addsamples = nil
+}
+
+// SetCPUAvg sets the "cpu_avg" field.
+func (m *ServerMetricHourMutation) SetCPUAvg(f float64) {
+	m.cpu_avg = &f
+	m.addcpu_avg = nil
+}
+
+// CPUAvg returns the value of the "cpu_avg" field in the mutation.
+func (m *ServerMetricHourMutation) CPUAvg() (r float64, exists bool) {
+	v := m.cpu_avg
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCPUAvg returns the old "cpu_avg" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldCPUAvg(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCPUAvg is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCPUAvg requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCPUAvg: %w", err)
+	}
+	return oldValue.CPUAvg, nil
+}
+
+// AddCPUAvg adds f to the "cpu_avg" field.
+func (m *ServerMetricHourMutation) AddCPUAvg(f float64) {
+	if m.addcpu_avg != nil {
+		*m.addcpu_avg += f
+	} else {
+		m.addcpu_avg = &f
+	}
+}
+
+// AddedCPUAvg returns the value that was added to the "cpu_avg" field in this mutation.
+func (m *ServerMetricHourMutation) AddedCPUAvg() (r float64, exists bool) {
+	v := m.addcpu_avg
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCPUAvg resets all changes to the "cpu_avg" field.
+func (m *ServerMetricHourMutation) ResetCPUAvg() {
+	m.cpu_avg = nil
+	m.addcpu_avg = nil
+}
+
+// SetCPUMax sets the "cpu_max" field.
+func (m *ServerMetricHourMutation) SetCPUMax(f float64) {
+	m.cpu_max = &f
+	m.addcpu_max = nil
+}
+
+// CPUMax returns the value of the "cpu_max" field in the mutation.
+func (m *ServerMetricHourMutation) CPUMax() (r float64, exists bool) {
+	v := m.cpu_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCPUMax returns the old "cpu_max" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldCPUMax(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCPUMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCPUMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCPUMax: %w", err)
+	}
+	return oldValue.CPUMax, nil
+}
+
+// AddCPUMax adds f to the "cpu_max" field.
+func (m *ServerMetricHourMutation) AddCPUMax(f float64) {
+	if m.addcpu_max != nil {
+		*m.addcpu_max += f
+	} else {
+		m.addcpu_max = &f
+	}
+}
+
+// AddedCPUMax returns the value that was added to the "cpu_max" field in this mutation.
+func (m *ServerMetricHourMutation) AddedCPUMax() (r float64, exists bool) {
+	v := m.addcpu_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCPUMax resets all changes to the "cpu_max" field.
+func (m *ServerMetricHourMutation) ResetCPUMax() {
+	m.cpu_max = nil
+	m.addcpu_max = nil
+}
+
+// SetMemAvg sets the "mem_avg" field.
+func (m *ServerMetricHourMutation) SetMemAvg(f float64) {
+	m.mem_avg = &f
+	m.addmem_avg = nil
+}
+
+// MemAvg returns the value of the "mem_avg" field in the mutation.
+func (m *ServerMetricHourMutation) MemAvg() (r float64, exists bool) {
+	v := m.mem_avg
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMemAvg returns the old "mem_avg" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldMemAvg(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMemAvg is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMemAvg requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMemAvg: %w", err)
+	}
+	return oldValue.MemAvg, nil
+}
+
+// AddMemAvg adds f to the "mem_avg" field.
+func (m *ServerMetricHourMutation) AddMemAvg(f float64) {
+	if m.addmem_avg != nil {
+		*m.addmem_avg += f
+	} else {
+		m.addmem_avg = &f
+	}
+}
+
+// AddedMemAvg returns the value that was added to the "mem_avg" field in this mutation.
+func (m *ServerMetricHourMutation) AddedMemAvg() (r float64, exists bool) {
+	v := m.addmem_avg
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMemAvg resets all changes to the "mem_avg" field.
+func (m *ServerMetricHourMutation) ResetMemAvg() {
+	m.mem_avg = nil
+	m.addmem_avg = nil
+}
+
+// SetMemMax sets the "mem_max" field.
+func (m *ServerMetricHourMutation) SetMemMax(f float64) {
+	m.mem_max = &f
+	m.addmem_max = nil
+}
+
+// MemMax returns the value of the "mem_max" field in the mutation.
+func (m *ServerMetricHourMutation) MemMax() (r float64, exists bool) {
+	v := m.mem_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMemMax returns the old "mem_max" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldMemMax(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMemMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMemMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMemMax: %w", err)
+	}
+	return oldValue.MemMax, nil
+}
+
+// AddMemMax adds f to the "mem_max" field.
+func (m *ServerMetricHourMutation) AddMemMax(f float64) {
+	if m.addmem_max != nil {
+		*m.addmem_max += f
+	} else {
+		m.addmem_max = &f
+	}
+}
+
+// AddedMemMax returns the value that was added to the "mem_max" field in this mutation.
+func (m *ServerMetricHourMutation) AddedMemMax() (r float64, exists bool) {
+	v := m.addmem_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMemMax resets all changes to the "mem_max" field.
+func (m *ServerMetricHourMutation) ResetMemMax() {
+	m.mem_max = nil
+	m.addmem_max = nil
+}
+
+// SetTemperatureSamples sets the "temperature_samples" field.
+func (m *ServerMetricHourMutation) SetTemperatureSamples(i int) {
+	m.temperature_samples = &i
+	m.addtemperature_samples = nil
+}
+
+// TemperatureSamples returns the value of the "temperature_samples" field in the mutation.
+func (m *ServerMetricHourMutation) TemperatureSamples() (r int, exists bool) {
+	v := m.temperature_samples
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTemperatureSamples returns the old "temperature_samples" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldTemperatureSamples(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTemperatureSamples is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTemperatureSamples requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTemperatureSamples: %w", err)
+	}
+	return oldValue.TemperatureSamples, nil
+}
+
+// AddTemperatureSamples adds i to the "temperature_samples" field.
+func (m *ServerMetricHourMutation) AddTemperatureSamples(i int) {
+	if m.addtemperature_samples != nil {
+		*m.addtemperature_samples += i
+	} else {
+		m.addtemperature_samples = &i
+	}
+}
+
+// AddedTemperatureSamples returns the value that was added to the "temperature_samples" field in this mutation.
+func (m *ServerMetricHourMutation) AddedTemperatureSamples() (r int, exists bool) {
+	v := m.addtemperature_samples
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTemperatureSamples resets all changes to the "temperature_samples" field.
+func (m *ServerMetricHourMutation) ResetTemperatureSamples() {
+	m.temperature_samples = nil
+	m.addtemperature_samples = nil
+}
+
+// SetTemperatureAvg sets the "temperature_avg" field.
+func (m *ServerMetricHourMutation) SetTemperatureAvg(f float64) {
+	m.temperature_avg = &f
+	m.addtemperature_avg = nil
+}
+
+// TemperatureAvg returns the value of the "temperature_avg" field in the mutation.
+func (m *ServerMetricHourMutation) TemperatureAvg() (r float64, exists bool) {
+	v := m.temperature_avg
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTemperatureAvg returns the old "temperature_avg" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldTemperatureAvg(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTemperatureAvg is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTemperatureAvg requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTemperatureAvg: %w", err)
+	}
+	return oldValue.TemperatureAvg, nil
+}
+
+// AddTemperatureAvg adds f to the "temperature_avg" field.
+func (m *ServerMetricHourMutation) AddTemperatureAvg(f float64) {
+	if m.addtemperature_avg != nil {
+		*m.addtemperature_avg += f
+	} else {
+		m.addtemperature_avg = &f
+	}
+}
+
+// AddedTemperatureAvg returns the value that was added to the "temperature_avg" field in this mutation.
+func (m *ServerMetricHourMutation) AddedTemperatureAvg() (r float64, exists bool) {
+	v := m.addtemperature_avg
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTemperatureAvg resets all changes to the "temperature_avg" field.
+func (m *ServerMetricHourMutation) ResetTemperatureAvg() {
+	m.temperature_avg = nil
+	m.addtemperature_avg = nil
+}
+
+// SetTemperatureMax sets the "temperature_max" field.
+func (m *ServerMetricHourMutation) SetTemperatureMax(f float64) {
+	m.temperature_max = &f
+	m.addtemperature_max = nil
+}
+
+// TemperatureMax returns the value of the "temperature_max" field in the mutation.
+func (m *ServerMetricHourMutation) TemperatureMax() (r float64, exists bool) {
+	v := m.temperature_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTemperatureMax returns the old "temperature_max" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldTemperatureMax(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTemperatureMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTemperatureMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTemperatureMax: %w", err)
+	}
+	return oldValue.TemperatureMax, nil
+}
+
+// AddTemperatureMax adds f to the "temperature_max" field.
+func (m *ServerMetricHourMutation) AddTemperatureMax(f float64) {
+	if m.addtemperature_max != nil {
+		*m.addtemperature_max += f
+	} else {
+		m.addtemperature_max = &f
+	}
+}
+
+// AddedTemperatureMax returns the value that was added to the "temperature_max" field in this mutation.
+func (m *ServerMetricHourMutation) AddedTemperatureMax() (r float64, exists bool) {
+	v := m.addtemperature_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTemperatureMax resets all changes to the "temperature_max" field.
+func (m *ServerMetricHourMutation) ResetTemperatureMax() {
+	m.temperature_max = nil
+	m.addtemperature_max = nil
+}
+
+// SetDiskUsedBytes sets the "disk_used_bytes" field.
+func (m *ServerMetricHourMutation) SetDiskUsedBytes(i int64) {
+	m.disk_used_bytes = &i
+	m.adddisk_used_bytes = nil
+}
+
+// DiskUsedBytes returns the value of the "disk_used_bytes" field in the mutation.
+func (m *ServerMetricHourMutation) DiskUsedBytes() (r int64, exists bool) {
+	v := m.disk_used_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDiskUsedBytes returns the old "disk_used_bytes" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldDiskUsedBytes(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDiskUsedBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDiskUsedBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDiskUsedBytes: %w", err)
+	}
+	return oldValue.DiskUsedBytes, nil
+}
+
+// AddDiskUsedBytes adds i to the "disk_used_bytes" field.
+func (m *ServerMetricHourMutation) AddDiskUsedBytes(i int64) {
+	if m.adddisk_used_bytes != nil {
+		*m.adddisk_used_bytes += i
+	} else {
+		m.adddisk_used_bytes = &i
+	}
+}
+
+// AddedDiskUsedBytes returns the value that was added to the "disk_used_bytes" field in this mutation.
+func (m *ServerMetricHourMutation) AddedDiskUsedBytes() (r int64, exists bool) {
+	v := m.adddisk_used_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDiskUsedBytes resets all changes to the "disk_used_bytes" field.
+func (m *ServerMetricHourMutation) ResetDiskUsedBytes() {
+	m.disk_used_bytes = nil
+	m.adddisk_used_bytes = nil
+}
+
+// SetDiskTotalBytes sets the "disk_total_bytes" field.
+func (m *ServerMetricHourMutation) SetDiskTotalBytes(i int64) {
+	m.disk_total_bytes = &i
+	m.adddisk_total_bytes = nil
+}
+
+// DiskTotalBytes returns the value of the "disk_total_bytes" field in the mutation.
+func (m *ServerMetricHourMutation) DiskTotalBytes() (r int64, exists bool) {
+	v := m.disk_total_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDiskTotalBytes returns the old "disk_total_bytes" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldDiskTotalBytes(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDiskTotalBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDiskTotalBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDiskTotalBytes: %w", err)
+	}
+	return oldValue.DiskTotalBytes, nil
+}
+
+// AddDiskTotalBytes adds i to the "disk_total_bytes" field.
+func (m *ServerMetricHourMutation) AddDiskTotalBytes(i int64) {
+	if m.adddisk_total_bytes != nil {
+		*m.adddisk_total_bytes += i
+	} else {
+		m.adddisk_total_bytes = &i
+	}
+}
+
+// AddedDiskTotalBytes returns the value that was added to the "disk_total_bytes" field in this mutation.
+func (m *ServerMetricHourMutation) AddedDiskTotalBytes() (r int64, exists bool) {
+	v := m.adddisk_total_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDiskTotalBytes resets all changes to the "disk_total_bytes" field.
+func (m *ServerMetricHourMutation) ResetDiskTotalBytes() {
+	m.disk_total_bytes = nil
+	m.adddisk_total_bytes = nil
+}
+
+// SetDbSizeBytes sets the "db_size_bytes" field.
+func (m *ServerMetricHourMutation) SetDbSizeBytes(i int64) {
+	m.db_size_bytes = &i
+	m.adddb_size_bytes = nil
+}
+
+// DbSizeBytes returns the value of the "db_size_bytes" field in the mutation.
+func (m *ServerMetricHourMutation) DbSizeBytes() (r int64, exists bool) {
+	v := m.db_size_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDbSizeBytes returns the old "db_size_bytes" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldDbSizeBytes(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDbSizeBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDbSizeBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDbSizeBytes: %w", err)
+	}
+	return oldValue.DbSizeBytes, nil
+}
+
+// AddDbSizeBytes adds i to the "db_size_bytes" field.
+func (m *ServerMetricHourMutation) AddDbSizeBytes(i int64) {
+	if m.adddb_size_bytes != nil {
+		*m.adddb_size_bytes += i
+	} else {
+		m.adddb_size_bytes = &i
+	}
+}
+
+// AddedDbSizeBytes returns the value that was added to the "db_size_bytes" field in this mutation.
+func (m *ServerMetricHourMutation) AddedDbSizeBytes() (r int64, exists bool) {
+	v := m.adddb_size_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDbSizeBytes resets all changes to the "db_size_bytes" field.
+func (m *ServerMetricHourMutation) ResetDbSizeBytes() {
+	m.db_size_bytes = nil
+	m.adddb_size_bytes = nil
+}
+
+// SetNetInBytes sets the "net_in_bytes" field.
+func (m *ServerMetricHourMutation) SetNetInBytes(i int64) {
+	m.net_in_bytes = &i
+	m.addnet_in_bytes = nil
+}
+
+// NetInBytes returns the value of the "net_in_bytes" field in the mutation.
+func (m *ServerMetricHourMutation) NetInBytes() (r int64, exists bool) {
+	v := m.net_in_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNetInBytes returns the old "net_in_bytes" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldNetInBytes(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNetInBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNetInBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNetInBytes: %w", err)
+	}
+	return oldValue.NetInBytes, nil
+}
+
+// AddNetInBytes adds i to the "net_in_bytes" field.
+func (m *ServerMetricHourMutation) AddNetInBytes(i int64) {
+	if m.addnet_in_bytes != nil {
+		*m.addnet_in_bytes += i
+	} else {
+		m.addnet_in_bytes = &i
+	}
+}
+
+// AddedNetInBytes returns the value that was added to the "net_in_bytes" field in this mutation.
+func (m *ServerMetricHourMutation) AddedNetInBytes() (r int64, exists bool) {
+	v := m.addnet_in_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNetInBytes resets all changes to the "net_in_bytes" field.
+func (m *ServerMetricHourMutation) ResetNetInBytes() {
+	m.net_in_bytes = nil
+	m.addnet_in_bytes = nil
+}
+
+// SetNetOutBytes sets the "net_out_bytes" field.
+func (m *ServerMetricHourMutation) SetNetOutBytes(i int64) {
+	m.net_out_bytes = &i
+	m.addnet_out_bytes = nil
+}
+
+// NetOutBytes returns the value of the "net_out_bytes" field in the mutation.
+func (m *ServerMetricHourMutation) NetOutBytes() (r int64, exists bool) {
+	v := m.net_out_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNetOutBytes returns the old "net_out_bytes" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldNetOutBytes(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNetOutBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNetOutBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNetOutBytes: %w", err)
+	}
+	return oldValue.NetOutBytes, nil
+}
+
+// AddNetOutBytes adds i to the "net_out_bytes" field.
+func (m *ServerMetricHourMutation) AddNetOutBytes(i int64) {
+	if m.addnet_out_bytes != nil {
+		*m.addnet_out_bytes += i
+	} else {
+		m.addnet_out_bytes = &i
+	}
+}
+
+// AddedNetOutBytes returns the value that was added to the "net_out_bytes" field in this mutation.
+func (m *ServerMetricHourMutation) AddedNetOutBytes() (r int64, exists bool) {
+	v := m.addnet_out_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNetOutBytes resets all changes to the "net_out_bytes" field.
+func (m *ServerMetricHourMutation) ResetNetOutBytes() {
+	m.net_out_bytes = nil
+	m.addnet_out_bytes = nil
+}
+
+// SetDiskReadBytes sets the "disk_read_bytes" field.
+func (m *ServerMetricHourMutation) SetDiskReadBytes(i int64) {
+	m.disk_read_bytes = &i
+	m.adddisk_read_bytes = nil
+}
+
+// DiskReadBytes returns the value of the "disk_read_bytes" field in the mutation.
+func (m *ServerMetricHourMutation) DiskReadBytes() (r int64, exists bool) {
+	v := m.disk_read_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDiskReadBytes returns the old "disk_read_bytes" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldDiskReadBytes(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDiskReadBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDiskReadBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDiskReadBytes: %w", err)
+	}
+	return oldValue.DiskReadBytes, nil
+}
+
+// AddDiskReadBytes adds i to the "disk_read_bytes" field.
+func (m *ServerMetricHourMutation) AddDiskReadBytes(i int64) {
+	if m.adddisk_read_bytes != nil {
+		*m.adddisk_read_bytes += i
+	} else {
+		m.adddisk_read_bytes = &i
+	}
+}
+
+// AddedDiskReadBytes returns the value that was added to the "disk_read_bytes" field in this mutation.
+func (m *ServerMetricHourMutation) AddedDiskReadBytes() (r int64, exists bool) {
+	v := m.adddisk_read_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDiskReadBytes resets all changes to the "disk_read_bytes" field.
+func (m *ServerMetricHourMutation) ResetDiskReadBytes() {
+	m.disk_read_bytes = nil
+	m.adddisk_read_bytes = nil
+}
+
+// SetDiskWriteBytes sets the "disk_write_bytes" field.
+func (m *ServerMetricHourMutation) SetDiskWriteBytes(i int64) {
+	m.disk_write_bytes = &i
+	m.adddisk_write_bytes = nil
+}
+
+// DiskWriteBytes returns the value of the "disk_write_bytes" field in the mutation.
+func (m *ServerMetricHourMutation) DiskWriteBytes() (r int64, exists bool) {
+	v := m.disk_write_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDiskWriteBytes returns the old "disk_write_bytes" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldDiskWriteBytes(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDiskWriteBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDiskWriteBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDiskWriteBytes: %w", err)
+	}
+	return oldValue.DiskWriteBytes, nil
+}
+
+// AddDiskWriteBytes adds i to the "disk_write_bytes" field.
+func (m *ServerMetricHourMutation) AddDiskWriteBytes(i int64) {
+	if m.adddisk_write_bytes != nil {
+		*m.adddisk_write_bytes += i
+	} else {
+		m.adddisk_write_bytes = &i
+	}
+}
+
+// AddedDiskWriteBytes returns the value that was added to the "disk_write_bytes" field in this mutation.
+func (m *ServerMetricHourMutation) AddedDiskWriteBytes() (r int64, exists bool) {
+	v := m.adddisk_write_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDiskWriteBytes resets all changes to the "disk_write_bytes" field.
+func (m *ServerMetricHourMutation) ResetDiskWriteBytes() {
+	m.disk_write_bytes = nil
+	m.adddisk_write_bytes = nil
+}
+
+// SetRequests sets the "requests" field.
+func (m *ServerMetricHourMutation) SetRequests(i int64) {
+	m.requests = &i
+	m.addrequests = nil
+}
+
+// Requests returns the value of the "requests" field in the mutation.
+func (m *ServerMetricHourMutation) Requests() (r int64, exists bool) {
+	v := m.requests
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequests returns the old "requests" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldRequests(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequests is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequests requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequests: %w", err)
+	}
+	return oldValue.Requests, nil
+}
+
+// AddRequests adds i to the "requests" field.
+func (m *ServerMetricHourMutation) AddRequests(i int64) {
+	if m.addrequests != nil {
+		*m.addrequests += i
+	} else {
+		m.addrequests = &i
+	}
+}
+
+// AddedRequests returns the value that was added to the "requests" field in this mutation.
+func (m *ServerMetricHourMutation) AddedRequests() (r int64, exists bool) {
+	v := m.addrequests
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRequests resets all changes to the "requests" field.
+func (m *ServerMetricHourMutation) ResetRequests() {
+	m.requests = nil
+	m.addrequests = nil
+}
+
+// SetErrors sets the "errors" field.
+func (m *ServerMetricHourMutation) SetErrors(i int64) {
+	m.errors = &i
+	m.adderrors = nil
+}
+
+// Errors returns the value of the "errors" field in the mutation.
+func (m *ServerMetricHourMutation) Errors() (r int64, exists bool) {
+	v := m.errors
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldErrors returns the old "errors" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldErrors(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldErrors is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldErrors requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldErrors: %w", err)
+	}
+	return oldValue.Errors, nil
+}
+
+// AddErrors adds i to the "errors" field.
+func (m *ServerMetricHourMutation) AddErrors(i int64) {
+	if m.adderrors != nil {
+		*m.adderrors += i
+	} else {
+		m.adderrors = &i
+	}
+}
+
+// AddedErrors returns the value that was added to the "errors" field in this mutation.
+func (m *ServerMetricHourMutation) AddedErrors() (r int64, exists bool) {
+	v := m.adderrors
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetErrors resets all changes to the "errors" field.
+func (m *ServerMetricHourMutation) ResetErrors() {
+	m.errors = nil
+	m.adderrors = nil
+}
+
+// SetLatencyAvgMs sets the "latency_avg_ms" field.
+func (m *ServerMetricHourMutation) SetLatencyAvgMs(f float64) {
+	m.latency_avg_ms = &f
+	m.addlatency_avg_ms = nil
+}
+
+// LatencyAvgMs returns the value of the "latency_avg_ms" field in the mutation.
+func (m *ServerMetricHourMutation) LatencyAvgMs() (r float64, exists bool) {
+	v := m.latency_avg_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLatencyAvgMs returns the old "latency_avg_ms" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldLatencyAvgMs(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLatencyAvgMs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLatencyAvgMs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLatencyAvgMs: %w", err)
+	}
+	return oldValue.LatencyAvgMs, nil
+}
+
+// AddLatencyAvgMs adds f to the "latency_avg_ms" field.
+func (m *ServerMetricHourMutation) AddLatencyAvgMs(f float64) {
+	if m.addlatency_avg_ms != nil {
+		*m.addlatency_avg_ms += f
+	} else {
+		m.addlatency_avg_ms = &f
+	}
+}
+
+// AddedLatencyAvgMs returns the value that was added to the "latency_avg_ms" field in this mutation.
+func (m *ServerMetricHourMutation) AddedLatencyAvgMs() (r float64, exists bool) {
+	v := m.addlatency_avg_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLatencyAvgMs resets all changes to the "latency_avg_ms" field.
+func (m *ServerMetricHourMutation) ResetLatencyAvgMs() {
+	m.latency_avg_ms = nil
+	m.addlatency_avg_ms = nil
+}
+
+// SetLatencyP95MaxMs sets the "latency_p95_max_ms" field.
+func (m *ServerMetricHourMutation) SetLatencyP95MaxMs(f float64) {
+	m.latency_p95_max_ms = &f
+	m.addlatency_p95_max_ms = nil
+}
+
+// LatencyP95MaxMs returns the value of the "latency_p95_max_ms" field in the mutation.
+func (m *ServerMetricHourMutation) LatencyP95MaxMs() (r float64, exists bool) {
+	v := m.latency_p95_max_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLatencyP95MaxMs returns the old "latency_p95_max_ms" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldLatencyP95MaxMs(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLatencyP95MaxMs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLatencyP95MaxMs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLatencyP95MaxMs: %w", err)
+	}
+	return oldValue.LatencyP95MaxMs, nil
+}
+
+// AddLatencyP95MaxMs adds f to the "latency_p95_max_ms" field.
+func (m *ServerMetricHourMutation) AddLatencyP95MaxMs(f float64) {
+	if m.addlatency_p95_max_ms != nil {
+		*m.addlatency_p95_max_ms += f
+	} else {
+		m.addlatency_p95_max_ms = &f
+	}
+}
+
+// AddedLatencyP95MaxMs returns the value that was added to the "latency_p95_max_ms" field in this mutation.
+func (m *ServerMetricHourMutation) AddedLatencyP95MaxMs() (r float64, exists bool) {
+	v := m.addlatency_p95_max_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLatencyP95MaxMs resets all changes to the "latency_p95_max_ms" field.
+func (m *ServerMetricHourMutation) ResetLatencyP95MaxMs() {
+	m.latency_p95_max_ms = nil
+	m.addlatency_p95_max_ms = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ServerMetricHourMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ServerMetricHourMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ServerMetricHour entity.
+// If the ServerMetricHour object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMetricHourMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ServerMetricHourMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the ServerMetricHourMutation builder.
+func (m *ServerMetricHourMutation) Where(ps ...predicate.ServerMetricHour) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ServerMetricHourMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ServerMetricHourMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ServerMetricHour, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ServerMetricHourMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ServerMetricHourMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ServerMetricHour).
+func (m *ServerMetricHourMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ServerMetricHourMutation) Fields() []string {
+	fields := make([]string, 0, 21)
+	if m.hour != nil {
+		fields = append(fields, servermetrichour.FieldHour)
+	}
+	if m.samples != nil {
+		fields = append(fields, servermetrichour.FieldSamples)
+	}
+	if m.cpu_avg != nil {
+		fields = append(fields, servermetrichour.FieldCPUAvg)
+	}
+	if m.cpu_max != nil {
+		fields = append(fields, servermetrichour.FieldCPUMax)
+	}
+	if m.mem_avg != nil {
+		fields = append(fields, servermetrichour.FieldMemAvg)
+	}
+	if m.mem_max != nil {
+		fields = append(fields, servermetrichour.FieldMemMax)
+	}
+	if m.temperature_samples != nil {
+		fields = append(fields, servermetrichour.FieldTemperatureSamples)
+	}
+	if m.temperature_avg != nil {
+		fields = append(fields, servermetrichour.FieldTemperatureAvg)
+	}
+	if m.temperature_max != nil {
+		fields = append(fields, servermetrichour.FieldTemperatureMax)
+	}
+	if m.disk_used_bytes != nil {
+		fields = append(fields, servermetrichour.FieldDiskUsedBytes)
+	}
+	if m.disk_total_bytes != nil {
+		fields = append(fields, servermetrichour.FieldDiskTotalBytes)
+	}
+	if m.db_size_bytes != nil {
+		fields = append(fields, servermetrichour.FieldDbSizeBytes)
+	}
+	if m.net_in_bytes != nil {
+		fields = append(fields, servermetrichour.FieldNetInBytes)
+	}
+	if m.net_out_bytes != nil {
+		fields = append(fields, servermetrichour.FieldNetOutBytes)
+	}
+	if m.disk_read_bytes != nil {
+		fields = append(fields, servermetrichour.FieldDiskReadBytes)
+	}
+	if m.disk_write_bytes != nil {
+		fields = append(fields, servermetrichour.FieldDiskWriteBytes)
+	}
+	if m.requests != nil {
+		fields = append(fields, servermetrichour.FieldRequests)
+	}
+	if m.errors != nil {
+		fields = append(fields, servermetrichour.FieldErrors)
+	}
+	if m.latency_avg_ms != nil {
+		fields = append(fields, servermetrichour.FieldLatencyAvgMs)
+	}
+	if m.latency_p95_max_ms != nil {
+		fields = append(fields, servermetrichour.FieldLatencyP95MaxMs)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, servermetrichour.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ServerMetricHourMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case servermetrichour.FieldHour:
+		return m.Hour()
+	case servermetrichour.FieldSamples:
+		return m.Samples()
+	case servermetrichour.FieldCPUAvg:
+		return m.CPUAvg()
+	case servermetrichour.FieldCPUMax:
+		return m.CPUMax()
+	case servermetrichour.FieldMemAvg:
+		return m.MemAvg()
+	case servermetrichour.FieldMemMax:
+		return m.MemMax()
+	case servermetrichour.FieldTemperatureSamples:
+		return m.TemperatureSamples()
+	case servermetrichour.FieldTemperatureAvg:
+		return m.TemperatureAvg()
+	case servermetrichour.FieldTemperatureMax:
+		return m.TemperatureMax()
+	case servermetrichour.FieldDiskUsedBytes:
+		return m.DiskUsedBytes()
+	case servermetrichour.FieldDiskTotalBytes:
+		return m.DiskTotalBytes()
+	case servermetrichour.FieldDbSizeBytes:
+		return m.DbSizeBytes()
+	case servermetrichour.FieldNetInBytes:
+		return m.NetInBytes()
+	case servermetrichour.FieldNetOutBytes:
+		return m.NetOutBytes()
+	case servermetrichour.FieldDiskReadBytes:
+		return m.DiskReadBytes()
+	case servermetrichour.FieldDiskWriteBytes:
+		return m.DiskWriteBytes()
+	case servermetrichour.FieldRequests:
+		return m.Requests()
+	case servermetrichour.FieldErrors:
+		return m.Errors()
+	case servermetrichour.FieldLatencyAvgMs:
+		return m.LatencyAvgMs()
+	case servermetrichour.FieldLatencyP95MaxMs:
+		return m.LatencyP95MaxMs()
+	case servermetrichour.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ServerMetricHourMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case servermetrichour.FieldHour:
+		return m.OldHour(ctx)
+	case servermetrichour.FieldSamples:
+		return m.OldSamples(ctx)
+	case servermetrichour.FieldCPUAvg:
+		return m.OldCPUAvg(ctx)
+	case servermetrichour.FieldCPUMax:
+		return m.OldCPUMax(ctx)
+	case servermetrichour.FieldMemAvg:
+		return m.OldMemAvg(ctx)
+	case servermetrichour.FieldMemMax:
+		return m.OldMemMax(ctx)
+	case servermetrichour.FieldTemperatureSamples:
+		return m.OldTemperatureSamples(ctx)
+	case servermetrichour.FieldTemperatureAvg:
+		return m.OldTemperatureAvg(ctx)
+	case servermetrichour.FieldTemperatureMax:
+		return m.OldTemperatureMax(ctx)
+	case servermetrichour.FieldDiskUsedBytes:
+		return m.OldDiskUsedBytes(ctx)
+	case servermetrichour.FieldDiskTotalBytes:
+		return m.OldDiskTotalBytes(ctx)
+	case servermetrichour.FieldDbSizeBytes:
+		return m.OldDbSizeBytes(ctx)
+	case servermetrichour.FieldNetInBytes:
+		return m.OldNetInBytes(ctx)
+	case servermetrichour.FieldNetOutBytes:
+		return m.OldNetOutBytes(ctx)
+	case servermetrichour.FieldDiskReadBytes:
+		return m.OldDiskReadBytes(ctx)
+	case servermetrichour.FieldDiskWriteBytes:
+		return m.OldDiskWriteBytes(ctx)
+	case servermetrichour.FieldRequests:
+		return m.OldRequests(ctx)
+	case servermetrichour.FieldErrors:
+		return m.OldErrors(ctx)
+	case servermetrichour.FieldLatencyAvgMs:
+		return m.OldLatencyAvgMs(ctx)
+	case servermetrichour.FieldLatencyP95MaxMs:
+		return m.OldLatencyP95MaxMs(ctx)
+	case servermetrichour.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ServerMetricHour field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ServerMetricHourMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case servermetrichour.FieldHour:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHour(v)
+		return nil
+	case servermetrichour.FieldSamples:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSamples(v)
+		return nil
+	case servermetrichour.FieldCPUAvg:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCPUAvg(v)
+		return nil
+	case servermetrichour.FieldCPUMax:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCPUMax(v)
+		return nil
+	case servermetrichour.FieldMemAvg:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMemAvg(v)
+		return nil
+	case servermetrichour.FieldMemMax:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMemMax(v)
+		return nil
+	case servermetrichour.FieldTemperatureSamples:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTemperatureSamples(v)
+		return nil
+	case servermetrichour.FieldTemperatureAvg:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTemperatureAvg(v)
+		return nil
+	case servermetrichour.FieldTemperatureMax:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTemperatureMax(v)
+		return nil
+	case servermetrichour.FieldDiskUsedBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDiskUsedBytes(v)
+		return nil
+	case servermetrichour.FieldDiskTotalBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDiskTotalBytes(v)
+		return nil
+	case servermetrichour.FieldDbSizeBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDbSizeBytes(v)
+		return nil
+	case servermetrichour.FieldNetInBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNetInBytes(v)
+		return nil
+	case servermetrichour.FieldNetOutBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNetOutBytes(v)
+		return nil
+	case servermetrichour.FieldDiskReadBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDiskReadBytes(v)
+		return nil
+	case servermetrichour.FieldDiskWriteBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDiskWriteBytes(v)
+		return nil
+	case servermetrichour.FieldRequests:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequests(v)
+		return nil
+	case servermetrichour.FieldErrors:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetErrors(v)
+		return nil
+	case servermetrichour.FieldLatencyAvgMs:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLatencyAvgMs(v)
+		return nil
+	case servermetrichour.FieldLatencyP95MaxMs:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLatencyP95MaxMs(v)
+		return nil
+	case servermetrichour.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ServerMetricHour field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ServerMetricHourMutation) AddedFields() []string {
+	var fields []string
+	if m.addsamples != nil {
+		fields = append(fields, servermetrichour.FieldSamples)
+	}
+	if m.addcpu_avg != nil {
+		fields = append(fields, servermetrichour.FieldCPUAvg)
+	}
+	if m.addcpu_max != nil {
+		fields = append(fields, servermetrichour.FieldCPUMax)
+	}
+	if m.addmem_avg != nil {
+		fields = append(fields, servermetrichour.FieldMemAvg)
+	}
+	if m.addmem_max != nil {
+		fields = append(fields, servermetrichour.FieldMemMax)
+	}
+	if m.addtemperature_samples != nil {
+		fields = append(fields, servermetrichour.FieldTemperatureSamples)
+	}
+	if m.addtemperature_avg != nil {
+		fields = append(fields, servermetrichour.FieldTemperatureAvg)
+	}
+	if m.addtemperature_max != nil {
+		fields = append(fields, servermetrichour.FieldTemperatureMax)
+	}
+	if m.adddisk_used_bytes != nil {
+		fields = append(fields, servermetrichour.FieldDiskUsedBytes)
+	}
+	if m.adddisk_total_bytes != nil {
+		fields = append(fields, servermetrichour.FieldDiskTotalBytes)
+	}
+	if m.adddb_size_bytes != nil {
+		fields = append(fields, servermetrichour.FieldDbSizeBytes)
+	}
+	if m.addnet_in_bytes != nil {
+		fields = append(fields, servermetrichour.FieldNetInBytes)
+	}
+	if m.addnet_out_bytes != nil {
+		fields = append(fields, servermetrichour.FieldNetOutBytes)
+	}
+	if m.adddisk_read_bytes != nil {
+		fields = append(fields, servermetrichour.FieldDiskReadBytes)
+	}
+	if m.adddisk_write_bytes != nil {
+		fields = append(fields, servermetrichour.FieldDiskWriteBytes)
+	}
+	if m.addrequests != nil {
+		fields = append(fields, servermetrichour.FieldRequests)
+	}
+	if m.adderrors != nil {
+		fields = append(fields, servermetrichour.FieldErrors)
+	}
+	if m.addlatency_avg_ms != nil {
+		fields = append(fields, servermetrichour.FieldLatencyAvgMs)
+	}
+	if m.addlatency_p95_max_ms != nil {
+		fields = append(fields, servermetrichour.FieldLatencyP95MaxMs)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ServerMetricHourMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case servermetrichour.FieldSamples:
+		return m.AddedSamples()
+	case servermetrichour.FieldCPUAvg:
+		return m.AddedCPUAvg()
+	case servermetrichour.FieldCPUMax:
+		return m.AddedCPUMax()
+	case servermetrichour.FieldMemAvg:
+		return m.AddedMemAvg()
+	case servermetrichour.FieldMemMax:
+		return m.AddedMemMax()
+	case servermetrichour.FieldTemperatureSamples:
+		return m.AddedTemperatureSamples()
+	case servermetrichour.FieldTemperatureAvg:
+		return m.AddedTemperatureAvg()
+	case servermetrichour.FieldTemperatureMax:
+		return m.AddedTemperatureMax()
+	case servermetrichour.FieldDiskUsedBytes:
+		return m.AddedDiskUsedBytes()
+	case servermetrichour.FieldDiskTotalBytes:
+		return m.AddedDiskTotalBytes()
+	case servermetrichour.FieldDbSizeBytes:
+		return m.AddedDbSizeBytes()
+	case servermetrichour.FieldNetInBytes:
+		return m.AddedNetInBytes()
+	case servermetrichour.FieldNetOutBytes:
+		return m.AddedNetOutBytes()
+	case servermetrichour.FieldDiskReadBytes:
+		return m.AddedDiskReadBytes()
+	case servermetrichour.FieldDiskWriteBytes:
+		return m.AddedDiskWriteBytes()
+	case servermetrichour.FieldRequests:
+		return m.AddedRequests()
+	case servermetrichour.FieldErrors:
+		return m.AddedErrors()
+	case servermetrichour.FieldLatencyAvgMs:
+		return m.AddedLatencyAvgMs()
+	case servermetrichour.FieldLatencyP95MaxMs:
+		return m.AddedLatencyP95MaxMs()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ServerMetricHourMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case servermetrichour.FieldSamples:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSamples(v)
+		return nil
+	case servermetrichour.FieldCPUAvg:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCPUAvg(v)
+		return nil
+	case servermetrichour.FieldCPUMax:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCPUMax(v)
+		return nil
+	case servermetrichour.FieldMemAvg:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMemAvg(v)
+		return nil
+	case servermetrichour.FieldMemMax:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMemMax(v)
+		return nil
+	case servermetrichour.FieldTemperatureSamples:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTemperatureSamples(v)
+		return nil
+	case servermetrichour.FieldTemperatureAvg:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTemperatureAvg(v)
+		return nil
+	case servermetrichour.FieldTemperatureMax:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTemperatureMax(v)
+		return nil
+	case servermetrichour.FieldDiskUsedBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDiskUsedBytes(v)
+		return nil
+	case servermetrichour.FieldDiskTotalBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDiskTotalBytes(v)
+		return nil
+	case servermetrichour.FieldDbSizeBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDbSizeBytes(v)
+		return nil
+	case servermetrichour.FieldNetInBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNetInBytes(v)
+		return nil
+	case servermetrichour.FieldNetOutBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNetOutBytes(v)
+		return nil
+	case servermetrichour.FieldDiskReadBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDiskReadBytes(v)
+		return nil
+	case servermetrichour.FieldDiskWriteBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDiskWriteBytes(v)
+		return nil
+	case servermetrichour.FieldRequests:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRequests(v)
+		return nil
+	case servermetrichour.FieldErrors:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddErrors(v)
+		return nil
+	case servermetrichour.FieldLatencyAvgMs:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLatencyAvgMs(v)
+		return nil
+	case servermetrichour.FieldLatencyP95MaxMs:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLatencyP95MaxMs(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ServerMetricHour numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ServerMetricHourMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ServerMetricHourMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ServerMetricHourMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown ServerMetricHour nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ServerMetricHourMutation) ResetField(name string) error {
+	switch name {
+	case servermetrichour.FieldHour:
+		m.ResetHour()
+		return nil
+	case servermetrichour.FieldSamples:
+		m.ResetSamples()
+		return nil
+	case servermetrichour.FieldCPUAvg:
+		m.ResetCPUAvg()
+		return nil
+	case servermetrichour.FieldCPUMax:
+		m.ResetCPUMax()
+		return nil
+	case servermetrichour.FieldMemAvg:
+		m.ResetMemAvg()
+		return nil
+	case servermetrichour.FieldMemMax:
+		m.ResetMemMax()
+		return nil
+	case servermetrichour.FieldTemperatureSamples:
+		m.ResetTemperatureSamples()
+		return nil
+	case servermetrichour.FieldTemperatureAvg:
+		m.ResetTemperatureAvg()
+		return nil
+	case servermetrichour.FieldTemperatureMax:
+		m.ResetTemperatureMax()
+		return nil
+	case servermetrichour.FieldDiskUsedBytes:
+		m.ResetDiskUsedBytes()
+		return nil
+	case servermetrichour.FieldDiskTotalBytes:
+		m.ResetDiskTotalBytes()
+		return nil
+	case servermetrichour.FieldDbSizeBytes:
+		m.ResetDbSizeBytes()
+		return nil
+	case servermetrichour.FieldNetInBytes:
+		m.ResetNetInBytes()
+		return nil
+	case servermetrichour.FieldNetOutBytes:
+		m.ResetNetOutBytes()
+		return nil
+	case servermetrichour.FieldDiskReadBytes:
+		m.ResetDiskReadBytes()
+		return nil
+	case servermetrichour.FieldDiskWriteBytes:
+		m.ResetDiskWriteBytes()
+		return nil
+	case servermetrichour.FieldRequests:
+		m.ResetRequests()
+		return nil
+	case servermetrichour.FieldErrors:
+		m.ResetErrors()
+		return nil
+	case servermetrichour.FieldLatencyAvgMs:
+		m.ResetLatencyAvgMs()
+		return nil
+	case servermetrichour.FieldLatencyP95MaxMs:
+		m.ResetLatencyP95MaxMs()
+		return nil
+	case servermetrichour.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ServerMetricHour field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ServerMetricHourMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ServerMetricHourMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ServerMetricHourMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ServerMetricHourMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ServerMetricHourMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ServerMetricHourMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ServerMetricHourMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown ServerMetricHour unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ServerMetricHourMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown ServerMetricHour edge %s", name)
 }
 
 // SessionMutation represents an operation that mutates the Session nodes in the graph.

@@ -26,6 +26,7 @@ import { categoryPathLabels } from "@/lib/category/tree";
 import { formatTermKeyLabel } from "@/lib/thread/semester";
 import { Box, Flex, Grid, Stack, styled } from "@/styled-system/jsx";
 
+import { CollectionSettings } from "./CollectionSettings";
 import { COLORS, MultiLineChart, SimpleBarChart } from "./charts";
 import {
   Granularity,
@@ -70,6 +71,7 @@ export function StatisticsSettingsScreen() {
       <ActivitySection data={data} loading={isLoading} />
       <StudySection data={data} loading={isLoading} />
       <ContentSection data={data} loading={isLoading} />
+      <CollectionSettings />
     </Stack>
   );
 }

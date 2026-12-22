@@ -71,6 +71,26 @@ type ServiceSettings struct {
 	Market     opt.Optional[MarketServiceSettings]
 	AI         opt.Optional[AIServiceSettings]
 	Exam       opt.Optional[ExamServiceSettings]
+	Statistics opt.Optional[StatisticsServiceSettings]
+}
+
+// StatisticsServiceSettings controls which usage data is collected and for how
+// long. Everything is collected unless switched off.
+type StatisticsServiceSettings struct {
+	Enabled               opt.Optional[bool]
+	Pages                 opt.Optional[bool]
+	Activity              opt.Optional[bool]
+	Devices               opt.Optional[bool]
+	Search                opt.Optional[bool]
+	Files                 opt.Optional[bool]
+	Notifications         opt.Optional[bool]
+	Logins                opt.Optional[bool]
+	AI                    opt.Optional[bool]
+	Performance           opt.Optional[bool]
+	Server                opt.Optional[bool]
+	IncludeTeam           opt.Optional[bool]
+	RawRetentionDays      opt.Optional[int]
+	ActivityRetentionDays opt.Optional[int]
 }
 
 type ExamServiceSettings struct {

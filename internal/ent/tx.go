@@ -20,10 +20,16 @@ type Tx struct {
 	AccessPass *AccessPassClient
 	// Account is the client for interacting with the Account builders.
 	Account *AccountClient
+	// AccountActivity is the client for interacting with the AccountActivity builders.
+	AccountActivity *AccountActivityClient
 	// AccountFollow is the client for interacting with the AccountFollow builders.
 	AccountFollow *AccountFollowClient
 	// AccountRoles is the client for interacting with the AccountRoles builders.
 	AccountRoles *AccountRolesClient
+	// AnalyticsCounter is the client for interacting with the AnalyticsCounter builders.
+	AnalyticsCounter *AnalyticsCounterClient
+	// AnalyticsEvent is the client for interacting with the AnalyticsEvent builders.
+	AnalyticsEvent *AnalyticsEventClient
 	// Asset is the client for interacting with the Asset builders.
 	Asset *AssetClient
 	// AuditLog is the client for interacting with the AuditLog builders.
@@ -134,6 +140,8 @@ type Tx struct {
 	Role *RoleClient
 	// ServerError is the client for interacting with the ServerError builders.
 	ServerError *ServerErrorClient
+	// ServerMetricHour is the client for interacting with the ServerMetricHour builders.
+	ServerMetricHour *ServerMetricHourClient
 	// Session is the client for interacting with the Session builders.
 	Session *SessionClient
 	// Setting is the client for interacting with the Setting builders.
@@ -276,8 +284,11 @@ func (tx *Tx) init() {
 	tx.AccessGrant = NewAccessGrantClient(tx.config)
 	tx.AccessPass = NewAccessPassClient(tx.config)
 	tx.Account = NewAccountClient(tx.config)
+	tx.AccountActivity = NewAccountActivityClient(tx.config)
 	tx.AccountFollow = NewAccountFollowClient(tx.config)
 	tx.AccountRoles = NewAccountRolesClient(tx.config)
+	tx.AnalyticsCounter = NewAnalyticsCounterClient(tx.config)
+	tx.AnalyticsEvent = NewAnalyticsEventClient(tx.config)
 	tx.Asset = NewAssetClient(tx.config)
 	tx.AuditLog = NewAuditLogClient(tx.config)
 	tx.Authentication = NewAuthenticationClient(tx.config)
@@ -333,6 +344,7 @@ func (tx *Tx) init() {
 	tx.RobotWorkspaceInstance = NewRobotWorkspaceInstanceClient(tx.config)
 	tx.Role = NewRoleClient(tx.config)
 	tx.ServerError = NewServerErrorClient(tx.config)
+	tx.ServerMetricHour = NewServerMetricHourClient(tx.config)
 	tx.Session = NewSessionClient(tx.config)
 	tx.Setting = NewSettingClient(tx.config)
 	tx.Tag = NewTagClient(tx.config)

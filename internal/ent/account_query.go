@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/Southclaws/storyden/internal/ent/accessgrant"
 	"github.com/Southclaws/storyden/internal/ent/account"
+	"github.com/Southclaws/storyden/internal/ent/accountactivity"
 	"github.com/Southclaws/storyden/internal/ent/accountfollow"
 	"github.com/Southclaws/storyden/internal/ent/accountroles"
 	"github.com/Southclaws/storyden/internal/ent/asset"
@@ -122,6 +123,7 @@ type AccountQuery struct {
 	withListings                          *ListingQuery
 	withListingOffers                     *ListingOfferQuery
 	withListingFavourites                 *ListingFavouriteQuery
+	withActivity                          *AccountActivityQuery
 	withAccountRoles                      *AccountRolesQuery
 	modifiers                             []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -1304,6 +1306,28 @@ func (_q *AccountQuery) QueryListingFavourites() *ListingFavouriteQuery {
 	return query
 }
 
+// QueryActivity chains the current query on the "activity" edge.
+func (_q *AccountQuery) QueryActivity() *AccountActivityQuery {
+	query := (&AccountActivityClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, selector),
+			sqlgraph.To(accountactivity.Table, accountactivity.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.ActivityTable, account.ActivityColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryAccountRoles chains the current query on the "account_roles" edge.
 func (_q *AccountQuery) QueryAccountRoles() *AccountRolesQuery {
 	query := (&AccountRolesClient{config: _q.config}).Query()
@@ -1570,6 +1594,7 @@ func (_q *AccountQuery) Clone() *AccountQuery {
 		withListings:                          _q.withListings.Clone(),
 		withListingOffers:                     _q.withListingOffers.Clone(),
 		withListingFavourites:                 _q.withListingFavourites.Clone(),
+		withActivity:                          _q.withActivity.Clone(),
 		withAccountRoles:                      _q.withAccountRoles.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -2150,6 +2175,17 @@ func (_q *AccountQuery) WithListingFavourites(opts ...func(*ListingFavouriteQuer
 	return _q
 }
 
+// WithActivity tells the query-builder to eager-load the nodes that are connected to
+// the "activity" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithActivity(opts ...func(*AccountActivityQuery)) *AccountQuery {
+	query := (&AccountActivityClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withActivity = query
+	return _q
+}
+
 // WithAccountRoles tells the query-builder to eager-load the nodes that are connected to
 // the "account_roles" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *AccountQuery) WithAccountRoles(opts ...func(*AccountRolesQuery)) *AccountQuery {
@@ -2239,7 +2275,7 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 	var (
 		nodes       = []*Account{}
 		_spec       = _q.querySpec()
-		loadedTypes = [53]bool{
+		loadedTypes = [54]bool{
 			_q.withSessions != nil,
 			_q.withPushSubscriptions != nil,
 			_q.withPlugins != nil,
@@ -2292,6 +2328,7 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			_q.withListings != nil,
 			_q.withListingOffers != nil,
 			_q.withListingFavourites != nil,
+			_q.withActivity != nil,
 			_q.withAccountRoles != nil,
 		}
 	)
@@ -2702,6 +2739,13 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			func(n *Account, e *ListingFavourite) {
 				n.Edges.ListingFavourites = append(n.Edges.ListingFavourites, e)
 			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withActivity; query != nil {
+		if err := _q.loadActivity(ctx, query, nodes,
+			func(n *Account) { n.Edges.Activity = []*AccountActivity{} },
+			func(n *Account, e *AccountActivity) { n.Edges.Activity = append(n.Edges.Activity, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -4361,6 +4405,36 @@ func (_q *AccountQuery) loadListingFavourites(ctx context.Context, query *Listin
 	}
 	query.Where(predicate.ListingFavourite(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(account.ListingFavouritesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AccountQuery) loadActivity(ctx context.Context, query *AccountActivityQuery, nodes []*Account, init func(*Account), assign func(*Account, *AccountActivity)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[xid.ID]*Account)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(accountactivity.FieldAccountID)
+	}
+	query.Where(predicate.AccountActivity(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.ActivityColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

@@ -165,11 +165,13 @@ type AccountEdges struct {
 	ListingOffers []*ListingOffer `json:"listing_offers,omitempty"`
 	// ListingFavourites holds the value of the listing_favourites edge.
 	ListingFavourites []*ListingFavourite `json:"listing_favourites,omitempty"`
+	// Activity holds the value of the activity edge.
+	Activity []*AccountActivity `json:"activity,omitempty"`
 	// AccountRoles holds the value of the account_roles edge.
 	AccountRoles []*AccountRoles `json:"account_roles,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [53]bool
+	loadedTypes [54]bool
 }
 
 // SessionsOrErr returns the Sessions value or an error if the edge
@@ -642,10 +644,19 @@ func (e AccountEdges) ListingFavouritesOrErr() ([]*ListingFavourite, error) {
 	return nil, &NotLoadedError{edge: "listing_favourites"}
 }
 
+// ActivityOrErr returns the Activity value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccountEdges) ActivityOrErr() ([]*AccountActivity, error) {
+	if e.loadedTypes[52] {
+		return e.Activity, nil
+	}
+	return nil, &NotLoadedError{edge: "activity"}
+}
+
 // AccountRolesOrErr returns the AccountRoles value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) AccountRolesOrErr() ([]*AccountRoles, error) {
-	if e.loadedTypes[52] {
+	if e.loadedTypes[53] {
 		return e.AccountRoles, nil
 	}
 	return nil, &NotLoadedError{edge: "account_roles"}
@@ -1067,6 +1078,11 @@ func (_m *Account) QueryListingOffers() *ListingOfferQuery {
 // QueryListingFavourites queries the "listing_favourites" edge of the Account entity.
 func (_m *Account) QueryListingFavourites() *ListingFavouriteQuery {
 	return NewAccountClient(_m.config).QueryListingFavourites(_m)
+}
+
+// QueryActivity queries the "activity" edge of the Account entity.
+func (_m *Account) QueryActivity() *AccountActivityQuery {
+	return NewAccountClient(_m.config).QueryActivity(_m)
 }
 
 // QueryAccountRoles queries the "account_roles" edge of the Account entity.

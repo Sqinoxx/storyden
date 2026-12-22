@@ -152,6 +152,8 @@ const (
 	EdgeListingOffers = "listing_offers"
 	// EdgeListingFavourites holds the string denoting the listing_favourites edge name in mutations.
 	EdgeListingFavourites = "listing_favourites"
+	// EdgeActivity holds the string denoting the activity edge name in mutations.
+	EdgeActivity = "activity"
 	// EdgeAccountRoles holds the string denoting the account_roles edge name in mutations.
 	EdgeAccountRoles = "account_roles"
 	// Table holds the table name of the account in the database.
@@ -516,6 +518,13 @@ const (
 	ListingFavouritesInverseTable = "listing_favourites"
 	// ListingFavouritesColumn is the table column denoting the listing_favourites relation/edge.
 	ListingFavouritesColumn = "account_id"
+	// ActivityTable is the table that holds the activity relation/edge.
+	ActivityTable = "account_activities"
+	// ActivityInverseTable is the table name for the AccountActivity entity.
+	// It exists in this package in order to avoid circular dependency with the "accountactivity" package.
+	ActivityInverseTable = "account_activities"
+	// ActivityColumn is the table column denoting the activity relation/edge.
+	ActivityColumn = "account_id"
 	// AccountRolesTable is the table that holds the account_roles relation/edge.
 	AccountRolesTable = "account_roles"
 	// AccountRolesInverseTable is the table name for the AccountRoles entity.
@@ -1431,6 +1440,20 @@ func ByListingFavourites(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption
 	}
 }
 
+// ByActivityCount orders the results by activity count.
+func ByActivityCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newActivityStep(), opts...)
+	}
+}
+
+// ByActivity orders the results by activity terms.
+func ByActivity(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newActivityStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByAccountRolesCount orders the results by account_roles count.
 func ByAccountRolesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1806,6 +1829,13 @@ func newListingFavouritesStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ListingFavouritesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, ListingFavouritesTable, ListingFavouritesColumn),
+	)
+}
+func newActivityStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ActivityInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ActivityTable, ActivityColumn),
 	)
 }
 func newAccountRolesStep() *sqlgraph.Step {

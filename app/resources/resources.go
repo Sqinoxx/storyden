@@ -29,6 +29,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/account/role/role_writer"
 	"github.com/Southclaws/storyden/app/resources/account/token"
 	"github.com/Southclaws/storyden/app/resources/account/warning/warning_repo"
+	"github.com/Southclaws/storyden/app/resources/analytics"
 	"github.com/Southclaws/storyden/app/resources/asset/asset_querier"
 	"github.com/Southclaws/storyden/app/resources/asset/asset_writer"
 	"github.com/Southclaws/storyden/app/resources/audit/audit_querier"
@@ -124,6 +125,7 @@ func Build() fx.Option {
 			asset_querier.New,
 			asset_writer.New,
 			statistics_querier.New,
+			analytics.New,
 			audit_querier.New,
 			audit_writer.New,
 			email_queue_repo.New,

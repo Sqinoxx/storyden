@@ -9,7 +9,9 @@ import (
 
 	"github.com/Southclaws/storyden/app/resources/datagraph"
 	"github.com/Southclaws/storyden/app/resources/message"
+	"github.com/Southclaws/storyden/app/services/analytics"
 	"github.com/Southclaws/storyden/app/services/authentication/session"
+	"github.com/Southclaws/storyden/app/services/reqinfo"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
 	"github.com/Southclaws/storyden/internal/infrastructure/pubsub"
 )
@@ -17,12 +19,14 @@ import (
 type Beacon struct {
 	logger *slog.Logger
 	bus    *pubsub.Bus
+	usage  *analytics.Collector
 }
 
-func NewBeacon(logger *slog.Logger, bus *pubsub.Bus) Beacon {
+func NewBeacon(logger *slog.Logger, bus *pubsub.Bus, usage *analytics.Collector) Beacon {
 	return Beacon{
 		logger: logger,
 		bus:    bus,
+		usage:  usage,
 	}
 }
 
@@ -47,6 +51,12 @@ func (b *Beacon) SendBeacon(ctx context.Context, request openapi.SendBeaconReque
 	}
 
 	bodyStr := *request.Body
+
+	var report analytics.Report
+	if err := json.Unmarshal([]byte(bodyStr), &report); err == nil && len(report.Events) > 0 {
+		b.usage.Ingest(ctx, accountID, reqinfo.GetUserAgent(ctx), report)
+		return openapi.SendBeacon202Response{}, nil
+	}
 
 	log = log.With(slog.String("body", bodyStr))
 

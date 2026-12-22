@@ -31,6 +31,8 @@ type OperationPermissions interface {
 	AdminSemesterBackfillCancel() (bool, *rbac.Permission)
 	AdminSemesterBackfillApply() (bool, *rbac.Permission)
 	AdminStatistics() (bool, *rbac.Permission)
+	AdminStatisticsCollectionGet() (bool, *rbac.Permission)
+	AdminStatisticsCollectionDelete() (bool, *rbac.Permission)
 	AdminServerMetrics() (bool, *rbac.Permission)
 	AdminServerServices() (bool, *rbac.Permission)
 	AdminStorageGet() (bool, *rbac.Permission)
@@ -404,6 +406,10 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.AdminSemesterBackfillApply()
 	case "AdminStatistics":
 		return optable.AdminStatistics()
+	case "AdminStatisticsCollectionGet":
+		return optable.AdminStatisticsCollectionGet()
+	case "AdminStatisticsCollectionDelete":
+		return optable.AdminStatisticsCollectionDelete()
 	case "AdminServerMetrics":
 		return optable.AdminServerMetrics()
 	case "AdminServerServices":

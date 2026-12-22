@@ -55,6 +55,7 @@ func (i *Authentication) AuthEmailPasswordSignin(ctx context.Context, request op
 
 	acc, err := i.passwordAuthProvider.LoginWithEmail(ctx, *address, request.Body.Password)
 	if err != nil {
+		countFailedLogin(ctx, i.usage, "email_password", err)
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
@@ -62,6 +63,7 @@ func (i *Authentication) AuthEmailPasswordSignin(ctx context.Context, request op
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
+	i.usage.Login(ctx, "email_password")
 
 	return openapi.AuthEmailPasswordSignin200JSONResponse{
 		AuthSuccessOKJSONResponse: openapi.AuthSuccessOKJSONResponse{

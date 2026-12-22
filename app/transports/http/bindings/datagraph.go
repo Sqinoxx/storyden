@@ -25,6 +25,9 @@ import (
 	"github.com/Southclaws/storyden/app/resources/post/thread"
 	"github.com/Southclaws/storyden/app/resources/profile"
 	"github.com/Southclaws/storyden/app/resources/tag/tag_ref"
+	"github.com/Southclaws/storyden/app/services/analytics"
+	"github.com/Southclaws/storyden/app/services/authentication/session"
+	"github.com/Southclaws/storyden/app/services/reqinfo"
 	"github.com/Southclaws/storyden/app/services/search"
 	"github.com/Southclaws/storyden/app/services/search/asset_match"
 	"github.com/Southclaws/storyden/app/services/search/searcher"
@@ -35,18 +38,21 @@ type Datagraph struct {
 	searcher       searcher.Searcher
 	accountQuerier *account_querier.Querier
 	assetMatches   *asset_match.Annotator
+	usage          *analytics.Collector
 }
 
 func NewDatagraph(
 	searcher searcher.Searcher,
 	accountQuerier *account_querier.Querier,
 	assetMatches *asset_match.Annotator,
+	usage *analytics.Collector,
 	router *echo.Echo,
 ) Datagraph {
 	d := Datagraph{
 		searcher:       searcher,
 		accountQuerier: accountQuerier,
 		assetMatches:   assetMatches,
+		usage:          usage,
 	}
 
 	_ = router
@@ -98,6 +104,8 @@ func (d Datagraph) DatagraphSearch(ctx context.Context, request openapi.Datagrap
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
+
+	d.countSearch(ctx, "search", q, r.Results)
 
 	var semanticIDs *[]openapi.Identifier
 	if ids := semantic.IDs(); len(ids) > 0 {
@@ -154,11 +162,17 @@ func (d Datagraph) DatagraphMatches(ctx context.Context, request openapi.Datagra
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
+	d.countSearch(ctx, "quick", request.Params.Q, len(matches))
+
 	return openapi.DatagraphMatches200JSONResponse{
 		DatagraphMatchesOKJSONResponse: openapi.DatagraphMatchesOKJSONResponse{
 			Items: serialiseDatagraphMatchList(matches),
 		},
 	}, nil
+}
+
+func (d Datagraph) countSearch(ctx context.Context, source, q string, results int) {
+	d.usage.Search(ctx, session.GetOptAccountID(ctx), reqinfo.GetClientAddress(ctx), reqinfo.GetUserAgent(ctx), source, q, results)
 }
 
 func deserialiseDatagraphKindList(ks []openapi.DatagraphItemKind) ([]datagraph.Kind, error) {

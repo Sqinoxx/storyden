@@ -9,8 +9,11 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/accessgrant"
 	"github.com/Southclaws/storyden/internal/ent/accesspass"
 	"github.com/Southclaws/storyden/internal/ent/account"
+	"github.com/Southclaws/storyden/internal/ent/accountactivity"
 	"github.com/Southclaws/storyden/internal/ent/accountfollow"
 	"github.com/Southclaws/storyden/internal/ent/accountroles"
+	"github.com/Southclaws/storyden/internal/ent/analyticscounter"
+	"github.com/Southclaws/storyden/internal/ent/analyticsevent"
 	"github.com/Southclaws/storyden/internal/ent/asset"
 	"github.com/Southclaws/storyden/internal/ent/auditlog"
 	"github.com/Southclaws/storyden/internal/ent/authentication"
@@ -67,6 +70,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/role"
 	"github.com/Southclaws/storyden/internal/ent/schema"
 	"github.com/Southclaws/storyden/internal/ent/servererror"
+	"github.com/Southclaws/storyden/internal/ent/servermetrichour"
 	"github.com/Southclaws/storyden/internal/ent/session"
 	"github.com/Southclaws/storyden/internal/ent/setting"
 	"github.com/Southclaws/storyden/internal/ent/tag"
@@ -261,6 +265,47 @@ func init() {
 			return nil
 		}
 	}()
+	accountactivityMixin := schema.AccountActivity{}.Mixin()
+	accountactivityMixinFields0 := accountactivityMixin[0].Fields()
+	_ = accountactivityMixinFields0
+	accountactivityFields := schema.AccountActivity{}.Fields()
+	_ = accountactivityFields
+	// accountactivityDescDay is the schema descriptor for day field.
+	accountactivityDescDay := accountactivityFields[1].Descriptor()
+	// accountactivity.DayValidator is a validator for the "day" field. It is called by the builders before save.
+	accountactivity.DayValidator = accountactivityDescDay.Validators[0].(func(string) error)
+	// accountactivityDescActiveSeconds is the schema descriptor for active_seconds field.
+	accountactivityDescActiveSeconds := accountactivityFields[4].Descriptor()
+	// accountactivity.DefaultActiveSeconds holds the default value on creation for the active_seconds field.
+	accountactivity.DefaultActiveSeconds = accountactivityDescActiveSeconds.Default.(int)
+	// accountactivityDescPageViews is the schema descriptor for page_views field.
+	accountactivityDescPageViews := accountactivityFields[5].Descriptor()
+	// accountactivity.DefaultPageViews holds the default value on creation for the page_views field.
+	accountactivity.DefaultPageViews = accountactivityDescPageViews.Default.(int)
+	// accountactivityDescVisits is the schema descriptor for visits field.
+	accountactivityDescVisits := accountactivityFields[6].Descriptor()
+	// accountactivity.DefaultVisits holds the default value on creation for the visits field.
+	accountactivity.DefaultVisits = accountactivityDescVisits.Default.(int)
+	// accountactivityDescID is the schema descriptor for id field.
+	accountactivityDescID := accountactivityMixinFields0[0].Descriptor()
+	// accountactivity.DefaultID holds the default value on creation for the id field.
+	accountactivity.DefaultID = accountactivityDescID.Default.(func() xid.ID)
+	// accountactivity.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	accountactivity.IDValidator = func() func(string) error {
+		validators := accountactivityDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
 	accountfollowMixin := schema.AccountFollow{}.Mixin()
 	accountfollowMixinFields0 := accountfollowMixin[0].Fields()
 	_ = accountfollowMixinFields0
@@ -310,6 +355,132 @@ func init() {
 	// accountroles.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	accountroles.IDValidator = func() func(string) error {
 		validators := accountrolesDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	analyticscounterMixin := schema.AnalyticsCounter{}.Mixin()
+	analyticscounterMixinFields0 := analyticscounterMixin[0].Fields()
+	_ = analyticscounterMixinFields0
+	analyticscounterFields := schema.AnalyticsCounter{}.Fields()
+	_ = analyticscounterFields
+	// analyticscounterDescDay is the schema descriptor for day field.
+	analyticscounterDescDay := analyticscounterFields[0].Descriptor()
+	// analyticscounter.DayValidator is a validator for the "day" field. It is called by the builders before save.
+	analyticscounter.DayValidator = analyticscounterDescDay.Validators[0].(func(string) error)
+	// analyticscounterDescMetric is the schema descriptor for metric field.
+	analyticscounterDescMetric := analyticscounterFields[1].Descriptor()
+	// analyticscounter.MetricValidator is a validator for the "metric" field. It is called by the builders before save.
+	analyticscounter.MetricValidator = analyticscounterDescMetric.Validators[0].(func(string) error)
+	// analyticscounterDescDimension is the schema descriptor for dimension field.
+	analyticscounterDescDimension := analyticscounterFields[2].Descriptor()
+	// analyticscounter.DefaultDimension holds the default value on creation for the dimension field.
+	analyticscounter.DefaultDimension = analyticscounterDescDimension.Default.(string)
+	// analyticscounterDescKey is the schema descriptor for key field.
+	analyticscounterDescKey := analyticscounterFields[3].Descriptor()
+	// analyticscounter.DefaultKey holds the default value on creation for the key field.
+	analyticscounter.DefaultKey = analyticscounterDescKey.Default.(string)
+	// analyticscounterDescCount is the schema descriptor for count field.
+	analyticscounterDescCount := analyticscounterFields[4].Descriptor()
+	// analyticscounter.DefaultCount holds the default value on creation for the count field.
+	analyticscounter.DefaultCount = analyticscounterDescCount.Default.(int64)
+	// analyticscounterDescSum is the schema descriptor for sum field.
+	analyticscounterDescSum := analyticscounterFields[5].Descriptor()
+	// analyticscounter.DefaultSum holds the default value on creation for the sum field.
+	analyticscounter.DefaultSum = analyticscounterDescSum.Default.(int64)
+	// analyticscounterDescID is the schema descriptor for id field.
+	analyticscounterDescID := analyticscounterMixinFields0[0].Descriptor()
+	// analyticscounter.DefaultID holds the default value on creation for the id field.
+	analyticscounter.DefaultID = analyticscounterDescID.Default.(func() xid.ID)
+	// analyticscounter.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	analyticscounter.IDValidator = func() func(string) error {
+		validators := analyticscounterDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	analyticseventMixin := schema.AnalyticsEvent{}.Mixin()
+	analyticseventMixinFields0 := analyticseventMixin[0].Fields()
+	_ = analyticseventMixinFields0
+	analyticseventFields := schema.AnalyticsEvent{}.Fields()
+	_ = analyticseventFields
+	// analyticseventDescDay is the schema descriptor for day field.
+	analyticseventDescDay := analyticseventFields[0].Descriptor()
+	// analyticsevent.DayValidator is a validator for the "day" field. It is called by the builders before save.
+	analyticsevent.DayValidator = analyticseventDescDay.Validators[0].(func(string) error)
+	// analyticseventDescKind is the schema descriptor for kind field.
+	analyticseventDescKind := analyticseventFields[2].Descriptor()
+	// analyticsevent.KindValidator is a validator for the "kind" field. It is called by the builders before save.
+	analyticsevent.KindValidator = analyticseventDescKind.Validators[0].(func(string) error)
+	// analyticseventDescRoute is the schema descriptor for route field.
+	analyticseventDescRoute := analyticseventFields[3].Descriptor()
+	// analyticsevent.DefaultRoute holds the default value on creation for the route field.
+	analyticsevent.DefaultRoute = analyticseventDescRoute.Default.(string)
+	// analyticseventDescPreviousRoute is the schema descriptor for previous_route field.
+	analyticseventDescPreviousRoute := analyticseventFields[4].Descriptor()
+	// analyticsevent.DefaultPreviousRoute holds the default value on creation for the previous_route field.
+	analyticsevent.DefaultPreviousRoute = analyticseventDescPreviousRoute.Default.(string)
+	// analyticseventDescTargetKind is the schema descriptor for target_kind field.
+	analyticseventDescTargetKind := analyticseventFields[5].Descriptor()
+	// analyticsevent.DefaultTargetKind holds the default value on creation for the target_kind field.
+	analyticsevent.DefaultTargetKind = analyticseventDescTargetKind.Default.(string)
+	// analyticseventDescTargetKey is the schema descriptor for target_key field.
+	analyticseventDescTargetKey := analyticseventFields[6].Descriptor()
+	// analyticsevent.DefaultTargetKey holds the default value on creation for the target_key field.
+	analyticsevent.DefaultTargetKey = analyticseventDescTargetKey.Default.(string)
+	// analyticseventDescLabel is the schema descriptor for label field.
+	analyticseventDescLabel := analyticseventFields[7].Descriptor()
+	// analyticsevent.DefaultLabel holds the default value on creation for the label field.
+	analyticsevent.DefaultLabel = analyticseventDescLabel.Default.(string)
+	// analyticseventDescReferrer is the schema descriptor for referrer field.
+	analyticseventDescReferrer := analyticseventFields[8].Descriptor()
+	// analyticsevent.DefaultReferrer holds the default value on creation for the referrer field.
+	analyticsevent.DefaultReferrer = analyticseventDescReferrer.Default.(string)
+	// analyticseventDescDevice is the schema descriptor for device field.
+	analyticseventDescDevice := analyticseventFields[9].Descriptor()
+	// analyticsevent.DefaultDevice holds the default value on creation for the device field.
+	analyticsevent.DefaultDevice = analyticseventDescDevice.Default.(string)
+	// analyticseventDescAudience is the schema descriptor for audience field.
+	analyticseventDescAudience := analyticseventFields[10].Descriptor()
+	// analyticsevent.DefaultAudience holds the default value on creation for the audience field.
+	analyticsevent.DefaultAudience = analyticseventDescAudience.Default.(string)
+	// analyticseventDescEntry is the schema descriptor for entry field.
+	analyticseventDescEntry := analyticseventFields[12].Descriptor()
+	// analyticsevent.DefaultEntry holds the default value on creation for the entry field.
+	analyticsevent.DefaultEntry = analyticseventDescEntry.Default.(bool)
+	// analyticseventDescFirstToday is the schema descriptor for first_today field.
+	analyticseventDescFirstToday := analyticseventFields[13].Descriptor()
+	// analyticsevent.DefaultFirstToday holds the default value on creation for the first_today field.
+	analyticsevent.DefaultFirstToday = analyticseventDescFirstToday.Default.(bool)
+	// analyticseventDescValue is the schema descriptor for value field.
+	analyticseventDescValue := analyticseventFields[14].Descriptor()
+	// analyticsevent.DefaultValue holds the default value on creation for the value field.
+	analyticsevent.DefaultValue = analyticseventDescValue.Default.(int64)
+	// analyticseventDescID is the schema descriptor for id field.
+	analyticseventDescID := analyticseventMixinFields0[0].Descriptor()
+	// analyticsevent.DefaultID holds the default value on creation for the id field.
+	analyticsevent.DefaultID = analyticseventDescID.Default.(func() xid.ID)
+	// analyticsevent.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	analyticsevent.IDValidator = func() func(string) error {
+		validators := analyticseventDescID.Validators
 		fns := [...]func(string) error{
 			validators[0].(func(string) error),
 			validators[1].(func(string) error),
@@ -2621,6 +2792,111 @@ func init() {
 	// servererror.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	servererror.IDValidator = func() func(string) error {
 		validators := servererrorDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	servermetrichourMixin := schema.ServerMetricHour{}.Mixin()
+	servermetrichourMixinFields0 := servermetrichourMixin[0].Fields()
+	_ = servermetrichourMixinFields0
+	servermetrichourFields := schema.ServerMetricHour{}.Fields()
+	_ = servermetrichourFields
+	// servermetrichourDescSamples is the schema descriptor for samples field.
+	servermetrichourDescSamples := servermetrichourFields[1].Descriptor()
+	// servermetrichour.DefaultSamples holds the default value on creation for the samples field.
+	servermetrichour.DefaultSamples = servermetrichourDescSamples.Default.(int)
+	// servermetrichourDescCPUAvg is the schema descriptor for cpu_avg field.
+	servermetrichourDescCPUAvg := servermetrichourFields[2].Descriptor()
+	// servermetrichour.DefaultCPUAvg holds the default value on creation for the cpu_avg field.
+	servermetrichour.DefaultCPUAvg = servermetrichourDescCPUAvg.Default.(float64)
+	// servermetrichourDescCPUMax is the schema descriptor for cpu_max field.
+	servermetrichourDescCPUMax := servermetrichourFields[3].Descriptor()
+	// servermetrichour.DefaultCPUMax holds the default value on creation for the cpu_max field.
+	servermetrichour.DefaultCPUMax = servermetrichourDescCPUMax.Default.(float64)
+	// servermetrichourDescMemAvg is the schema descriptor for mem_avg field.
+	servermetrichourDescMemAvg := servermetrichourFields[4].Descriptor()
+	// servermetrichour.DefaultMemAvg holds the default value on creation for the mem_avg field.
+	servermetrichour.DefaultMemAvg = servermetrichourDescMemAvg.Default.(float64)
+	// servermetrichourDescMemMax is the schema descriptor for mem_max field.
+	servermetrichourDescMemMax := servermetrichourFields[5].Descriptor()
+	// servermetrichour.DefaultMemMax holds the default value on creation for the mem_max field.
+	servermetrichour.DefaultMemMax = servermetrichourDescMemMax.Default.(float64)
+	// servermetrichourDescTemperatureSamples is the schema descriptor for temperature_samples field.
+	servermetrichourDescTemperatureSamples := servermetrichourFields[6].Descriptor()
+	// servermetrichour.DefaultTemperatureSamples holds the default value on creation for the temperature_samples field.
+	servermetrichour.DefaultTemperatureSamples = servermetrichourDescTemperatureSamples.Default.(int)
+	// servermetrichourDescTemperatureAvg is the schema descriptor for temperature_avg field.
+	servermetrichourDescTemperatureAvg := servermetrichourFields[7].Descriptor()
+	// servermetrichour.DefaultTemperatureAvg holds the default value on creation for the temperature_avg field.
+	servermetrichour.DefaultTemperatureAvg = servermetrichourDescTemperatureAvg.Default.(float64)
+	// servermetrichourDescTemperatureMax is the schema descriptor for temperature_max field.
+	servermetrichourDescTemperatureMax := servermetrichourFields[8].Descriptor()
+	// servermetrichour.DefaultTemperatureMax holds the default value on creation for the temperature_max field.
+	servermetrichour.DefaultTemperatureMax = servermetrichourDescTemperatureMax.Default.(float64)
+	// servermetrichourDescDiskUsedBytes is the schema descriptor for disk_used_bytes field.
+	servermetrichourDescDiskUsedBytes := servermetrichourFields[9].Descriptor()
+	// servermetrichour.DefaultDiskUsedBytes holds the default value on creation for the disk_used_bytes field.
+	servermetrichour.DefaultDiskUsedBytes = servermetrichourDescDiskUsedBytes.Default.(int64)
+	// servermetrichourDescDiskTotalBytes is the schema descriptor for disk_total_bytes field.
+	servermetrichourDescDiskTotalBytes := servermetrichourFields[10].Descriptor()
+	// servermetrichour.DefaultDiskTotalBytes holds the default value on creation for the disk_total_bytes field.
+	servermetrichour.DefaultDiskTotalBytes = servermetrichourDescDiskTotalBytes.Default.(int64)
+	// servermetrichourDescDbSizeBytes is the schema descriptor for db_size_bytes field.
+	servermetrichourDescDbSizeBytes := servermetrichourFields[11].Descriptor()
+	// servermetrichour.DefaultDbSizeBytes holds the default value on creation for the db_size_bytes field.
+	servermetrichour.DefaultDbSizeBytes = servermetrichourDescDbSizeBytes.Default.(int64)
+	// servermetrichourDescNetInBytes is the schema descriptor for net_in_bytes field.
+	servermetrichourDescNetInBytes := servermetrichourFields[12].Descriptor()
+	// servermetrichour.DefaultNetInBytes holds the default value on creation for the net_in_bytes field.
+	servermetrichour.DefaultNetInBytes = servermetrichourDescNetInBytes.Default.(int64)
+	// servermetrichourDescNetOutBytes is the schema descriptor for net_out_bytes field.
+	servermetrichourDescNetOutBytes := servermetrichourFields[13].Descriptor()
+	// servermetrichour.DefaultNetOutBytes holds the default value on creation for the net_out_bytes field.
+	servermetrichour.DefaultNetOutBytes = servermetrichourDescNetOutBytes.Default.(int64)
+	// servermetrichourDescDiskReadBytes is the schema descriptor for disk_read_bytes field.
+	servermetrichourDescDiskReadBytes := servermetrichourFields[14].Descriptor()
+	// servermetrichour.DefaultDiskReadBytes holds the default value on creation for the disk_read_bytes field.
+	servermetrichour.DefaultDiskReadBytes = servermetrichourDescDiskReadBytes.Default.(int64)
+	// servermetrichourDescDiskWriteBytes is the schema descriptor for disk_write_bytes field.
+	servermetrichourDescDiskWriteBytes := servermetrichourFields[15].Descriptor()
+	// servermetrichour.DefaultDiskWriteBytes holds the default value on creation for the disk_write_bytes field.
+	servermetrichour.DefaultDiskWriteBytes = servermetrichourDescDiskWriteBytes.Default.(int64)
+	// servermetrichourDescRequests is the schema descriptor for requests field.
+	servermetrichourDescRequests := servermetrichourFields[16].Descriptor()
+	// servermetrichour.DefaultRequests holds the default value on creation for the requests field.
+	servermetrichour.DefaultRequests = servermetrichourDescRequests.Default.(int64)
+	// servermetrichourDescErrors is the schema descriptor for errors field.
+	servermetrichourDescErrors := servermetrichourFields[17].Descriptor()
+	// servermetrichour.DefaultErrors holds the default value on creation for the errors field.
+	servermetrichour.DefaultErrors = servermetrichourDescErrors.Default.(int64)
+	// servermetrichourDescLatencyAvgMs is the schema descriptor for latency_avg_ms field.
+	servermetrichourDescLatencyAvgMs := servermetrichourFields[18].Descriptor()
+	// servermetrichour.DefaultLatencyAvgMs holds the default value on creation for the latency_avg_ms field.
+	servermetrichour.DefaultLatencyAvgMs = servermetrichourDescLatencyAvgMs.Default.(float64)
+	// servermetrichourDescLatencyP95MaxMs is the schema descriptor for latency_p95_max_ms field.
+	servermetrichourDescLatencyP95MaxMs := servermetrichourFields[19].Descriptor()
+	// servermetrichour.DefaultLatencyP95MaxMs holds the default value on creation for the latency_p95_max_ms field.
+	servermetrichour.DefaultLatencyP95MaxMs = servermetrichourDescLatencyP95MaxMs.Default.(float64)
+	// servermetrichourDescUpdatedAt is the schema descriptor for updated_at field.
+	servermetrichourDescUpdatedAt := servermetrichourFields[20].Descriptor()
+	// servermetrichour.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	servermetrichour.DefaultUpdatedAt = servermetrichourDescUpdatedAt.Default.(func() time.Time)
+	// servermetrichourDescID is the schema descriptor for id field.
+	servermetrichourDescID := servermetrichourMixinFields0[0].Descriptor()
+	// servermetrichour.DefaultID holds the default value on creation for the id field.
+	servermetrichour.DefaultID = servermetrichourDescID.Default.(func() xid.ID)
+	// servermetrichour.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	servermetrichour.IDValidator = func() func(string) error {
+		validators := servermetrichourDescID.Validators
 		fns := [...]func(string) error{
 			validators[0].(func(string) error),
 			validators[1].(func(string) error),

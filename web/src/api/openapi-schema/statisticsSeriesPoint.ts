@@ -14,6 +14,6 @@ The Storyden API does not adhere to semantic versioning but instead applies a ro
 export interface StatisticsSeriesPoint {
   /** Number of records created within the bucket. */
   count: number;
-  /** Start of the bucket this point covers (UTC). */
+  /** First day of the bucket this point covers, in the time zone of the community. */
   date: string;
 }

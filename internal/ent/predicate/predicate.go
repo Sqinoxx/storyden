@@ -15,11 +15,20 @@ type AccessPass func(*sql.Selector)
 // Account is the predicate function for account builders.
 type Account func(*sql.Selector)
 
+// AccountActivity is the predicate function for accountactivity builders.
+type AccountActivity func(*sql.Selector)
+
 // AccountFollow is the predicate function for accountfollow builders.
 type AccountFollow func(*sql.Selector)
 
 // AccountRoles is the predicate function for accountroles builders.
 type AccountRoles func(*sql.Selector)
+
+// AnalyticsCounter is the predicate function for analyticscounter builders.
+type AnalyticsCounter func(*sql.Selector)
+
+// AnalyticsEvent is the predicate function for analyticsevent builders.
+type AnalyticsEvent func(*sql.Selector)
 
 // Asset is the predicate function for asset builders.
 type Asset func(*sql.Selector)
@@ -185,6 +194,9 @@ type Role func(*sql.Selector)
 
 // ServerError is the predicate function for servererror builders.
 type ServerError func(*sql.Selector)
+
+// ServerMetricHour is the predicate function for servermetrichour builders.
+type ServerMetricHour func(*sql.Selector)
 
 // Session is the predicate function for session builders.
 type Session func(*sql.Selector)

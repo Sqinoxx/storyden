@@ -111,6 +111,44 @@ var (
 			},
 		},
 	}
+	// AccountActivitiesColumns holds the columns for the "account_activities" table.
+	AccountActivitiesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 20},
+		{Name: "day", Type: field.TypeString, Size: 10},
+		{Name: "first_seen_at", Type: field.TypeTime},
+		{Name: "last_seen_at", Type: field.TypeTime},
+		{Name: "active_seconds", Type: field.TypeInt, Default: 0},
+		{Name: "page_views", Type: field.TypeInt, Default: 0},
+		{Name: "visits", Type: field.TypeInt, Default: 0},
+		{Name: "clients", Type: field.TypeJSON, Nullable: true},
+		{Name: "account_id", Type: field.TypeString, Size: 20},
+	}
+	// AccountActivitiesTable holds the schema information for the "account_activities" table.
+	AccountActivitiesTable = &schema.Table{
+		Name:       "account_activities",
+		Columns:    AccountActivitiesColumns,
+		PrimaryKey: []*schema.Column{AccountActivitiesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "account_activities_accounts_activity",
+				Columns:    []*schema.Column{AccountActivitiesColumns[8]},
+				RefColumns: []*schema.Column{AccountsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "unique_account_activity",
+				Unique:  true,
+				Columns: []*schema.Column{AccountActivitiesColumns[8], AccountActivitiesColumns[1]},
+			},
+			{
+				Name:    "accountactivity_day",
+				Unique:  false,
+				Columns: []*schema.Column{AccountActivitiesColumns[1]},
+			},
+		},
+	}
 	// AccountFollowsColumns holds the columns for the "account_follows" table.
 	AccountFollowsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Size: 20},
@@ -182,6 +220,76 @@ var (
 				Name:    "accountroles_account_id_badge",
 				Unique:  true,
 				Columns: []*schema.Column{AccountRolesColumns[3], AccountRolesColumns[2]},
+			},
+		},
+	}
+	// AnalyticsCountersColumns holds the columns for the "analytics_counters" table.
+	AnalyticsCountersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 20},
+		{Name: "day", Type: field.TypeString, Size: 10},
+		{Name: "metric", Type: field.TypeString, Size: 40},
+		{Name: "dimension", Type: field.TypeString, Default: ""},
+		{Name: "key", Type: field.TypeString, Default: ""},
+		{Name: "count", Type: field.TypeInt64, Default: 0},
+		{Name: "sum", Type: field.TypeInt64, Default: 0},
+	}
+	// AnalyticsCountersTable holds the schema information for the "analytics_counters" table.
+	AnalyticsCountersTable = &schema.Table{
+		Name:       "analytics_counters",
+		Columns:    AnalyticsCountersColumns,
+		PrimaryKey: []*schema.Column{AnalyticsCountersColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "unique_analytics_counter",
+				Unique:  true,
+				Columns: []*schema.Column{AnalyticsCountersColumns[1], AnalyticsCountersColumns[2], AnalyticsCountersColumns[3], AnalyticsCountersColumns[4]},
+			},
+			{
+				Name:    "analyticscounter_metric_dimension_day",
+				Unique:  false,
+				Columns: []*schema.Column{AnalyticsCountersColumns[2], AnalyticsCountersColumns[3], AnalyticsCountersColumns[1]},
+			},
+		},
+	}
+	// AnalyticsEventsColumns holds the columns for the "analytics_events" table.
+	AnalyticsEventsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 20},
+		{Name: "day", Type: field.TypeString, Size: 10},
+		{Name: "hour", Type: field.TypeInt},
+		{Name: "kind", Type: field.TypeString, Size: 40},
+		{Name: "route", Type: field.TypeString, Default: ""},
+		{Name: "previous_route", Type: field.TypeString, Default: ""},
+		{Name: "target_kind", Type: field.TypeString, Default: ""},
+		{Name: "target_key", Type: field.TypeString, Default: ""},
+		{Name: "label", Type: field.TypeString, Default: ""},
+		{Name: "referrer", Type: field.TypeString, Default: ""},
+		{Name: "device", Type: field.TypeString, Default: ""},
+		{Name: "audience", Type: field.TypeString, Default: ""},
+		{Name: "semester", Type: field.TypeInt, Nullable: true},
+		{Name: "entry", Type: field.TypeBool, Default: false},
+		{Name: "first_today", Type: field.TypeBool, Default: false},
+		{Name: "value", Type: field.TypeInt64, Default: 0},
+	}
+	// AnalyticsEventsTable holds the schema information for the "analytics_events" table.
+	AnalyticsEventsTable = &schema.Table{
+		Name:       "analytics_events",
+		Columns:    AnalyticsEventsColumns,
+		PrimaryKey: []*schema.Column{AnalyticsEventsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "analyticsevent_kind_day",
+				Unique:  false,
+				Columns: []*schema.Column{AnalyticsEventsColumns[3], AnalyticsEventsColumns[1]},
+			},
+			{
+				Name:    "analyticsevent_day",
+				Unique:  false,
+				Columns: []*schema.Column{AnalyticsEventsColumns[1]},
+			},
+			{
+				Name:    "analyticsevent_target_kind_target_key",
+				Unique:  false,
+				Columns: []*schema.Column{AnalyticsEventsColumns[6], AnalyticsEventsColumns[7]},
 			},
 		},
 	}
@@ -2275,6 +2383,37 @@ var (
 			},
 		},
 	}
+	// ServerMetricHoursColumns holds the columns for the "server_metric_hours" table.
+	ServerMetricHoursColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 20},
+		{Name: "hour", Type: field.TypeTime, Unique: true},
+		{Name: "samples", Type: field.TypeInt, Default: 0},
+		{Name: "cpu_avg", Type: field.TypeFloat64, Default: 0},
+		{Name: "cpu_max", Type: field.TypeFloat64, Default: 0},
+		{Name: "mem_avg", Type: field.TypeFloat64, Default: 0},
+		{Name: "mem_max", Type: field.TypeFloat64, Default: 0},
+		{Name: "temperature_samples", Type: field.TypeInt, Default: 0},
+		{Name: "temperature_avg", Type: field.TypeFloat64, Default: 0},
+		{Name: "temperature_max", Type: field.TypeFloat64, Default: 0},
+		{Name: "disk_used_bytes", Type: field.TypeInt64, Default: 0},
+		{Name: "disk_total_bytes", Type: field.TypeInt64, Default: 0},
+		{Name: "db_size_bytes", Type: field.TypeInt64, Default: 0},
+		{Name: "net_in_bytes", Type: field.TypeInt64, Default: 0},
+		{Name: "net_out_bytes", Type: field.TypeInt64, Default: 0},
+		{Name: "disk_read_bytes", Type: field.TypeInt64, Default: 0},
+		{Name: "disk_write_bytes", Type: field.TypeInt64, Default: 0},
+		{Name: "requests", Type: field.TypeInt64, Default: 0},
+		{Name: "errors", Type: field.TypeInt64, Default: 0},
+		{Name: "latency_avg_ms", Type: field.TypeFloat64, Default: 0},
+		{Name: "latency_p95_max_ms", Type: field.TypeFloat64, Default: 0},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// ServerMetricHoursTable holds the schema information for the "server_metric_hours" table.
+	ServerMetricHoursTable = &schema.Table{
+		Name:       "server_metric_hours",
+		Columns:    ServerMetricHoursColumns,
+		PrimaryKey: []*schema.Column{ServerMetricHoursColumns[0]},
+	}
 	// SessionsColumns holds the columns for the "sessions" table.
 	SessionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Size: 20},
@@ -2665,8 +2804,11 @@ var (
 		AccessGrantsTable,
 		AccessPassesTable,
 		AccountsTable,
+		AccountActivitiesTable,
 		AccountFollowsTable,
 		AccountRolesTable,
+		AnalyticsCountersTable,
+		AnalyticsEventsTable,
 		AssetsTable,
 		AuditLogsTable,
 		AuthenticationsTable,
@@ -2722,6 +2864,7 @@ var (
 		RobotWorkspaceInstancesTable,
 		RolesTable,
 		ServerErrorsTable,
+		ServerMetricHoursTable,
 		SessionsTable,
 		SettingsTable,
 		TagsTable,
@@ -2745,6 +2888,7 @@ func init() {
 	AccessGrantsTable.ForeignKeys[0].RefTable = AccessPassesTable
 	AccessGrantsTable.ForeignKeys[1].RefTable = AccountsTable
 	AccountsTable.ForeignKeys[0].RefTable = InvitationsTable
+	AccountActivitiesTable.ForeignKeys[0].RefTable = AccountsTable
 	AccountFollowsTable.ForeignKeys[0].RefTable = AccountsTable
 	AccountFollowsTable.ForeignKeys[1].RefTable = AccountsTable
 	AccountRolesTable.ForeignKeys[0].RefTable = AccountsTable

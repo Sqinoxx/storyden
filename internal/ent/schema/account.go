@@ -212,5 +212,8 @@ func (Account) Edges() []ent.Edge {
 
 		edge.To("listing_favourites", ListingFavourite.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
+
+		edge.To("activity", AccountActivity.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }

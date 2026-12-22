@@ -13,6 +13,7 @@ import (
 	"github.com/Southclaws/storyden/app/services/account/register"
 	"github.com/Southclaws/storyden/app/services/account/semester"
 	"github.com/Southclaws/storyden/app/services/admin/settings_manager"
+	"github.com/Southclaws/storyden/app/services/analytics"
 	"github.com/Southclaws/storyden/app/services/asset"
 	"github.com/Southclaws/storyden/app/services/audit/audit_logger"
 	"github.com/Southclaws/storyden/app/services/authentication"
@@ -132,6 +133,7 @@ func Build() fx.Option {
 		fx.Provide(tag_create.New),
 		fx.Provide(instance_info.New),
 		server_metrics.Build(),
+		analytics.Build(),
 		storage_volumes.Build(),
 		error_tracker.Build(),
 		fx.Provide(health.New),

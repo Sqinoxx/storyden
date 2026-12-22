@@ -17,6 +17,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/link/link_ref"
 	"github.com/Southclaws/storyden/app/resources/post"
 	"github.com/Southclaws/storyden/app/services/access/access_check"
+	"github.com/Southclaws/storyden/app/services/analytics"
 	"github.com/Southclaws/storyden/app/services/authentication/session"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
 )
@@ -25,17 +26,20 @@ type Notifications struct {
 	notifyReader *notify_querier.Querier
 	notifyWriter *notify_writer.Writer
 	access       *access_check.Checker
+	usage        *analytics.Collector
 }
 
 func NewNotifications(
 	notifyReader *notify_querier.Querier,
 	notifyWriter *notify_writer.Writer,
 	access *access_check.Checker,
+	usage *analytics.Collector,
 ) Notifications {
 	return Notifications{
 		notifyReader: notifyReader,
 		notifyWriter: notifyWriter,
 		access:       access,
+		usage:        usage,
 	}
 }
 
@@ -135,6 +139,10 @@ func (h *Notifications) NotificationUpdate(ctx context.Context, request openapi.
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
+	if status.OrZero() {
+		h.usage.NotificationsRead(ctx, 1)
+	}
+
 	return openapi.NotificationUpdate200JSONResponse{
 		NotificationUpdateOKJSONResponse: openapi.NotificationUpdateOKJSONResponse(serialiseNotificationRef(n)),
 	}, nil
@@ -162,6 +170,8 @@ func (h *Notifications) NotificationUpdateMany(ctx context.Context, request open
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
+
+	h.usage.NotificationsRead(ctx, len(dt.Filter(updated, func(n *notification.NotificationRef) bool { return n.Read })))
 
 	notifications := dt.Map(updated, serialiseNotificationRef)
 

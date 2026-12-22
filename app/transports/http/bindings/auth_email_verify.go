@@ -25,6 +25,7 @@ func (i *Authentication) AuthEmailVerify(ctx context.Context, request openapi.Au
 
 	acc, err := i.emailVerifier.Verify(ctx, *email, request.Body.Code)
 	if err != nil {
+		countFailedLogin(ctx, i.usage, "email_code", err)
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
@@ -32,6 +33,7 @@ func (i *Authentication) AuthEmailVerify(ctx context.Context, request openapi.Au
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
+	i.usage.Login(ctx, "email_code")
 
 	return openapi.AuthEmailVerify200JSONResponse{
 		AuthSuccessOKJSONResponse: openapi.AuthSuccessOKJSONResponse{

@@ -13,6 +13,7 @@ import (
 func (i *Authentication) AuthPasswordSignin(ctx context.Context, request openapi.AuthPasswordSigninRequestObject) (openapi.AuthPasswordSigninResponseObject, error) {
 	acc, err := i.passwordAuthProvider.LoginWithHandle(ctx, request.Body.Identifier, request.Body.Token)
 	if err != nil {
+		countFailedLogin(ctx, i.usage, "password", err)
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
@@ -20,6 +21,7 @@ func (i *Authentication) AuthPasswordSignin(ctx context.Context, request openapi
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
+	i.usage.Login(ctx, "password")
 
 	return openapi.AuthPasswordSignin200JSONResponse{
 		AuthSuccessOKJSONResponse: openapi.AuthSuccessOKJSONResponse{

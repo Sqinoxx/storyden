@@ -826,6 +826,43 @@ paths:
                     items: { $ref: "#/components/schemas/StatisticsTagPoint" }
                   trends: { $ref: "#/components/schemas/StatisticsTrends" }
 
+  /admin/statistics/collection:
+    get:
+      operationId: AdminStatisticsCollectionGet
+      description: |
+        What usage data is currently stored for the statistics, since when and
+        which parts of the collection are switched on.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsCollection" }
+    delete:
+      operationId: AdminStatisticsCollectionDelete
+      description: |
+        Permanently removes collected usage data. Figures that come from posts,
+        members and other regular content are not affected.
+      tags: [admin]
+      parameters:
+        - name: scope
+          in: query
+          required: true
+          description: |
+            `raw_events` removes the raw events, `member_activity` the activity
+            per member and day, `everything` all that was collected including
+            the daily sums and the server load history.
+          schema: { $ref: "#/components/schemas/StatisticsCollectionScope" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "204": { $ref: "#/components/responses/NoContent" }
+
   /admin/server/metrics:
     get:
       operationId: AdminServerMetrics
@@ -10180,6 +10217,89 @@ components:
           $ref: "#/components/schemas/AIServiceSettings"
         exam:
           $ref: "#/components/schemas/ExamServiceSettings"
+        statistics:
+          $ref: "#/components/schemas/StatisticsServiceSettings"
+
+    StatisticsServiceSettings:
+      type: object
+      description: |
+        Which usage data is collected for the admin statistics. Everything
+        except include_team is on by default.
+      properties:
+        enabled:
+          type: boolean
+          description: Turns the whole collection on or off.
+        pages:
+          type: boolean
+          description: Page views, reading time and where visitors come from.
+        activity:
+          type: boolean
+          description: When and how long each member was here, per day.
+        devices:
+          type: boolean
+          description: Device class, browser and operating system.
+        search:
+          type: boolean
+          description: Search terms, without who searched.
+        files:
+          type: boolean
+          description: Previews and downloads of files.
+        notifications:
+          type: boolean
+          description: Delivered and opened notifications.
+        logins:
+          type: boolean
+          description: Login methods and failed logins.
+        ai:
+          type: boolean
+          description: How often and how long AI features run.
+        performance:
+          type: boolean
+          description: Loading times measured in the browser.
+        server:
+          type: boolean
+          description: Hourly server load.
+        include_team:
+          type: boolean
+          description: Whether administrators count in anonymous figures.
+        raw_retention_days:
+          type: integer
+          minimum: 7
+          maximum: 3650
+        activity_retention_days:
+          type: integer
+          minimum: 7
+          maximum: 3650
+
+    StatisticsCollectionScope:
+      type: string
+      enum: [raw_events, member_activity, everything]
+
+    StatisticsCollectionPart:
+      type: object
+      required: [count]
+      properties:
+        count:
+          type: integer
+        since:
+          type: string
+          description: The first day with data, as YYYY-MM-DD.
+
+    StatisticsCollection:
+      type: object
+      required: [settings, events, activity, counters, server, events_by_kind, events_by_kind_7d]
+      properties:
+        settings: { $ref: "#/components/schemas/StatisticsServiceSettings" }
+        events: { $ref: "#/components/schemas/StatisticsCollectionPart" }
+        activity: { $ref: "#/components/schemas/StatisticsCollectionPart" }
+        counters: { $ref: "#/components/schemas/StatisticsCollectionPart" }
+        server: { $ref: "#/components/schemas/StatisticsCollectionPart" }
+        events_by_kind:
+          type: object
+          additionalProperties: { type: integer }
+        events_by_kind_7d:
+          type: object
+          additionalProperties: { type: integer }
 
     StatisticsSeriesPoint:
       type: object
@@ -10189,7 +10309,7 @@ components:
         date:
           type: string
           format: date
-          description: Start of the bucket this point covers (UTC).
+          description: First day of the bucket this point covers, in the time zone of the community.
         count:
           type: integer
           description: Number of records created within the bucket.

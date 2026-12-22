@@ -78,6 +78,14 @@ func (m *Mapping) AdminStatistics() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionViewStatistics
 }
 
+func (m *Mapping) AdminStatisticsCollectionGet() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsCollectionDelete() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
 func (m *Mapping) AdminServerMetrics() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionAdministrator
 }

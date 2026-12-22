@@ -34,13 +34,18 @@ func PromptObject[T any](ctx context.Context, prompter Prompter, description, in
 
 // PromptSchema is PromptObject for schemas built at runtime, such as one that
 // constrains a field to an enum of values loaded from the database.
-func PromptSchema(ctx context.Context, prompter Prompter, description, input string, schema any, out any, opts ...Option) error {
+func PromptSchema(ctx context.Context, prompter Prompter, description, input string, schema any, out any, opts ...Option) (err error) {
 	if q, ok := prompter.(*Queue); ok {
-		jctx, release, err := q.acquire(ctx, applyOptions(opts).Priority)
+		o := applyOptions(opts)
+		start := q.now()
+		defer func() { q.report(o.Feature, start, err) }()
+
+		jctx, release, err := q.acquire(ctx, o.Priority)
 		if err != nil {
 			return err
 		}
 		defer release()
+		start = q.now()
 		if err := promptSchema(jctx, q.inner, description, input, schema, out, opts); err != nil {
 			return preempted(jctx, err)
 		}

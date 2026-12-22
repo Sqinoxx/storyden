@@ -19,8 +19,11 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/accessgrant"
 	"github.com/Southclaws/storyden/internal/ent/accesspass"
 	"github.com/Southclaws/storyden/internal/ent/account"
+	"github.com/Southclaws/storyden/internal/ent/accountactivity"
 	"github.com/Southclaws/storyden/internal/ent/accountfollow"
 	"github.com/Southclaws/storyden/internal/ent/accountroles"
+	"github.com/Southclaws/storyden/internal/ent/analyticscounter"
+	"github.com/Southclaws/storyden/internal/ent/analyticsevent"
 	"github.com/Southclaws/storyden/internal/ent/asset"
 	"github.com/Southclaws/storyden/internal/ent/auditlog"
 	"github.com/Southclaws/storyden/internal/ent/authentication"
@@ -76,6 +79,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/robotworkspaceinstance"
 	"github.com/Southclaws/storyden/internal/ent/role"
 	"github.com/Southclaws/storyden/internal/ent/servererror"
+	"github.com/Southclaws/storyden/internal/ent/servermetrichour"
 	"github.com/Southclaws/storyden/internal/ent/session"
 	"github.com/Southclaws/storyden/internal/ent/setting"
 	"github.com/Southclaws/storyden/internal/ent/tag"
@@ -95,10 +99,16 @@ type Client struct {
 	AccessPass *AccessPassClient
 	// Account is the client for interacting with the Account builders.
 	Account *AccountClient
+	// AccountActivity is the client for interacting with the AccountActivity builders.
+	AccountActivity *AccountActivityClient
 	// AccountFollow is the client for interacting with the AccountFollow builders.
 	AccountFollow *AccountFollowClient
 	// AccountRoles is the client for interacting with the AccountRoles builders.
 	AccountRoles *AccountRolesClient
+	// AnalyticsCounter is the client for interacting with the AnalyticsCounter builders.
+	AnalyticsCounter *AnalyticsCounterClient
+	// AnalyticsEvent is the client for interacting with the AnalyticsEvent builders.
+	AnalyticsEvent *AnalyticsEventClient
 	// Asset is the client for interacting with the Asset builders.
 	Asset *AssetClient
 	// AuditLog is the client for interacting with the AuditLog builders.
@@ -209,6 +219,8 @@ type Client struct {
 	Role *RoleClient
 	// ServerError is the client for interacting with the ServerError builders.
 	ServerError *ServerErrorClient
+	// ServerMetricHour is the client for interacting with the ServerMetricHour builders.
+	ServerMetricHour *ServerMetricHourClient
 	// Session is the client for interacting with the Session builders.
 	Session *SessionClient
 	// Setting is the client for interacting with the Setting builders.
@@ -231,8 +243,11 @@ func (c *Client) init() {
 	c.AccessGrant = NewAccessGrantClient(c.config)
 	c.AccessPass = NewAccessPassClient(c.config)
 	c.Account = NewAccountClient(c.config)
+	c.AccountActivity = NewAccountActivityClient(c.config)
 	c.AccountFollow = NewAccountFollowClient(c.config)
 	c.AccountRoles = NewAccountRolesClient(c.config)
+	c.AnalyticsCounter = NewAnalyticsCounterClient(c.config)
+	c.AnalyticsEvent = NewAnalyticsEventClient(c.config)
 	c.Asset = NewAssetClient(c.config)
 	c.AuditLog = NewAuditLogClient(c.config)
 	c.Authentication = NewAuthenticationClient(c.config)
@@ -288,6 +303,7 @@ func (c *Client) init() {
 	c.RobotWorkspaceInstance = NewRobotWorkspaceInstanceClient(c.config)
 	c.Role = NewRoleClient(c.config)
 	c.ServerError = NewServerErrorClient(c.config)
+	c.ServerMetricHour = NewServerMetricHourClient(c.config)
 	c.Session = NewSessionClient(c.config)
 	c.Setting = NewSettingClient(c.config)
 	c.Tag = NewTagClient(c.config)
@@ -387,8 +403,11 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		AccessGrant:                  NewAccessGrantClient(cfg),
 		AccessPass:                   NewAccessPassClient(cfg),
 		Account:                      NewAccountClient(cfg),
+		AccountActivity:              NewAccountActivityClient(cfg),
 		AccountFollow:                NewAccountFollowClient(cfg),
 		AccountRoles:                 NewAccountRolesClient(cfg),
+		AnalyticsCounter:             NewAnalyticsCounterClient(cfg),
+		AnalyticsEvent:               NewAnalyticsEventClient(cfg),
 		Asset:                        NewAssetClient(cfg),
 		AuditLog:                     NewAuditLogClient(cfg),
 		Authentication:               NewAuthenticationClient(cfg),
@@ -444,6 +463,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		RobotWorkspaceInstance:       NewRobotWorkspaceInstanceClient(cfg),
 		Role:                         NewRoleClient(cfg),
 		ServerError:                  NewServerErrorClient(cfg),
+		ServerMetricHour:             NewServerMetricHourClient(cfg),
 		Session:                      NewSessionClient(cfg),
 		Setting:                      NewSettingClient(cfg),
 		Tag:                          NewTagClient(cfg),
@@ -470,8 +490,11 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		AccessGrant:                  NewAccessGrantClient(cfg),
 		AccessPass:                   NewAccessPassClient(cfg),
 		Account:                      NewAccountClient(cfg),
+		AccountActivity:              NewAccountActivityClient(cfg),
 		AccountFollow:                NewAccountFollowClient(cfg),
 		AccountRoles:                 NewAccountRolesClient(cfg),
+		AnalyticsCounter:             NewAnalyticsCounterClient(cfg),
+		AnalyticsEvent:               NewAnalyticsEventClient(cfg),
 		Asset:                        NewAssetClient(cfg),
 		AuditLog:                     NewAuditLogClient(cfg),
 		Authentication:               NewAuthenticationClient(cfg),
@@ -527,6 +550,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		RobotWorkspaceInstance:       NewRobotWorkspaceInstanceClient(cfg),
 		Role:                         NewRoleClient(cfg),
 		ServerError:                  NewServerErrorClient(cfg),
+		ServerMetricHour:             NewServerMetricHourClient(cfg),
 		Session:                      NewSessionClient(cfg),
 		Setting:                      NewSettingClient(cfg),
 		Tag:                          NewTagClient(cfg),
@@ -560,10 +584,11 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AccessGrant, c.AccessPass, c.Account, c.AccountFollow, c.AccountRoles,
-		c.Asset, c.AuditLog, c.Authentication, c.BugReport, c.Category, c.Collection,
-		c.CollectionNode, c.CollectionPost, c.DriveFolder, c.Email, c.EmailQueue,
-		c.Event, c.EventParticipant, c.ExamProtocol, c.ExamSurvey, c.ExamSurveyMember,
+		c.AccessGrant, c.AccessPass, c.Account, c.AccountActivity, c.AccountFollow,
+		c.AccountRoles, c.AnalyticsCounter, c.AnalyticsEvent, c.Asset, c.AuditLog,
+		c.Authentication, c.BugReport, c.Category, c.Collection, c.CollectionNode,
+		c.CollectionPost, c.DriveFolder, c.Email, c.EmailQueue, c.Event,
+		c.EventParticipant, c.ExamProtocol, c.ExamSurvey, c.ExamSurveyMember,
 		c.Invitation, c.LikePost, c.Link, c.Listing, c.ListingFavourite,
 		c.ListingOffer, c.ListingView, c.MentionProfile, c.ModerationNote, c.Node,
 		c.NodeVersion, c.Notification, c.OAuthAuthorisationCode,
@@ -573,8 +598,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.PropertySchema, c.PropertySchemaField, c.PushSubscription, c.React, c.Report,
 		c.Robot, c.RobotMCPServer, c.RobotMCPTool, c.RobotProviderModel,
 		c.RobotSession, c.RobotSessionMessage, c.RobotWorkspace,
-		c.RobotWorkspaceInstance, c.Role, c.ServerError, c.Session, c.Setting, c.Tag,
-		c.Warning,
+		c.RobotWorkspaceInstance, c.Role, c.ServerError, c.ServerMetricHour, c.Session,
+		c.Setting, c.Tag, c.Warning,
 	} {
 		n.Use(hooks...)
 	}
@@ -584,10 +609,11 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AccessGrant, c.AccessPass, c.Account, c.AccountFollow, c.AccountRoles,
-		c.Asset, c.AuditLog, c.Authentication, c.BugReport, c.Category, c.Collection,
-		c.CollectionNode, c.CollectionPost, c.DriveFolder, c.Email, c.EmailQueue,
-		c.Event, c.EventParticipant, c.ExamProtocol, c.ExamSurvey, c.ExamSurveyMember,
+		c.AccessGrant, c.AccessPass, c.Account, c.AccountActivity, c.AccountFollow,
+		c.AccountRoles, c.AnalyticsCounter, c.AnalyticsEvent, c.Asset, c.AuditLog,
+		c.Authentication, c.BugReport, c.Category, c.Collection, c.CollectionNode,
+		c.CollectionPost, c.DriveFolder, c.Email, c.EmailQueue, c.Event,
+		c.EventParticipant, c.ExamProtocol, c.ExamSurvey, c.ExamSurveyMember,
 		c.Invitation, c.LikePost, c.Link, c.Listing, c.ListingFavourite,
 		c.ListingOffer, c.ListingView, c.MentionProfile, c.ModerationNote, c.Node,
 		c.NodeVersion, c.Notification, c.OAuthAuthorisationCode,
@@ -597,8 +623,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.PropertySchema, c.PropertySchemaField, c.PushSubscription, c.React, c.Report,
 		c.Robot, c.RobotMCPServer, c.RobotMCPTool, c.RobotProviderModel,
 		c.RobotSession, c.RobotSessionMessage, c.RobotWorkspace,
-		c.RobotWorkspaceInstance, c.Role, c.ServerError, c.Session, c.Setting, c.Tag,
-		c.Warning,
+		c.RobotWorkspaceInstance, c.Role, c.ServerError, c.ServerMetricHour, c.Session,
+		c.Setting, c.Tag, c.Warning,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -613,10 +639,16 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AccessPass.mutate(ctx, m)
 	case *AccountMutation:
 		return c.Account.mutate(ctx, m)
+	case *AccountActivityMutation:
+		return c.AccountActivity.mutate(ctx, m)
 	case *AccountFollowMutation:
 		return c.AccountFollow.mutate(ctx, m)
 	case *AccountRolesMutation:
 		return c.AccountRoles.mutate(ctx, m)
+	case *AnalyticsCounterMutation:
+		return c.AnalyticsCounter.mutate(ctx, m)
+	case *AnalyticsEventMutation:
+		return c.AnalyticsEvent.mutate(ctx, m)
 	case *AssetMutation:
 		return c.Asset.mutate(ctx, m)
 	case *AuditLogMutation:
@@ -727,6 +759,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Role.mutate(ctx, m)
 	case *ServerErrorMutation:
 		return c.ServerError.mutate(ctx, m)
+	case *ServerMetricHourMutation:
+		return c.ServerMetricHour.mutate(ctx, m)
 	case *SessionMutation:
 		return c.Session.mutate(ctx, m)
 	case *SettingMutation:
@@ -2026,6 +2060,22 @@ func (c *AccountClient) QueryListingFavourites(_m *Account) *ListingFavouriteQue
 	return query
 }
 
+// QueryActivity queries the activity edge of a Account.
+func (c *AccountClient) QueryActivity(_m *Account) *AccountActivityQuery {
+	query := (&AccountActivityClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, id),
+			sqlgraph.To(accountactivity.Table, accountactivity.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.ActivityTable, account.ActivityColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryAccountRoles queries the account_roles edge of a Account.
 func (c *AccountClient) QueryAccountRoles(_m *Account) *AccountRolesQuery {
 	query := (&AccountRolesClient{config: c.config}).Query()
@@ -2064,6 +2114,155 @@ func (c *AccountClient) mutate(ctx context.Context, m *AccountMutation) (Value, 
 		return (&AccountDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Account mutation op: %q", m.Op())
+	}
+}
+
+// AccountActivityClient is a client for the AccountActivity schema.
+type AccountActivityClient struct {
+	config
+}
+
+// NewAccountActivityClient returns a client for the AccountActivity from the given config.
+func NewAccountActivityClient(c config) *AccountActivityClient {
+	return &AccountActivityClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `accountactivity.Hooks(f(g(h())))`.
+func (c *AccountActivityClient) Use(hooks ...Hook) {
+	c.hooks.AccountActivity = append(c.hooks.AccountActivity, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `accountactivity.Intercept(f(g(h())))`.
+func (c *AccountActivityClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AccountActivity = append(c.inters.AccountActivity, interceptors...)
+}
+
+// Create returns a builder for creating a AccountActivity entity.
+func (c *AccountActivityClient) Create() *AccountActivityCreate {
+	mutation := newAccountActivityMutation(c.config, OpCreate)
+	return &AccountActivityCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AccountActivity entities.
+func (c *AccountActivityClient) CreateBulk(builders ...*AccountActivityCreate) *AccountActivityCreateBulk {
+	return &AccountActivityCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AccountActivityClient) MapCreateBulk(slice any, setFunc func(*AccountActivityCreate, int)) *AccountActivityCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AccountActivityCreateBulk{err: fmt.Errorf("calling to AccountActivityClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AccountActivityCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AccountActivityCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AccountActivity.
+func (c *AccountActivityClient) Update() *AccountActivityUpdate {
+	mutation := newAccountActivityMutation(c.config, OpUpdate)
+	return &AccountActivityUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AccountActivityClient) UpdateOne(_m *AccountActivity) *AccountActivityUpdateOne {
+	mutation := newAccountActivityMutation(c.config, OpUpdateOne, withAccountActivity(_m))
+	return &AccountActivityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AccountActivityClient) UpdateOneID(id xid.ID) *AccountActivityUpdateOne {
+	mutation := newAccountActivityMutation(c.config, OpUpdateOne, withAccountActivityID(id))
+	return &AccountActivityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AccountActivity.
+func (c *AccountActivityClient) Delete() *AccountActivityDelete {
+	mutation := newAccountActivityMutation(c.config, OpDelete)
+	return &AccountActivityDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AccountActivityClient) DeleteOne(_m *AccountActivity) *AccountActivityDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AccountActivityClient) DeleteOneID(id xid.ID) *AccountActivityDeleteOne {
+	builder := c.Delete().Where(accountactivity.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AccountActivityDeleteOne{builder}
+}
+
+// Query returns a query builder for AccountActivity.
+func (c *AccountActivityClient) Query() *AccountActivityQuery {
+	return &AccountActivityQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAccountActivity},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AccountActivity entity by its id.
+func (c *AccountActivityClient) Get(ctx context.Context, id xid.ID) (*AccountActivity, error) {
+	return c.Query().Where(accountactivity.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AccountActivityClient) GetX(ctx context.Context, id xid.ID) *AccountActivity {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a AccountActivity.
+func (c *AccountActivityClient) QueryAccount(_m *AccountActivity) *AccountQuery {
+	query := (&AccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(accountactivity.Table, accountactivity.FieldID, id),
+			sqlgraph.To(account.Table, account.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, accountactivity.AccountTable, accountactivity.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AccountActivityClient) Hooks() []Hook {
+	return c.hooks.AccountActivity
+}
+
+// Interceptors returns the client interceptors.
+func (c *AccountActivityClient) Interceptors() []Interceptor {
+	return c.inters.AccountActivity
+}
+
+func (c *AccountActivityClient) mutate(ctx context.Context, m *AccountActivityMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AccountActivityCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AccountActivityUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AccountActivityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AccountActivityDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AccountActivity mutation op: %q", m.Op())
 	}
 }
 
@@ -2394,6 +2593,272 @@ func (c *AccountRolesClient) mutate(ctx context.Context, m *AccountRolesMutation
 		return (&AccountRolesDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AccountRoles mutation op: %q", m.Op())
+	}
+}
+
+// AnalyticsCounterClient is a client for the AnalyticsCounter schema.
+type AnalyticsCounterClient struct {
+	config
+}
+
+// NewAnalyticsCounterClient returns a client for the AnalyticsCounter from the given config.
+func NewAnalyticsCounterClient(c config) *AnalyticsCounterClient {
+	return &AnalyticsCounterClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `analyticscounter.Hooks(f(g(h())))`.
+func (c *AnalyticsCounterClient) Use(hooks ...Hook) {
+	c.hooks.AnalyticsCounter = append(c.hooks.AnalyticsCounter, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `analyticscounter.Intercept(f(g(h())))`.
+func (c *AnalyticsCounterClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AnalyticsCounter = append(c.inters.AnalyticsCounter, interceptors...)
+}
+
+// Create returns a builder for creating a AnalyticsCounter entity.
+func (c *AnalyticsCounterClient) Create() *AnalyticsCounterCreate {
+	mutation := newAnalyticsCounterMutation(c.config, OpCreate)
+	return &AnalyticsCounterCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AnalyticsCounter entities.
+func (c *AnalyticsCounterClient) CreateBulk(builders ...*AnalyticsCounterCreate) *AnalyticsCounterCreateBulk {
+	return &AnalyticsCounterCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AnalyticsCounterClient) MapCreateBulk(slice any, setFunc func(*AnalyticsCounterCreate, int)) *AnalyticsCounterCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AnalyticsCounterCreateBulk{err: fmt.Errorf("calling to AnalyticsCounterClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AnalyticsCounterCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AnalyticsCounterCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AnalyticsCounter.
+func (c *AnalyticsCounterClient) Update() *AnalyticsCounterUpdate {
+	mutation := newAnalyticsCounterMutation(c.config, OpUpdate)
+	return &AnalyticsCounterUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AnalyticsCounterClient) UpdateOne(_m *AnalyticsCounter) *AnalyticsCounterUpdateOne {
+	mutation := newAnalyticsCounterMutation(c.config, OpUpdateOne, withAnalyticsCounter(_m))
+	return &AnalyticsCounterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AnalyticsCounterClient) UpdateOneID(id xid.ID) *AnalyticsCounterUpdateOne {
+	mutation := newAnalyticsCounterMutation(c.config, OpUpdateOne, withAnalyticsCounterID(id))
+	return &AnalyticsCounterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AnalyticsCounter.
+func (c *AnalyticsCounterClient) Delete() *AnalyticsCounterDelete {
+	mutation := newAnalyticsCounterMutation(c.config, OpDelete)
+	return &AnalyticsCounterDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AnalyticsCounterClient) DeleteOne(_m *AnalyticsCounter) *AnalyticsCounterDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AnalyticsCounterClient) DeleteOneID(id xid.ID) *AnalyticsCounterDeleteOne {
+	builder := c.Delete().Where(analyticscounter.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AnalyticsCounterDeleteOne{builder}
+}
+
+// Query returns a query builder for AnalyticsCounter.
+func (c *AnalyticsCounterClient) Query() *AnalyticsCounterQuery {
+	return &AnalyticsCounterQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAnalyticsCounter},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AnalyticsCounter entity by its id.
+func (c *AnalyticsCounterClient) Get(ctx context.Context, id xid.ID) (*AnalyticsCounter, error) {
+	return c.Query().Where(analyticscounter.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AnalyticsCounterClient) GetX(ctx context.Context, id xid.ID) *AnalyticsCounter {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AnalyticsCounterClient) Hooks() []Hook {
+	return c.hooks.AnalyticsCounter
+}
+
+// Interceptors returns the client interceptors.
+func (c *AnalyticsCounterClient) Interceptors() []Interceptor {
+	return c.inters.AnalyticsCounter
+}
+
+func (c *AnalyticsCounterClient) mutate(ctx context.Context, m *AnalyticsCounterMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AnalyticsCounterCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AnalyticsCounterUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AnalyticsCounterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AnalyticsCounterDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AnalyticsCounter mutation op: %q", m.Op())
+	}
+}
+
+// AnalyticsEventClient is a client for the AnalyticsEvent schema.
+type AnalyticsEventClient struct {
+	config
+}
+
+// NewAnalyticsEventClient returns a client for the AnalyticsEvent from the given config.
+func NewAnalyticsEventClient(c config) *AnalyticsEventClient {
+	return &AnalyticsEventClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `analyticsevent.Hooks(f(g(h())))`.
+func (c *AnalyticsEventClient) Use(hooks ...Hook) {
+	c.hooks.AnalyticsEvent = append(c.hooks.AnalyticsEvent, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `analyticsevent.Intercept(f(g(h())))`.
+func (c *AnalyticsEventClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AnalyticsEvent = append(c.inters.AnalyticsEvent, interceptors...)
+}
+
+// Create returns a builder for creating a AnalyticsEvent entity.
+func (c *AnalyticsEventClient) Create() *AnalyticsEventCreate {
+	mutation := newAnalyticsEventMutation(c.config, OpCreate)
+	return &AnalyticsEventCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AnalyticsEvent entities.
+func (c *AnalyticsEventClient) CreateBulk(builders ...*AnalyticsEventCreate) *AnalyticsEventCreateBulk {
+	return &AnalyticsEventCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AnalyticsEventClient) MapCreateBulk(slice any, setFunc func(*AnalyticsEventCreate, int)) *AnalyticsEventCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AnalyticsEventCreateBulk{err: fmt.Errorf("calling to AnalyticsEventClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AnalyticsEventCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AnalyticsEventCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AnalyticsEvent.
+func (c *AnalyticsEventClient) Update() *AnalyticsEventUpdate {
+	mutation := newAnalyticsEventMutation(c.config, OpUpdate)
+	return &AnalyticsEventUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AnalyticsEventClient) UpdateOne(_m *AnalyticsEvent) *AnalyticsEventUpdateOne {
+	mutation := newAnalyticsEventMutation(c.config, OpUpdateOne, withAnalyticsEvent(_m))
+	return &AnalyticsEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AnalyticsEventClient) UpdateOneID(id xid.ID) *AnalyticsEventUpdateOne {
+	mutation := newAnalyticsEventMutation(c.config, OpUpdateOne, withAnalyticsEventID(id))
+	return &AnalyticsEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AnalyticsEvent.
+func (c *AnalyticsEventClient) Delete() *AnalyticsEventDelete {
+	mutation := newAnalyticsEventMutation(c.config, OpDelete)
+	return &AnalyticsEventDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AnalyticsEventClient) DeleteOne(_m *AnalyticsEvent) *AnalyticsEventDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AnalyticsEventClient) DeleteOneID(id xid.ID) *AnalyticsEventDeleteOne {
+	builder := c.Delete().Where(analyticsevent.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AnalyticsEventDeleteOne{builder}
+}
+
+// Query returns a query builder for AnalyticsEvent.
+func (c *AnalyticsEventClient) Query() *AnalyticsEventQuery {
+	return &AnalyticsEventQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAnalyticsEvent},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AnalyticsEvent entity by its id.
+func (c *AnalyticsEventClient) Get(ctx context.Context, id xid.ID) (*AnalyticsEvent, error) {
+	return c.Query().Where(analyticsevent.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AnalyticsEventClient) GetX(ctx context.Context, id xid.ID) *AnalyticsEvent {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AnalyticsEventClient) Hooks() []Hook {
+	return c.hooks.AnalyticsEvent
+}
+
+// Interceptors returns the client interceptors.
+func (c *AnalyticsEventClient) Interceptors() []Interceptor {
+	return c.inters.AnalyticsEvent
+}
+
+func (c *AnalyticsEventClient) mutate(ctx context.Context, m *AnalyticsEventMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AnalyticsEventCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AnalyticsEventUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AnalyticsEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AnalyticsEventDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AnalyticsEvent mutation op: %q", m.Op())
 	}
 }
 
@@ -12174,6 +12639,139 @@ func (c *ServerErrorClient) mutate(ctx context.Context, m *ServerErrorMutation) 
 	}
 }
 
+// ServerMetricHourClient is a client for the ServerMetricHour schema.
+type ServerMetricHourClient struct {
+	config
+}
+
+// NewServerMetricHourClient returns a client for the ServerMetricHour from the given config.
+func NewServerMetricHourClient(c config) *ServerMetricHourClient {
+	return &ServerMetricHourClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `servermetrichour.Hooks(f(g(h())))`.
+func (c *ServerMetricHourClient) Use(hooks ...Hook) {
+	c.hooks.ServerMetricHour = append(c.hooks.ServerMetricHour, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `servermetrichour.Intercept(f(g(h())))`.
+func (c *ServerMetricHourClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ServerMetricHour = append(c.inters.ServerMetricHour, interceptors...)
+}
+
+// Create returns a builder for creating a ServerMetricHour entity.
+func (c *ServerMetricHourClient) Create() *ServerMetricHourCreate {
+	mutation := newServerMetricHourMutation(c.config, OpCreate)
+	return &ServerMetricHourCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ServerMetricHour entities.
+func (c *ServerMetricHourClient) CreateBulk(builders ...*ServerMetricHourCreate) *ServerMetricHourCreateBulk {
+	return &ServerMetricHourCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ServerMetricHourClient) MapCreateBulk(slice any, setFunc func(*ServerMetricHourCreate, int)) *ServerMetricHourCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ServerMetricHourCreateBulk{err: fmt.Errorf("calling to ServerMetricHourClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ServerMetricHourCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ServerMetricHourCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ServerMetricHour.
+func (c *ServerMetricHourClient) Update() *ServerMetricHourUpdate {
+	mutation := newServerMetricHourMutation(c.config, OpUpdate)
+	return &ServerMetricHourUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ServerMetricHourClient) UpdateOne(_m *ServerMetricHour) *ServerMetricHourUpdateOne {
+	mutation := newServerMetricHourMutation(c.config, OpUpdateOne, withServerMetricHour(_m))
+	return &ServerMetricHourUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ServerMetricHourClient) UpdateOneID(id xid.ID) *ServerMetricHourUpdateOne {
+	mutation := newServerMetricHourMutation(c.config, OpUpdateOne, withServerMetricHourID(id))
+	return &ServerMetricHourUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ServerMetricHour.
+func (c *ServerMetricHourClient) Delete() *ServerMetricHourDelete {
+	mutation := newServerMetricHourMutation(c.config, OpDelete)
+	return &ServerMetricHourDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ServerMetricHourClient) DeleteOne(_m *ServerMetricHour) *ServerMetricHourDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ServerMetricHourClient) DeleteOneID(id xid.ID) *ServerMetricHourDeleteOne {
+	builder := c.Delete().Where(servermetrichour.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ServerMetricHourDeleteOne{builder}
+}
+
+// Query returns a query builder for ServerMetricHour.
+func (c *ServerMetricHourClient) Query() *ServerMetricHourQuery {
+	return &ServerMetricHourQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeServerMetricHour},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ServerMetricHour entity by its id.
+func (c *ServerMetricHourClient) Get(ctx context.Context, id xid.ID) (*ServerMetricHour, error) {
+	return c.Query().Where(servermetrichour.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ServerMetricHourClient) GetX(ctx context.Context, id xid.ID) *ServerMetricHour {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ServerMetricHourClient) Hooks() []Hook {
+	return c.hooks.ServerMetricHour
+}
+
+// Interceptors returns the client interceptors.
+func (c *ServerMetricHourClient) Interceptors() []Interceptor {
+	return c.inters.ServerMetricHour
+}
+
+func (c *ServerMetricHourClient) mutate(ctx context.Context, m *ServerMetricHourMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ServerMetricHourCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ServerMetricHourUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ServerMetricHourUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ServerMetricHourDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ServerMetricHour mutation op: %q", m.Op())
+	}
+}
+
 // SessionClient is a client for the Session schema.
 type SessionClient struct {
 	config
@@ -12805,34 +13403,34 @@ func (c *WarningClient) mutate(ctx context.Context, m *WarningMutation) (Value, 
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AccessGrant, AccessPass, Account, AccountFollow, AccountRoles, Asset, AuditLog,
-		Authentication, BugReport, Category, Collection, CollectionNode,
-		CollectionPost, DriveFolder, Email, EmailQueue, Event, EventParticipant,
-		ExamProtocol, ExamSurvey, ExamSurveyMember, Invitation, LikePost, Link,
-		Listing, ListingFavourite, ListingOffer, ListingView, MentionProfile,
-		ModerationNote, Node, NodeVersion, Notification, OAuthAuthorisationCode,
-		OAuthAuthorisationRequest, OAuthClient, OAuthDeviceAuthorisation,
-		OAuthRefreshToken, OAuthRemoteAuthorisationFlow, OAuthRemoteConnection,
-		PasswordResetToken, Plugin, Post, PostRead, Property, PropertySchema,
-		PropertySchemaField, PushSubscription, React, Report, Robot, RobotMCPServer,
-		RobotMCPTool, RobotProviderModel, RobotSession, RobotSessionMessage,
-		RobotWorkspace, RobotWorkspaceInstance, Role, ServerError, Session, Setting,
-		Tag, Warning []ent.Hook
+		AccessGrant, AccessPass, Account, AccountActivity, AccountFollow, AccountRoles,
+		AnalyticsCounter, AnalyticsEvent, Asset, AuditLog, Authentication, BugReport,
+		Category, Collection, CollectionNode, CollectionPost, DriveFolder, Email,
+		EmailQueue, Event, EventParticipant, ExamProtocol, ExamSurvey,
+		ExamSurveyMember, Invitation, LikePost, Link, Listing, ListingFavourite,
+		ListingOffer, ListingView, MentionProfile, ModerationNote, Node, NodeVersion,
+		Notification, OAuthAuthorisationCode, OAuthAuthorisationRequest, OAuthClient,
+		OAuthDeviceAuthorisation, OAuthRefreshToken, OAuthRemoteAuthorisationFlow,
+		OAuthRemoteConnection, PasswordResetToken, Plugin, Post, PostRead, Property,
+		PropertySchema, PropertySchemaField, PushSubscription, React, Report, Robot,
+		RobotMCPServer, RobotMCPTool, RobotProviderModel, RobotSession,
+		RobotSessionMessage, RobotWorkspace, RobotWorkspaceInstance, Role, ServerError,
+		ServerMetricHour, Session, Setting, Tag, Warning []ent.Hook
 	}
 	inters struct {
-		AccessGrant, AccessPass, Account, AccountFollow, AccountRoles, Asset, AuditLog,
-		Authentication, BugReport, Category, Collection, CollectionNode,
-		CollectionPost, DriveFolder, Email, EmailQueue, Event, EventParticipant,
-		ExamProtocol, ExamSurvey, ExamSurveyMember, Invitation, LikePost, Link,
-		Listing, ListingFavourite, ListingOffer, ListingView, MentionProfile,
-		ModerationNote, Node, NodeVersion, Notification, OAuthAuthorisationCode,
-		OAuthAuthorisationRequest, OAuthClient, OAuthDeviceAuthorisation,
-		OAuthRefreshToken, OAuthRemoteAuthorisationFlow, OAuthRemoteConnection,
-		PasswordResetToken, Plugin, Post, PostRead, Property, PropertySchema,
-		PropertySchemaField, PushSubscription, React, Report, Robot, RobotMCPServer,
-		RobotMCPTool, RobotProviderModel, RobotSession, RobotSessionMessage,
-		RobotWorkspace, RobotWorkspaceInstance, Role, ServerError, Session, Setting,
-		Tag, Warning []ent.Interceptor
+		AccessGrant, AccessPass, Account, AccountActivity, AccountFollow, AccountRoles,
+		AnalyticsCounter, AnalyticsEvent, Asset, AuditLog, Authentication, BugReport,
+		Category, Collection, CollectionNode, CollectionPost, DriveFolder, Email,
+		EmailQueue, Event, EventParticipant, ExamProtocol, ExamSurvey,
+		ExamSurveyMember, Invitation, LikePost, Link, Listing, ListingFavourite,
+		ListingOffer, ListingView, MentionProfile, ModerationNote, Node, NodeVersion,
+		Notification, OAuthAuthorisationCode, OAuthAuthorisationRequest, OAuthClient,
+		OAuthDeviceAuthorisation, OAuthRefreshToken, OAuthRemoteAuthorisationFlow,
+		OAuthRemoteConnection, PasswordResetToken, Plugin, Post, PostRead, Property,
+		PropertySchema, PropertySchemaField, PushSubscription, React, Report, Robot,
+		RobotMCPServer, RobotMCPTool, RobotProviderModel, RobotSession,
+		RobotSessionMessage, RobotWorkspace, RobotWorkspaceInstance, Role, ServerError,
+		ServerMetricHour, Session, Setting, Tag, Warning []ent.Interceptor
 	}
 )
 

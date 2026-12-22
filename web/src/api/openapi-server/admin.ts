@@ -27,6 +27,7 @@ import type {
   AdminSettingsUpdateBody,
   AdminSettingsUpdateOKResponse,
   AdminStatistics200,
+  AdminStatisticsCollectionDeleteParams,
   AdminStorageOKResponse,
   AdminStorageUpdateBody,
   AdminTagBackfillApplyBody,
@@ -60,6 +61,7 @@ import type {
   ServerErrorUpdateOKResponse,
   ServerMetrics,
   ServerServices,
+  StatisticsCollection,
 } from "../openapi-schema";
 import { fetcher } from "../server";
 
@@ -487,6 +489,71 @@ export const adminStatistics = async (
     ...options,
     method: "GET",
   });
+};
+
+/**
+ * What usage data is currently stored for the statistics, since when and
+which parts of the collection are switched on.
+
+ */
+export type adminStatisticsCollectionGetResponse = {
+  data: StatisticsCollection;
+  status: number;
+};
+
+export const getAdminStatisticsCollectionGetUrl = () => {
+  return `/admin/statistics/collection`;
+};
+
+export const adminStatisticsCollectionGet = async (
+  options?: RequestInit,
+): Promise<adminStatisticsCollectionGetResponse> => {
+  return fetcher<Promise<adminStatisticsCollectionGetResponse>>(
+    getAdminStatisticsCollectionGetUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Permanently removes collected usage data. Figures that come from posts,
+members and other regular content are not affected.
+
+ */
+export type adminStatisticsCollectionDeleteResponse = {
+  data: NoContentResponse;
+  status: number;
+};
+
+export const getAdminStatisticsCollectionDeleteUrl = (
+  params: AdminStatisticsCollectionDeleteParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  return normalizedParams.size
+    ? `/admin/statistics/collection?${normalizedParams.toString()}`
+    : `/admin/statistics/collection`;
+};
+
+export const adminStatisticsCollectionDelete = async (
+  params: AdminStatisticsCollectionDeleteParams,
+  options?: RequestInit,
+): Promise<adminStatisticsCollectionDeleteResponse> => {
+  return fetcher<Promise<adminStatisticsCollectionDeleteResponse>>(
+    getAdminStatisticsCollectionDeleteUrl(params),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
 };
 
 /**

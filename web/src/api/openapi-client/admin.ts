@@ -33,6 +33,7 @@ import type {
   AdminSettingsUpdateBody,
   AdminSettingsUpdateOKResponse,
   AdminStatistics200,
+  AdminStatisticsCollectionDeleteParams,
   AdminStorageOKResponse,
   AdminStorageUpdateBody,
   AdminTagBackfillApplyBody,
@@ -70,6 +71,7 @@ import type {
   ServerErrorUpdateOKResponse,
   ServerMetrics,
   ServerServices,
+  StatisticsCollection,
   UnauthorisedResponse,
 } from "../openapi-schema";
 
@@ -947,6 +949,123 @@ export const useAdminStatistics = <
     swrFn,
     swrOptions,
   );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * What usage data is currently stored for the statistics, since when and
+which parts of the collection are switched on.
+
+ */
+export const adminStatisticsCollectionGet = () => {
+  return fetcher<StatisticsCollection>({
+    url: `/admin/statistics/collection`,
+    method: "GET",
+  });
+};
+
+export const getAdminStatisticsCollectionGetKey = () =>
+  [`/admin/statistics/collection`] as const;
+
+export type AdminStatisticsCollectionGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsCollectionGet>>
+>;
+export type AdminStatisticsCollectionGetQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsCollectionGet = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof adminStatisticsCollectionGet>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsCollectionGetKey() : null));
+  const swrFn = () => adminStatisticsCollectionGet();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Permanently removes collected usage data. Figures that come from posts,
+members and other regular content are not affected.
+
+ */
+export const adminStatisticsCollectionDelete = (
+  params: AdminStatisticsCollectionDeleteParams,
+) => {
+  return fetcher<NoContentResponse>({
+    url: `/admin/statistics/collection`,
+    method: "DELETE",
+    params,
+  });
+};
+
+export const getAdminStatisticsCollectionDeleteMutationFetcher = (
+  params: AdminStatisticsCollectionDeleteParams,
+) => {
+  return (_: Key, __: { arg: Arguments }): Promise<NoContentResponse> => {
+    return adminStatisticsCollectionDelete(params);
+  };
+};
+export const getAdminStatisticsCollectionDeleteMutationKey = (
+  params: AdminStatisticsCollectionDeleteParams,
+) => [`/admin/statistics/collection`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsCollectionDeleteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsCollectionDelete>>
+>;
+export type AdminStatisticsCollectionDeleteMutationError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsCollectionDelete = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params: AdminStatisticsCollectionDeleteParams,
+  options?: {
+    swr?: SWRMutationConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsCollectionDelete>>,
+      TError,
+      Key,
+      Arguments,
+      Awaited<ReturnType<typeof adminStatisticsCollectionDelete>>
+    > & { swrKey?: string };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminStatisticsCollectionDeleteMutationKey(params);
+  const swrFn = getAdminStatisticsCollectionDeleteMutationFetcher(params);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
 
   return {
     swrKey,

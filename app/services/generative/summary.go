@@ -41,7 +41,7 @@ func (g *generator) Summarise(ctx context.Context, content datagraph.Content) (s
 		return "", fault.Wrap(err, fctx.With(ctx))
 	}
 
-	result, err := g.prompter.Prompt(ctx, template.String(), ai.WithFastModel(), ai.WithMaxTokens(summaryMaxTokens), ai.WithTemperature(0.3))
+	result, err := g.prompter.Prompt(ctx, template.String(), ai.WithFeature("library_content"), ai.WithFastModel(), ai.WithMaxTokens(summaryMaxTokens), ai.WithTemperature(0.3))
 	if err != nil {
 		return "", fault.Wrap(err, fctx.With(ctx))
 	}

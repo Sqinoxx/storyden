@@ -345,8 +345,11 @@ func (s *Service) sample(ctx context.Context, now time.Time) {
 			DiskRead:  c.DiskReadBps,
 			DiskWrite: c.DiskWriteBps,
 			RPS:       c.RequestsPerSec,
+			AvgMs:     c.AvgLatencyMs,
 			P95Ms:     c.P95LatencyMs,
 			Errors:    float64(c.Errors),
+
+			TemperatureC: c.TemperatureC,
 		})
 	}
 }

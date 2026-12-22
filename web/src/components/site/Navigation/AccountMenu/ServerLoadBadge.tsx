@@ -53,6 +53,7 @@ export function ServerLoadBadge({ active }: { active: boolean }) {
         </Flex>
         <Meter label="CPU" percent={cpu} />
         <Meter label="RAM" percent={mem} />
+        {!c && <Meter label="Lärm" />}
         {fan?.noise_db !== undefined && (
           <Meter
             label="Lärm"

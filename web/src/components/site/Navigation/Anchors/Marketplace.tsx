@@ -82,8 +82,9 @@ export function MarketplaceMenuItem() {
 
 export function MarketplaceSpotlight({
   placement,
+  disabled = false,
   children,
-}: PropsWithChildren<{ placement: "top" | "right" }>) {
+}: PropsWithChildren<{ placement: "top" | "right"; disabled?: boolean }>) {
   const t = useTranslation();
   const pathname = usePathname();
   const settings = useSettings();
@@ -101,6 +102,7 @@ export function MarketplaceSpotlight({
       placement={placement}
       fullWidth={placement === "right"}
       enabled={
+        !disabled &&
         settings.ready &&
         config.enabled &&
         !pathname?.startsWith(MarketplaceRoute)

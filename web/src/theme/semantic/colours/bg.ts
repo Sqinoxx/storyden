@@ -92,4 +92,12 @@ export const bg = {
       _dark: "{colors.slate.dark.a11}",
     },
   },
+
+  // Solid stand-in for "opaque" where blurring would stutter, e.g. on phones.
+  panel: {
+    value: {
+      _light: "{colors.white}",
+      _dark: "{colors.slate.dark.2}",
+    },
+  },
 };

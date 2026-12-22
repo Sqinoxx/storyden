@@ -25,6 +25,9 @@ import { ContentNavigationList } from "../ContentNavigationList/ContentNavigatio
 import { NavSwitchHighlight } from "./NavSwitchHighlight";
 import { useMobileCommandBar } from "./useMobileCommandBar";
 
+const drawer = <ContentNavigationList hideMarketplace />;
+const renderDrawer = () => drawer;
+
 type Props = {
   canRegister?: boolean;
 };
@@ -48,68 +51,38 @@ export function MobileCommandBar({ canRegister }: Props) {
     <CommandDock
       isOpen={isExpanded}
       onClickOutside={onClose}
-      render={() => {
-        return <ContentNavigationList hideMarketplace />;
-      }}
+      render={renderDrawer}
     >
       <NavSwitchHighlight>
         <WStack alignItems="center">
-          {isExpanded ? (
-            <>
-              {account ? (
-                <AccountMenu
-                  account={account}
-                  size="sm"
-                  open={isAccountMenuOpen}
-                  onOpenChange={handleAccountMenuOpenChange}
-                  closeOnThemeChange
-                  showNotifications
-                />
-              ) : (
-                <SiteIcon borderRadius="md" w="8" h="8" />
-              )}
-              <HomeAnchor hideLabel size="sm" />
-              {account ? (
-                <ComposeAnchor hideLabel size="sm" />
-              ) : (
-                <LoginAnchor />
-              )}
-              {marketplaceVisible && <MarketplaceAnchor hideLabel size="sm" />}
-              <SearchAnchor hideLabel size="sm" />
-              <CloseAction onClick={onClose} size="sm" />
-            </>
+          {account ? (
+            <AccountMenu
+              account={account}
+              size="sm"
+              open={isAccountMenuOpen}
+              onOpenChange={handleAccountMenuOpenChange}
+              closeOnThemeChange
+              showNotifications
+            />
           ) : (
-            <>
-              {account ? (
-                <AccountMenu
-                  account={account}
-                  size="sm"
-                  open={isAccountMenuOpen}
-                  onOpenChange={handleAccountMenuOpenChange}
-                  closeOnThemeChange
-                  showNotifications
-                />
-              ) : (
-                <SiteIcon borderRadius="md" w="8" h="8" />
-              )}
-              <HomeAnchor hideLabel size="sm" />
-              {account ? (
-                <ComposeAnchor hideLabel size="sm" />
-              ) : (
-                <LoginAnchor />
-              )}
-              {marketplaceVisible && (
-                <MarketplaceSpotlight placement="top">
-                  <MarketplaceAnchor hideLabel size="sm" />
-                </MarketplaceSpotlight>
-              )}
-              <SearchAnchor hideLabel size="sm" />
-              {account && <ExpandTrigger onClick={onExpand} />}
-            </>
+            <SiteIcon borderRadius="md" w="8" h="8" />
+          )}
+          <HomeAnchor hideLabel size="sm" />
+          {account ? <ComposeAnchor hideLabel size="sm" /> : <LoginAnchor />}
+          {marketplaceVisible && (
+            <MarketplaceSpotlight placement="top" disabled={isExpanded}>
+              <MarketplaceAnchor hideLabel size="sm" />
+            </MarketplaceSpotlight>
+          )}
+          <SearchAnchor hideLabel size="sm" />
+          {isExpanded ? (
+            <CloseAction onClick={onClose} size="sm" />
+          ) : (
+            account && <ExpandTrigger onClick={onExpand} />
           )}
         </WStack>
       </NavSwitchHighlight>
-      {account && !isExpanded && <PresenceFooter />}
+      {account && <PresenceFooter />}
     </CommandDock>
   );
 }

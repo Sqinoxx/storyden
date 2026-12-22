@@ -1,12 +1,25 @@
 "use client";
 
-import { JSX, PropsWithChildren, useEffect, useState } from "react";
+import {
+  JSX,
+  PropsWithChildren,
+  SyntheticEvent,
+  startTransition,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { Box, Flex } from "@/styled-system/jsx";
-import { Floating } from "@/styled-system/patterns";
 import { useClickAway } from "@/utils/useClickAway";
 
 import styles from "./CommandDock.module.css";
+
+const REVEAL: KeyframeAnimationOptions = {
+  duration: 220,
+  easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+};
 
 export type Props = {
   isOpen: boolean;
@@ -29,7 +42,33 @@ export function CommandDock({
     if (isOpen) setMounted(true);
   }, [isOpen]);
 
-  const prewarm = () => setMounted(true);
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const surface = surfaceRef.current;
+    const panel = panelRef.current;
+    if (!isOpen || !surface || !panel) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const full = surface.getBoundingClientRect();
+    if (full.height === 0) return;
+    const collapsedHeight = full.bottom - panel.offsetHeight - full.top;
+    const animation = surface.animate(
+      [
+        { transform: `scaleY(${collapsedHeight / full.height})` },
+        { transform: "scaleY(1)" },
+      ],
+      REVEAL,
+    );
+    return () => animation.cancel();
+  }, [isOpen]);
+
+  function prewarm(event: SyntheticEvent) {
+    if (isMounted) return;
+    if ((event.target as Element).closest("[data-scope='menu']")) return;
+    startTransition(() => setMounted(true));
+  }
 
   return (
     <Box
@@ -54,7 +93,7 @@ export function CommandDock({
         <Flex
           id="command-dock__content-container"
           ref={ref}
-          className={`${Floating()} ${styles["content"]}`}
+          className={`${styles["container"]} ${styles["content"]}`}
           width="full"
           maxW="96"
           minH="0"
@@ -63,17 +102,18 @@ export function CommandDock({
           alignItems="center"
           gap="2"
           p="2"
-          borderRadius="xl"
-          borderWidth="thin"
-          borderStyle="solid"
-          borderColor="border.muted"
           pointerEvents="auto"
-          onPointerEnter={prewarm}
           onPointerDown={prewarm}
           onFocus={prewarm}
         >
+          <div ref={surfaceRef} className={styles["surface"]} aria-hidden />
+
           {(isOpen || isMounted) && (
-            <div className={styles["panel"]} data-open={isOpen}>
+            <div
+              ref={panelRef}
+              className={styles["panel"]}
+              data-open={isOpen}
+            >
               {render()}
             </div>
           )}

@@ -3387,6 +3387,10 @@ const tokens = {
     "value": "var(--colors-bg-opaque)",
     "variable": "var(--colors-bg-opaque)"
   },
+  "colors.bg.panel": {
+    "value": "var(--colors-bg-panel)",
+    "variable": "var(--colors-bg-panel)"
+  },
   "colors.fg.default": {
     "value": "var(--colors-fg-default)",
     "variable": "var(--colors-fg-default)"
@@ -4506,6 +4510,10 @@ const tokens = {
   "colors.colorPalette.opaque": {
     "value": "var(--colors-color-palette-opaque)",
     "variable": "var(--colors-color-palette-opaque)"
+  },
+  "colors.colorPalette.panel": {
+    "value": "var(--colors-color-palette-panel)",
+    "variable": "var(--colors-color-palette-panel)"
   },
   "colors.colorPalette.outline": {
     "value": "var(--colors-color-palette-outline)",

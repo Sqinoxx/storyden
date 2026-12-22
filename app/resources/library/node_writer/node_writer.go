@@ -25,6 +25,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent"
 	"github.com/Southclaws/storyden/internal/ent/node"
 	"github.com/Southclaws/storyden/internal/ent/propertyschema"
+	"github.com/Southclaws/storyden/internal/ent/schema"
 )
 
 type Writer struct {
@@ -305,21 +306,63 @@ func (w *Writer) Update(ctx context.Context, qk library.QueryKey, opts ...Option
 	return w.querier.Get(ctx, qk)
 }
 
-func (w *Writer) Delete(ctx context.Context, qk library.QueryKey) error {
-	delete := w.db.Node.Delete()
+type TrashOptions struct {
+	Children []library.NodeID
+	MovedTo  opt.Optional[library.NodeID]
+}
 
-	delete.Where(qk.Predicate())
+// Trash soft-deletes a page. Its children have to stay reachable, so they are
+// detached from it, and both the original children and the place they went to
+// are remembered in order to rebuild the tree when the page is restored.
+func (w *Writer) Trash(ctx context.Context, id library.NodeID, by opt.Optional[account.AccountID], o TrashOptions) error {
+	tx, err := w.db.Tx(ctx)
+	if err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+	defer func() { _ = tx.Rollback() }()
 
-	_, err := delete.Exec(ctx)
+	n, err := tx.Node.Get(ctx, xid.ID(id))
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 
-	// NOTE: This should probably be run separately either as a background job
-	// or in parallel. However, running in a goroutine here for some reason does
-	// not delete anything, presumably because SQLite has not committed deletion
-	// performed above to disk and is running in a mode that prevents this. It
-	// may work fine on Postgres or CockroachDB though but for now this is fine.
+	err = tx.Node.Update().
+		Where(node.ParentNodeID(n.ID), node.DeletedAtIsNil()).
+		ClearParent().
+		Exec(ctx)
+	if err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	err = tx.Node.UpdateOneID(n.ID).
+		SetDeletedAt(time.Now()).
+		SetNillableDeletedBy(opt.Map(by, func(a account.AccountID) xid.ID { return xid.ID(a) }).Ptr()).
+		SetSlug(library.TrashedSlug(n.ID, n.Slug)).
+		SetTrashState(&schema.NodeTrashState{
+			Children: dt.Map(o.Children, func(c library.NodeID) xid.ID { return xid.ID(c) }),
+			MovedTo:  opt.Map(o.MovedTo, func(c library.NodeID) xid.ID { return xid.ID(c) }).Ptr(),
+		}).
+		Exec(ctx)
+	if err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return nil
+}
+
+// Purge permanently deletes pages that are in the trash.
+func (w *Writer) Purge(ctx context.Context, ids ...xid.ID) error {
+	_, err := w.db.Node.Delete().
+		Where(node.IDIn(ids...), node.DeletedAtNotNil()).
+		Exec(ctx)
+	if err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
 	w.CleanupOrphanedSchemas(ctx)
 
 	return nil

@@ -76,6 +76,26 @@ func (_u *PostUpdate) ClearDeletedAt() *PostUpdate {
 	return _u
 }
 
+// SetDeletedBy sets the "deleted_by" field.
+func (_u *PostUpdate) SetDeletedBy(v xid.ID) *PostUpdate {
+	_u.mutation.SetDeletedBy(v)
+	return _u
+}
+
+// SetNillableDeletedBy sets the "deleted_by" field if the given value is not nil.
+func (_u *PostUpdate) SetNillableDeletedBy(v *xid.ID) *PostUpdate {
+	if v != nil {
+		_u.SetDeletedBy(*v)
+	}
+	return _u
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (_u *PostUpdate) ClearDeletedBy() *PostUpdate {
+	_u.mutation.ClearDeletedBy()
+	return _u
+}
+
 // SetIndexedAt sets the "indexed_at" field.
 func (_u *PostUpdate) SetIndexedAt(v time.Time) *PostUpdate {
 	_u.mutation.SetIndexedAt(v)
@@ -961,6 +981,12 @@ func (_u *PostUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.DeletedAtCleared() {
 		_spec.ClearField(post.FieldDeletedAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.DeletedBy(); ok {
+		_spec.SetField(post.FieldDeletedBy, field.TypeString, value)
+	}
+	if _u.mutation.DeletedByCleared() {
+		_spec.ClearField(post.FieldDeletedBy, field.TypeString)
+	}
 	if value, ok := _u.mutation.IndexedAt(); ok {
 		_spec.SetField(post.FieldIndexedAt, field.TypeTime, value)
 	}
@@ -1743,6 +1769,26 @@ func (_u *PostUpdateOne) SetNillableDeletedAt(v *time.Time) *PostUpdateOne {
 // ClearDeletedAt clears the value of the "deleted_at" field.
 func (_u *PostUpdateOne) ClearDeletedAt() *PostUpdateOne {
 	_u.mutation.ClearDeletedAt()
+	return _u
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (_u *PostUpdateOne) SetDeletedBy(v xid.ID) *PostUpdateOne {
+	_u.mutation.SetDeletedBy(v)
+	return _u
+}
+
+// SetNillableDeletedBy sets the "deleted_by" field if the given value is not nil.
+func (_u *PostUpdateOne) SetNillableDeletedBy(v *xid.ID) *PostUpdateOne {
+	if v != nil {
+		_u.SetDeletedBy(*v)
+	}
+	return _u
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (_u *PostUpdateOne) ClearDeletedBy() *PostUpdateOne {
+	_u.mutation.ClearDeletedBy()
 	return _u
 }
 
@@ -2660,6 +2706,12 @@ func (_u *PostUpdateOne) sqlSave(ctx context.Context) (_node *Post, err error) {
 	}
 	if _u.mutation.DeletedAtCleared() {
 		_spec.ClearField(post.FieldDeletedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.DeletedBy(); ok {
+		_spec.SetField(post.FieldDeletedBy, field.TypeString, value)
+	}
+	if _u.mutation.DeletedByCleared() {
+		_spec.ClearField(post.FieldDeletedBy, field.TypeString)
 	}
 	if value, ok := _u.mutation.IndexedAt(); ok {
 		_spec.SetField(post.FieldIndexedAt, field.TypeTime, value)

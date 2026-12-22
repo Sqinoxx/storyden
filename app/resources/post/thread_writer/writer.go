@@ -12,6 +12,7 @@ import (
 	"github.com/Southclaws/fault/fctx"
 	"github.com/Southclaws/fault/fmsg"
 	"github.com/Southclaws/fault/ftag"
+	"github.com/Southclaws/opt"
 	"github.com/Southclaws/storyden/app/resources/account"
 	"github.com/Southclaws/storyden/app/resources/account/role/role_hydrate"
 	"github.com/Southclaws/storyden/app/resources/asset"
@@ -256,19 +257,31 @@ func (d *Writer) Update(ctx context.Context, id post.ID, opts ...Option) (*threa
 	return thread.Map(p)
 }
 
-func (d *Writer) Delete(ctx context.Context, id post.ID) error {
-	err := d.db.Post.
-		UpdateOneID(xid.ID(id)).
-		SetDeletedAt(time.Now()).
-		Exec(ctx)
+// Delete soft-deletes a thread and its remaining replies with one timestamp so
+// a restore can tell them apart from replies that were deleted beforehand. Only
+// deletions with a known actor are recoverable from the trash.
+func (d *Writer) Delete(ctx context.Context, id post.ID, by opt.Optional[account.AccountID]) error {
+	now := time.Now()
+	deletedBy := opt.Map(by, func(a account.AccountID) xid.ID { return xid.ID(a) }).Ptr()
+
+	n, err := d.db.Post.
+		Update().
+		Where(ent_post.ID(xid.ID(id)), ent_post.DeletedAtIsNil()).
+		SetDeletedAt(now).
+		SetNillableDeletedBy(deletedBy).
+		Save(ctx)
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx), fmsg.With("failed to archive thread root post"))
+	}
+	if n == 0 {
+		return nil
 	}
 
 	err = d.db.Post.
 		Update().
-		Where(ent_post.RootPostID(xid.ID(id))).
-		SetDeletedAt(time.Now()).
+		Where(ent_post.RootPostID(xid.ID(id)), ent_post.DeletedAtIsNil()).
+		SetDeletedAt(now).
+		SetNillableDeletedBy(deletedBy).
 		Exec(ctx)
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx), fmsg.With("failed to archive thread posts"))

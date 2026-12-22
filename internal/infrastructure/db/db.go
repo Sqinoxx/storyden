@@ -34,6 +34,7 @@ import (
 	ent_account "github.com/Southclaws/storyden/internal/ent/account"
 	ent_email "github.com/Southclaws/storyden/internal/ent/email"
 	ent_post "github.com/Southclaws/storyden/internal/ent/post"
+	"github.com/Southclaws/storyden/internal/infrastructure/db/softdelete"
 	"github.com/Southclaws/storyden/internal/infrastructure/instrumentation/tracing"
 )
 
@@ -102,6 +103,8 @@ func newEntClient(lc fx.Lifecycle, tf tracing.Factory, cfg config.Config, db *sq
 		cancel()
 		return nil, fault.Wrap(err, fctx.With(wctx), fmsg.With("failed to connect ent client"))
 	}
+
+	softdelete.Register(client)
 
 	tr := tf.Build(lc)
 

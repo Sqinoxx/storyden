@@ -54,6 +54,17 @@ func (UpdatedAtManual) Fields() []ent.Field {
 	}
 }
 
+type DeletedBy struct{ mixin.Schema }
+
+func (DeletedBy) Fields() []ent.Field {
+	return []ent.Field{
+		field.String("deleted_by").
+			GoType(xid.ID{}).
+			Optional().
+			Nillable(),
+	}
+}
+
 type DeletedAt struct{ mixin.Schema }
 
 func (DeletedAt) Fields() []ent.Field {

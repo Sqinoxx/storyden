@@ -29,6 +29,8 @@ type Post struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// DeletedAt holds the value of the "deleted_at" field.
 	DeletedAt *time.Time `json:"deleted_at,omitempty"`
+	// DeletedBy holds the value of the "deleted_by" field.
+	DeletedBy *xid.ID `json:"deleted_by,omitempty"`
 	// IndexedAt holds the value of the "indexed_at" field.
 	IndexedAt *time.Time `json:"indexed_at,omitempty"`
 	// SemdexIndexedAt holds the value of the "semdex_indexed_at" field.
@@ -280,7 +282,7 @@ func (*Post) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case post.FieldRootPostID, post.FieldReplyToPostID:
+		case post.FieldDeletedBy, post.FieldRootPostID, post.FieldReplyToPostID:
 			values[i] = &sql.NullScanner{S: new(xid.ID)}
 		case post.FieldMetadata:
 			values[i] = new([]byte)
@@ -331,6 +333,13 @@ func (_m *Post) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.DeletedAt = new(time.Time)
 				*_m.DeletedAt = value.Time
+			}
+		case post.FieldDeletedBy:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field deleted_by", values[i])
+			} else if value.Valid {
+				_m.DeletedBy = new(xid.ID)
+				*_m.DeletedBy = *value.S.(*xid.ID)
 			}
 		case post.FieldIndexedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -572,6 +581,11 @@ func (_m *Post) String() string {
 	if v := _m.DeletedAt; v != nil {
 		builder.WriteString("deleted_at=")
 		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.DeletedBy; v != nil {
+		builder.WriteString("deleted_by=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	if v := _m.IndexedAt; v != nil {

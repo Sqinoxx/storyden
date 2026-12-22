@@ -72,6 +72,7 @@ import (
 	"github.com/Southclaws/storyden/app/services/thread"
 	"github.com/Southclaws/storyden/app/services/thread_mark"
 	"github.com/Southclaws/storyden/app/services/thread_summary"
+	"github.com/Southclaws/storyden/app/services/trash"
 )
 
 func Build() fx.Option {
@@ -118,6 +119,7 @@ func Build() fx.Option {
 		pdf_summary.Build(),
 		event.Build(),
 		listing.Build(),
+		trash.Build(),
 		fx.Provide(exam_survey.New),
 		moderation.Build(),
 		action_dispatcher.Build(),

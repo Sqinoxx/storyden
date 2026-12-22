@@ -17,6 +17,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/node"
 	"github.com/Southclaws/storyden/internal/ent/nodeversion"
 	"github.com/Southclaws/storyden/internal/ent/propertyschema"
+	"github.com/Southclaws/storyden/internal/ent/schema"
 	"github.com/rs/xid"
 )
 
@@ -31,6 +32,8 @@ type Node struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// DeletedAt holds the value of the "deleted_at" field.
 	DeletedAt *time.Time `json:"deleted_at,omitempty"`
+	// DeletedBy holds the value of the "deleted_by" field.
+	DeletedBy *xid.ID `json:"deleted_by,omitempty"`
 	// IndexedAt holds the value of the "indexed_at" field.
 	IndexedAt *time.Time `json:"indexed_at,omitempty"`
 	// SemdexIndexedAt holds the value of the "semdex_indexed_at" field.
@@ -63,6 +66,8 @@ type Node struct {
 	Sort lexorank.Key `json:"sort,omitempty"`
 	// Metadata holds the value of the "metadata" field.
 	Metadata map[string]interface{} `json:"metadata,omitempty"`
+	// TrashState holds the value of the "trash_state" field.
+	TrashState *schema.NodeTrashState `json:"trash_state,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the NodeQuery when eager-loading is set.
 	Edges        NodeEdges `json:"edges"`
@@ -247,9 +252,9 @@ func (*Node) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case node.FieldCurrentVersionID, node.FieldPropertySchemaID, node.FieldPrimaryAssetID:
+		case node.FieldDeletedBy, node.FieldCurrentVersionID, node.FieldPropertySchemaID, node.FieldPrimaryAssetID:
 			values[i] = &sql.NullScanner{S: new(xid.ID)}
-		case node.FieldMetadata:
+		case node.FieldMetadata, node.FieldTrashState:
 			values[i] = new([]byte)
 		case node.FieldSort:
 			values[i] = new(lexorank.Key)
@@ -300,6 +305,13 @@ func (_m *Node) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.DeletedAt = new(time.Time)
 				*_m.DeletedAt = value.Time
+			}
+		case node.FieldDeletedBy:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field deleted_by", values[i])
+			} else if value.Valid {
+				_m.DeletedBy = new(xid.ID)
+				*_m.DeletedBy = *value.S.(*xid.ID)
 			}
 		case node.FieldIndexedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -404,6 +416,14 @@ func (_m *Node) assignValues(columns []string, values []any) error {
 			} else if value != nil && len(*value) > 0 {
 				if err := json.Unmarshal(*value, &_m.Metadata); err != nil {
 					return fmt.Errorf("unmarshal field metadata: %w", err)
+				}
+			}
+		case node.FieldTrashState:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field trash_state", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.TrashState); err != nil {
+					return fmt.Errorf("unmarshal field trash_state: %w", err)
 				}
 			}
 		default:
@@ -523,6 +543,11 @@ func (_m *Node) String() string {
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
+	if v := _m.DeletedBy; v != nil {
+		builder.WriteString("deleted_by=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
 	if v := _m.IndexedAt; v != nil {
 		builder.WriteString("indexed_at=")
 		builder.WriteString(v.Format(time.ANSIC))
@@ -584,6 +609,9 @@ func (_m *Node) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("metadata=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Metadata))
+	builder.WriteString(", ")
+	builder.WriteString("trash_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TrashState))
 	builder.WriteByte(')')
 	return builder.String()
 }

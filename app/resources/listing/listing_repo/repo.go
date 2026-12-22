@@ -428,6 +428,7 @@ func (r *Repository) MarkExpiryNotified(ctx context.Context, id listing.ID, at t
 func (r *Repository) ListSoldBefore(ctx context.Context, cutoff time.Time) ([]listing.ID, error) {
 	ids, err := r.db.Listing.Query().
 		Where(
+			ent_listing.DeletedAtIsNil(),
 			ent_listing.StatusEQ(ent_listing.StatusSold),
 			ent_listing.Or(
 				ent_listing.SoldAtLTE(cutoff),
@@ -445,6 +446,7 @@ func (r *Repository) ListSoldBefore(ctx context.Context, cutoff time.Time) ([]li
 func (r *Repository) ListExpiredUnsoldBefore(ctx context.Context, cutoff time.Time) ([]listing.ID, error) {
 	ids, err := r.db.Listing.Query().
 		Where(
+			ent_listing.DeletedAtIsNil(),
 			ent_listing.StatusNEQ(ent_listing.StatusSold),
 			ent_listing.ExpiresAtLTE(cutoff),
 		).
@@ -454,6 +456,28 @@ func (r *Repository) ListExpiredUnsoldBefore(ctx context.Context, cutoff time.Ti
 	}
 
 	return dt.Map(ids, func(id xid.ID) listing.ID { return listing.ID(id) }), nil
+}
+
+func (r *Repository) ListTrashedBefore(ctx context.Context, cutoff time.Time) ([]listing.ID, error) {
+	ids, err := r.db.Listing.Query().Where(ent_listing.DeletedAtLTE(cutoff)).IDs(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return dt.Map(ids, func(id xid.ID) listing.ID { return listing.ID(id) }), nil
+}
+
+func (r *Repository) Trash(ctx context.Context, id listing.ID, by account.AccountID) error {
+	err := r.db.Listing.Update().
+		Where(ent_listing.ID(xid.ID(id)), ent_listing.DeletedAtIsNil()).
+		SetDeletedAt(time.Now()).
+		SetDeletedBy(xid.ID(by)).
+		Exec(ctx)
+	if err != nil {
+		return fault.Wrap(err, fctx.With(ctx))
+	}
+
+	return nil
 }
 
 func (r *Repository) Purge(ctx context.Context, id listing.ID) ([]asset.AssetID, error) {

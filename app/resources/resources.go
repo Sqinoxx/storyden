@@ -98,6 +98,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/statistics/statistics_querier"
 	"github.com/Southclaws/storyden/app/resources/tag/tag_querier"
 	"github.com/Southclaws/storyden/app/resources/tag/tag_writer"
+	"github.com/Southclaws/storyden/app/resources/trash"
 )
 
 func Build() fx.Option {
@@ -195,6 +196,7 @@ func Build() fx.Option {
 			llm_provider.New,
 			account_phone.New,
 			listing_repo.New,
+			trash.New,
 			exam_protocol_repo.New,
 		),
 		token.Build(),

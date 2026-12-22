@@ -29044,6 +29044,7 @@ type ListingMutation struct {
 	created_at              *time.Time
 	updated_at              *time.Time
 	deleted_at              *time.Time
+	deleted_by              *xid.ID
 	expires_at              *time.Time
 	title                   *string
 	slug                    *string
@@ -29307,6 +29308,55 @@ func (m *ListingMutation) DeletedAtCleared() bool {
 func (m *ListingMutation) ResetDeletedAt() {
 	m.deleted_at = nil
 	delete(m.clearedFields, listing.FieldDeletedAt)
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (m *ListingMutation) SetDeletedBy(x xid.ID) {
+	m.deleted_by = &x
+}
+
+// DeletedBy returns the value of the "deleted_by" field in the mutation.
+func (m *ListingMutation) DeletedBy() (r xid.ID, exists bool) {
+	v := m.deleted_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedBy returns the old "deleted_by" field's value of the Listing entity.
+// If the Listing object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ListingMutation) OldDeletedBy(ctx context.Context) (v *xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedBy: %w", err)
+	}
+	return oldValue.DeletedBy, nil
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (m *ListingMutation) ClearDeletedBy() {
+	m.deleted_by = nil
+	m.clearedFields[listing.FieldDeletedBy] = struct{}{}
+}
+
+// DeletedByCleared returns if the "deleted_by" field was cleared in this mutation.
+func (m *ListingMutation) DeletedByCleared() bool {
+	_, ok := m.clearedFields[listing.FieldDeletedBy]
+	return ok
+}
+
+// ResetDeletedBy resets all changes to the "deleted_by" field.
+func (m *ListingMutation) ResetDeletedBy() {
+	m.deleted_by = nil
+	delete(m.clearedFields, listing.FieldDeletedBy)
 }
 
 // SetExpiresAt sets the "expires_at" field.
@@ -30379,7 +30429,7 @@ func (m *ListingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ListingMutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, listing.FieldCreatedAt)
 	}
@@ -30388,6 +30438,9 @@ func (m *ListingMutation) Fields() []string {
 	}
 	if m.deleted_at != nil {
 		fields = append(fields, listing.FieldDeletedAt)
+	}
+	if m.deleted_by != nil {
+		fields = append(fields, listing.FieldDeletedBy)
 	}
 	if m.expires_at != nil {
 		fields = append(fields, listing.FieldExpiresAt)
@@ -30454,6 +30507,8 @@ func (m *ListingMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case listing.FieldDeletedAt:
 		return m.DeletedAt()
+	case listing.FieldDeletedBy:
+		return m.DeletedBy()
 	case listing.FieldExpiresAt:
 		return m.ExpiresAt()
 	case listing.FieldTitle:
@@ -30503,6 +30558,8 @@ func (m *ListingMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldUpdatedAt(ctx)
 	case listing.FieldDeletedAt:
 		return m.OldDeletedAt(ctx)
+	case listing.FieldDeletedBy:
+		return m.OldDeletedBy(ctx)
 	case listing.FieldExpiresAt:
 		return m.OldExpiresAt(ctx)
 	case listing.FieldTitle:
@@ -30566,6 +30623,13 @@ func (m *ListingMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDeletedAt(v)
+		return nil
+	case listing.FieldDeletedBy:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedBy(v)
 		return nil
 	case listing.FieldExpiresAt:
 		v, ok := value.(time.Time)
@@ -30758,6 +30822,9 @@ func (m *ListingMutation) ClearedFields() []string {
 	if m.FieldCleared(listing.FieldDeletedAt) {
 		fields = append(fields, listing.FieldDeletedAt)
 	}
+	if m.FieldCleared(listing.FieldDeletedBy) {
+		fields = append(fields, listing.FieldDeletedBy)
+	}
 	if m.FieldCleared(listing.FieldExpiresAt) {
 		fields = append(fields, listing.FieldExpiresAt)
 	}
@@ -30796,6 +30863,9 @@ func (m *ListingMutation) ClearField(name string) error {
 	case listing.FieldDeletedAt:
 		m.ClearDeletedAt()
 		return nil
+	case listing.FieldDeletedBy:
+		m.ClearDeletedBy()
+		return nil
 	case listing.FieldExpiresAt:
 		m.ClearExpiresAt()
 		return nil
@@ -30833,6 +30903,9 @@ func (m *ListingMutation) ResetField(name string) error {
 		return nil
 	case listing.FieldDeletedAt:
 		m.ResetDeletedAt()
+		return nil
+	case listing.FieldDeletedBy:
+		m.ResetDeletedBy()
 		return nil
 	case listing.FieldExpiresAt:
 		m.ResetExpiresAt()
@@ -34041,6 +34114,7 @@ type NodeMutation struct {
 	created_at             *time.Time
 	updated_at             *time.Time
 	deleted_at             *time.Time
+	deleted_by             *xid.ID
 	indexed_at             *time.Time
 	semdex_indexed_at      *time.Time
 	name                   *string
@@ -34051,6 +34125,7 @@ type NodeMutation struct {
 	visibility             *node.Visibility
 	sort                   *lexorank.Key
 	metadata               *map[string]interface{}
+	trash_state            **schema.NodeTrashState
 	clearedFields          map[string]struct{}
 	owner                  *xid.ID
 	clearedowner           bool
@@ -34313,6 +34388,55 @@ func (m *NodeMutation) DeletedAtCleared() bool {
 func (m *NodeMutation) ResetDeletedAt() {
 	m.deleted_at = nil
 	delete(m.clearedFields, node.FieldDeletedAt)
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (m *NodeMutation) SetDeletedBy(x xid.ID) {
+	m.deleted_by = &x
+}
+
+// DeletedBy returns the value of the "deleted_by" field in the mutation.
+func (m *NodeMutation) DeletedBy() (r xid.ID, exists bool) {
+	v := m.deleted_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedBy returns the old "deleted_by" field's value of the Node entity.
+// If the Node object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NodeMutation) OldDeletedBy(ctx context.Context) (v *xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedBy: %w", err)
+	}
+	return oldValue.DeletedBy, nil
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (m *NodeMutation) ClearDeletedBy() {
+	m.deleted_by = nil
+	m.clearedFields[node.FieldDeletedBy] = struct{}{}
+}
+
+// DeletedByCleared returns if the "deleted_by" field was cleared in this mutation.
+func (m *NodeMutation) DeletedByCleared() bool {
+	_, ok := m.clearedFields[node.FieldDeletedBy]
+	return ok
+}
+
+// ResetDeletedBy resets all changes to the "deleted_by" field.
+func (m *NodeMutation) ResetDeletedBy() {
+	m.deleted_by = nil
+	delete(m.clearedFields, node.FieldDeletedBy)
 }
 
 // SetIndexedAt sets the "indexed_at" field.
@@ -35021,6 +35145,55 @@ func (m *NodeMutation) ResetMetadata() {
 	delete(m.clearedFields, node.FieldMetadata)
 }
 
+// SetTrashState sets the "trash_state" field.
+func (m *NodeMutation) SetTrashState(sts *schema.NodeTrashState) {
+	m.trash_state = &sts
+}
+
+// TrashState returns the value of the "trash_state" field in the mutation.
+func (m *NodeMutation) TrashState() (r *schema.NodeTrashState, exists bool) {
+	v := m.trash_state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTrashState returns the old "trash_state" field's value of the Node entity.
+// If the Node object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NodeMutation) OldTrashState(ctx context.Context) (v *schema.NodeTrashState, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTrashState is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTrashState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTrashState: %w", err)
+	}
+	return oldValue.TrashState, nil
+}
+
+// ClearTrashState clears the value of the "trash_state" field.
+func (m *NodeMutation) ClearTrashState() {
+	m.trash_state = nil
+	m.clearedFields[node.FieldTrashState] = struct{}{}
+}
+
+// TrashStateCleared returns if the "trash_state" field was cleared in this mutation.
+func (m *NodeMutation) TrashStateCleared() bool {
+	_, ok := m.clearedFields[node.FieldTrashState]
+	return ok
+}
+
+// ResetTrashState resets all changes to the "trash_state" field.
+func (m *NodeMutation) ResetTrashState() {
+	m.trash_state = nil
+	delete(m.clearedFields, node.FieldTrashState)
+}
+
 // SetOwnerID sets the "owner" edge to the Account entity by id.
 func (m *NodeMutation) SetOwnerID(id xid.ID) {
 	m.owner = &id
@@ -35634,7 +35807,7 @@ func (m *NodeMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *NodeMutation) Fields() []string {
-	fields := make([]string, 0, 19)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, node.FieldCreatedAt)
 	}
@@ -35643,6 +35816,9 @@ func (m *NodeMutation) Fields() []string {
 	}
 	if m.deleted_at != nil {
 		fields = append(fields, node.FieldDeletedAt)
+	}
+	if m.deleted_by != nil {
+		fields = append(fields, node.FieldDeletedBy)
 	}
 	if m.indexed_at != nil {
 		fields = append(fields, node.FieldIndexedAt)
@@ -35692,6 +35868,9 @@ func (m *NodeMutation) Fields() []string {
 	if m.metadata != nil {
 		fields = append(fields, node.FieldMetadata)
 	}
+	if m.trash_state != nil {
+		fields = append(fields, node.FieldTrashState)
+	}
 	return fields
 }
 
@@ -35706,6 +35885,8 @@ func (m *NodeMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case node.FieldDeletedAt:
 		return m.DeletedAt()
+	case node.FieldDeletedBy:
+		return m.DeletedBy()
 	case node.FieldIndexedAt:
 		return m.IndexedAt()
 	case node.FieldSemdexIndexedAt:
@@ -35738,6 +35919,8 @@ func (m *NodeMutation) Field(name string) (ent.Value, bool) {
 		return m.Sort()
 	case node.FieldMetadata:
 		return m.Metadata()
+	case node.FieldTrashState:
+		return m.TrashState()
 	}
 	return nil, false
 }
@@ -35753,6 +35936,8 @@ func (m *NodeMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldUpdatedAt(ctx)
 	case node.FieldDeletedAt:
 		return m.OldDeletedAt(ctx)
+	case node.FieldDeletedBy:
+		return m.OldDeletedBy(ctx)
 	case node.FieldIndexedAt:
 		return m.OldIndexedAt(ctx)
 	case node.FieldSemdexIndexedAt:
@@ -35785,6 +35970,8 @@ func (m *NodeMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldSort(ctx)
 	case node.FieldMetadata:
 		return m.OldMetadata(ctx)
+	case node.FieldTrashState:
+		return m.OldTrashState(ctx)
 	}
 	return nil, fmt.Errorf("unknown Node field %s", name)
 }
@@ -35814,6 +36001,13 @@ func (m *NodeMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDeletedAt(v)
+		return nil
+	case node.FieldDeletedBy:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedBy(v)
 		return nil
 	case node.FieldIndexedAt:
 		v, ok := value.(time.Time)
@@ -35927,6 +36121,13 @@ func (m *NodeMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetMetadata(v)
 		return nil
+	case node.FieldTrashState:
+		v, ok := value.(*schema.NodeTrashState)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTrashState(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Node field %s", name)
 }
@@ -35960,6 +36161,9 @@ func (m *NodeMutation) ClearedFields() []string {
 	if m.FieldCleared(node.FieldDeletedAt) {
 		fields = append(fields, node.FieldDeletedAt)
 	}
+	if m.FieldCleared(node.FieldDeletedBy) {
+		fields = append(fields, node.FieldDeletedBy)
+	}
 	if m.FieldCleared(node.FieldIndexedAt) {
 		fields = append(fields, node.FieldIndexedAt)
 	}
@@ -35990,6 +36194,9 @@ func (m *NodeMutation) ClearedFields() []string {
 	if m.FieldCleared(node.FieldMetadata) {
 		fields = append(fields, node.FieldMetadata)
 	}
+	if m.FieldCleared(node.FieldTrashState) {
+		fields = append(fields, node.FieldTrashState)
+	}
 	return fields
 }
 
@@ -36006,6 +36213,9 @@ func (m *NodeMutation) ClearField(name string) error {
 	switch name {
 	case node.FieldDeletedAt:
 		m.ClearDeletedAt()
+		return nil
+	case node.FieldDeletedBy:
+		m.ClearDeletedBy()
 		return nil
 	case node.FieldIndexedAt:
 		m.ClearIndexedAt()
@@ -36037,6 +36247,9 @@ func (m *NodeMutation) ClearField(name string) error {
 	case node.FieldMetadata:
 		m.ClearMetadata()
 		return nil
+	case node.FieldTrashState:
+		m.ClearTrashState()
+		return nil
 	}
 	return fmt.Errorf("unknown Node nullable field %s", name)
 }
@@ -36053,6 +36266,9 @@ func (m *NodeMutation) ResetField(name string) error {
 		return nil
 	case node.FieldDeletedAt:
 		m.ResetDeletedAt()
+		return nil
+	case node.FieldDeletedBy:
+		m.ResetDeletedBy()
 		return nil
 	case node.FieldIndexedAt:
 		m.ResetIndexedAt()
@@ -36101,6 +36317,9 @@ func (m *NodeMutation) ResetField(name string) error {
 		return nil
 	case node.FieldMetadata:
 		m.ResetMetadata()
+		return nil
+	case node.FieldTrashState:
+		m.ResetTrashState()
 		return nil
 	}
 	return fmt.Errorf("unknown Node field %s", name)
@@ -49216,6 +49435,7 @@ type PostMutation struct {
 	created_at           *time.Time
 	updated_at           *time.Time
 	deleted_at           *time.Time
+	deleted_by           *xid.ID
 	indexed_at           *time.Time
 	semdex_indexed_at    *time.Time
 	title                *string
@@ -49503,6 +49723,55 @@ func (m *PostMutation) DeletedAtCleared() bool {
 func (m *PostMutation) ResetDeletedAt() {
 	m.deleted_at = nil
 	delete(m.clearedFields, post.FieldDeletedAt)
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (m *PostMutation) SetDeletedBy(x xid.ID) {
+	m.deleted_by = &x
+}
+
+// DeletedBy returns the value of the "deleted_by" field in the mutation.
+func (m *PostMutation) DeletedBy() (r xid.ID, exists bool) {
+	v := m.deleted_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedBy returns the old "deleted_by" field's value of the Post entity.
+// If the Post object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PostMutation) OldDeletedBy(ctx context.Context) (v *xid.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedBy: %w", err)
+	}
+	return oldValue.DeletedBy, nil
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (m *PostMutation) ClearDeletedBy() {
+	m.deleted_by = nil
+	m.clearedFields[post.FieldDeletedBy] = struct{}{}
+}
+
+// DeletedByCleared returns if the "deleted_by" field was cleared in this mutation.
+func (m *PostMutation) DeletedByCleared() bool {
+	_, ok := m.clearedFields[post.FieldDeletedBy]
+	return ok
+}
+
+// ResetDeletedBy resets all changes to the "deleted_by" field.
+func (m *PostMutation) ResetDeletedBy() {
+	m.deleted_by = nil
+	delete(m.clearedFields, post.FieldDeletedBy)
 }
 
 // SetIndexedAt sets the "indexed_at" field.
@@ -51121,7 +51390,7 @@ func (m *PostMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PostMutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, post.FieldCreatedAt)
 	}
@@ -51130,6 +51399,9 @@ func (m *PostMutation) Fields() []string {
 	}
 	if m.deleted_at != nil {
 		fields = append(fields, post.FieldDeletedAt)
+	}
+	if m.deleted_by != nil {
+		fields = append(fields, post.FieldDeletedBy)
 	}
 	if m.indexed_at != nil {
 		fields = append(fields, post.FieldIndexedAt)
@@ -51196,6 +51468,8 @@ func (m *PostMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case post.FieldDeletedAt:
 		return m.DeletedAt()
+	case post.FieldDeletedBy:
+		return m.DeletedBy()
 	case post.FieldIndexedAt:
 		return m.IndexedAt()
 	case post.FieldSemdexIndexedAt:
@@ -51245,6 +51519,8 @@ func (m *PostMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldUpdatedAt(ctx)
 	case post.FieldDeletedAt:
 		return m.OldDeletedAt(ctx)
+	case post.FieldDeletedBy:
+		return m.OldDeletedBy(ctx)
 	case post.FieldIndexedAt:
 		return m.OldIndexedAt(ctx)
 	case post.FieldSemdexIndexedAt:
@@ -51308,6 +51584,13 @@ func (m *PostMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDeletedAt(v)
+		return nil
+	case post.FieldDeletedBy:
+		v, ok := value.(xid.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedBy(v)
 		return nil
 	case post.FieldIndexedAt:
 		v, ok := value.(time.Time)
@@ -51476,6 +51759,9 @@ func (m *PostMutation) ClearedFields() []string {
 	if m.FieldCleared(post.FieldDeletedAt) {
 		fields = append(fields, post.FieldDeletedAt)
 	}
+	if m.FieldCleared(post.FieldDeletedBy) {
+		fields = append(fields, post.FieldDeletedBy)
+	}
 	if m.FieldCleared(post.FieldIndexedAt) {
 		fields = append(fields, post.FieldIndexedAt)
 	}
@@ -51526,6 +51812,9 @@ func (m *PostMutation) ClearField(name string) error {
 	case post.FieldDeletedAt:
 		m.ClearDeletedAt()
 		return nil
+	case post.FieldDeletedBy:
+		m.ClearDeletedBy()
+		return nil
 	case post.FieldIndexedAt:
 		m.ClearIndexedAt()
 		return nil
@@ -51575,6 +51864,9 @@ func (m *PostMutation) ResetField(name string) error {
 		return nil
 	case post.FieldDeletedAt:
 		m.ResetDeletedAt()
+		return nil
+	case post.FieldDeletedBy:
+		m.ResetDeletedBy()
 		return nil
 	case post.FieldIndexedAt:
 		m.ResetIndexedAt()

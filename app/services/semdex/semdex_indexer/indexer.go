@@ -20,6 +20,7 @@ import (
 	ent_node "github.com/Southclaws/storyden/internal/ent/node"
 	ent_post "github.com/Southclaws/storyden/internal/ent/post"
 	"github.com/Southclaws/storyden/internal/infrastructure/ai"
+	"github.com/Southclaws/storyden/internal/infrastructure/db/softdelete"
 )
 
 const (
@@ -322,7 +323,7 @@ func (idx *Indexer) removeNodes(ctx context.Context) (int, error) {
 				ent_node.VisibilityNEQ(ent_node.VisibilityPublished),
 			),
 		).
-		IDs(ctx)
+		IDs(softdelete.Include(ctx))
 	if err != nil {
 		return 0, fault.Wrap(err, fctx.With(ctx))
 	}

@@ -17,12 +17,13 @@ import { FormControl } from "@/components/ui/form/FormControl";
 import { FormHelperText } from "@/components/ui/form/FormHelperText";
 import { FormLabel } from "@/components/ui/form/FormLabel";
 import { Heading } from "@/components/ui/heading";
-import { DeleteIcon } from "@/components/ui/icons/Delete";
 import { HoldToConfirmButton } from "@/components/ui/hold-to-confirm";
+import { DeleteIcon } from "@/components/ui/icons/Delete";
 import { LinkButton } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
 import { useListingErrorMessage } from "@/lib/marketplace/errors";
 import { formatCents, formatDate } from "@/lib/marketplace/marketplace";
+import { useTrashRestore } from "@/lib/trash/useTrashRestore";
 import { HStack, LStack, styled } from "@/styled-system/jsx";
 
 import { ChoiceChips } from "./ChoiceChips";
@@ -40,6 +41,7 @@ type Props = {
 export function ListingOwnerPanel({ listing, onChange }: Props) {
   const t = useTranslation();
   const router = useRouter();
+  const { offerUndo } = useTrashRestore();
   const [isConfirmingDelete, setConfirmingDelete] = useState(false);
   const [isDeleting, setDeleting] = useState(false);
   const offers = useListingOfferList(listing.slug, {
@@ -91,14 +93,9 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
         router.push(
           listing.is_own ? "/flohmarkt?scope=mine" : "/flohmarkt?scope=manage",
         );
+        offerUndo(listing.id, t.marketplace.owner.deleted);
       },
-      {
-        promiseToast: {
-          loading: t.marketplace.form.saving,
-          success: t.marketplace.owner.deleted,
-        },
-        describeError: (error) => describeError(error),
-      },
+      { describeError: (error) => describeError(error) },
     ).catch(() => undefined);
   }
 

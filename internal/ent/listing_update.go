@@ -62,6 +62,26 @@ func (_u *ListingUpdate) ClearDeletedAt() *ListingUpdate {
 	return _u
 }
 
+// SetDeletedBy sets the "deleted_by" field.
+func (_u *ListingUpdate) SetDeletedBy(v xid.ID) *ListingUpdate {
+	_u.mutation.SetDeletedBy(v)
+	return _u
+}
+
+// SetNillableDeletedBy sets the "deleted_by" field if the given value is not nil.
+func (_u *ListingUpdate) SetNillableDeletedBy(v *xid.ID) *ListingUpdate {
+	if v != nil {
+		_u.SetDeletedBy(*v)
+	}
+	return _u
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (_u *ListingUpdate) ClearDeletedBy() *ListingUpdate {
+	_u.mutation.ClearDeletedBy()
+	return _u
+}
+
 // SetExpiresAt sets the "expires_at" field.
 func (_u *ListingUpdate) SetExpiresAt(v time.Time) *ListingUpdate {
 	_u.mutation.SetExpiresAt(v)
@@ -613,6 +633,12 @@ func (_u *ListingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.DeletedAtCleared() {
 		_spec.ClearField(listing.FieldDeletedAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.DeletedBy(); ok {
+		_spec.SetField(listing.FieldDeletedBy, field.TypeString, value)
+	}
+	if _u.mutation.DeletedByCleared() {
+		_spec.ClearField(listing.FieldDeletedBy, field.TypeString)
+	}
 	if value, ok := _u.mutation.ExpiresAt(); ok {
 		_spec.SetField(listing.FieldExpiresAt, field.TypeTime, value)
 	}
@@ -950,6 +976,26 @@ func (_u *ListingUpdateOne) SetNillableDeletedAt(v *time.Time) *ListingUpdateOne
 // ClearDeletedAt clears the value of the "deleted_at" field.
 func (_u *ListingUpdateOne) ClearDeletedAt() *ListingUpdateOne {
 	_u.mutation.ClearDeletedAt()
+	return _u
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (_u *ListingUpdateOne) SetDeletedBy(v xid.ID) *ListingUpdateOne {
+	_u.mutation.SetDeletedBy(v)
+	return _u
+}
+
+// SetNillableDeletedBy sets the "deleted_by" field if the given value is not nil.
+func (_u *ListingUpdateOne) SetNillableDeletedBy(v *xid.ID) *ListingUpdateOne {
+	if v != nil {
+		_u.SetDeletedBy(*v)
+	}
+	return _u
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (_u *ListingUpdateOne) ClearDeletedBy() *ListingUpdateOne {
+	_u.mutation.ClearDeletedBy()
 	return _u
 }
 
@@ -1533,6 +1579,12 @@ func (_u *ListingUpdateOne) sqlSave(ctx context.Context) (_node *Listing, err er
 	}
 	if _u.mutation.DeletedAtCleared() {
 		_spec.ClearField(listing.FieldDeletedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.DeletedBy(); ok {
+		_spec.SetField(listing.FieldDeletedBy, field.TypeString, value)
+	}
+	if _u.mutation.DeletedByCleared() {
+		_spec.ClearField(listing.FieldDeletedBy, field.TypeString)
 	}
 	if value, ok := _u.mutation.ExpiresAt(); ok {
 		_spec.SetField(listing.FieldExpiresAt, field.TypeTime, value)

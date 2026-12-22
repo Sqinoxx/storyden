@@ -45,7 +45,7 @@ func (s *Mutator) Delete(ctx context.Context, postID post.ID) error {
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 
-	err = s.replyWriter.Delete(ctx, postID)
+	err = s.replyWriter.Delete(ctx, postID, aid)
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx))
 	}

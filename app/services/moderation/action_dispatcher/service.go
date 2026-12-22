@@ -18,6 +18,8 @@ import (
 	"github.com/Southclaws/storyden/app/resources/audit"
 	"github.com/Southclaws/storyden/app/resources/audit/audit_writer"
 	"github.com/Southclaws/storyden/app/resources/datagraph"
+	"github.com/Southclaws/storyden/app/resources/library"
+	"github.com/Southclaws/storyden/app/resources/library/node_writer"
 	"github.com/Southclaws/storyden/internal/ent"
 	ent_account "github.com/Southclaws/storyden/internal/ent/account"
 	ent_collection "github.com/Southclaws/storyden/internal/ent/collection"
@@ -35,17 +37,20 @@ type Service struct {
 	db            *ent.Client
 	accountWriter *account_writer.Writer
 	auditWriter   *audit_writer.Writer
+	nodeWriter    *node_writer.Writer
 }
 
 func New(
 	db *ent.Client,
 	accountWriter *account_writer.Writer,
 	auditWriter *audit_writer.Writer,
+	nodeWriter *node_writer.Writer,
 ) *Service {
 	return &Service{
 		db:            db,
 		accountWriter: accountWriter,
 		auditWriter:   auditWriter,
+		nodeWriter:    nodeWriter,
 	}
 }
 
@@ -64,12 +69,12 @@ func (s *Service) PurgeAccountContent(
 	for _, ct := range contentTypes {
 		switch ct {
 		case ContentTypeThreads:
-			if err := s.purgeThreads(ctx, accountID); err != nil {
+			if err := s.purgeThreads(ctx, accountID, enactedBy); err != nil {
 				errs = errors.Join(errs, fault.Wrap(err, fctx.With(ctx)))
 			}
 
 		case ContentTypeReplies:
-			if err := s.purgeReplies(ctx, accountID); err != nil {
+			if err := s.purgeReplies(ctx, accountID, enactedBy); err != nil {
 				errs = errors.Join(errs, fault.Wrap(err, fctx.With(ctx)))
 			}
 
@@ -84,7 +89,7 @@ func (s *Service) PurgeAccountContent(
 			}
 
 		case ContentTypeNodes:
-			if err := s.purgeNodes(ctx, accountID); err != nil {
+			if err := s.purgeNodes(ctx, accountID, enactedBy); err != nil {
 				errs = errors.Join(errs, fault.Wrap(err, fctx.With(ctx)))
 			}
 
@@ -127,7 +132,7 @@ func (s *Service) PurgeAccountContent(
 	return auditLog, nil
 }
 
-func (s *Service) purgeThreads(ctx context.Context, accountID account.AccountID) error {
+func (s *Service) purgeThreads(ctx context.Context, accountID account.AccountID, enactedBy opt.Optional[account.AccountID]) error {
 	// Bulk soft-delete threads using Ent update
 	_, err := s.db.Post.Update().
 		Where(
@@ -136,6 +141,7 @@ func (s *Service) purgeThreads(ctx context.Context, accountID account.AccountID)
 			ent_post.RootPostIDIsNil(),
 		).
 		SetDeletedAt(time.Now()).
+		SetNillableDeletedBy(opt.Map(enactedBy, func(a account.AccountID) xid.ID { return xid.ID(a) }).Ptr()).
 		Save(ctx)
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.Internal))
@@ -144,7 +150,7 @@ func (s *Service) purgeThreads(ctx context.Context, accountID account.AccountID)
 	return nil
 }
 
-func (s *Service) purgeReplies(ctx context.Context, accountID account.AccountID) error {
+func (s *Service) purgeReplies(ctx context.Context, accountID account.AccountID, enactedBy opt.Optional[account.AccountID]) error {
 	// Bulk soft-delete replies using Ent update
 	_, err := s.db.Post.Update().
 		Where(
@@ -153,6 +159,7 @@ func (s *Service) purgeReplies(ctx context.Context, accountID account.AccountID)
 			ent_post.RootPostIDNotNil(),
 		).
 		SetDeletedAt(time.Now()).
+		SetNillableDeletedBy(opt.Map(enactedBy, func(a account.AccountID) xid.ID { return xid.ID(a) }).Ptr()).
 		Save(ctx)
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.Internal))
@@ -183,17 +190,22 @@ func (s *Service) purgeLikes(ctx context.Context, accountID account.AccountID) e
 	return nil
 }
 
-func (s *Service) purgeNodes(ctx context.Context, accountID account.AccountID) error {
-	// Bulk soft-delete nodes using Ent update
-	_, err := s.db.Node.Update().
-		Where(
-			ent_node.AccountID(xid.ID(accountID)),
-			ent_node.DeletedAtIsNil(),
-		).
-		SetDeletedAt(time.Now()).
-		Save(ctx)
+func (s *Service) purgeNodes(ctx context.Context, accountID account.AccountID, enactedBy opt.Optional[account.AccountID]) error {
+	nodes, err := s.db.Node.Query().
+		Where(ent_node.AccountID(xid.ID(accountID))).
+		WithNodes().
+		All(ctx)
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.Internal))
+	}
+
+	for _, n := range nodes {
+		err := s.nodeWriter.Trash(ctx, library.NodeID(n.ID), enactedBy, node_writer.TrashOptions{
+			Children: dt.Map(n.Edges.Nodes, func(c *ent.Node) library.NodeID { return library.NodeID(c.ID) }),
+		})
+		if err != nil {
+			return fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.Internal))
+		}
 	}
 
 	return nil

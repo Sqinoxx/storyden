@@ -26,6 +26,8 @@ type Listing struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// DeletedAt holds the value of the "deleted_at" field.
 	DeletedAt *time.Time `json:"deleted_at,omitempty"`
+	// DeletedBy holds the value of the "deleted_by" field.
+	DeletedBy *xid.ID `json:"deleted_by,omitempty"`
 	// ExpiresAt holds the value of the "expires_at" field.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 	// Title holds the value of the "title" field.
@@ -135,6 +137,8 @@ func (*Listing) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case listing.FieldDeletedBy:
+			values[i] = &sql.NullScanner{S: new(xid.ID)}
 		case listing.FieldAssetOrder:
 			values[i] = new([]byte)
 		case listing.FieldPriceCents, listing.FieldPreviousPriceCents, listing.FieldViewCount:
@@ -184,6 +188,13 @@ func (_m *Listing) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.DeletedAt = new(time.Time)
 				*_m.DeletedAt = value.Time
+			}
+		case listing.FieldDeletedBy:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field deleted_by", values[i])
+			} else if value.Valid {
+				_m.DeletedBy = new(xid.ID)
+				*_m.DeletedBy = *value.S.(*xid.ID)
 			}
 		case listing.FieldExpiresAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -365,6 +376,11 @@ func (_m *Listing) String() string {
 	if v := _m.DeletedAt; v != nil {
 		builder.WriteString("deleted_at=")
 		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.DeletedBy; v != nil {
+		builder.WriteString("deleted_by=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	if v := _m.ExpiresAt; v != nil {

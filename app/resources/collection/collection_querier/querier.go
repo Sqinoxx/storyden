@@ -119,6 +119,7 @@ func (d *Querier) Get(ctx context.Context, qk collection.QueryKey, filters ...It
 		}
 
 		if ncq != nil {
+			ncq.Where(collectionnode.HasNodeWith(ent_node.DeletedAtIsNil()))
 			ncq.WithNode(func(nq *ent.NodeQuery) {
 				nq.WithOwner()
 				nq.WithAssets()

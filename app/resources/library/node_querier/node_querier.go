@@ -85,7 +85,7 @@ const nodePropertiesQuery = `with
       'sibling' as source
     from
       nodes n
-      left join nodes sn on sn.parent_node_id = n.parent_node_id
+      left join nodes sn on sn.parent_node_id = n.parent_node_id and sn.deleted_at is null
       inner join property_schemas ps on ps.id = sn.property_schema_id
       or ps.id = n.property_schema_id
       inner join property_schema_fields psf on psf.schema_id = ps.id
@@ -103,7 +103,7 @@ const nodePropertiesQuery = `with
       'child' as source
     from
       nodes n
-      inner join nodes cn on cn.parent_node_id = n.id
+      inner join nodes cn on cn.parent_node_id = n.id and cn.deleted_at is null
       inner join property_schemas ps on ps.id = cn.property_schema_id
       inner join property_schema_fields psf on psf.schema_id = ps.id
     where

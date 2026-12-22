@@ -1,6 +1,8 @@
 package library
 
 import (
+	"strings"
+
 	"github.com/rs/xid"
 
 	"github.com/Southclaws/storyden/app/resources/mark"
@@ -24,3 +26,12 @@ func (m QueryKey) Predicate() (p predicate.Node) {
 		func(s string) { p = node.Slug(s) })
 	return
 }
+
+// TrashedSlug frees up the original slug for new pages while a page is trashed.
+func TrashedSlug(id xid.ID, slug string) string { return slug + trashedSuffix(id) }
+
+func OriginalSlug(id xid.ID, slug string) string {
+	return strings.TrimSuffix(slug, trashedSuffix(id))
+}
+
+func trashedSuffix(id xid.ID) string { return "~" + id.String() }

@@ -21,6 +21,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/nodeversion"
 	"github.com/Southclaws/storyden/internal/ent/property"
 	"github.com/Southclaws/storyden/internal/ent/propertyschema"
+	"github.com/Southclaws/storyden/internal/ent/schema"
 	"github.com/Southclaws/storyden/internal/ent/tag"
 	"github.com/rs/xid"
 )
@@ -71,6 +72,20 @@ func (_c *NodeCreate) SetDeletedAt(v time.Time) *NodeCreate {
 func (_c *NodeCreate) SetNillableDeletedAt(v *time.Time) *NodeCreate {
 	if v != nil {
 		_c.SetDeletedAt(*v)
+	}
+	return _c
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (_c *NodeCreate) SetDeletedBy(v xid.ID) *NodeCreate {
+	_c.mutation.SetDeletedBy(v)
+	return _c
+}
+
+// SetNillableDeletedBy sets the "deleted_by" field if the given value is not nil.
+func (_c *NodeCreate) SetNillableDeletedBy(v *xid.ID) *NodeCreate {
+	if v != nil {
+		_c.SetDeletedBy(*v)
 	}
 	return _c
 }
@@ -264,6 +279,12 @@ func (_c *NodeCreate) SetNillableSort(v *lexorank.Key) *NodeCreate {
 // SetMetadata sets the "metadata" field.
 func (_c *NodeCreate) SetMetadata(v map[string]interface{}) *NodeCreate {
 	_c.mutation.SetMetadata(v)
+	return _c
+}
+
+// SetTrashState sets the "trash_state" field.
+func (_c *NodeCreate) SetTrashState(v *schema.NodeTrashState) *NodeCreate {
+	_c.mutation.SetTrashState(v)
 	return _c
 }
 
@@ -601,6 +622,10 @@ func (_c *NodeCreate) createSpec() (*Node, *sqlgraph.CreateSpec) {
 		_spec.SetField(node.FieldDeletedAt, field.TypeTime, value)
 		_node.DeletedAt = &value
 	}
+	if value, ok := _c.mutation.DeletedBy(); ok {
+		_spec.SetField(node.FieldDeletedBy, field.TypeString, value)
+		_node.DeletedBy = &value
+	}
 	if value, ok := _c.mutation.IndexedAt(); ok {
 		_spec.SetField(node.FieldIndexedAt, field.TypeTime, value)
 		_node.IndexedAt = &value
@@ -640,6 +665,10 @@ func (_c *NodeCreate) createSpec() (*Node, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Metadata(); ok {
 		_spec.SetField(node.FieldMetadata, field.TypeJSON, value)
 		_node.Metadata = value
+	}
+	if value, ok := _c.mutation.TrashState(); ok {
+		_spec.SetField(node.FieldTrashState, field.TypeJSON, value)
+		_node.TrashState = value
 	}
 	if nodes := _c.mutation.OwnerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -941,6 +970,24 @@ func (u *NodeUpsert) ClearDeletedAt() *NodeUpsert {
 	return u
 }
 
+// SetDeletedBy sets the "deleted_by" field.
+func (u *NodeUpsert) SetDeletedBy(v xid.ID) *NodeUpsert {
+	u.Set(node.FieldDeletedBy, v)
+	return u
+}
+
+// UpdateDeletedBy sets the "deleted_by" field to the value that was provided on create.
+func (u *NodeUpsert) UpdateDeletedBy() *NodeUpsert {
+	u.SetExcluded(node.FieldDeletedBy)
+	return u
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (u *NodeUpsert) ClearDeletedBy() *NodeUpsert {
+	u.SetNull(node.FieldDeletedBy)
+	return u
+}
+
 // SetIndexedAt sets the "indexed_at" field.
 func (u *NodeUpsert) SetIndexedAt(v time.Time) *NodeUpsert {
 	u.Set(node.FieldIndexedAt, v)
@@ -1193,6 +1240,24 @@ func (u *NodeUpsert) ClearMetadata() *NodeUpsert {
 	return u
 }
 
+// SetTrashState sets the "trash_state" field.
+func (u *NodeUpsert) SetTrashState(v *schema.NodeTrashState) *NodeUpsert {
+	u.Set(node.FieldTrashState, v)
+	return u
+}
+
+// UpdateTrashState sets the "trash_state" field to the value that was provided on create.
+func (u *NodeUpsert) UpdateTrashState() *NodeUpsert {
+	u.SetExcluded(node.FieldTrashState)
+	return u
+}
+
+// ClearTrashState clears the value of the "trash_state" field.
+func (u *NodeUpsert) ClearTrashState() *NodeUpsert {
+	u.SetNull(node.FieldTrashState)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -1276,6 +1341,27 @@ func (u *NodeUpsertOne) UpdateDeletedAt() *NodeUpsertOne {
 func (u *NodeUpsertOne) ClearDeletedAt() *NodeUpsertOne {
 	return u.Update(func(s *NodeUpsert) {
 		s.ClearDeletedAt()
+	})
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (u *NodeUpsertOne) SetDeletedBy(v xid.ID) *NodeUpsertOne {
+	return u.Update(func(s *NodeUpsert) {
+		s.SetDeletedBy(v)
+	})
+}
+
+// UpdateDeletedBy sets the "deleted_by" field to the value that was provided on create.
+func (u *NodeUpsertOne) UpdateDeletedBy() *NodeUpsertOne {
+	return u.Update(func(s *NodeUpsert) {
+		s.UpdateDeletedBy()
+	})
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (u *NodeUpsertOne) ClearDeletedBy() *NodeUpsertOne {
+	return u.Update(func(s *NodeUpsert) {
+		s.ClearDeletedBy()
 	})
 }
 
@@ -1573,6 +1659,27 @@ func (u *NodeUpsertOne) ClearMetadata() *NodeUpsertOne {
 	})
 }
 
+// SetTrashState sets the "trash_state" field.
+func (u *NodeUpsertOne) SetTrashState(v *schema.NodeTrashState) *NodeUpsertOne {
+	return u.Update(func(s *NodeUpsert) {
+		s.SetTrashState(v)
+	})
+}
+
+// UpdateTrashState sets the "trash_state" field to the value that was provided on create.
+func (u *NodeUpsertOne) UpdateTrashState() *NodeUpsertOne {
+	return u.Update(func(s *NodeUpsert) {
+		s.UpdateTrashState()
+	})
+}
+
+// ClearTrashState clears the value of the "trash_state" field.
+func (u *NodeUpsertOne) ClearTrashState() *NodeUpsertOne {
+	return u.Update(func(s *NodeUpsert) {
+		s.ClearTrashState()
+	})
+}
+
 // Exec executes the query.
 func (u *NodeUpsertOne) Exec(ctx context.Context) error {
 	if len(u.create.conflict) == 0 {
@@ -1823,6 +1930,27 @@ func (u *NodeUpsertBulk) UpdateDeletedAt() *NodeUpsertBulk {
 func (u *NodeUpsertBulk) ClearDeletedAt() *NodeUpsertBulk {
 	return u.Update(func(s *NodeUpsert) {
 		s.ClearDeletedAt()
+	})
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (u *NodeUpsertBulk) SetDeletedBy(v xid.ID) *NodeUpsertBulk {
+	return u.Update(func(s *NodeUpsert) {
+		s.SetDeletedBy(v)
+	})
+}
+
+// UpdateDeletedBy sets the "deleted_by" field to the value that was provided on create.
+func (u *NodeUpsertBulk) UpdateDeletedBy() *NodeUpsertBulk {
+	return u.Update(func(s *NodeUpsert) {
+		s.UpdateDeletedBy()
+	})
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (u *NodeUpsertBulk) ClearDeletedBy() *NodeUpsertBulk {
+	return u.Update(func(s *NodeUpsert) {
+		s.ClearDeletedBy()
 	})
 }
 
@@ -2117,6 +2245,27 @@ func (u *NodeUpsertBulk) UpdateMetadata() *NodeUpsertBulk {
 func (u *NodeUpsertBulk) ClearMetadata() *NodeUpsertBulk {
 	return u.Update(func(s *NodeUpsert) {
 		s.ClearMetadata()
+	})
+}
+
+// SetTrashState sets the "trash_state" field.
+func (u *NodeUpsertBulk) SetTrashState(v *schema.NodeTrashState) *NodeUpsertBulk {
+	return u.Update(func(s *NodeUpsert) {
+		s.SetTrashState(v)
+	})
+}
+
+// UpdateTrashState sets the "trash_state" field to the value that was provided on create.
+func (u *NodeUpsertBulk) UpdateTrashState() *NodeUpsertBulk {
+	return u.Update(func(s *NodeUpsert) {
+		s.UpdateTrashState()
+	})
+}
+
+// ClearTrashState clears the value of the "trash_state" field.
+func (u *NodeUpsertBulk) ClearTrashState() *NodeUpsertBulk {
+	return u.Update(func(s *NodeUpsert) {
+		s.ClearTrashState()
 	})
 }
 

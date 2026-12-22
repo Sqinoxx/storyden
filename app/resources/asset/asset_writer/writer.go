@@ -17,6 +17,7 @@ import (
 	ent_collection "github.com/Southclaws/storyden/internal/ent/collection"
 	ent_link "github.com/Southclaws/storyden/internal/ent/link"
 	ent_node "github.com/Southclaws/storyden/internal/ent/node"
+	"github.com/Southclaws/storyden/internal/infrastructure/db/softdelete"
 	"github.com/Southclaws/storyden/internal/mime"
 )
 
@@ -149,7 +150,7 @@ func (w *Writer) DeleteUnreferenced(ctx context.Context, ids ...asset.AssetID) (
 func (w *Writer) usedElsewhere(ctx context.Context, id xid.ID) (bool, error) {
 	checks := []func() (bool, error){
 		func() (bool, error) {
-			return w.db.Node.Query().Where(ent_node.PrimaryAssetID(id)).Exist(ctx)
+			return w.db.Node.Query().Where(ent_node.PrimaryAssetID(id)).Exist(softdelete.Include(ctx))
 		},
 		func() (bool, error) {
 			return w.db.Link.Query().Where(ent_link.Or(ent_link.PrimaryAssetID(id), ent_link.FaviconAssetID(id))).Exist(ctx)

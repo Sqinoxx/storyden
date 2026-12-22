@@ -21,6 +21,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/predicate"
 	"github.com/Southclaws/storyden/internal/ent/property"
 	"github.com/Southclaws/storyden/internal/ent/propertyschema"
+	"github.com/Southclaws/storyden/internal/ent/schema"
 	"github.com/Southclaws/storyden/internal/ent/tag"
 	"github.com/rs/xid"
 )
@@ -62,6 +63,26 @@ func (_u *NodeUpdate) SetNillableDeletedAt(v *time.Time) *NodeUpdate {
 // ClearDeletedAt clears the value of the "deleted_at" field.
 func (_u *NodeUpdate) ClearDeletedAt() *NodeUpdate {
 	_u.mutation.ClearDeletedAt()
+	return _u
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (_u *NodeUpdate) SetDeletedBy(v xid.ID) *NodeUpdate {
+	_u.mutation.SetDeletedBy(v)
+	return _u
+}
+
+// SetNillableDeletedBy sets the "deleted_by" field if the given value is not nil.
+func (_u *NodeUpdate) SetNillableDeletedBy(v *xid.ID) *NodeUpdate {
+	if v != nil {
+		_u.SetDeletedBy(*v)
+	}
+	return _u
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (_u *NodeUpdate) ClearDeletedBy() *NodeUpdate {
+	_u.mutation.ClearDeletedBy()
 	return _u
 }
 
@@ -338,6 +359,18 @@ func (_u *NodeUpdate) SetMetadata(v map[string]interface{}) *NodeUpdate {
 // ClearMetadata clears the value of the "metadata" field.
 func (_u *NodeUpdate) ClearMetadata() *NodeUpdate {
 	_u.mutation.ClearMetadata()
+	return _u
+}
+
+// SetTrashState sets the "trash_state" field.
+func (_u *NodeUpdate) SetTrashState(v *schema.NodeTrashState) *NodeUpdate {
+	_u.mutation.SetTrashState(v)
+	return _u
+}
+
+// ClearTrashState clears the value of the "trash_state" field.
+func (_u *NodeUpdate) ClearTrashState() *NodeUpdate {
+	_u.mutation.ClearTrashState()
 	return _u
 }
 
@@ -774,6 +807,12 @@ func (_u *NodeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.DeletedAtCleared() {
 		_spec.ClearField(node.FieldDeletedAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.DeletedBy(); ok {
+		_spec.SetField(node.FieldDeletedBy, field.TypeString, value)
+	}
+	if _u.mutation.DeletedByCleared() {
+		_spec.ClearField(node.FieldDeletedBy, field.TypeString)
+	}
 	if value, ok := _u.mutation.IndexedAt(); ok {
 		_spec.SetField(node.FieldIndexedAt, field.TypeTime, value)
 	}
@@ -818,6 +857,12 @@ func (_u *NodeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.MetadataCleared() {
 		_spec.ClearField(node.FieldMetadata, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.TrashState(); ok {
+		_spec.SetField(node.FieldTrashState, field.TypeJSON, value)
+	}
+	if _u.mutation.TrashStateCleared() {
+		_spec.ClearField(node.FieldTrashState, field.TypeJSON)
 	}
 	if _u.mutation.OwnerCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1368,6 +1413,26 @@ func (_u *NodeUpdateOne) ClearDeletedAt() *NodeUpdateOne {
 	return _u
 }
 
+// SetDeletedBy sets the "deleted_by" field.
+func (_u *NodeUpdateOne) SetDeletedBy(v xid.ID) *NodeUpdateOne {
+	_u.mutation.SetDeletedBy(v)
+	return _u
+}
+
+// SetNillableDeletedBy sets the "deleted_by" field if the given value is not nil.
+func (_u *NodeUpdateOne) SetNillableDeletedBy(v *xid.ID) *NodeUpdateOne {
+	if v != nil {
+		_u.SetDeletedBy(*v)
+	}
+	return _u
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (_u *NodeUpdateOne) ClearDeletedBy() *NodeUpdateOne {
+	_u.mutation.ClearDeletedBy()
+	return _u
+}
+
 // SetIndexedAt sets the "indexed_at" field.
 func (_u *NodeUpdateOne) SetIndexedAt(v time.Time) *NodeUpdateOne {
 	_u.mutation.SetIndexedAt(v)
@@ -1641,6 +1706,18 @@ func (_u *NodeUpdateOne) SetMetadata(v map[string]interface{}) *NodeUpdateOne {
 // ClearMetadata clears the value of the "metadata" field.
 func (_u *NodeUpdateOne) ClearMetadata() *NodeUpdateOne {
 	_u.mutation.ClearMetadata()
+	return _u
+}
+
+// SetTrashState sets the "trash_state" field.
+func (_u *NodeUpdateOne) SetTrashState(v *schema.NodeTrashState) *NodeUpdateOne {
+	_u.mutation.SetTrashState(v)
+	return _u
+}
+
+// ClearTrashState clears the value of the "trash_state" field.
+func (_u *NodeUpdateOne) ClearTrashState() *NodeUpdateOne {
+	_u.mutation.ClearTrashState()
 	return _u
 }
 
@@ -2107,6 +2184,12 @@ func (_u *NodeUpdateOne) sqlSave(ctx context.Context) (_node *Node, err error) {
 	if _u.mutation.DeletedAtCleared() {
 		_spec.ClearField(node.FieldDeletedAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.DeletedBy(); ok {
+		_spec.SetField(node.FieldDeletedBy, field.TypeString, value)
+	}
+	if _u.mutation.DeletedByCleared() {
+		_spec.ClearField(node.FieldDeletedBy, field.TypeString)
+	}
 	if value, ok := _u.mutation.IndexedAt(); ok {
 		_spec.SetField(node.FieldIndexedAt, field.TypeTime, value)
 	}
@@ -2151,6 +2234,12 @@ func (_u *NodeUpdateOne) sqlSave(ctx context.Context) (_node *Node, err error) {
 	}
 	if _u.mutation.MetadataCleared() {
 		_spec.ClearField(node.FieldMetadata, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.TrashState(); ok {
+		_spec.SetField(node.FieldTrashState, field.TypeJSON, value)
+	}
+	if _u.mutation.TrashStateCleared() {
+		_spec.ClearField(node.FieldTrashState, field.TypeJSON)
 	}
 	if _u.mutation.OwnerCleared() {
 		edge := &sqlgraph.EdgeSpec{

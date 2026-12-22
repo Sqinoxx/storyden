@@ -121,6 +121,8 @@ tags:
       Flohmarkt classifieds. Members post listings with photos and a price,
       buyers make offers and contact sellers via the phone number revealed
       after an offer has been made.
+  - name: trash
+    description: Recently deleted content that can still be restored.
   - name: robots
     description: Robots (AI Agents)
   - name: drive
@@ -5587,6 +5589,37 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorised" }
         "200": { description: OK }
 
+  /trash:
+    get:
+      operationId: TrashList
+      description: |
+        List deleted threads, replies, library pages and listings that can still
+        be restored. Members only see their own content that they deleted
+        themselves. Those with the permission to manage a kind of content also
+        see what others deleted when using the `all` scope.
+      tags: [trash]
+      parameters:
+        - $ref: "#/components/parameters/PaginationQuery"
+        - $ref: "#/components/parameters/TrashScopeQuery"
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/TrashListOK" }
+
+  /trash/{trash_item_id}/restore:
+    post:
+      operationId: TrashRestore
+      description: |
+        Restore a deleted item to where it was. The returned slug may differ
+        from the original one if that has been taken in the meantime.
+      tags: [trash]
+      parameters: [$ref: "#/components/parameters/TrashItemIDParam"]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200": { $ref: "#/components/responses/TrashRestoreOK" }
+
   #
   #                 888               888
   #                 888               888
@@ -7035,6 +7068,24 @@ components:
       schema:
         type: string
         enum: [all, mine, favourites, manage]
+
+    TrashScopeQuery:
+      description: |
+        Whether to only list items deleted by the authenticated account, which
+        is the default, or everything the account is allowed to restore.
+      name: scope
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [mine, all]
+
+    TrashItemIDParam:
+      description: The ID of the deleted thread, reply, page or listing.
+      name: trash_item_id
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/Identifier" }
 
     EventMarkParam:
       description: |
@@ -9022,6 +9073,18 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/ListingListResult" }
+
+    TrashListOK:
+      description: Deleted items, most recently deleted first.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/TrashListResult" }
+
+    TrashRestoreOK:
+      description: The item that was restored.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/TrashItem" }
 
     ExamProtocolConfigOK:
       description: The Gedankenprotokoll form definition.
@@ -16500,6 +16563,56 @@ components:
               description: |
                 Highest price, in cents, among the listings matching every
                 filter except the price range. Zero when nothing matches.
+
+    TrashItemKind:
+      type: string
+      enum: [thread, reply, node, listing]
+      x-enum-varnames:
+        - TrashItemKindThread
+        - TrashItemKindReply
+        - TrashItemKindNode
+        - TrashItemKindListing
+
+    TrashItem:
+      type: object
+      required:
+        - id
+        - kind
+        - slug
+        - title
+        - description
+        - owner
+        - deleted_at
+        - expires_at
+      properties:
+        id: { $ref: "#/components/schemas/Identifier" }
+        kind: { $ref: "#/components/schemas/TrashItemKind" }
+        slug:
+          type: string
+          description: The slug of the item or, for replies, of its thread.
+        title:
+          type: string
+          description: The title of the item or, for replies, of its thread.
+        description: { type: string }
+        owner: { $ref: "#/components/schemas/ProfileReference" }
+        deleted_by: { $ref: "#/components/schemas/ProfileReference" }
+        deleted_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+          description: When the item can no longer be restored.
+
+    TrashListResult:
+      allOf:
+        - { $ref: "#/components/schemas/PaginatedResult" }
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/TrashItem" }
 
     ListingOfferProps:
       type: object

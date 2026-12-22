@@ -34,6 +34,7 @@ import { SettingsMenuItem } from "../Anchors/Settings";
 import { SuggestionID, SuggestionMenuItem } from "../Anchors/Suggestion";
 import { TagManagementMenuItem, TagsMenuItem } from "../Anchors/Tags";
 import { ThemeMenuItem } from "../Anchors/Theme";
+import { TrashMenuItem } from "../Anchors/Trash";
 
 import { BuildInfo } from "./BuildInfo";
 import {
@@ -160,6 +161,7 @@ export function AccountMenu({
 
               <Menu.ItemGroup id="content">
                 <DraftsMenuItem />
+                <TrashMenuItem />
                 {isStaff && <QueueMenuItem />}
                 <ReportsMenuItem />
                 <TagsMenuItem />

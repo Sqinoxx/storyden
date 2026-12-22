@@ -313,6 +313,8 @@ type OperationPermissions interface {
 	ListingOfferList() (bool, *rbac.Permission)
 	ListingFavouriteAdd() (bool, *rbac.Permission)
 	ListingFavouriteRemove() (bool, *rbac.Permission)
+	TrashList() (bool, *rbac.Permission)
+	TrashRestore() (bool, *rbac.Permission)
 	RobotsList() (bool, *rbac.Permission)
 	RobotCreate() (bool, *rbac.Permission)
 	RobotToolsList() (bool, *rbac.Permission)
@@ -966,6 +968,10 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.ListingFavouriteAdd()
 	case "ListingFavouriteRemove":
 		return optable.ListingFavouriteRemove()
+	case "TrashList":
+		return optable.TrashList()
+	case "TrashRestore":
+		return optable.TrashRestore()
 	case "RobotsList":
 		return optable.RobotsList()
 	case "RobotCreate":

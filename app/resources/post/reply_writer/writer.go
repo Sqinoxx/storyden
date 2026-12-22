@@ -223,16 +223,14 @@ func (d *Writer) Update(ctx context.Context, id post.ID, opts ...Option) (*reply
 	return reply.Map(p)
 }
 
-func (d *Writer) Delete(ctx context.Context, id post.ID) error {
+func (d *Writer) Delete(ctx context.Context, id post.ID, by account.AccountID) error {
 	err := d.db.Post.
-		UpdateOneID(xid.ID(id)).
+		Update().
+		Where(ent_post.ID(xid.ID(id)), ent_post.DeletedAtIsNil()).
 		SetDeletedAt(time.Now()).
+		SetDeletedBy(xid.ID(by)).
 		Exec(ctx)
 	if err != nil {
-		if ent.IsNotFound(err) {
-			err = fault.Wrap(err, ftag.With(ftag.NotFound), fmsg.WithDesc("not found", "Reply not found."))
-		}
-
 		return fault.Wrap(err, fmsg.With("failed to delete reply"), fctx.With(ctx))
 	}
 

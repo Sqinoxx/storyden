@@ -102,7 +102,7 @@ func (s *service) Create(ctx context.Context,
 	if thr.Visibility != visibility.VisibilityDraft {
 		result, err := s.cpm.CheckContent(ctx, xid.ID(thr.ID), datagraph.KindThread, title, thr.Content)
 		if err != nil {
-			if derr := s.threadWriter.Delete(ctx, thr.ID); derr != nil {
+			if derr := s.threadWriter.Delete(ctx, thr.ID, opt.NewEmpty[account.AccountID]()); derr != nil {
 				return nil, fault.Wrap(derr, fctx.With(ctx))
 			}
 			return nil, fault.Wrap(err, fctx.With(ctx))

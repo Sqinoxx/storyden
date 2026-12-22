@@ -3,6 +3,7 @@ package properties_test
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/Southclaws/dt"
 	"github.com/google/uuid"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/Southclaws/storyden/app/resources/account/account_writer"
 	"github.com/Southclaws/storyden/app/resources/seed"
+	"github.com/Southclaws/storyden/app/services/trash"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
 	"github.com/Southclaws/storyden/internal/ent"
 	"github.com/Southclaws/storyden/internal/ent/node"
@@ -331,6 +333,7 @@ func TestNodesPropertySchemaOnParentAndChildNodes(t *testing.T) {
 		sh *e2e.SessionHelper,
 		aw *account_writer.Writer,
 		db *ent.Client,
+		trashService *trash.Service,
 	) {
 		lc.Append(fx.StartHook(func() {
 			r := require.New(t)
@@ -474,6 +477,13 @@ func TestNodesPropertySchemaOnParentAndChildNodes(t *testing.T) {
 				tests.Ok(t, err, delete)
 
 				c, err := db.PropertySchema.Query().Where(propertyschema.ID(*schemaID)).Count(ctx)
+				r.NoError(err)
+				r.Equal(1, c, "property schema is kept while its nodes can be restored from the trash")
+
+				_, err = trashService.Sweep(ctx, time.Now().Add(31*24*time.Hour))
+				r.NoError(err)
+
+				c, err = db.PropertySchema.Query().Where(propertyschema.ID(*schemaID)).Count(ctx)
 				r.NoError(err)
 				r.Equal(0, c, "property schema should be deleted as it is no longer in use by any nodes")
 			})

@@ -71,6 +71,20 @@ func (_c *ListingCreate) SetNillableDeletedAt(v *time.Time) *ListingCreate {
 	return _c
 }
 
+// SetDeletedBy sets the "deleted_by" field.
+func (_c *ListingCreate) SetDeletedBy(v xid.ID) *ListingCreate {
+	_c.mutation.SetDeletedBy(v)
+	return _c
+}
+
+// SetNillableDeletedBy sets the "deleted_by" field if the given value is not nil.
+func (_c *ListingCreate) SetNillableDeletedBy(v *xid.ID) *ListingCreate {
+	if v != nil {
+		_c.SetDeletedBy(*v)
+	}
+	return _c
+}
+
 // SetExpiresAt sets the "expires_at" field.
 func (_c *ListingCreate) SetExpiresAt(v time.Time) *ListingCreate {
 	_c.mutation.SetExpiresAt(v)
@@ -536,6 +550,10 @@ func (_c *ListingCreate) createSpec() (*Listing, *sqlgraph.CreateSpec) {
 		_spec.SetField(listing.FieldDeletedAt, field.TypeTime, value)
 		_node.DeletedAt = &value
 	}
+	if value, ok := _c.mutation.DeletedBy(); ok {
+		_spec.SetField(listing.FieldDeletedBy, field.TypeString, value)
+		_node.DeletedBy = &value
+	}
 	if value, ok := _c.mutation.ExpiresAt(); ok {
 		_spec.SetField(listing.FieldExpiresAt, field.TypeTime, value)
 		_node.ExpiresAt = &value
@@ -760,6 +778,24 @@ func (u *ListingUpsert) UpdateDeletedAt() *ListingUpsert {
 // ClearDeletedAt clears the value of the "deleted_at" field.
 func (u *ListingUpsert) ClearDeletedAt() *ListingUpsert {
 	u.SetNull(listing.FieldDeletedAt)
+	return u
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (u *ListingUpsert) SetDeletedBy(v xid.ID) *ListingUpsert {
+	u.Set(listing.FieldDeletedBy, v)
+	return u
+}
+
+// UpdateDeletedBy sets the "deleted_by" field to the value that was provided on create.
+func (u *ListingUpsert) UpdateDeletedBy() *ListingUpsert {
+	u.SetExcluded(listing.FieldDeletedBy)
+	return u
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (u *ListingUpsert) ClearDeletedBy() *ListingUpsert {
+	u.SetNull(listing.FieldDeletedBy)
 	return u
 }
 
@@ -1110,6 +1146,27 @@ func (u *ListingUpsertOne) UpdateDeletedAt() *ListingUpsertOne {
 func (u *ListingUpsertOne) ClearDeletedAt() *ListingUpsertOne {
 	return u.Update(func(s *ListingUpsert) {
 		s.ClearDeletedAt()
+	})
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (u *ListingUpsertOne) SetDeletedBy(v xid.ID) *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.SetDeletedBy(v)
+	})
+}
+
+// UpdateDeletedBy sets the "deleted_by" field to the value that was provided on create.
+func (u *ListingUpsertOne) UpdateDeletedBy() *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.UpdateDeletedBy()
+	})
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (u *ListingUpsertOne) ClearDeletedBy() *ListingUpsertOne {
+	return u.Update(func(s *ListingUpsert) {
+		s.ClearDeletedBy()
 	})
 }
 
@@ -1671,6 +1728,27 @@ func (u *ListingUpsertBulk) UpdateDeletedAt() *ListingUpsertBulk {
 func (u *ListingUpsertBulk) ClearDeletedAt() *ListingUpsertBulk {
 	return u.Update(func(s *ListingUpsert) {
 		s.ClearDeletedAt()
+	})
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (u *ListingUpsertBulk) SetDeletedBy(v xid.ID) *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.SetDeletedBy(v)
+	})
+}
+
+// UpdateDeletedBy sets the "deleted_by" field to the value that was provided on create.
+func (u *ListingUpsertBulk) UpdateDeletedBy() *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.UpdateDeletedBy()
+	})
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (u *ListingUpsertBulk) ClearDeletedBy() *ListingUpsertBulk {
+	return u.Update(func(s *ListingUpsert) {
+		s.ClearDeletedBy()
 	})
 }
 

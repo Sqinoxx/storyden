@@ -13,6 +13,7 @@ import { useSession } from "@/auth";
 import { handle } from "@/api/client";
 import { useConfirmation } from "@/components/site/useConfirmation";
 import { useLibraryMutation } from "@/lib/library/library";
+import { useTrashRestore } from "@/lib/trash/useTrashRestore";
 import { hasPermission } from "@/utils/permissions";
 import { useTranslation } from "@/lib/i18n";
 
@@ -26,6 +27,7 @@ export type Props = {
 export function useLibraryPageMenu(props: Props) {
   const t = useTranslation();
   const account = useSession();
+  const { offerUndo } = useTrashRestore();
   const {
     deleteNode,
     updateNodeVisibility,
@@ -73,6 +75,7 @@ export function useLibraryPageMenu(props: Props) {
     return handle(
       async () => {
         await deleteNode(props.node.slug, props.parentID);
+        offerUndo(props.node.id, t.trash.movedPage);
       },
       {
         cleanup: async () => await revalidate(),

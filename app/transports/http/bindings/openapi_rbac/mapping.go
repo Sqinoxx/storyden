@@ -1381,3 +1381,11 @@ func (m *Mapping) ExamSurveyRemind() (bool, *rbac.Permission) {
 func (m *Mapping) ExamSurveyExport() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionManageExamProtocols
 }
+
+func (m *Mapping) TrashList() (bool, *rbac.Permission) {
+	return true, nil
+}
+
+func (m *Mapping) TrashRestore() (bool, *rbac.Permission) {
+	return true, nil
+}

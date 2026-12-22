@@ -92,6 +92,7 @@ const ddl = `with recursive children (parent, id, sort, depth) as (
     from
         nodes
     where %s
+        and deleted_at is null
 union
     select
         d.parent,
@@ -104,6 +105,7 @@ union
         join nodes s on d.id = s.parent_node_id
     where
         parent_node.hide_child_tree = false
+        and s.deleted_at is null
 )
 select
     distinct n.id       node_id,

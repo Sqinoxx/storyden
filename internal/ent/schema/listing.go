@@ -14,7 +14,7 @@ type Listing struct {
 }
 
 func (Listing) Mixin() []ent.Mixin {
-	return []ent.Mixin{Identifier{}, CreatedAt{}, UpdatedAt{}, DeletedAt{}, ExpiresAt{}}
+	return []ent.Mixin{Identifier{}, CreatedAt{}, UpdatedAt{}, DeletedAt{}, DeletedBy{}, ExpiresAt{}}
 }
 
 func (Listing) Fields() []ent.Field {

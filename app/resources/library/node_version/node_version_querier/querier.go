@@ -253,7 +253,10 @@ func (q *Querier) ListAllDrafts(
 	page pagination.Parameters,
 ) (pagination.Result[*node_version.NodeVersionWithNode], error) {
 	query := q.db.NodeVersion.Query().
-		Where(nodeversion.StatusEQ(nodeversion.StatusDraft)).
+		Where(
+			nodeversion.StatusEQ(nodeversion.StatusDraft),
+			nodeversion.HasNodeWith(node.DeletedAtIsNil()),
+		).
 		Order(ent.Desc(nodeversion.FieldUpdatedAt), ent.Desc(nodeversion.FieldID)).
 		WithAuthor().
 		WithNode(func(nq *ent.NodeQuery) {

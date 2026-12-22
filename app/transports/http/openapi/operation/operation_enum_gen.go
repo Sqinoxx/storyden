@@ -322,6 +322,8 @@ var (
 	OperationIDListingOfferList                       = OperationID{`ListingOfferList`}
 	OperationIDListingFavouriteAdd                    = OperationID{`ListingFavouriteAdd`}
 	OperationIDListingFavouriteRemove                 = OperationID{`ListingFavouriteRemove`}
+	OperationIDTrashList                              = OperationID{`TrashList`}
+	OperationIDTrashRestore                           = OperationID{`TrashRestore`}
 	OperationIDRobotsList                             = OperationID{`RobotsList`}
 	OperationIDRobotCreate                            = OperationID{`RobotCreate`}
 	OperationIDRobotToolsList                         = OperationID{`RobotToolsList`}
@@ -1010,6 +1012,10 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDListingFavouriteAdd, nil
 	case string(`ListingFavouriteRemove`):
 		return OperationIDListingFavouriteRemove, nil
+	case string(`TrashList`):
+		return OperationIDTrashList, nil
+	case string(`TrashRestore`):
+		return OperationIDTrashRestore, nil
 	case string(`RobotsList`):
 		return OperationIDRobotsList, nil
 	case string(`RobotCreate`):

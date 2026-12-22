@@ -3,6 +3,7 @@ package listing_purge
 import (
 	"context"
 	"log/slog"
+	"slices"
 	"time"
 
 	"go.uber.org/fx"
@@ -12,6 +13,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/listing"
 	"github.com/Southclaws/storyden/app/resources/listing/listing_repo"
 	"github.com/Southclaws/storyden/app/resources/settings"
+	"github.com/Southclaws/storyden/app/resources/trash"
 	"github.com/Southclaws/storyden/internal/infrastructure/object"
 )
 
@@ -99,15 +101,20 @@ func (p *Purger) Sweep(ctx context.Context, now time.Time) int {
 		}
 	}
 
+	trashed, err := p.repo.ListTrashedBefore(ctx, now.Add(-trash.Retention))
+	if err != nil {
+		p.logger.Error("failed to list trashed listings for purge", slog.String("error", err.Error()))
+	}
+
 	purged := 0
-	for _, id := range append(sold, expired...) {
+	for _, id := range slices.Concat(sold, expired, trashed) {
 		if p.purge(ctx, id) {
 			purged++
 		}
 	}
 
 	if purged > 0 {
-		p.logger.Info("purged listings", slog.Int("sold", len(sold)), slog.Int("expired", len(expired)), slog.Int("count", purged))
+		p.logger.Info("purged listings", slog.Int("sold", len(sold)), slog.Int("expired", len(expired)), slog.Int("trashed", len(trashed)), slog.Int("count", purged))
 	}
 
 	return purged

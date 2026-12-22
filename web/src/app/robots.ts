@@ -15,6 +15,7 @@ export default function robots(): MetadataRoute.Robots {
         "/admin",
         "/settings",
         "/drafts",
+        "/trash",
         "/notifications",
         "/queue",
         "/reports",

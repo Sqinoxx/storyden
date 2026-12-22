@@ -11,12 +11,17 @@ import (
 	"github.com/rs/xid"
 )
 
+type NodeTrashState struct {
+	Children []xid.ID `json:"children,omitempty"`
+	MovedTo  *xid.ID  `json:"moved_to,omitempty"`
+}
+
 type Node struct {
 	ent.Schema
 }
 
 func (Node) Mixin() []ent.Mixin {
-	return []ent.Mixin{Identifier{}, CreatedAt{}, UpdatedAt{}, DeletedAt{}, IndexedAt{}, SemdexIndexedAt{}}
+	return []ent.Mixin{Identifier{}, CreatedAt{}, UpdatedAt{}, DeletedAt{}, DeletedBy{}, IndexedAt{}, SemdexIndexedAt{}}
 }
 
 func (Node) Fields() []ent.Field {
@@ -42,6 +47,7 @@ func (Node) Fields() []ent.Field {
 			return lexorank.Top
 		}),
 		field.JSON("metadata", map[string]any{}).Optional(),
+		field.JSON("trash_state", &NodeTrashState{}).Optional(),
 	}
 }
 

@@ -266,7 +266,7 @@ func (m *Manager) Delete(ctx context.Context, id exam_protocol.SurveyID) error {
 	}
 
 	if tid, ok := s.ThreadID.Get(); ok {
-		if err := m.threads.Delete(ctx, post.ID(tid)); err != nil {
+		if err := m.threads.Delete(ctx, post.ID(tid), opt.NewEmpty[account.AccountID]()); err != nil {
 			return fault.Wrap(err, fctx.With(ctx))
 		}
 		if err := m.cache.Invalidate(ctx, tid); err != nil {

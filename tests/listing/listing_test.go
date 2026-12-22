@@ -24,6 +24,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/seed"
 	"github.com/Southclaws/storyden/app/resources/settings"
 	"github.com/Southclaws/storyden/app/services/listing/listing_expiry"
+	"github.com/Southclaws/storyden/app/services/listing/listing_purge"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
 	"github.com/Southclaws/storyden/internal/config"
 	"github.com/Southclaws/storyden/internal/ent"
@@ -47,6 +48,7 @@ func TestListings(t *testing.T) {
 		expiry *listing_expiry.Expiry,
 		db *ent.Client,
 		objects object.Storer,
+		purger *listing_purge.Purger,
 	) {
 		lc.Append(fx.StartHook(func() {
 			sellerCtx, seller := e2e.WithAccount(root, aw, seed.Account_003_Baldur)
@@ -405,6 +407,12 @@ func TestListings(t *testing.T) {
 
 				gone, err := cl.ListingGetWithResponse(root, created.Slug, sellerSession)
 				tests.Status(t, err, gone, http.StatusNotFound)
+
+				_, err = db.Listing.Get(root, openapi.ParseID(created.Id))
+				a.NoError(err)
+
+				a.Equal(0, purger.Sweep(root, time.Now().Add(29*24*time.Hour)))
+				a.Equal(1, purger.Sweep(root, time.Now().Add(31*24*time.Hour)))
 
 				_, err = db.Listing.Get(root, openapi.ParseID(created.Id))
 				a.True(ent.IsNotFound(err))

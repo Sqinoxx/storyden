@@ -896,6 +896,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
 		{Name: "title", Type: field.TypeString},
 		{Name: "slug", Type: field.TypeString, Unique: true},
@@ -922,7 +923,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "listings_accounts_listings",
-				Columns:    []*schema.Column{ListingsColumns[20]},
+				Columns:    []*schema.Column{ListingsColumns[21]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -931,17 +932,17 @@ var (
 			{
 				Name:    "listing_slug",
 				Unique:  true,
-				Columns: []*schema.Column{ListingsColumns[6]},
+				Columns: []*schema.Column{ListingsColumns[7]},
 			},
 			{
 				Name:    "listing_expires_at",
 				Unique:  false,
-				Columns: []*schema.Column{ListingsColumns[4]},
+				Columns: []*schema.Column{ListingsColumns[5]},
 			},
 			{
 				Name:    "listing_category",
 				Unique:  false,
-				Columns: []*schema.Column{ListingsColumns[10]},
+				Columns: []*schema.Column{ListingsColumns[11]},
 			},
 		},
 	}
@@ -1112,6 +1113,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "indexed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "semdex_indexed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "name", Type: field.TypeString},
@@ -1122,6 +1124,7 @@ var (
 		{Name: "visibility", Type: field.TypeEnum, Enums: []string{"draft", "unlisted", "review", "published"}, Default: "draft"},
 		{Name: "sort", Type: field.TypeString},
 		{Name: "metadata", Type: field.TypeJSON, Nullable: true},
+		{Name: "trash_state", Type: field.TypeJSON, Nullable: true},
 		{Name: "account_id", Type: field.TypeString, Size: 20},
 		{Name: "link_id", Type: field.TypeString, Nullable: true, Size: 20},
 		{Name: "parent_node_id", Type: field.TypeString, Nullable: true, Size: 20},
@@ -1137,37 +1140,37 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "nodes_accounts_nodes",
-				Columns:    []*schema.Column{NodesColumns[14]},
+				Columns:    []*schema.Column{NodesColumns[16]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "nodes_links_nodes",
-				Columns:    []*schema.Column{NodesColumns[15]},
+				Columns:    []*schema.Column{NodesColumns[17]},
 				RefColumns: []*schema.Column{LinksColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "nodes_nodes_nodes",
-				Columns:    []*schema.Column{NodesColumns[16]},
+				Columns:    []*schema.Column{NodesColumns[18]},
 				RefColumns: []*schema.Column{NodesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "nodes_assets_primary_image",
-				Columns:    []*schema.Column{NodesColumns[17]},
+				Columns:    []*schema.Column{NodesColumns[19]},
 				RefColumns: []*schema.Column{AssetsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "nodes_node_versions_current_for_nodes",
-				Columns:    []*schema.Column{NodesColumns[18]},
+				Columns:    []*schema.Column{NodesColumns[20]},
 				RefColumns: []*schema.Column{NodeVersionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "nodes_property_schemas_node",
-				Columns:    []*schema.Column{NodesColumns[19]},
+				Columns:    []*schema.Column{NodesColumns[21]},
 				RefColumns: []*schema.Column{PropertySchemasColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -1176,7 +1179,7 @@ var (
 			{
 				Name:    "node_slug",
 				Unique:  false,
-				Columns: []*schema.Column{NodesColumns[7]},
+				Columns: []*schema.Column{NodesColumns[8]},
 			},
 		},
 	}
@@ -1633,6 +1636,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "indexed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "semdex_indexed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "title", Type: field.TypeString, Nullable: true},
@@ -1659,31 +1663,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "posts_accounts_posts",
-				Columns:    []*schema.Column{PostsColumns[16]},
+				Columns:    []*schema.Column{PostsColumns[17]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "posts_categories_posts",
-				Columns:    []*schema.Column{PostsColumns[17]},
+				Columns:    []*schema.Column{PostsColumns[18]},
 				RefColumns: []*schema.Column{CategoriesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "posts_links_posts",
-				Columns:    []*schema.Column{PostsColumns[18]},
+				Columns:    []*schema.Column{PostsColumns[19]},
 				RefColumns: []*schema.Column{LinksColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "posts_posts_posts",
-				Columns:    []*schema.Column{PostsColumns[19]},
+				Columns:    []*schema.Column{PostsColumns[20]},
 				RefColumns: []*schema.Column{PostsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "posts_posts_replies",
-				Columns:    []*schema.Column{PostsColumns[20]},
+				Columns:    []*schema.Column{PostsColumns[21]},
 				RefColumns: []*schema.Column{PostsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -1692,27 +1696,27 @@ var (
 			{
 				Name:    "post_root_post_id_deleted_at_visibility_pinned_rank_last_reply_at",
 				Unique:  false,
-				Columns: []*schema.Column{PostsColumns[19], PostsColumns[3], PostsColumns[13], PostsColumns[8], PostsColumns[9]},
+				Columns: []*schema.Column{PostsColumns[20], PostsColumns[3], PostsColumns[14], PostsColumns[9], PostsColumns[10]},
 			},
 			{
 				Name:    "post_root_post_id_deleted_at_visibility_category_id_pinned_rank_last_reply_at",
 				Unique:  false,
-				Columns: []*schema.Column{PostsColumns[19], PostsColumns[3], PostsColumns[13], PostsColumns[17], PostsColumns[8], PostsColumns[9]},
+				Columns: []*schema.Column{PostsColumns[20], PostsColumns[3], PostsColumns[14], PostsColumns[18], PostsColumns[9], PostsColumns[10]},
 			},
 			{
 				Name:    "post_root_post_id_deleted_at_visibility_pinned_rank_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{PostsColumns[19], PostsColumns[3], PostsColumns[13], PostsColumns[8], PostsColumns[1]},
+				Columns: []*schema.Column{PostsColumns[20], PostsColumns[3], PostsColumns[14], PostsColumns[9], PostsColumns[1]},
 			},
 			{
 				Name:    "post_account_posts",
 				Unique:  false,
-				Columns: []*schema.Column{PostsColumns[16]},
+				Columns: []*schema.Column{PostsColumns[17]},
 			},
 			{
 				Name:    "post_root_post_id_deleted_at_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{PostsColumns[19], PostsColumns[3], PostsColumns[1]},
+				Columns: []*schema.Column{PostsColumns[20], PostsColumns[3], PostsColumns[1]},
 			},
 		},
 	}

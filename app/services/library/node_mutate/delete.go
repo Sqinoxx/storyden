@@ -3,6 +3,7 @@ package node_mutate
 import (
 	"context"
 
+	"github.com/Southclaws/dt"
 	"github.com/Southclaws/fault"
 	"github.com/Southclaws/fault/fctx"
 	"github.com/Southclaws/fault/fmsg"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/Southclaws/storyden/app/resources/library"
 	"github.com/Southclaws/storyden/app/resources/library/node_querier"
+	"github.com/Southclaws/storyden/app/resources/library/node_writer"
 	"github.com/Southclaws/storyden/app/resources/rbac"
 	"github.com/Southclaws/storyden/app/services/authentication/session"
 	"github.com/Southclaws/storyden/app/services/library/nodetree"
@@ -64,7 +66,10 @@ func (s *Manager) Delete(ctx context.Context, qk library.QueryKey, d DeleteOptio
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	err = s.nodeWriter.Delete(ctx, qk)
+	err = s.nodeWriter.Trash(ctx, library.NodeID(n.Mark.ID()), opt.New(accountID), node_writer.TrashOptions{
+		Children: dt.Map(n.Nodes, func(c *library.Node) library.NodeID { return library.NodeID(c.Mark.ID()) }),
+		MovedTo:  opt.Map(destination, func(d library.Node) library.NodeID { return library.NodeID(d.Mark.ID()) }),
+	})
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}

@@ -71,6 +71,11 @@ func DeletedAt(v time.Time) predicate.Listing {
 	return predicate.Listing(sql.FieldEQ(FieldDeletedAt, v))
 }
 
+// DeletedBy applies equality check predicate on the "deleted_by" field. It's identical to DeletedByEQ.
+func DeletedBy(v xid.ID) predicate.Listing {
+	return predicate.Listing(sql.FieldEQ(FieldDeletedBy, v))
+}
+
 // ExpiresAt applies equality check predicate on the "expires_at" field. It's identical to ExpiresAtEQ.
 func ExpiresAt(v time.Time) predicate.Listing {
 	return predicate.Listing(sql.FieldEQ(FieldExpiresAt, v))
@@ -264,6 +269,86 @@ func DeletedAtIsNil() predicate.Listing {
 // DeletedAtNotNil applies the NotNil predicate on the "deleted_at" field.
 func DeletedAtNotNil() predicate.Listing {
 	return predicate.Listing(sql.FieldNotNull(FieldDeletedAt))
+}
+
+// DeletedByEQ applies the EQ predicate on the "deleted_by" field.
+func DeletedByEQ(v xid.ID) predicate.Listing {
+	return predicate.Listing(sql.FieldEQ(FieldDeletedBy, v))
+}
+
+// DeletedByNEQ applies the NEQ predicate on the "deleted_by" field.
+func DeletedByNEQ(v xid.ID) predicate.Listing {
+	return predicate.Listing(sql.FieldNEQ(FieldDeletedBy, v))
+}
+
+// DeletedByIn applies the In predicate on the "deleted_by" field.
+func DeletedByIn(vs ...xid.ID) predicate.Listing {
+	return predicate.Listing(sql.FieldIn(FieldDeletedBy, vs...))
+}
+
+// DeletedByNotIn applies the NotIn predicate on the "deleted_by" field.
+func DeletedByNotIn(vs ...xid.ID) predicate.Listing {
+	return predicate.Listing(sql.FieldNotIn(FieldDeletedBy, vs...))
+}
+
+// DeletedByGT applies the GT predicate on the "deleted_by" field.
+func DeletedByGT(v xid.ID) predicate.Listing {
+	return predicate.Listing(sql.FieldGT(FieldDeletedBy, v))
+}
+
+// DeletedByGTE applies the GTE predicate on the "deleted_by" field.
+func DeletedByGTE(v xid.ID) predicate.Listing {
+	return predicate.Listing(sql.FieldGTE(FieldDeletedBy, v))
+}
+
+// DeletedByLT applies the LT predicate on the "deleted_by" field.
+func DeletedByLT(v xid.ID) predicate.Listing {
+	return predicate.Listing(sql.FieldLT(FieldDeletedBy, v))
+}
+
+// DeletedByLTE applies the LTE predicate on the "deleted_by" field.
+func DeletedByLTE(v xid.ID) predicate.Listing {
+	return predicate.Listing(sql.FieldLTE(FieldDeletedBy, v))
+}
+
+// DeletedByContains applies the Contains predicate on the "deleted_by" field.
+func DeletedByContains(v xid.ID) predicate.Listing {
+	vc := v.String()
+	return predicate.Listing(sql.FieldContains(FieldDeletedBy, vc))
+}
+
+// DeletedByHasPrefix applies the HasPrefix predicate on the "deleted_by" field.
+func DeletedByHasPrefix(v xid.ID) predicate.Listing {
+	vc := v.String()
+	return predicate.Listing(sql.FieldHasPrefix(FieldDeletedBy, vc))
+}
+
+// DeletedByHasSuffix applies the HasSuffix predicate on the "deleted_by" field.
+func DeletedByHasSuffix(v xid.ID) predicate.Listing {
+	vc := v.String()
+	return predicate.Listing(sql.FieldHasSuffix(FieldDeletedBy, vc))
+}
+
+// DeletedByIsNil applies the IsNil predicate on the "deleted_by" field.
+func DeletedByIsNil() predicate.Listing {
+	return predicate.Listing(sql.FieldIsNull(FieldDeletedBy))
+}
+
+// DeletedByNotNil applies the NotNil predicate on the "deleted_by" field.
+func DeletedByNotNil() predicate.Listing {
+	return predicate.Listing(sql.FieldNotNull(FieldDeletedBy))
+}
+
+// DeletedByEqualFold applies the EqualFold predicate on the "deleted_by" field.
+func DeletedByEqualFold(v xid.ID) predicate.Listing {
+	vc := v.String()
+	return predicate.Listing(sql.FieldEqualFold(FieldDeletedBy, vc))
+}
+
+// DeletedByContainsFold applies the ContainsFold predicate on the "deleted_by" field.
+func DeletedByContainsFold(v xid.ID) predicate.Listing {
+	vc := v.String()
+	return predicate.Listing(sql.FieldContainsFold(FieldDeletedBy, vc))
 }
 
 // ExpiresAtEQ applies the EQ predicate on the "expires_at" field.

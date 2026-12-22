@@ -1,19 +1,42 @@
 .ink {
-  --ground: #13242b;
-  --panel: #1c3039;
-  --raised: #284049;
-  --grid: #2a424c;
-  --axis: #456069;
-  --text: #ecf3f2;
-  --muted: #a3b8bc;
-  --ghost: #6f8a91;
-  --lamp: #d28e05;
-  --good: #5fcb73;
-  --bad: #f08a86;
+  --ground: #16262e;
+  --panel: #213843;
+  --raised: #2d4a57;
+  --grid: #2f4a56;
+  --axis: #4c6c78;
+  --text: #f6ede3;
+  --muted: #afc3c4;
+  --ghost: #74b3a8;
+  --lamp: #feaf76;
+  --trace: #74b3a8;
+  --good: #8ccbbf;
+  --bad: #f39c88;
+  --cold: #2d4a57;
+  --hover: rgb(246 218 192 / 0.08);
+  --shade: rgb(8 16 20 / 0.45);
   color-scheme: dark;
   color: var(--text);
   font-size: var(--font-sizes-sm);
   line-height: 1.5;
+}
+
+:global(html.light) .ink {
+  --ground: #faebdc;
+  --panel: #fffaf4;
+  --raised: #f6dac0;
+  --grid: #f0e1d2;
+  --axis: #cdb49c;
+  --text: #213843;
+  --muted: #4f666f;
+  --ghost: #da6d58;
+  --lamp: #468d8b;
+  --trace: #7f9696;
+  --good: #2a6e6b;
+  --bad: #a8432f;
+  --cold: #f3e6d8;
+  --hover: rgb(33 56 67 / 0.06);
+  --shade: rgb(33 56 67 / 0.18);
+  color-scheme: light;
 }
 
 .ink button {
@@ -77,6 +100,21 @@
 
 .back:hover,
 .settings:hover {
+  color: var(--text);
+}
+
+.theme {
+  display: grid;
+  place-items: center;
+  width: var(--sizes-10);
+  height: var(--sizes-10);
+  margin-inline-start: calc(var(--spacing-3) * -1);
+  border-radius: 10px;
+  color: var(--muted);
+}
+
+.theme:hover {
+  background: var(--hover);
   color: var(--text);
 }
 
@@ -190,7 +228,7 @@
 }
 
 .found > [data-highlighted] {
-  background: rgb(255 255 255 / 0.07);
+  background: var(--hover);
 }
 
 .found > * > span:first-child {
@@ -314,7 +352,7 @@
   padding: var(--spacing-2);
   background: var(--raised);
   border-radius: 12px;
-  box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+  box-shadow: 0 16px 40px var(--shade);
 }
 
 .presets {
@@ -332,7 +370,7 @@
 }
 
 .presets button:hover {
-  background: rgb(255 255 255 / 0.07);
+  background: var(--hover);
 }
 
 .presets button[aria-pressed="true"] {
@@ -439,7 +477,7 @@
 }
 
 .channel:hover {
-  background: rgb(255 255 255 / 0.04);
+  background: var(--hover);
 }
 
 .channel[aria-pressed="true"] {
@@ -479,7 +517,7 @@
 
 .trace path {
   fill: none;
-  stroke: var(--ghost);
+  stroke: var(--trace);
   stroke-width: 1.5;
   stroke-linejoin: round;
 }
@@ -525,6 +563,10 @@
   display: flex;
   justify-content: space-between;
   gap: var(--spacing-4);
+}
+
+.plotHead[data-wrap] {
+  flex-wrap: wrap;
 }
 
 .plotHead h2,
@@ -614,8 +656,8 @@
 }
 
 .chart {
-  flex: 1;
-  min-height: 20rem;
+  flex: 1 0 auto;
+  height: 20rem;
   margin-top: var(--spacing-3);
 }
 
@@ -631,7 +673,7 @@
   padding: var(--spacing-2) var(--spacing-3);
   background: var(--raised);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+  box-shadow: 0 8px 24px var(--shade);
 }
 
 .tooltip strong {
@@ -643,7 +685,7 @@
 }
 
 .chart[data-low] {
-  min-height: 14rem;
+  height: 14rem;
 }
 
 .disk {
@@ -769,6 +811,10 @@
   margin-inline: calc(var(--spacing-2) * -1);
 }
 
+.plotHead .views {
+  align-self: start;
+}
+
 .views button {
   min-height: var(--sizes-8);
   padding-inline: var(--spacing-2);
@@ -814,7 +860,7 @@
   background: color-mix(
     in oklab,
     var(--lamp) calc(var(--heat) * 100%),
-    var(--raised)
+    var(--cold)
   );
 }
 
@@ -1003,6 +1049,10 @@
   flex-shrink: 0;
 }
 
+.body > .facts {
+  margin-block: var(--spacing-4) var(--spacing-5);
+}
+
 .subject {
   padding-block: var(--spacing-4) var(--spacing-5);
 }
@@ -1051,6 +1101,123 @@
   font-weight: 600;
 }
 
+.queue {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 2px;
+  margin-block: var(--spacing-3) var(--spacing-4);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.queue a {
+  display: grid;
+  padding: var(--spacing-4) var(--spacing-5);
+  background: var(--panel);
+  color: var(--muted);
+}
+
+.queue a:hover {
+  background: var(--raised);
+}
+
+.queue a:focus-visible {
+  outline-offset: -2px;
+}
+
+.queue strong {
+  font-size: var(--font-sizes-3xl);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.queue [data-waiting] :is(span, strong) {
+  color: var(--text);
+}
+
+.queue small {
+  font-size: var(--font-sizes-xs);
+}
+
+.questions {
+  columns: 18rem 2;
+  column-gap: var(--spacing-10);
+}
+
+.questions section {
+  break-inside: avoid;
+  padding-bottom: var(--spacing-6);
+}
+
+.questions h3 {
+  margin-bottom: var(--spacing-2);
+  color: var(--muted);
+}
+
+.vitals {
+  display: grid;
+  gap: var(--spacing-5);
+}
+
+.vitals p {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
+.vitals strong {
+  font-weight: 600;
+}
+
+.split > div {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  margin-block: var(--spacing-1) var(--spacing-2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.split > div i {
+  min-width: 2px;
+}
+
+.split ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--spacing-4);
+  color: var(--muted);
+  font-size: var(--font-sizes-xs);
+}
+
+.split li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.split li::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.split i,
+.split li::before {
+  background: #468d8b;
+}
+
+.split i[data-tone="medium"],
+.split li[data-tone="medium"]::before {
+  background: #feaf76;
+}
+
+.split i[data-tone="poor"],
+.split li[data-tone="poor"]::before {
+  background: #da6d58;
+}
+
 .barValue {
   padding-left: var(--spacing-3);
   font-weight: 600;
@@ -1087,6 +1254,12 @@
 
 .more:hover {
   color: var(--text);
+}
+
+.panelHead .more {
+  align-self: baseline;
+  min-height: 0;
+  margin-top: 0;
 }
 
 .note {
@@ -1128,7 +1301,7 @@
 }
 
 .group button:hover {
-  background: rgb(255 255 255 / 0.04);
+  background: var(--hover);
 }
 
 .group button[aria-pressed="true"] {
@@ -1153,6 +1326,7 @@
 
 .foot {
   max-width: 44rem;
+  margin-top: var(--spacing-5);
   color: var(--muted);
 }
 
@@ -1245,6 +1419,14 @@
 
   .list [data-minor] {
     display: none;
+  }
+
+  .queue {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .queue a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .pulse {

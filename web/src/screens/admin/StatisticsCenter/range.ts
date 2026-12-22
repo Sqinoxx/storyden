@@ -42,6 +42,16 @@ export function todayInBerlin(now = new Date()): string {
   return berlinDay.format(now);
 }
 
+const berlinHour = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  hourCycle: "h23",
+  timeZone: "Europe/Berlin",
+});
+
+export function hourInBerlin(at: Date): number {
+  return Number(berlinHour.format(at));
+}
+
 function parse(day: string): number {
   return Date.parse(`${day}T00:00:00Z`);
 }

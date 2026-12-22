@@ -23,7 +23,16 @@ import {
 
 const COMPARES = ["previous", "year", "none"] as const;
 const STEPS = ["auto", "day", "week", "month"] as const;
-export const SECTIONS = ["uebersicht", "live", "nutzung", "dateien"] as const;
+export const SECTIONS = [
+  "uebersicht",
+  "live",
+  "nutzung",
+  "dateien",
+  "flohmarkt",
+  "protokolle",
+  "moderation",
+  "technik",
+] as const;
 
 const PARSERS = {
   zeitraum: parseAsStringLiteral(PRESETS).withDefault("30"),

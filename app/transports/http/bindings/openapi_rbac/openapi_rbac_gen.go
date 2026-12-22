@@ -38,6 +38,10 @@ type OperationPermissions interface {
 	AdminStatisticsSearches() (bool, *rbac.Permission)
 	AdminStatisticsPages() (bool, *rbac.Permission)
 	AdminStatisticsFiles() (bool, *rbac.Permission)
+	AdminStatisticsMarket() (bool, *rbac.Permission)
+	AdminStatisticsExams() (bool, *rbac.Permission)
+	AdminStatisticsModeration() (bool, *rbac.Permission)
+	AdminStatisticsTechnology() (bool, *rbac.Permission)
 	AdminStatisticsSubjectFind() (bool, *rbac.Permission)
 	AdminStatisticsSubject() (bool, *rbac.Permission)
 	AdminServerMetrics() (bool, *rbac.Permission)
@@ -427,6 +431,14 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.AdminStatisticsPages()
 	case "AdminStatisticsFiles":
 		return optable.AdminStatisticsFiles()
+	case "AdminStatisticsMarket":
+		return optable.AdminStatisticsMarket()
+	case "AdminStatisticsExams":
+		return optable.AdminStatisticsExams()
+	case "AdminStatisticsModeration":
+		return optable.AdminStatisticsModeration()
+	case "AdminStatisticsTechnology":
+		return optable.AdminStatisticsTechnology()
 	case "AdminStatisticsSubjectFind":
 		return optable.AdminStatisticsSubjectFind()
 	case "AdminStatisticsSubject":

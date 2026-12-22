@@ -368,6 +368,10 @@ export function findMeasure(id: string | null | undefined): Measure {
   return MEASURES.find((m) => m.id === id) ?? MEASURES[0]!;
 }
 
+export function metricsOf(ids: string[]): string[] {
+  return [...new Set(ids.flatMap((id) => findMeasure(id).metrics))];
+}
+
 export type Point = {
   date: string;
   hour?: number;
@@ -419,6 +423,13 @@ export function readMeasure(
       previous: value((m) => m.points[i]?.previous),
     })),
   };
+}
+
+export function readMeasures(
+  ids: string[],
+  metrics: Map<string, StatisticsReportMetric>,
+): Reading[] {
+  return ids.map((id) => readMeasure(findMeasure(id), metrics));
 }
 
 export function indexMetrics(

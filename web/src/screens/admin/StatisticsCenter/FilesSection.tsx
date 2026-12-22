@@ -1,15 +1,5 @@
 "use client";
 
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-
 import { useAdminStatisticsFiles } from "@/api/openapi-client/admin";
 import {
   StatisticsFile,
@@ -26,6 +16,7 @@ import { Column, DataTable } from "./DataTable";
 import { FilterBar } from "./FilterBar";
 import { LoadState, Panel } from "./Panel";
 import { SubjectName } from "./SubjectName";
+import { TrendChart } from "./TrendChart";
 import {
   formatBytes,
   formatCount,
@@ -162,63 +153,12 @@ function StoragePanel({ storage }: { storage: StatisticsStorage }) {
           </span>
         </div>
       </div>
-      <div className={styles["chart"]} data-low>
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart
-            data={storage.points}
-            margin={{ top: 12, right: 12, left: 0, bottom: 0 }}
-            accessibilityLayer
-          >
-            <CartesianGrid stroke="var(--grid)" vertical={false} />
-            <XAxis
-              dataKey="day"
-              tickFormatter={(day: string) => formatTick(day, undefined)}
-              stroke="var(--muted)"
-              fontSize={12}
-              tickLine={false}
-              axisLine={{ stroke: "var(--axis)" }}
-              minTickGap={28}
-              tickMargin={8}
-            />
-            <YAxis
-              stroke="var(--muted)"
-              fontSize={12}
-              tickLine={false}
-              axisLine={false}
-              width={64}
-              domain={[0, "auto"]}
-              tickFormatter={formatBytes}
-            />
-            <Tooltip
-              cursor={{ stroke: "var(--muted)", strokeWidth: 1 }}
-              isAnimationActive={false}
-              content={({ active, payload }) => {
-                const point = payload?.[0]?.payload as
-                  | StatisticsStorage["points"][number]
-                  | undefined;
-                return active && point ? (
-                  <div className={styles["tooltip"]}>
-                    <p data-line="current">
-                      <strong>{formatBytes(point.bytes)}</strong>
-                      <span>{formatDay(point.day)}</span>
-                    </p>
-                  </div>
-                ) : null;
-              }}
-            />
-            <Area
-              type="linear"
-              dataKey="bytes"
-              stroke="var(--lamp)"
-              strokeWidth={2}
-              fill="var(--lamp)"
-              fillOpacity={0.1}
-              isAnimationActive={false}
-              dot={storage.points.length === 1}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
+      <TrendChart
+        points={storage.points.map((p) => ({ id: p.day, value: p.bytes }))}
+        format={formatBytes}
+        formatTick={(day) => formatTick(day, undefined)}
+        formatPoint={formatDay}
+      />
       {used !== undefined && total !== undefined ? (
         <div className={styles["disk"]}>
           <span className={styles["bar"]} aria-hidden>

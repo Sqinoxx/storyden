@@ -28,12 +28,16 @@ import type {
   AdminSettingsUpdateOKResponse,
   AdminStatistics200,
   AdminStatisticsCollectionDeleteParams,
+  AdminStatisticsExamsParams,
   AdminStatisticsFilesParams,
+  AdminStatisticsMarketParams,
+  AdminStatisticsModerationParams,
   AdminStatisticsPagesParams,
   AdminStatisticsReportParams,
   AdminStatisticsSearchesParams,
   AdminStatisticsSubjectFindParams,
   AdminStatisticsSubjectParams,
+  AdminStatisticsTechnologyParams,
   AdminStorageOKResponse,
   AdminStorageUpdateBody,
   AdminTagBackfillApplyBody,
@@ -68,13 +72,17 @@ import type {
   ServerMetrics,
   ServerServices,
   StatisticsCollection,
+  StatisticsExams,
   StatisticsFiles,
   StatisticsLive,
+  StatisticsMarket,
+  StatisticsModeration,
   StatisticsPages,
   StatisticsReport,
   StatisticsSearches,
   StatisticsSubject,
   StatisticsSubjectFindResult,
+  StatisticsTechnology,
 } from "../openapi-schema";
 import { fetcher } from "../server";
 
@@ -754,6 +762,162 @@ export const adminStatisticsFiles = async (
 ): Promise<adminStatisticsFilesResponse> => {
   return fetcher<Promise<adminStatisticsFilesResponse>>(
     getAdminStatisticsFilesUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * How the marketplace is doing: what is on offer, what gets sold and how
+fast, and which listings nobody is interested in.
+
+ */
+export type adminStatisticsMarketResponse = {
+  data: StatisticsMarket;
+  status: number;
+};
+
+export const getAdminStatisticsMarketUrl = (
+  params?: AdminStatisticsMarketParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  return normalizedParams.size
+    ? `/admin/statistics/market?${normalizedParams.toString()}`
+    : `/admin/statistics/market`;
+};
+
+export const adminStatisticsMarket = async (
+  params?: AdminStatisticsMarketParams,
+  options?: RequestInit,
+): Promise<adminStatisticsMarketResponse> => {
+  return fetcher<Promise<adminStatisticsMarketResponse>>(
+    getAdminStatisticsMarketUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * How the exam protocol surveys are going and what the submitted protocols
+say, without naming who wrote them or who examined.
+
+ */
+export type adminStatisticsExamsResponse = {
+  data: StatisticsExams;
+  status: number;
+};
+
+export const getAdminStatisticsExamsUrl = (
+  params?: AdminStatisticsExamsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  return normalizedParams.size
+    ? `/admin/statistics/exams?${normalizedParams.toString()}`
+    : `/admin/statistics/exams`;
+};
+
+export const adminStatisticsExams = async (
+  params?: AdminStatisticsExamsParams,
+  options?: RequestInit,
+): Promise<adminStatisticsExamsResponse> => {
+  return fetcher<Promise<adminStatisticsExamsResponse>>(
+    getAdminStatisticsExamsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * What is waiting for the team, how fast reports and access requests are
+dealt with and, for administrators, who takes care of them.
+
+ */
+export type adminStatisticsModerationResponse = {
+  data: StatisticsModeration;
+  status: number;
+};
+
+export const getAdminStatisticsModerationUrl = (
+  params?: AdminStatisticsModerationParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  return normalizedParams.size
+    ? `/admin/statistics/moderation?${normalizedParams.toString()}`
+    : `/admin/statistics/moderation`;
+};
+
+export const adminStatisticsModeration = async (
+  params?: AdminStatisticsModerationParams,
+  options?: RequestInit,
+): Promise<adminStatisticsModerationResponse> => {
+  return fetcher<Promise<adminStatisticsModerationResponse>>(
+    getAdminStatisticsModerationUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * How fast pages load for visitors and, for administrators, how busy the
+server was and which errors are open.
+
+ */
+export type adminStatisticsTechnologyResponse = {
+  data: StatisticsTechnology;
+  status: number;
+};
+
+export const getAdminStatisticsTechnologyUrl = (
+  params?: AdminStatisticsTechnologyParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  return normalizedParams.size
+    ? `/admin/statistics/technology?${normalizedParams.toString()}`
+    : `/admin/statistics/technology`;
+};
+
+export const adminStatisticsTechnology = async (
+  params?: AdminStatisticsTechnologyParams,
+  options?: RequestInit,
+): Promise<adminStatisticsTechnologyResponse> => {
+  return fetcher<Promise<adminStatisticsTechnologyResponse>>(
+    getAdminStatisticsTechnologyUrl(params),
     {
       ...options,
       method: "GET",

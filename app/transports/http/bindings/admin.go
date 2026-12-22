@@ -51,6 +51,7 @@ import (
 	oauthservice "github.com/Southclaws/storyden/app/services/authentication/oauth"
 	"github.com/Southclaws/storyden/app/services/authentication/session"
 	"github.com/Southclaws/storyden/app/services/comms/mailqueue"
+	"github.com/Southclaws/storyden/app/services/exam_survey"
 	"github.com/Southclaws/storyden/app/services/moderation/action_dispatcher"
 	"github.com/Southclaws/storyden/app/services/moderation/warning_manager"
 	"github.com/Southclaws/storyden/app/services/ocr"
@@ -93,6 +94,7 @@ type Admin struct {
 	storageVolumes    *storage_volumes.Service
 	usage             *analytics.Service
 	usageCollector    *analytics.Collector
+	examSurveys       *exam_survey.Manager
 }
 
 func NewAdmin(
@@ -124,6 +126,7 @@ func NewAdmin(
 	storageVolumes *storage_volumes.Service,
 	usage *analytics.Service,
 	usageCollector *analytics.Collector,
+	examSurveys *exam_survey.Manager,
 ) Admin {
 	a := Admin{
 		accountQuery:      accountQuery,
@@ -153,6 +156,7 @@ func NewAdmin(
 		storageVolumes:    storageVolumes,
 		usage:             usage,
 		usageCollector:    usageCollector,
+		examSurveys:       examSurveys,
 	}
 
 	router.Use(func(next echo.HandlerFunc) echo.HandlerFunc {

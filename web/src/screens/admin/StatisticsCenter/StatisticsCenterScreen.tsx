@@ -3,13 +3,17 @@
 import {
   Activity,
   ArrowLeft,
+  ClipboardList,
   Files,
   LayoutDashboard,
   MousePointerClick,
+  Server,
+  ShieldCheck,
   SlidersHorizontal,
+  Store,
 } from "lucide-react";
 import Link from "next/link";
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useRef } from "react";
 
 import { useAdminStatisticsCollectionGet } from "@/api/openapi-client/admin";
 import { Permission, StatisticsServiceSettings } from "@/api/openapi-schema";
@@ -19,11 +23,16 @@ import { hasPermission } from "@/utils/permissions";
 
 import styles from "./center.module.css";
 
+import { ExamsSection } from "./ExamsSection";
 import { FilesSection } from "./FilesSection";
 import { Finder } from "./Finder";
 import { LiveSection } from "./LiveSection";
+import { MarketSection } from "./MarketSection";
+import { ModerationSection } from "./ModerationSection";
 import { OverviewSection } from "./OverviewSection";
 import { SubjectView } from "./SubjectView";
+import { TechnologySection } from "./TechnologySection";
+import { ThemeSwitch } from "./ThemeSwitch";
 import { UsageSection } from "./UsageSection";
 import { formatCount } from "./format";
 import { Filters, SECTIONS, Section, useFilters } from "./useFilters";
@@ -33,6 +42,10 @@ const SECTION_LABEL: Record<Section, { label: string; icon: ReactNode }> = {
   live: { label: "Live", icon: <Activity size={18} /> },
   nutzung: { label: "Nutzung", icon: <MousePointerClick size={18} /> },
   dateien: { label: "Dateien & Wiki", icon: <Files size={18} /> },
+  flohmarkt: { label: "Flohmarkt", icon: <Store size={18} /> },
+  protokolle: { label: "Protokolle", icon: <ClipboardList size={18} /> },
+  moderation: { label: "Moderation", icon: <ShieldCheck size={18} /> },
+  technik: { label: "Technik", icon: <Server size={18} /> },
 };
 
 export function StatisticsCenterScreen() {
@@ -66,24 +79,11 @@ export function StatisticsCenterScreen() {
             <span>Erfassung einstellen</span>
           </Link>
         )}
+        <ThemeSwitch />
       </header>
 
       <div className={styles["shell"]}>
-        <nav className={styles["rail"]} aria-label="Bereiche der Statistik">
-          {SECTIONS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-current={
-                !subject && filters.section === id ? "page" : undefined
-              }
-              onClick={() => filters.openSection(id)}
-            >
-              {SECTION_LABEL[id].icon}
-              {SECTION_LABEL[id].label}
-            </button>
-          ))}
-        </nav>
+        <Rail filters={filters} />
 
         <div className={styles["content"]}>
           {settings?.enabled === false && (
@@ -112,6 +112,40 @@ export function StatisticsCenterScreen() {
   );
 }
 
+function Rail({ filters }: { filters: Filters }) {
+  const ref = useRef<HTMLElement>(null);
+  const current = filters.subject ? undefined : filters.section;
+
+  useEffect(() => {
+    const rail = ref.current;
+    const button = rail?.querySelector<HTMLElement>("[aria-current]");
+    if (!rail || !button) return;
+    const { left, width } = button.getBoundingClientRect();
+    const center = left - rail.getBoundingClientRect().left + width / 2;
+    rail.scrollBy({ left: center - rail.clientWidth / 2 });
+  }, [current]);
+
+  return (
+    <nav
+      ref={ref}
+      className={styles["rail"]}
+      aria-label="Bereiche der Statistik"
+    >
+      {SECTIONS.map((id) => (
+        <button
+          key={id}
+          type="button"
+          aria-current={current === id ? "page" : undefined}
+          onClick={() => filters.openSection(id)}
+        >
+          {SECTION_LABEL[id].icon}
+          {SECTION_LABEL[id].label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
 function CurrentSection({
   filters,
   settings,
@@ -126,6 +160,14 @@ function CurrentSection({
       return <UsageSection filters={filters} />;
     case "dateien":
       return <FilesSection filters={filters} />;
+    case "flohmarkt":
+      return <MarketSection filters={filters} />;
+    case "protokolle":
+      return <ExamsSection filters={filters} />;
+    case "moderation":
+      return <ModerationSection filters={filters} />;
+    case "technik":
+      return <TechnologySection filters={filters} />;
     default:
       return <OverviewSection filters={filters} settings={settings} />;
   }

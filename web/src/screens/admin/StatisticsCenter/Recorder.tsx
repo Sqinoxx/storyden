@@ -74,7 +74,7 @@ function previousDate(report: StatisticsReport, date: string) {
     : undefined;
 }
 
-function Plot({
+export function Plot({
   report,
   reading,
   attached,

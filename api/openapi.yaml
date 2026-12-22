@@ -1043,6 +1043,122 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/StatisticsFiles" }
 
+  /admin/statistics/market:
+    get:
+      operationId: AdminStatisticsMarket
+      description: |
+        How the marketplace is doing: what is on offer, what gets sold and how
+        fast, and which listings nobody is interested in.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsMarket" }
+
+  /admin/statistics/exams:
+    get:
+      operationId: AdminStatisticsExams
+      description: |
+        How the exam protocol surveys are going and what the submitted protocols
+        say, without naming who wrote them or who examined.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsExams" }
+
+  /admin/statistics/moderation:
+    get:
+      operationId: AdminStatisticsModeration
+      description: |
+        What is waiting for the team, how fast reports and access requests are
+        dealt with and, for administrators, who takes care of them.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsModeration" }
+
+  /admin/statistics/technology:
+    get:
+      operationId: AdminStatisticsTechnology
+      description: |
+        How fast pages load for visitors and, for administrators, how busy the
+        server was and which errors are open.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsTechnology" }
+
   /admin/statistics/subjects:
     get:
       operationId: AdminStatisticsSubjectFind
@@ -10897,6 +11013,288 @@ components:
         name: { type: string }
         path: { type: string }
         updated_at: { type: string, format: date-time }
+
+    StatisticsNamedCount:
+      type: object
+      required: [name, count]
+      properties:
+        name: { type: string }
+        count: { type: integer }
+
+    StatisticsMarketListing:
+      type: object
+      required:
+        [key, title, path, category, status, price_cents, created_at, views, favourites, offers]
+      properties:
+        key: { type: string }
+        title: { type: string }
+        path: { type: string }
+        category: { type: string }
+        status: { type: string }
+        price_cents: { type: integer }
+        created_at: { type: string, format: date-time }
+        views: { type: integer }
+        favourites: { type: integer }
+        offers: { type: integer }
+
+    StatisticsMarketCategory:
+      type: object
+      required: [category, created, sold, active]
+      properties:
+        category: { type: string }
+        created: { type: integer }
+        sold: { type: integer }
+        active: { type: integer }
+        median_price_cents: { type: number, format: double }
+        median_days: { type: number, format: double }
+
+    StatisticsMarketOutcome:
+      type: object
+      description: What became of the listings created in the period.
+      required: [created, viewed, favourited, offered, sold]
+      properties:
+        created: { type: integer }
+        viewed: { type: integer }
+        favourited: { type: integer }
+        offered: { type: integer }
+        sold: { type: integer }
+
+    StatisticsMarket:
+      type: object
+      required:
+        [from, to, active, reserved, expired, sold, sold_cents, outcome, categories, popular, idle, idle_count]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        active: { type: integer }
+        reserved: { type: integer }
+        expired: { type: integer }
+        sold: { type: integer }
+        sold_cents: { type: integer, format: int64 }
+        median_price_cents: { type: number, format: double }
+        median_days:
+          type: number
+          format: double
+          description: How long half of the sold listings took at most.
+        offer_share:
+          type: number
+          format: double
+          description: The median offer as a share of the asking price.
+        outcome: { $ref: "#/components/schemas/StatisticsMarketOutcome" }
+        categories:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsMarketCategory" }
+        popular:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsMarketListing" }
+        idle:
+          type: array
+          description: Listings online for two weeks without any interest.
+          items: { $ref: "#/components/schemas/StatisticsMarketListing" }
+        idle_count: { type: integer }
+
+    StatisticsExamSurvey:
+      type: object
+      required: [id, title, category, created_at, participants, complete]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        category: { type: string }
+        created_at: { type: string, format: date-time }
+        closed_at: { type: string, format: date-time }
+        participants: { type: integer }
+        complete: { type: integer }
+
+    StatisticsExamQuestion:
+      type: object
+      required: [id, label, answered, options]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        answered: { type: integer }
+        options:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsNamedCount" }
+
+    StatisticsExams:
+      type: object
+      required: [from, to, surveys, submitted, subjects, evaluated, grades, questions, filled]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        surveys:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsExamSurvey" }
+        submitted: { type: integer }
+        median_days: { type: number, format: double }
+        subjects:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsNamedCount" }
+        evaluated:
+          type: boolean
+          description: False while there are too few protocols to stay anonymous.
+        average_grade: { type: number, format: double }
+        grades:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsNamedCount" }
+        questions:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsExamQuestion" }
+        filled:
+          type: array
+          description: How many protocols answer each field.
+          items: { $ref: "#/components/schemas/StatisticsNamedCount" }
+
+    StatisticsQueueItem:
+      type: object
+      required: [kind, count]
+      properties:
+        kind: { type: string }
+        count: { type: integer }
+        oldest_at: { type: string, format: date-time }
+
+    StatisticsReportsHandled:
+      type: object
+      required: [total, resolved, automatic, kinds]
+      properties:
+        total: { type: integer }
+        resolved: { type: integer }
+        automatic: { type: integer }
+        median_hours: { type: number, format: double }
+        kinds:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsNamedCount" }
+
+    StatisticsPass:
+      type: object
+      required: [name, active, waiting, requested, approved, rejected]
+      properties:
+        name: { type: string }
+        active: { type: integer }
+        waiting: { type: integer }
+        requested: { type: integer }
+        approved: { type: integer }
+        rejected: { type: integer }
+        median_hours: { type: number, format: double }
+
+    StatisticsFeedback:
+      type: object
+      required: [category, total, statuses]
+      properties:
+        category: { type: string }
+        total: { type: integer }
+        statuses:
+          type: object
+          additionalProperties: { type: integer }
+
+    StatisticsHelper:
+      type: object
+      required: [key, name, actions, reports]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        actions: { type: integer }
+        reports: { type: integer }
+
+    StatisticsModeration:
+      type: object
+      required: [from, to, queue, reports, warnings, passes, feedback]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        queue:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsQueueItem" }
+        reports: { $ref: "#/components/schemas/StatisticsReportsHandled" }
+        warnings: { type: integer }
+        passes:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsPass" }
+        feedback:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsFeedback" }
+        team:
+          type: array
+          description: Only for administrators.
+          items: { $ref: "#/components/schemas/StatisticsHelper" }
+
+    StatisticsVital:
+      type: object
+      required: [name, good, medium, poor, average]
+      properties:
+        name: { type: string }
+        good: { type: integer }
+        medium: { type: integer }
+        poor: { type: integer }
+        average: { type: number, format: double }
+
+    StatisticsRouteSpeed:
+      type: object
+      required: [route, loads, fast]
+      properties:
+        route: { type: string }
+        loads: { type: integer }
+        fast: { type: integer }
+
+    StatisticsServerPoint:
+      type: object
+      required: [at, cpu, cpu_max, memory, memory_max, requests, errors, latency, latency_max, db_bytes]
+      properties:
+        at: { type: string, format: date-time }
+        cpu: { type: number, format: double }
+        cpu_max: { type: number, format: double }
+        memory: { type: number, format: double }
+        memory_max: { type: number, format: double }
+        temperature: { type: number, format: double }
+        temperature_max: { type: number, format: double }
+        requests: { type: integer, format: int64 }
+        errors: { type: integer, format: int64 }
+        latency: { type: number, format: double }
+        latency_max: { type: number, format: double }
+        db_bytes: { type: integer, format: int64 }
+
+    StatisticsOpenError:
+      type: object
+      required: [id, method, route, status, panic, count, first_seen_at, last_seen_at]
+      properties:
+        id: { type: string }
+        method: { type: string }
+        route: { type: string }
+        status: { type: integer }
+        panic: { type: boolean }
+        count: { type: integer }
+        first_seen_at: { type: string, format: date-time }
+        last_seen_at: { type: string, format: date-time }
+
+    StatisticsServerLoad:
+      type: object
+      required: [step, points, errors, error_count]
+      properties:
+        step: { $ref: "#/components/schemas/StatisticsReportStep" }
+        points:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsServerPoint" }
+        total: { $ref: "#/components/schemas/StatisticsServerPoint" }
+        db_growth_bytes: { type: integer, format: int64 }
+        errors:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsOpenError" }
+        error_count: { type: integer }
+
+    StatisticsTechnology:
+      type: object
+      required: [from, to, vitals, routes]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        since: { type: string }
+        vitals:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsVital" }
+        routes:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsRouteSpeed" }
+        server: { $ref: "#/components/schemas/StatisticsServerLoad" }
 
     StatisticsSubjectLink:
       type: object

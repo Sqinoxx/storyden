@@ -34,12 +34,16 @@ import type {
   AdminSettingsUpdateOKResponse,
   AdminStatistics200,
   AdminStatisticsCollectionDeleteParams,
+  AdminStatisticsExamsParams,
   AdminStatisticsFilesParams,
+  AdminStatisticsMarketParams,
+  AdminStatisticsModerationParams,
   AdminStatisticsPagesParams,
   AdminStatisticsReportParams,
   AdminStatisticsSearchesParams,
   AdminStatisticsSubjectFindParams,
   AdminStatisticsSubjectParams,
+  AdminStatisticsTechnologyParams,
   AdminStorageOKResponse,
   AdminStorageUpdateBody,
   AdminTagBackfillApplyBody,
@@ -78,13 +82,17 @@ import type {
   ServerMetrics,
   ServerServices,
   StatisticsCollection,
+  StatisticsExams,
   StatisticsFiles,
   StatisticsLive,
+  StatisticsMarket,
+  StatisticsModeration,
   StatisticsPages,
   StatisticsReport,
   StatisticsSearches,
   StatisticsSubject,
   StatisticsSubjectFindResult,
+  StatisticsTechnology,
   UnauthorisedResponse,
 } from "../openapi-schema";
 
@@ -1369,6 +1377,250 @@ export const useAdminStatisticsFiles = <
     swrOptions?.swrKey ??
     (() => (isEnabled ? getAdminStatisticsFilesKey(params) : null));
   const swrFn = () => adminStatisticsFiles(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * How the marketplace is doing: what is on offer, what gets sold and how
+fast, and which listings nobody is interested in.
+
+ */
+export const adminStatisticsMarket = (params?: AdminStatisticsMarketParams) => {
+  return fetcher<StatisticsMarket>({
+    url: `/admin/statistics/market`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsMarketKey = (
+  params?: AdminStatisticsMarketParams,
+) => [`/admin/statistics/market`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsMarketQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsMarket>>
+>;
+export type AdminStatisticsMarketQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsMarket = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsMarketParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsMarket>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsMarketKey(params) : null));
+  const swrFn = () => adminStatisticsMarket(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * How the exam protocol surveys are going and what the submitted protocols
+say, without naming who wrote them or who examined.
+
+ */
+export const adminStatisticsExams = (params?: AdminStatisticsExamsParams) => {
+  return fetcher<StatisticsExams>({
+    url: `/admin/statistics/exams`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsExamsKey = (
+  params?: AdminStatisticsExamsParams,
+) => [`/admin/statistics/exams`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsExamsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsExams>>
+>;
+export type AdminStatisticsExamsQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsExams = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsExamsParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsExams>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsExamsKey(params) : null));
+  const swrFn = () => adminStatisticsExams(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * What is waiting for the team, how fast reports and access requests are
+dealt with and, for administrators, who takes care of them.
+
+ */
+export const adminStatisticsModeration = (
+  params?: AdminStatisticsModerationParams,
+) => {
+  return fetcher<StatisticsModeration>({
+    url: `/admin/statistics/moderation`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsModerationKey = (
+  params?: AdminStatisticsModerationParams,
+) => [`/admin/statistics/moderation`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsModerationQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsModeration>>
+>;
+export type AdminStatisticsModerationQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsModeration = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsModerationParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsModeration>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsModerationKey(params) : null));
+  const swrFn = () => adminStatisticsModeration(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * How fast pages load for visitors and, for administrators, how busy the
+server was and which errors are open.
+
+ */
+export const adminStatisticsTechnology = (
+  params?: AdminStatisticsTechnologyParams,
+) => {
+  return fetcher<StatisticsTechnology>({
+    url: `/admin/statistics/technology`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsTechnologyKey = (
+  params?: AdminStatisticsTechnologyParams,
+) => [`/admin/statistics/technology`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsTechnologyQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsTechnology>>
+>;
+export type AdminStatisticsTechnologyQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsTechnology = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsTechnologyParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsTechnology>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsTechnologyKey(params) : null));
+  const swrFn = () => adminStatisticsTechnology(params);
 
   const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
     swrKey,

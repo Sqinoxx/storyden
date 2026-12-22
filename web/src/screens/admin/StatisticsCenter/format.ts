@@ -68,6 +68,23 @@ export function formatClock(date: string): string {
   return clock.format(new Date(date));
 }
 
+export function formatMillis(ms: number): string {
+  return ms < 1000
+    ? `${whole.format(ms)} ms`
+    : `${oneDigit.format(ms / 1000)} s`;
+}
+
+export function formatPrice(cents: number): string {
+  return cents === 0 ? "Geschenkt" : euro.format(cents / 100);
+}
+
+export function formatSpan(hours: number): string {
+  if (hours < 1) return `${Math.max(1, Math.round(hours * 60))} min`;
+  if (hours < 36) return `${whole.format(hours)} h`;
+  const days = Math.round(hours / 24);
+  return `${days} ${days === 1 ? "Tag" : "Tagen"}`;
+}
+
 export function formatRunway(days: number): string {
   if (days < 60) return `${days} ${days === 1 ? "Tag" : "Tage"}`;
   if (days < 730) return `etwa ${Math.round(days / 30.4)} Monate`;

@@ -72,6 +72,63 @@ const FILE_TYPES: Record<string, string> = {
   other: "Sonstige",
 };
 
+const LOGINS: Record<string, string> = {
+  password: "Benutzername und Passwort",
+  email_password: "E-Mail und Passwort",
+  email_code: "Code per E-Mail",
+  phone: "Code per SMS",
+  passkey: "Passkey",
+};
+
+const ACTIONS: Record<string, string> = {
+  thread_deleted: "Thema gelöscht",
+  thread_reply_deleted: "Antwort gelöscht",
+  account_suspended: "Konto gesperrt",
+  account_unsuspended: "Konto entsperrt",
+  account_content_purged: "Alle Inhalte entfernt",
+  moderation_note_created: "Notiz angelegt",
+  moderation_note_deleted: "Notiz gelöscht",
+  account_warned: "Verwarnung ausgesprochen",
+  account_warning_updated: "Verwarnung geändert",
+  account_warning_deleted: "Verwarnung zurückgenommen",
+  account_password_reset_token_issued: "Link für neues Passwort erstellt",
+  account_password_reset_email_sent: "Mail für neues Passwort verschickt",
+  access_grant_updated: "Zugang geändert",
+  access_pass_updated: "Zugangsart geändert",
+};
+
+const REPORTED: Record<string, string> = {
+  post: "Beiträge",
+  thread: "Themen",
+  reply: "Antworten",
+  node: "Wiki-Seiten",
+  collection: "Sammlungen",
+  profile: "Mitglieder",
+  event: "Termine",
+  listing: "Inserate",
+};
+
+const FEATURES: Record<string, string> = {
+  thread_summary: "Zusammenfassung von Themen",
+  pdf_summary: "Zusammenfassung von PDFs",
+  tag_suggestion: "Vorschläge für Tags",
+  tag_meanings: "Beschreibung von Tags",
+  semester_suggestion: "Vorschlag fürs Semester",
+  library_content: "Wiki: Inhalt",
+  library_tags: "Wiki: Tags",
+  library_title: "Wiki: Titel",
+  robot_naming: "Robots: Gesprächstitel",
+  other: "Sonstiges",
+};
+
+export function reportedLabel(kind: string): string {
+  return REPORTED[kind] ?? kind;
+}
+
+export function featureLabel(feature: string): string {
+  return FEATURES[feature] ?? feature;
+}
+
 export function fileTypeLabel(type: string | undefined): string {
   return FILE_TYPES[type ?? "other"] ?? "Sonstige";
 }
@@ -94,6 +151,8 @@ export function semesterOrder(key: string): number {
 
 export function keyLabel(dimension: string, key: string): string {
   switch (dimension) {
+    case "label":
+      return ACTIONS[key] ?? LOGINS[key] ?? key;
     case "route":
     case "entry":
       return ROUTES[key] ?? key;

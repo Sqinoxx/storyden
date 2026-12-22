@@ -98,6 +98,22 @@ func (m *Mapping) AdminStatisticsFiles() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionViewStatistics
 }
 
+func (m *Mapping) AdminStatisticsMarket() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsExams() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsModeration() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsTechnology() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
 func (m *Mapping) AdminStatisticsSubjectFind() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionViewStatistics
 }

@@ -65,6 +65,18 @@ const PANELS = {
       { id: "signup:semester", label: "Neue", unit: "Mitglieder" },
     ],
   },
+  actions: {
+    title: "Was wird moderiert?",
+    views: [{ id: "moderation:label", label: "Aktionen", unit: "Aktionen" }],
+  },
+  logins: {
+    title: "Wie melden sie sich an?",
+    views: [
+      { id: "login_method:label", label: "Erfolgreich", unit: "Anmeldungen" },
+      { id: "login_failed:label", label: "Fehlgeschlagen", unit: "Versuche" },
+      { id: "login_locked:label", label: "Gesperrt", unit: "Versuche" },
+    ],
+  },
 } satisfies Record<string, PanelSpec>;
 
 type PanelName = keyof typeof PANELS;

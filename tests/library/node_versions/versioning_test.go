@@ -133,7 +133,7 @@ func TestNodeVersionProposalLifecycle(t *testing.T) {
 					}
 
 					for _, n := range notList.JSON200.Notifications {
-						if n.Event != openapi.NodeVersionApplied || n.Item == nil {
+						if n.Event != openapi.NotificationEventNodeVersionApplied || n.Item == nil {
 							continue
 						}
 

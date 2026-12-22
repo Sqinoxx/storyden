@@ -46,6 +46,9 @@ func TestUsageSections(t *testing.T) {
 
 			now := time.Now()
 			earlier := now.Add(-2 * time.Hour)
+			from, to := usage_data.Day(earlier), usage_data.Day(now)
+			firstHour, err := time.ParseInLocation(usage_data.DayFormat, from, usage_data.Location)
+			r.NoError(err)
 
 			offer := func(title string, status listing.Status, sold *time.Time) *ent.Listing {
 				l, err := db.Listing.Create().SetTitle(title).SetSlug(xid.New().String()).SetDescription("").
@@ -59,7 +62,7 @@ func TestUsageSections(t *testing.T) {
 			r.NoError(db.ListingOffer.Create().SetListingID(open.ID).SetAccountID(odin).SetAmountCents(700).Exec(root))
 			r.NoError(db.ListingFavourite.Create().SetListingID(open.ID).SetAccountID(odin).Exec(root))
 
-			market, err := cl.AdminStatisticsMarketWithResponse(root, &openapi.AdminStatisticsMarketParams{}, admin)
+			market, err := cl.AdminStatisticsMarketWithResponse(root, &openapi.AdminStatisticsMarketParams{From: &from, To: &to}, admin)
 			r.NoError(err)
 			r.Equal(http.StatusOK, market.StatusCode(), string(market.Body))
 			r.Equal(openapi.StatisticsMarketOutcome{Created: 2, Viewed: 2, Favourited: 1, Offered: 1, Sold: 1}, market.JSON200.Outcome)
@@ -78,7 +81,7 @@ func TestUsageSections(t *testing.T) {
 					SetGrade(2).SetSubmittedAt(now).Exec(root))
 			}
 
-			exams, err := cl.AdminStatisticsExamsWithResponse(root, &openapi.AdminStatisticsExamsParams{}, admin)
+			exams, err := cl.AdminStatisticsExamsWithResponse(root, &openapi.AdminStatisticsExamsParams{From: &from, To: &to}, admin)
 			r.NoError(err)
 			r.Equal(http.StatusOK, exams.StatusCode(), string(exams.Body))
 			r.Equal("Physikum", exams.JSON200.Surveys[0].Title)
@@ -101,7 +104,7 @@ func TestUsageSections(t *testing.T) {
 			r.NoError(db.AccessGrant.Create().SetAccountID(loki).SetPassID(pass.ID).SetStatus(accessgrant.StatusActive).
 				SetReferenceCode("SECTIONS").SetRequestedAt(earlier).SetDecidedAt(now).Exec(root))
 
-			moderation, err := cl.AdminStatisticsModerationWithResponse(root, &openapi.AdminStatisticsModerationParams{}, admin)
+			moderation, err := cl.AdminStatisticsModerationWithResponse(root, &openapi.AdminStatisticsModerationParams{From: &from, To: &to}, admin)
 			r.NoError(err)
 			r.Equal(http.StatusOK, moderation.StatusCode(), string(moderation.Body))
 			waiting := map[string]int{}
@@ -115,6 +118,7 @@ func TestUsageSections(t *testing.T) {
 			r.Len(team, 1)
 			r.Equal([]int{1, 1}, []int{team[0].Actions, team[0].Reports})
 
+			r.NoError(repo.AddServerHour(root, usage_data.ServerHour{Hour: firstHour.UTC(), Samples: 1}))
 			r.NoError(repo.AddServerHour(root, usage_data.ServerHour{
 				Hour: now.UTC().Truncate(time.Hour), Samples: 4, CPUAvg: 20, CPUMax: 80, Requests: 50, Errors: 1, DBSizeBytes: 1000,
 			}))
@@ -129,12 +133,13 @@ func TestUsageSections(t *testing.T) {
 			r.NoError(repo.AddEvents(root, events))
 			r.NoError(db.ServerError.Create().SetFingerprint("f").SetMethod("GET").SetRoute("/x").SetStatus(500).SetMessage("secret detail").Exec(root))
 
-			technology, err := cl.AdminStatisticsTechnologyWithResponse(root, &openapi.AdminStatisticsTechnologyParams{}, admin)
+			technology, err := cl.AdminStatisticsTechnologyWithResponse(root, &openapi.AdminStatisticsTechnologyParams{From: &from, To: &to}, admin)
 			r.NoError(err)
 			r.Equal(http.StatusOK, technology.StatusCode(), string(technology.Body))
 			r.InDelta(2000, technology.JSON200.Vitals[0].Average, 0.001)
 			r.Equal([]openapi.StatisticsRouteSpeed{{Route: "/drive", Loads: 5, Fast: 2}}, technology.JSON200.Routes)
 			r.NotEmpty(technology.JSON200.Server.Points)
+			r.True(firstHour.Equal(technology.JSON200.Server.Points[0].At), "the first hour of the day counts")
 			r.Equal(1, technology.JSON200.Server.ErrorCount)
 			r.NotContains(string(technology.Body), "secret detail")
 

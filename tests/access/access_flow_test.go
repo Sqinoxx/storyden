@@ -111,7 +111,7 @@ func TestAccessRequestFlow(t *testing.T) {
 						return false
 					}
 					for _, it := range n.JSON200.Notifications {
-						if it.Event == openapi.AccessRequested && it.Source != nil && it.Source.Id == member.ID.String() {
+						if it.Event == openapi.NotificationEventAccessRequested && it.Source != nil && it.Source.Id == member.ID.String() {
 							return true
 						}
 					}
@@ -192,7 +192,7 @@ func TestAccessRequestFlow(t *testing.T) {
 						return false
 					}
 					for _, it := range n.JSON200.Notifications {
-						if it.Event == openapi.AccessGranted {
+						if it.Event == openapi.NotificationEventAccessGranted {
 							return true
 						}
 					}
@@ -211,7 +211,7 @@ func TestAccessRequestFlow(t *testing.T) {
 						return false
 					}
 					for _, it := range n.JSON200.Notifications {
-						if it.Event == openapi.AccessExpiring {
+						if it.Event == openapi.NotificationEventAccessExpiring {
 							return true
 						}
 					}
@@ -279,7 +279,7 @@ func TestAccessRequestFlow(t *testing.T) {
 						return false
 					}
 					for _, it := range n.JSON200.Notifications {
-						if it.Event == openapi.AccessRevoked {
+						if it.Event == openapi.NotificationEventAccessRevoked {
 							return true
 						}
 					}

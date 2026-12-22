@@ -140,7 +140,7 @@ func (r *Repository) AddServerHour(ctx context.Context, part ServerHour) error {
 
 func (r *Repository) ServerHours(ctx context.Context, since time.Time) ([]ServerHour, error) {
 	rows, err := r.db.ServerMetricHour.Query().
-		Where(servermetrichour.HourGTE(since)).
+		Where(servermetrichour.HourGTE(since.UTC())).
 		Order(ent.Asc(servermetrichour.FieldHour)).
 		All(ctx)
 	if err != nil {

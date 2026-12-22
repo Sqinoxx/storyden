@@ -173,7 +173,7 @@ func TestAdminAccountList(t *testing.T) {
 			})
 
 			t.Run("admin_can_filter_by_joined_range", func(t *testing.T) {
-				future := openapi.ProfilesJoinRangeQuery(time.Now().UTC().Add(24 * time.Hour).Format(time.DateOnly))
+				future := openapi.ProfilesJoinRangeQuery(time.Now().UTC().Add(48 * time.Hour).Format(time.DateOnly))
 				resp, err := cl.AccountListWithResponse(root, &openapi.AccountListParams{
 					Joined: &future,
 				}, adminSession)

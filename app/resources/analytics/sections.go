@@ -325,7 +325,7 @@ func (r *Repository) MemberNames(ctx context.Context, ids []xid.ID) (map[xid.ID]
 
 func (r *Repository) ServerHoursBetween(ctx context.Context, from, until time.Time) ([]ServerHour, error) {
 	rows, err := r.db.ServerMetricHour.Query().
-		Where(servermetrichour.HourGTE(from), servermetrichour.HourLT(until)).
+		Where(servermetrichour.HourGTE(from.UTC()), servermetrichour.HourLT(until.UTC())).
 		Order(servermetrichour.ByHour()).
 		All(ctx)
 	if err != nil {

@@ -230,7 +230,7 @@ func TestListings(t *testing.T) {
 				offerNotifications := func() []openapi.Notification {
 					list := tests.AssertRequest(cl.NotificationListWithResponse(root, &openapi.NotificationListParams{}, sellerSession))(t, http.StatusOK)
 					return lo.Filter(list.JSON200.Notifications, func(n openapi.Notification, _ int) bool {
-						return n.Event == openapi.ListingOfferReceived
+						return n.Event == openapi.NotificationEventListingOfferReceived
 					})
 				}
 
@@ -247,7 +247,7 @@ func TestListings(t *testing.T) {
 
 				buyerList := tests.AssertRequest(cl.NotificationListWithResponse(root, &openapi.NotificationListParams{}, buyerSession))(t, http.StatusOK)
 				for _, n := range buyerList.JSON200.Notifications {
-					a.NotEqual(openapi.ListingOfferReceived, n.Event)
+					a.NotEqual(openapi.NotificationEventListingOfferReceived, n.Event)
 				}
 
 				tests.AssertRequest(cl.ListingOfferSubmitWithResponse(root, created.Slug, openapi.ListingOfferProps{Amount: 11000}, buyerSession))(t, http.StatusOK)
@@ -326,7 +326,7 @@ func TestListings(t *testing.T) {
 				expiring := func() []openapi.Notification {
 					list := tests.AssertRequest(cl.NotificationListWithResponse(root, &openapi.NotificationListParams{}, sellerSession))(t, http.StatusOK)
 					return lo.Filter(list.JSON200.Notifications, func(n openapi.Notification, _ int) bool {
-						return n.Event == openapi.ListingExpiring
+						return n.Event == openapi.NotificationEventListingExpiring
 					})
 				}
 				require.Eventually(t, func() bool { return len(expiring()) == 1 }, 5*time.Second, 50*time.Millisecond)
@@ -472,7 +472,7 @@ func TestListingsWatchList(t *testing.T) {
 			priceDrops := func(session openapi.RequestEditorFn) []openapi.Notification {
 				list := tests.AssertRequest(cl.NotificationListWithResponse(root, &openapi.NotificationListParams{}, session))(t, http.StatusOK)
 				return lo.Filter(list.JSON200.Notifications, func(n openapi.Notification, _ int) bool {
-					return n.Event == openapi.ListingPriceDropped
+					return n.Event == openapi.NotificationEventListingPriceDropped
 				})
 			}
 

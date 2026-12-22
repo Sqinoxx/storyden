@@ -7,12 +7,14 @@ import {
   ClipboardList,
   Files,
   LayoutDashboard,
+  MessagesSquare,
   MousePointerClick,
   Server,
   ShieldCheck,
   SlidersHorizontal,
   Store,
   Target,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { ReactNode, useEffect, useRef } from "react";
@@ -25,11 +27,13 @@ import { hasPermission } from "@/utils/permissions";
 
 import styles from "./center.module.css";
 
+import { DiscussionsSection } from "./DiscussionsSection";
 import { ExamsSection } from "./ExamsSection";
 import { FilesSection } from "./FilesSection";
 import { Finder } from "./Finder";
 import { LiveSection } from "./LiveSection";
 import { MarketSection } from "./MarketSection";
+import { MembersSection } from "./MembersSection";
 import { ModerationSection } from "./ModerationSection";
 import { OverviewSection } from "./OverviewSection";
 import { SubjectView } from "./SubjectView";
@@ -47,6 +51,8 @@ const SECTION_LABEL: Record<Section, { label: string; icon: ReactNode }> = {
   live: { label: "Live", icon: <Activity size={18} /> },
   bericht: { label: "Wochenbericht", icon: <CalendarDays size={18} /> },
   ziele: { label: "Ziele & Warnungen", icon: <Target size={18} /> },
+  mitglieder: { label: "Mitglieder", icon: <Users size={18} /> },
+  inhalte: { label: "Inhalte", icon: <MessagesSquare size={18} /> },
   nutzung: { label: "Nutzung", icon: <MousePointerClick size={18} /> },
   dateien: { label: "Dateien & Wiki", icon: <Files size={18} /> },
   flohmarkt: { label: "Flohmarkt", icon: <Store size={18} /> },
@@ -175,6 +181,10 @@ function CurrentSection({
       return <WeekSection filters={filters} />;
     case "ziele":
       return <WatchSection today={filters.today} canEdit={isAdmin} />;
+    case "mitglieder":
+      return <MembersSection filters={filters} />;
+    case "inhalte":
+      return <DiscussionsSection filters={filters} />;
     case "nutzung":
       return <UsageSection filters={filters} />;
     case "dateien":

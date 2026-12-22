@@ -48,6 +48,11 @@ var (
 	OperationIDAdminStatisticsPages                   = OperationID{`AdminStatisticsPages`}
 	OperationIDAdminStatisticsFiles                   = OperationID{`AdminStatisticsFiles`}
 	OperationIDAdminStatisticsMarket                  = OperationID{`AdminStatisticsMarket`}
+	OperationIDAdminStatisticsMembers                 = OperationID{`AdminStatisticsMembers`}
+	OperationIDAdminStatisticsDiscussions             = OperationID{`AdminStatisticsDiscussions`}
+	OperationIDAdminStatisticsMarkerList              = OperationID{`AdminStatisticsMarkerList`}
+	OperationIDAdminStatisticsMarkerCreate            = OperationID{`AdminStatisticsMarkerCreate`}
+	OperationIDAdminStatisticsMarkerDelete            = OperationID{`AdminStatisticsMarkerDelete`}
 	OperationIDAdminStatisticsExams                   = OperationID{`AdminStatisticsExams`}
 	OperationIDAdminStatisticsModeration              = OperationID{`AdminStatisticsModeration`}
 	OperationIDAdminStatisticsTechnology              = OperationID{`AdminStatisticsTechnology`}
@@ -491,6 +496,16 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDAdminStatisticsFiles, nil
 	case string(`AdminStatisticsMarket`):
 		return OperationIDAdminStatisticsMarket, nil
+	case string(`AdminStatisticsMembers`):
+		return OperationIDAdminStatisticsMembers, nil
+	case string(`AdminStatisticsDiscussions`):
+		return OperationIDAdminStatisticsDiscussions, nil
+	case string(`AdminStatisticsMarkerList`):
+		return OperationIDAdminStatisticsMarkerList, nil
+	case string(`AdminStatisticsMarkerCreate`):
+		return OperationIDAdminStatisticsMarkerCreate, nil
+	case string(`AdminStatisticsMarkerDelete`):
+		return OperationIDAdminStatisticsMarkerDelete, nil
 	case string(`AdminStatisticsExams`):
 		return OperationIDAdminStatisticsExams, nil
 	case string(`AdminStatisticsModeration`):

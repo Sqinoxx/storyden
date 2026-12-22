@@ -16,4 +16,5 @@ export const StatisticsReportCompare = {
   none: "none",
   previous: "previous",
   year: "year",
+  semester: "semester",
 } as const;

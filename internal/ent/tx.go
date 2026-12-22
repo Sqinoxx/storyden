@@ -34,6 +34,8 @@ type Tx struct {
 	AnalyticsEvent *AnalyticsEventClient
 	// AnalyticsGoal is the client for interacting with the AnalyticsGoal builders.
 	AnalyticsGoal *AnalyticsGoalClient
+	// AnalyticsMarker is the client for interacting with the AnalyticsMarker builders.
+	AnalyticsMarker *AnalyticsMarkerClient
 	// AnalyticsSubscription is the client for interacting with the AnalyticsSubscription builders.
 	AnalyticsSubscription *AnalyticsSubscriptionClient
 	// AnalyticsView is the client for interacting with the AnalyticsView builders.
@@ -299,6 +301,7 @@ func (tx *Tx) init() {
 	tx.AnalyticsCounter = NewAnalyticsCounterClient(tx.config)
 	tx.AnalyticsEvent = NewAnalyticsEventClient(tx.config)
 	tx.AnalyticsGoal = NewAnalyticsGoalClient(tx.config)
+	tx.AnalyticsMarker = NewAnalyticsMarkerClient(tx.config)
 	tx.AnalyticsSubscription = NewAnalyticsSubscriptionClient(tx.config)
 	tx.AnalyticsView = NewAnalyticsViewClient(tx.config)
 	tx.Asset = NewAssetClient(tx.config)

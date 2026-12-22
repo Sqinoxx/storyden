@@ -36,6 +36,9 @@ type AnalyticsEvent func(*sql.Selector)
 // AnalyticsGoal is the predicate function for analyticsgoal builders.
 type AnalyticsGoal func(*sql.Selector)
 
+// AnalyticsMarker is the predicate function for analyticsmarker builders.
+type AnalyticsMarker func(*sql.Selector)
+
 // AnalyticsSubscription is the predicate function for analyticssubscription builders.
 type AnalyticsSubscription func(*sql.Selector)
 

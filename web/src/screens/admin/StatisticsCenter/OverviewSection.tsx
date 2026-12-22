@@ -9,6 +9,7 @@ import styles from "./center.module.css";
 
 import { BreakdownPanel, breakdownsOf } from "./Breakdowns";
 import { FilterBar } from "./FilterBar";
+import { HintList } from "./HintList";
 import { MeasureList } from "./MeasureList";
 import { LoadState } from "./Panel";
 import { Recorder } from "./Recorder";
@@ -107,8 +108,15 @@ export function OverviewSection({
               )}
               selected={readMeasure(measure, metrics)}
               onSelect={handleSelect}
+              onZoom={filters.zoomTo}
             />
           </div>
+
+          <HintList
+            report={data}
+            compare={filters.compare}
+            onSelect={handleSelect}
+          />
 
           {filters.segment !== "all" && (
             <p className={styles["scope"]}>

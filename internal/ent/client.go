@@ -26,6 +26,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/analyticscounter"
 	"github.com/Southclaws/storyden/internal/ent/analyticsevent"
 	"github.com/Southclaws/storyden/internal/ent/analyticsgoal"
+	"github.com/Southclaws/storyden/internal/ent/analyticsmarker"
 	"github.com/Southclaws/storyden/internal/ent/analyticssubscription"
 	"github.com/Southclaws/storyden/internal/ent/analyticsview"
 	"github.com/Southclaws/storyden/internal/ent/asset"
@@ -117,6 +118,8 @@ type Client struct {
 	AnalyticsEvent *AnalyticsEventClient
 	// AnalyticsGoal is the client for interacting with the AnalyticsGoal builders.
 	AnalyticsGoal *AnalyticsGoalClient
+	// AnalyticsMarker is the client for interacting with the AnalyticsMarker builders.
+	AnalyticsMarker *AnalyticsMarkerClient
 	// AnalyticsSubscription is the client for interacting with the AnalyticsSubscription builders.
 	AnalyticsSubscription *AnalyticsSubscriptionClient
 	// AnalyticsView is the client for interacting with the AnalyticsView builders.
@@ -262,6 +265,7 @@ func (c *Client) init() {
 	c.AnalyticsCounter = NewAnalyticsCounterClient(c.config)
 	c.AnalyticsEvent = NewAnalyticsEventClient(c.config)
 	c.AnalyticsGoal = NewAnalyticsGoalClient(c.config)
+	c.AnalyticsMarker = NewAnalyticsMarkerClient(c.config)
 	c.AnalyticsSubscription = NewAnalyticsSubscriptionClient(c.config)
 	c.AnalyticsView = NewAnalyticsViewClient(c.config)
 	c.Asset = NewAssetClient(c.config)
@@ -426,6 +430,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		AnalyticsCounter:             NewAnalyticsCounterClient(cfg),
 		AnalyticsEvent:               NewAnalyticsEventClient(cfg),
 		AnalyticsGoal:                NewAnalyticsGoalClient(cfg),
+		AnalyticsMarker:              NewAnalyticsMarkerClient(cfg),
 		AnalyticsSubscription:        NewAnalyticsSubscriptionClient(cfg),
 		AnalyticsView:                NewAnalyticsViewClient(cfg),
 		Asset:                        NewAssetClient(cfg),
@@ -517,6 +522,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		AnalyticsCounter:             NewAnalyticsCounterClient(cfg),
 		AnalyticsEvent:               NewAnalyticsEventClient(cfg),
 		AnalyticsGoal:                NewAnalyticsGoalClient(cfg),
+		AnalyticsMarker:              NewAnalyticsMarkerClient(cfg),
 		AnalyticsSubscription:        NewAnalyticsSubscriptionClient(cfg),
 		AnalyticsView:                NewAnalyticsViewClient(cfg),
 		Asset:                        NewAssetClient(cfg),
@@ -610,10 +616,10 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AccessGrant, c.AccessPass, c.Account, c.AccountActivity, c.AccountFollow,
 		c.AccountRoles, c.AnalyticsAlert, c.AnalyticsCounter, c.AnalyticsEvent,
-		c.AnalyticsGoal, c.AnalyticsSubscription, c.AnalyticsView, c.Asset, c.AuditLog,
-		c.Authentication, c.BugReport, c.Category, c.Collection, c.CollectionNode,
-		c.CollectionPost, c.DriveFolder, c.Email, c.EmailQueue, c.Event,
-		c.EventParticipant, c.ExamProtocol, c.ExamSurvey, c.ExamSurveyMember,
+		c.AnalyticsGoal, c.AnalyticsMarker, c.AnalyticsSubscription, c.AnalyticsView,
+		c.Asset, c.AuditLog, c.Authentication, c.BugReport, c.Category, c.Collection,
+		c.CollectionNode, c.CollectionPost, c.DriveFolder, c.Email, c.EmailQueue,
+		c.Event, c.EventParticipant, c.ExamProtocol, c.ExamSurvey, c.ExamSurveyMember,
 		c.Invitation, c.LikePost, c.Link, c.Listing, c.ListingFavourite,
 		c.ListingOffer, c.ListingView, c.MentionProfile, c.ModerationNote, c.Node,
 		c.NodeVersion, c.Notification, c.OAuthAuthorisationCode,
@@ -636,10 +642,10 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AccessGrant, c.AccessPass, c.Account, c.AccountActivity, c.AccountFollow,
 		c.AccountRoles, c.AnalyticsAlert, c.AnalyticsCounter, c.AnalyticsEvent,
-		c.AnalyticsGoal, c.AnalyticsSubscription, c.AnalyticsView, c.Asset, c.AuditLog,
-		c.Authentication, c.BugReport, c.Category, c.Collection, c.CollectionNode,
-		c.CollectionPost, c.DriveFolder, c.Email, c.EmailQueue, c.Event,
-		c.EventParticipant, c.ExamProtocol, c.ExamSurvey, c.ExamSurveyMember,
+		c.AnalyticsGoal, c.AnalyticsMarker, c.AnalyticsSubscription, c.AnalyticsView,
+		c.Asset, c.AuditLog, c.Authentication, c.BugReport, c.Category, c.Collection,
+		c.CollectionNode, c.CollectionPost, c.DriveFolder, c.Email, c.EmailQueue,
+		c.Event, c.EventParticipant, c.ExamProtocol, c.ExamSurvey, c.ExamSurveyMember,
 		c.Invitation, c.LikePost, c.Link, c.Listing, c.ListingFavourite,
 		c.ListingOffer, c.ListingView, c.MentionProfile, c.ModerationNote, c.Node,
 		c.NodeVersion, c.Notification, c.OAuthAuthorisationCode,
@@ -679,6 +685,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AnalyticsEvent.mutate(ctx, m)
 	case *AnalyticsGoalMutation:
 		return c.AnalyticsGoal.mutate(ctx, m)
+	case *AnalyticsMarkerMutation:
+		return c.AnalyticsMarker.mutate(ctx, m)
 	case *AnalyticsSubscriptionMutation:
 		return c.AnalyticsSubscription.mutate(ctx, m)
 	case *AnalyticsViewMutation:
@@ -3191,6 +3199,139 @@ func (c *AnalyticsGoalClient) mutate(ctx context.Context, m *AnalyticsGoalMutati
 		return (&AnalyticsGoalDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AnalyticsGoal mutation op: %q", m.Op())
+	}
+}
+
+// AnalyticsMarkerClient is a client for the AnalyticsMarker schema.
+type AnalyticsMarkerClient struct {
+	config
+}
+
+// NewAnalyticsMarkerClient returns a client for the AnalyticsMarker from the given config.
+func NewAnalyticsMarkerClient(c config) *AnalyticsMarkerClient {
+	return &AnalyticsMarkerClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `analyticsmarker.Hooks(f(g(h())))`.
+func (c *AnalyticsMarkerClient) Use(hooks ...Hook) {
+	c.hooks.AnalyticsMarker = append(c.hooks.AnalyticsMarker, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `analyticsmarker.Intercept(f(g(h())))`.
+func (c *AnalyticsMarkerClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AnalyticsMarker = append(c.inters.AnalyticsMarker, interceptors...)
+}
+
+// Create returns a builder for creating a AnalyticsMarker entity.
+func (c *AnalyticsMarkerClient) Create() *AnalyticsMarkerCreate {
+	mutation := newAnalyticsMarkerMutation(c.config, OpCreate)
+	return &AnalyticsMarkerCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AnalyticsMarker entities.
+func (c *AnalyticsMarkerClient) CreateBulk(builders ...*AnalyticsMarkerCreate) *AnalyticsMarkerCreateBulk {
+	return &AnalyticsMarkerCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AnalyticsMarkerClient) MapCreateBulk(slice any, setFunc func(*AnalyticsMarkerCreate, int)) *AnalyticsMarkerCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AnalyticsMarkerCreateBulk{err: fmt.Errorf("calling to AnalyticsMarkerClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AnalyticsMarkerCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AnalyticsMarkerCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AnalyticsMarker.
+func (c *AnalyticsMarkerClient) Update() *AnalyticsMarkerUpdate {
+	mutation := newAnalyticsMarkerMutation(c.config, OpUpdate)
+	return &AnalyticsMarkerUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AnalyticsMarkerClient) UpdateOne(_m *AnalyticsMarker) *AnalyticsMarkerUpdateOne {
+	mutation := newAnalyticsMarkerMutation(c.config, OpUpdateOne, withAnalyticsMarker(_m))
+	return &AnalyticsMarkerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AnalyticsMarkerClient) UpdateOneID(id xid.ID) *AnalyticsMarkerUpdateOne {
+	mutation := newAnalyticsMarkerMutation(c.config, OpUpdateOne, withAnalyticsMarkerID(id))
+	return &AnalyticsMarkerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AnalyticsMarker.
+func (c *AnalyticsMarkerClient) Delete() *AnalyticsMarkerDelete {
+	mutation := newAnalyticsMarkerMutation(c.config, OpDelete)
+	return &AnalyticsMarkerDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AnalyticsMarkerClient) DeleteOne(_m *AnalyticsMarker) *AnalyticsMarkerDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AnalyticsMarkerClient) DeleteOneID(id xid.ID) *AnalyticsMarkerDeleteOne {
+	builder := c.Delete().Where(analyticsmarker.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AnalyticsMarkerDeleteOne{builder}
+}
+
+// Query returns a query builder for AnalyticsMarker.
+func (c *AnalyticsMarkerClient) Query() *AnalyticsMarkerQuery {
+	return &AnalyticsMarkerQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAnalyticsMarker},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AnalyticsMarker entity by its id.
+func (c *AnalyticsMarkerClient) Get(ctx context.Context, id xid.ID) (*AnalyticsMarker, error) {
+	return c.Query().Where(analyticsmarker.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AnalyticsMarkerClient) GetX(ctx context.Context, id xid.ID) *AnalyticsMarker {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AnalyticsMarkerClient) Hooks() []Hook {
+	return c.hooks.AnalyticsMarker
+}
+
+// Interceptors returns the client interceptors.
+func (c *AnalyticsMarkerClient) Interceptors() []Interceptor {
+	return c.inters.AnalyticsMarker
+}
+
+func (c *AnalyticsMarkerClient) mutate(ctx context.Context, m *AnalyticsMarkerMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AnalyticsMarkerCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AnalyticsMarkerUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AnalyticsMarkerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AnalyticsMarkerDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AnalyticsMarker mutation op: %q", m.Op())
 	}
 }
 
@@ -14035,34 +14176,36 @@ type (
 	hooks struct {
 		AccessGrant, AccessPass, Account, AccountActivity, AccountFollow, AccountRoles,
 		AnalyticsAlert, AnalyticsCounter, AnalyticsEvent, AnalyticsGoal,
-		AnalyticsSubscription, AnalyticsView, Asset, AuditLog, Authentication,
-		BugReport, Category, Collection, CollectionNode, CollectionPost, DriveFolder,
-		Email, EmailQueue, Event, EventParticipant, ExamProtocol, ExamSurvey,
-		ExamSurveyMember, Invitation, LikePost, Link, Listing, ListingFavourite,
-		ListingOffer, ListingView, MentionProfile, ModerationNote, Node, NodeVersion,
-		Notification, OAuthAuthorisationCode, OAuthAuthorisationRequest, OAuthClient,
-		OAuthDeviceAuthorisation, OAuthRefreshToken, OAuthRemoteAuthorisationFlow,
-		OAuthRemoteConnection, PasswordResetToken, Plugin, Post, PostRead, Property,
-		PropertySchema, PropertySchemaField, PushSubscription, React, Report, Robot,
-		RobotMCPServer, RobotMCPTool, RobotProviderModel, RobotSession,
-		RobotSessionMessage, RobotWorkspace, RobotWorkspaceInstance, Role, ServerError,
-		ServerMetricHour, Session, Setting, Tag, Warning []ent.Hook
+		AnalyticsMarker, AnalyticsSubscription, AnalyticsView, Asset, AuditLog,
+		Authentication, BugReport, Category, Collection, CollectionNode,
+		CollectionPost, DriveFolder, Email, EmailQueue, Event, EventParticipant,
+		ExamProtocol, ExamSurvey, ExamSurveyMember, Invitation, LikePost, Link,
+		Listing, ListingFavourite, ListingOffer, ListingView, MentionProfile,
+		ModerationNote, Node, NodeVersion, Notification, OAuthAuthorisationCode,
+		OAuthAuthorisationRequest, OAuthClient, OAuthDeviceAuthorisation,
+		OAuthRefreshToken, OAuthRemoteAuthorisationFlow, OAuthRemoteConnection,
+		PasswordResetToken, Plugin, Post, PostRead, Property, PropertySchema,
+		PropertySchemaField, PushSubscription, React, Report, Robot, RobotMCPServer,
+		RobotMCPTool, RobotProviderModel, RobotSession, RobotSessionMessage,
+		RobotWorkspace, RobotWorkspaceInstance, Role, ServerError, ServerMetricHour,
+		Session, Setting, Tag, Warning []ent.Hook
 	}
 	inters struct {
 		AccessGrant, AccessPass, Account, AccountActivity, AccountFollow, AccountRoles,
 		AnalyticsAlert, AnalyticsCounter, AnalyticsEvent, AnalyticsGoal,
-		AnalyticsSubscription, AnalyticsView, Asset, AuditLog, Authentication,
-		BugReport, Category, Collection, CollectionNode, CollectionPost, DriveFolder,
-		Email, EmailQueue, Event, EventParticipant, ExamProtocol, ExamSurvey,
-		ExamSurveyMember, Invitation, LikePost, Link, Listing, ListingFavourite,
-		ListingOffer, ListingView, MentionProfile, ModerationNote, Node, NodeVersion,
-		Notification, OAuthAuthorisationCode, OAuthAuthorisationRequest, OAuthClient,
-		OAuthDeviceAuthorisation, OAuthRefreshToken, OAuthRemoteAuthorisationFlow,
-		OAuthRemoteConnection, PasswordResetToken, Plugin, Post, PostRead, Property,
-		PropertySchema, PropertySchemaField, PushSubscription, React, Report, Robot,
-		RobotMCPServer, RobotMCPTool, RobotProviderModel, RobotSession,
-		RobotSessionMessage, RobotWorkspace, RobotWorkspaceInstance, Role, ServerError,
-		ServerMetricHour, Session, Setting, Tag, Warning []ent.Interceptor
+		AnalyticsMarker, AnalyticsSubscription, AnalyticsView, Asset, AuditLog,
+		Authentication, BugReport, Category, Collection, CollectionNode,
+		CollectionPost, DriveFolder, Email, EmailQueue, Event, EventParticipant,
+		ExamProtocol, ExamSurvey, ExamSurveyMember, Invitation, LikePost, Link,
+		Listing, ListingFavourite, ListingOffer, ListingView, MentionProfile,
+		ModerationNote, Node, NodeVersion, Notification, OAuthAuthorisationCode,
+		OAuthAuthorisationRequest, OAuthClient, OAuthDeviceAuthorisation,
+		OAuthRefreshToken, OAuthRemoteAuthorisationFlow, OAuthRemoteConnection,
+		PasswordResetToken, Plugin, Post, PostRead, Property, PropertySchema,
+		PropertySchemaField, PushSubscription, React, Report, Robot, RobotMCPServer,
+		RobotMCPTool, RobotProviderModel, RobotSession, RobotSessionMessage,
+		RobotWorkspace, RobotWorkspaceInstance, Role, ServerError, ServerMetricHour,
+		Session, Setting, Tag, Warning []ent.Interceptor
 	}
 )
 

@@ -74,6 +74,7 @@ export function ModerationSection({ filters }: { filters: Filters }) {
             channels={readings}
             selected={readings.find((r) => r.measure.id === selectedID)!}
             onSelect={setSelectedID}
+            onZoom={filters.zoomTo}
           />
           <div className={styles["panels"]}>
             <div className={styles["stack"]}>

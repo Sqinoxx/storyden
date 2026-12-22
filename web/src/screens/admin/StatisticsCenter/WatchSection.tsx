@@ -9,6 +9,7 @@ import styles from "./center.module.css";
 
 import { AlertPanel } from "./AlertPanel";
 import { GoalPanel } from "./GoalPanel";
+import { MarkerPanel } from "./MarkerPanel";
 import { LoadState } from "./Panel";
 import { SubscriptionPanel } from "./SubscriptionPanel";
 
@@ -43,7 +44,10 @@ export function WatchSection({
         </p>
       )}
       <div className={styles["panels"]}>
-        <GoalPanel goals={data.goals} {...shared} />
+        <div className={styles["stack"]}>
+          <GoalPanel goals={data.goals} {...shared} />
+          <MarkerPanel today={today} canEdit={canEdit} />
+        </div>
         <div className={styles["stack"]}>
           <AlertPanel alerts={data.alerts} {...shared} />
           <SubscriptionPanel />

@@ -114,3 +114,22 @@ func (AnalyticsSubscription) Edges() []ent.Edge {
 			Immutable(),
 	}
 }
+
+// AnalyticsMarker explains a stretch of days in the charts, such as an exam
+// phase or a release.
+type AnalyticsMarker struct {
+	ent.Schema
+}
+
+func (AnalyticsMarker) Mixin() []ent.Mixin {
+	return []ent.Mixin{Identifier{}, CreatedAt{}}
+}
+
+func (AnalyticsMarker) Fields() []ent.Field {
+	return []ent.Field{
+		field.String("kind").MaxLen(20),
+		field.String("label"),
+		field.String("from_day").MaxLen(10),
+		field.String("to_day").MaxLen(10),
+	}
+}

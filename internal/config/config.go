@@ -26,6 +26,8 @@ type Config struct {
 	   - `error`
 	*/
 	LogLevel slog.Level `default:"info" envconfig:"LOG_LEVEL"`
+	// Identifies the running release. The Docker image sets it when it was built with the `BUILD_NUMBER` argument. Every new value is marked in the charts of the admin statistics.
+	BuildNumber string `envconfig:"BUILD_NUMBER"`
 	/*
 	   Can be set to either:
 

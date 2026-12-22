@@ -63,7 +63,9 @@ func TestCleanSearchTerm(t *testing.T) {
 	assert.Equal(t, "ws 2026", cleanSearchTerm("WS 2026"))
 }
 
-type fixedSettings struct{ settings.StatisticsServiceSettings }
+type fixedSettings struct {
+	settings.StatisticsServiceSettings
+}
 
 func (f fixedSettings) Get(context.Context) (*settings.Settings, error) {
 	return &settings.Settings{Services: opt.New(settings.ServiceSettings{Statistics: opt.New(f.StatisticsServiceSettings)})}, nil

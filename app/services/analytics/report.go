@@ -23,6 +23,7 @@ const (
 	CompareNone     Compare = "none"
 	ComparePrevious Compare = "previous"
 	CompareYear     Compare = "year"
+	CompareSemester Compare = "semester"
 )
 
 type Step string
@@ -180,6 +181,8 @@ func newPeriod(from, to time.Time, compare Compare) period {
 		p.previous = listDays(from.AddDate(0, 0, -count), count)
 	case CompareYear:
 		p.previous = listDays(from.AddDate(-1, 0, 0), count)
+	case CompareSemester:
+		p.previous = listDays(from.AddDate(0, -6, 0), count)
 	}
 	return p
 }

@@ -15,6 +15,12 @@
         - `warn`
         - `error`
 
+    - env: "BUILD_NUMBER"
+      name: BuildNumber
+      type: string
+      description: |-
+        Identifies the running release. The Docker image sets it when it was built with the `BUILD_NUMBER` argument. Every new value is marked in the charts of the admin statistics.
+
     - env: "LOG_FORMAT"
       name: LogFormat
       type: string

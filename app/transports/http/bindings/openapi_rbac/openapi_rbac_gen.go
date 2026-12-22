@@ -39,6 +39,11 @@ type OperationPermissions interface {
 	AdminStatisticsPages() (bool, *rbac.Permission)
 	AdminStatisticsFiles() (bool, *rbac.Permission)
 	AdminStatisticsMarket() (bool, *rbac.Permission)
+	AdminStatisticsMembers() (bool, *rbac.Permission)
+	AdminStatisticsDiscussions() (bool, *rbac.Permission)
+	AdminStatisticsMarkerList() (bool, *rbac.Permission)
+	AdminStatisticsMarkerCreate() (bool, *rbac.Permission)
+	AdminStatisticsMarkerDelete() (bool, *rbac.Permission)
 	AdminStatisticsExams() (bool, *rbac.Permission)
 	AdminStatisticsModeration() (bool, *rbac.Permission)
 	AdminStatisticsTechnology() (bool, *rbac.Permission)
@@ -447,6 +452,16 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.AdminStatisticsFiles()
 	case "AdminStatisticsMarket":
 		return optable.AdminStatisticsMarket()
+	case "AdminStatisticsMembers":
+		return optable.AdminStatisticsMembers()
+	case "AdminStatisticsDiscussions":
+		return optable.AdminStatisticsDiscussions()
+	case "AdminStatisticsMarkerList":
+		return optable.AdminStatisticsMarkerList()
+	case "AdminStatisticsMarkerCreate":
+		return optable.AdminStatisticsMarkerCreate()
+	case "AdminStatisticsMarkerDelete":
+		return optable.AdminStatisticsMarkerDelete()
 	case "AdminStatisticsExams":
 		return optable.AdminStatisticsExams()
 	case "AdminStatisticsModeration":

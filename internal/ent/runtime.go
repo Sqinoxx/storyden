@@ -16,6 +16,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/analyticscounter"
 	"github.com/Southclaws/storyden/internal/ent/analyticsevent"
 	"github.com/Southclaws/storyden/internal/ent/analyticsgoal"
+	"github.com/Southclaws/storyden/internal/ent/analyticsmarker"
 	"github.com/Southclaws/storyden/internal/ent/analyticssubscription"
 	"github.com/Southclaws/storyden/internal/ent/analyticsview"
 	"github.com/Southclaws/storyden/internal/ent/asset"
@@ -575,6 +576,49 @@ func init() {
 	// analyticsgoal.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	analyticsgoal.IDValidator = func() func(string) error {
 		validators := analyticsgoalDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	analyticsmarkerMixin := schema.AnalyticsMarker{}.Mixin()
+	analyticsmarkerMixinFields0 := analyticsmarkerMixin[0].Fields()
+	_ = analyticsmarkerMixinFields0
+	analyticsmarkerMixinFields1 := analyticsmarkerMixin[1].Fields()
+	_ = analyticsmarkerMixinFields1
+	analyticsmarkerFields := schema.AnalyticsMarker{}.Fields()
+	_ = analyticsmarkerFields
+	// analyticsmarkerDescCreatedAt is the schema descriptor for created_at field.
+	analyticsmarkerDescCreatedAt := analyticsmarkerMixinFields1[0].Descriptor()
+	// analyticsmarker.DefaultCreatedAt holds the default value on creation for the created_at field.
+	analyticsmarker.DefaultCreatedAt = analyticsmarkerDescCreatedAt.Default.(func() time.Time)
+	// analyticsmarkerDescKind is the schema descriptor for kind field.
+	analyticsmarkerDescKind := analyticsmarkerFields[0].Descriptor()
+	// analyticsmarker.KindValidator is a validator for the "kind" field. It is called by the builders before save.
+	analyticsmarker.KindValidator = analyticsmarkerDescKind.Validators[0].(func(string) error)
+	// analyticsmarkerDescFromDay is the schema descriptor for from_day field.
+	analyticsmarkerDescFromDay := analyticsmarkerFields[2].Descriptor()
+	// analyticsmarker.FromDayValidator is a validator for the "from_day" field. It is called by the builders before save.
+	analyticsmarker.FromDayValidator = analyticsmarkerDescFromDay.Validators[0].(func(string) error)
+	// analyticsmarkerDescToDay is the schema descriptor for to_day field.
+	analyticsmarkerDescToDay := analyticsmarkerFields[3].Descriptor()
+	// analyticsmarker.ToDayValidator is a validator for the "to_day" field. It is called by the builders before save.
+	analyticsmarker.ToDayValidator = analyticsmarkerDescToDay.Validators[0].(func(string) error)
+	// analyticsmarkerDescID is the schema descriptor for id field.
+	analyticsmarkerDescID := analyticsmarkerMixinFields0[0].Descriptor()
+	// analyticsmarker.DefaultID holds the default value on creation for the id field.
+	analyticsmarker.DefaultID = analyticsmarkerDescID.Default.(func() xid.ID)
+	// analyticsmarker.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	analyticsmarker.IDValidator = func() func(string) error {
+		validators := analyticsmarkerDescID.Validators
 		fns := [...]func(string) error{
 			validators[0].(func(string) error),
 			validators[1].(func(string) error),

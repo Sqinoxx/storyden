@@ -329,6 +329,21 @@ var (
 		Columns:    AnalyticsGoalsColumns,
 		PrimaryKey: []*schema.Column{AnalyticsGoalsColumns[0]},
 	}
+	// AnalyticsMarkersColumns holds the columns for the "analytics_markers" table.
+	AnalyticsMarkersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 20},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "kind", Type: field.TypeString, Size: 20},
+		{Name: "label", Type: field.TypeString},
+		{Name: "from_day", Type: field.TypeString, Size: 10},
+		{Name: "to_day", Type: field.TypeString, Size: 10},
+	}
+	// AnalyticsMarkersTable holds the schema information for the "analytics_markers" table.
+	AnalyticsMarkersTable = &schema.Table{
+		Name:       "analytics_markers",
+		Columns:    AnalyticsMarkersColumns,
+		PrimaryKey: []*schema.Column{AnalyticsMarkersColumns[0]},
+	}
 	// AnalyticsSubscriptionsColumns holds the columns for the "analytics_subscriptions" table.
 	AnalyticsSubscriptionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Size: 20},
@@ -2902,6 +2917,7 @@ var (
 		AnalyticsCountersTable,
 		AnalyticsEventsTable,
 		AnalyticsGoalsTable,
+		AnalyticsMarkersTable,
 		AnalyticsSubscriptionsTable,
 		AnalyticsViewsTable,
 		AssetsTable,

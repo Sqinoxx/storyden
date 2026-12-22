@@ -146,4 +146,9 @@ ENV PUBLIC_WEB_ADDRESS="http://localhost:8000"
 # This setting is pretty much only used when both services run side by side.
 ENV SSR_API_ADDRESS="http://localhost:8000"
 
+# Tells the API which release it is. Stays last so a new number leaves every
+# layer above untouched.
+ARG BUILD_NUMBER=""
+ENV BUILD_NUMBER=$BUILD_NUMBER
+
 ENTRYPOINT ["/storyden/storyden-api"]

@@ -1072,6 +1072,123 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/StatisticsMarket" }
 
+  /admin/statistics/members:
+    get:
+      operationId: AdminStatisticsMembers
+      description: |
+        How new members settle in, how many of them keep coming back and who has
+        not been here for a while. Only administrators get to see names.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsMembers" }
+
+  /admin/statistics/discussions:
+    get:
+      operationId: AdminStatisticsDiscussions
+      description: |
+        Whether threads get answered and how fast, which ones are still waiting,
+        and which categories and tags are gaining or losing.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+        - name: compare
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/StatisticsReportCompare" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsDiscussions" }
+
+  /admin/statistics/markers:
+    get:
+      operationId: AdminStatisticsMarkerList
+      description: |
+        Days that explain a change in the charts: releases, which are noted on
+        their own, and what administrators entered.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsMarkers" }
+    post:
+      operationId: AdminStatisticsMarkerCreate
+      description: |
+        Marks a stretch of days in the charts, such as an exam phase.
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatisticsMarkerInput" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsMarker" }
+
+  /admin/statistics/markers/{marker_id}:
+    delete:
+      operationId: AdminStatisticsMarkerDelete
+      description: |
+        Removes a marker from the charts.
+      tags: [admin]
+      parameters:
+        - name: marker_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Identifier" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "204": { $ref: "#/components/responses/NoContent" }
+
   /admin/statistics/exams:
     get:
       operationId: AdminStatisticsExams
@@ -11150,8 +11267,8 @@ components:
 
     StatisticsReportCompare:
       type: string
-      enum: [none, previous, year]
-      x-enum-varnames: [StatisticsReportCompareNone, StatisticsReportComparePrevious, StatisticsReportCompareYear]
+      enum: [none, previous, year, semester]
+      x-enum-varnames: [StatisticsReportCompareNone, StatisticsReportComparePrevious, StatisticsReportCompareYear, StatisticsReportCompareSemester]
 
     StatisticsReportStep:
       type: string
@@ -11504,6 +11621,207 @@ components:
       properties:
         name: { type: string }
         count: { type: integer }
+
+    StatisticsMemberPath:
+      type: object
+      description: What became of the members who joined in the period.
+      required: [joined, wrote, regular]
+      properties:
+        joined: { type: integer }
+        returned:
+          type: integer
+          description: |
+            Came back on a later day. Missing if visits were not counted for the
+            whole period.
+        wrote: { type: integer }
+        regular:
+          type: integer
+          description: Wrote at least five posts.
+        median_hours:
+          type: number
+          format: double
+          description: How long half of those who wrote took at most until their first post.
+
+    StatisticsCohortMonth:
+      type: object
+      required: [month, wrote, partial]
+      properties:
+        month: { type: string, description: The month as YYYY-MM. }
+        present: { type: integer }
+        wrote: { type: integer }
+        partial:
+          type: boolean
+          description: The month is not over or was not counted from its start.
+
+    StatisticsCohort:
+      type: object
+      description: |
+        Everybody who joined in the same month and how many of them were active
+        in each month after it. The months are missing if there are too few
+        members to stay anonymous.
+      required: [month, size, months]
+      properties:
+        month: { type: string }
+        size: { type: integer }
+        months:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsCohortMonth" }
+
+    StatisticsLastSigns:
+      type: object
+      description: How many days ago the members gave their last sign of life.
+      required: [week, month, quarter, longer, unknown]
+      properties:
+        week: { type: integer }
+        month: { type: integer }
+        quarter: { type: integer }
+        longer: { type: integer }
+        unknown: { type: integer }
+
+    StatisticsMissedMember:
+      type: object
+      required: [key, name, posts, last_at]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        posts: { type: integer }
+        last_at: { type: string, format: date-time }
+
+    StatisticsSemesterActivity:
+      type: object
+      required: [semester, members]
+      properties:
+        semester: { type: string }
+        members: { type: integer }
+        active: { type: integer }
+        writers: { type: integer }
+
+    StatisticsMembers:
+      type: object
+      required: [from, to, path, cohorts, last_signs, semesters]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        since:
+          type: string
+          description: The first day visits of members were counted.
+        path: { $ref: "#/components/schemas/StatisticsMemberPath" }
+        cohorts:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsCohort" }
+        last_signs: { $ref: "#/components/schemas/StatisticsLastSigns" }
+        semesters:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsSemesterActivity" }
+        missed:
+          type: array
+          description: Members who used to write and stopped coming. Only for administrators.
+          items: { $ref: "#/components/schemas/StatisticsMissedMember" }
+
+    StatisticsAnswers:
+      type: object
+      required: [threads, answered, quick]
+      properties:
+        threads: { type: integer }
+        answered: { type: integer }
+        quick:
+          type: integer
+          description: Answered by somebody else within a day.
+        median_hours: { type: number, format: double }
+
+    StatisticsAuthors:
+      type: object
+      required: [posts, authors, first]
+      properties:
+        posts: { type: integer }
+        authors: { type: integer }
+        first:
+          type: integer
+          description: Wrote their very first post in the period.
+        top_share:
+          type: number
+          format: double
+          description: The share of posts written by the busiest tenth of the authors.
+
+    StatisticsDiscussionThread:
+      type: object
+      required: [key, title, path, created_at, views, replies]
+      properties:
+        key: { type: string }
+        title: { type: string }
+        path: { type: string }
+        created_at: { type: string, format: date-time }
+        views: { type: integer, format: int64 }
+        replies: { type: integer }
+        answer_hours: { type: number, format: double }
+
+    StatisticsTopic:
+      type: object
+      required: [key, threads, replies, authors]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        path: { type: string }
+        threads: { type: integer }
+        replies: { type: integer }
+        authors: { type: integer }
+        previous_posts: { type: integer }
+
+    StatisticsDiscussions:
+      type: object
+      required: [from, to, answers, authors, unanswered, unanswered_count, popular, categories, tags]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        views_since: { type: string }
+        answers: { $ref: "#/components/schemas/StatisticsAnswers" }
+        previous_answers: { $ref: "#/components/schemas/StatisticsAnswers" }
+        authors: { $ref: "#/components/schemas/StatisticsAuthors" }
+        unanswered:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsDiscussionThread" }
+        unanswered_count: { type: integer }
+        popular:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsDiscussionThread" }
+        categories:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsTopic" }
+        tags:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsTopic" }
+
+    StatisticsMarkerKind:
+      type: string
+      enum: [release, exams, holidays, event]
+      x-enum-varnames: [StatisticsMarkerKindRelease, StatisticsMarkerKindExams, StatisticsMarkerKindHolidays, StatisticsMarkerKindEvent]
+
+    StatisticsMarker:
+      type: object
+      required: [id, kind, label, from, to]
+      properties:
+        id: { $ref: "#/components/schemas/Identifier" }
+        kind: { $ref: "#/components/schemas/StatisticsMarkerKind" }
+        label: { type: string }
+        from: { type: string }
+        to: { type: string }
+
+    StatisticsMarkerInput:
+      type: object
+      required: [kind, label, from, to]
+      properties:
+        kind: { $ref: "#/components/schemas/StatisticsMarkerKind" }
+        label: { type: string }
+        from: { type: string, description: First day as YYYY-MM-DD. }
+        to: { type: string, description: Last day as YYYY-MM-DD. }
+
+    StatisticsMarkers:
+      type: object
+      required: [markers]
+      properties:
+        markers:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsMarker" }
 
     StatisticsMarketListing:
       type: object

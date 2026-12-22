@@ -102,6 +102,26 @@ func (m *Mapping) AdminStatisticsMarket() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionViewStatistics
 }
 
+func (m *Mapping) AdminStatisticsMembers() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsDiscussions() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsMarkerList() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsMarkerCreate() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminStatisticsMarkerDelete() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
 func (m *Mapping) AdminStatisticsExams() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionViewStatistics
 }

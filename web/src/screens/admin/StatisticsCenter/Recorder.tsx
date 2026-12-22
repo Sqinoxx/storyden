@@ -7,6 +7,9 @@ import {
   CartesianGrid,
   ComposedChart,
   Line,
+  MouseHandlerDataParam,
+  ReferenceArea,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   TooltipContentProps,
@@ -14,6 +17,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { useAdminStatisticsMarkerList } from "@/api/openapi-client/admin";
 import type { StatisticsReport } from "@/api/openapi-schema";
 
 import styles from "./center.module.css";
@@ -21,8 +25,17 @@ import styles from "./center.module.css";
 import { ChangeMark } from "./ChangeMark";
 import { Trace } from "./Trace";
 import { formatValue, toCSV } from "./format";
+import {
+  PlacedMarker,
+  bucketEnd,
+  describeMarkers,
+  markerName,
+  placeMarkers,
+  pointKey,
+} from "./markers";
 import { Reading, changeOf } from "./measures";
 import {
+  Range,
   addDays,
   daysBetween,
   formatDay,
@@ -36,9 +49,16 @@ type Props = {
   channels: Reading[];
   selected: Reading;
   onSelect: (id: string) => void;
+  onZoom?: (range: Range) => void;
 };
 
-export function Recorder({ report, channels, selected, onSelect }: Props) {
+export function Recorder({
+  report,
+  channels,
+  selected,
+  onSelect,
+  onZoom,
+}: Props) {
   const isChannel = channels.some((c) => c.measure.id === selected.measure.id);
 
   return (
@@ -63,7 +83,12 @@ export function Recorder({ report, channels, selected, onSelect }: Props) {
           </button>
         ))}
       </div>
-      <Plot report={report} reading={selected} attached={isChannel} />
+      <Plot
+        report={report}
+        reading={selected}
+        attached={isChannel}
+        onZoom={onZoom}
+      />
     </section>
   );
 }
@@ -78,16 +103,50 @@ export function Plot({
   report,
   reading,
   attached,
+  onZoom,
 }: {
   report: StatisticsReport;
   reading: Reading;
   attached: boolean;
+  onZoom?: (range: Range) => void;
 }) {
   const [view, setView] = useState<"chart" | "table">("chart");
   const { measure, points, current, previous } = reading;
   const compared = points.some((p) => p.previous !== undefined);
   const known = points.some((p) => p.current !== undefined);
   const single = points.length === 1;
+
+  const { data: stored } = useAdminStatisticsMarkerList();
+  const markers = placeMarkers(stored?.markers ?? [], report, points);
+  const explained = describeMarkers(markers);
+  const [drag, setDrag] = useState<{ start: number; end: number }>();
+  const canZoom = !!onZoom && report.step !== "hour" && points.length > 2;
+
+  function indexAt({ activeTooltipIndex }: MouseHandlerDataParam) {
+    const index = Number(activeTooltipIndex ?? NaN);
+    return points[index] ? index : undefined;
+  }
+
+  function handleDragStart(at: MouseHandlerDataParam) {
+    const start = indexAt(at);
+    if (canZoom && start !== undefined) setDrag({ start, end: start });
+  }
+
+  function handleDragMove(at: MouseHandlerDataParam) {
+    const end = indexAt(at);
+    if (drag && end !== undefined && end !== drag.end)
+      setDrag({ ...drag, end });
+  }
+
+  function handleDragEnd() {
+    setDrag(undefined);
+    if (!drag || drag.start === drag.end) return;
+    const [first, last] = [drag.start, drag.end].sort((a, b) => a - b);
+    onZoom?.({
+      from: points[first!]!.date,
+      to: bucketEnd(report, points, last!),
+    });
+  }
 
   const comparedWith =
     report.previous_from && report.previous_to
@@ -178,16 +237,20 @@ export function Plot({
       ) : view === "table" ? (
         <PlotTable report={report} reading={reading} compared={compared} />
       ) : (
-        <div className={styles["chart"]}>
+        <div className={styles["chart"]} data-zoom={canZoom || undefined}>
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={points}
               margin={{ top: 12, right: 12, left: 0, bottom: 0 }}
               accessibilityLayer
+              onMouseDown={handleDragStart}
+              onMouseMove={handleDragMove}
+              onMouseUp={handleDragEnd}
+              onMouseLeave={() => setDrag(undefined)}
             >
               <CartesianGrid stroke="var(--grid)" vertical={false} />
               <XAxis
-                dataKey={(p) => `${p.date} ${p.hour ?? ""}`}
+                dataKey={pointKey}
                 tickFormatter={(key: string) => {
                   const [date = "", hour] = key.split(" ");
                   return formatPointTick(
@@ -217,9 +280,42 @@ export function Plot({
                 cursor={{ stroke: "var(--muted)", strokeWidth: 1 }}
                 isAnimationActive={false}
                 content={(props) => (
-                  <PlotTooltip {...props} report={report} reading={reading} />
+                  <PlotTooltip
+                    {...props}
+                    report={report}
+                    reading={reading}
+                    markers={markers}
+                  />
                 )}
               />
+              {markers.map((m) =>
+                m.start === m.end ? (
+                  <ReferenceLine
+                    key={m.marker.id}
+                    x={pointKey(points[m.start]!)}
+                    stroke="var(--muted)"
+                    strokeDasharray={
+                      m.marker.kind === "release" ? "2 4" : "6 3"
+                    }
+                  />
+                ) : (
+                  <ReferenceArea
+                    key={m.marker.id}
+                    x1={pointKey(points[m.start]!)}
+                    x2={pointKey(points[m.end]!)}
+                    fill="var(--muted)"
+                    fillOpacity={0.14}
+                  />
+                ),
+              )}
+              {drag && drag.start !== drag.end && (
+                <ReferenceArea
+                  x1={pointKey(points[Math.min(drag.start, drag.end)]!)}
+                  x2={pointKey(points[Math.max(drag.start, drag.end)]!)}
+                  fill="var(--lamp)"
+                  fillOpacity={0.25}
+                />
+              )}
               {compared && (
                 <Line
                   type="linear"
@@ -263,6 +359,16 @@ export function Plot({
           </ResponsiveContainer>
         </div>
       )}
+      {known && view === "chart" && (explained.length > 0 || canZoom) && (
+        <div className={styles["marks"]}>
+          <ul aria-label="Markierungen im Diagramm">
+            {explained.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+          {canZoom && <p>Im Diagramm ziehen, um hineinzuzoomen</p>}
+        </div>
+      )}
     </div>
   );
 }
@@ -293,11 +399,18 @@ function PlotTooltip({
   payload,
   report,
   reading,
-}: TooltipContentProps & { report: StatisticsReport; reading: Reading }) {
+  markers,
+}: TooltipContentProps & {
+  report: StatisticsReport;
+  reading: Reading;
+  markers: PlacedMarker[];
+}) {
   const point = payload?.[0]?.payload as Reading["points"][number] | undefined;
   if (!active || !point) return null;
   const { unit } = reading.measure;
   const before = previousDate(report, point.date);
+  const index = reading.points.indexOf(point);
+  const here = markers.filter((m) => m.start <= index && index <= m.end);
 
   return (
     <div className={styles["tooltip"]}>
@@ -313,6 +426,11 @@ function PlotTooltip({
           <span>{formatPoint(report.step, before, point.hour)}</span>
         </p>
       )}
+      {here.map((m) => (
+        <p key={m.marker.id} data-line="marker">
+          <span>{markerName(m.marker)}</span>
+        </p>
+      ))}
     </div>
   );
 }

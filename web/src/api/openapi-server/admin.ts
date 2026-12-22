@@ -28,9 +28,11 @@ import type {
   AdminSettingsUpdateOKResponse,
   AdminStatistics200,
   AdminStatisticsCollectionDeleteParams,
+  AdminStatisticsDiscussionsParams,
   AdminStatisticsExamsParams,
   AdminStatisticsFilesParams,
   AdminStatisticsMarketParams,
+  AdminStatisticsMembersParams,
   AdminStatisticsModerationParams,
   AdminStatisticsPagesParams,
   AdminStatisticsReportParams,
@@ -76,12 +78,17 @@ import type {
   StatisticsAlert,
   StatisticsAlertInput,
   StatisticsCollection,
+  StatisticsDiscussions,
   StatisticsExams,
   StatisticsFiles,
   StatisticsGoal,
   StatisticsGoalInput,
   StatisticsLive,
+  StatisticsMarker,
+  StatisticsMarkerInput,
+  StatisticsMarkers,
   StatisticsMarket,
+  StatisticsMembers,
   StatisticsModeration,
   StatisticsPages,
   StatisticsReport,
@@ -817,6 +824,164 @@ export const adminStatisticsMarket = async (
     {
       ...options,
       method: "GET",
+    },
+  );
+};
+
+/**
+ * How new members settle in, how many of them keep coming back and who has
+not been here for a while. Only administrators get to see names.
+
+ */
+export type adminStatisticsMembersResponse = {
+  data: StatisticsMembers;
+  status: number;
+};
+
+export const getAdminStatisticsMembersUrl = (
+  params?: AdminStatisticsMembersParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  return normalizedParams.size
+    ? `/admin/statistics/members?${normalizedParams.toString()}`
+    : `/admin/statistics/members`;
+};
+
+export const adminStatisticsMembers = async (
+  params?: AdminStatisticsMembersParams,
+  options?: RequestInit,
+): Promise<adminStatisticsMembersResponse> => {
+  return fetcher<Promise<adminStatisticsMembersResponse>>(
+    getAdminStatisticsMembersUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Whether threads get answered and how fast, which ones are still waiting,
+and which categories and tags are gaining or losing.
+
+ */
+export type adminStatisticsDiscussionsResponse = {
+  data: StatisticsDiscussions;
+  status: number;
+};
+
+export const getAdminStatisticsDiscussionsUrl = (
+  params?: AdminStatisticsDiscussionsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  return normalizedParams.size
+    ? `/admin/statistics/discussions?${normalizedParams.toString()}`
+    : `/admin/statistics/discussions`;
+};
+
+export const adminStatisticsDiscussions = async (
+  params?: AdminStatisticsDiscussionsParams,
+  options?: RequestInit,
+): Promise<adminStatisticsDiscussionsResponse> => {
+  return fetcher<Promise<adminStatisticsDiscussionsResponse>>(
+    getAdminStatisticsDiscussionsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Days that explain a change in the charts: releases, which are noted on
+their own, and what administrators entered.
+
+ */
+export type adminStatisticsMarkerListResponse = {
+  data: StatisticsMarkers;
+  status: number;
+};
+
+export const getAdminStatisticsMarkerListUrl = () => {
+  return `/admin/statistics/markers`;
+};
+
+export const adminStatisticsMarkerList = async (
+  options?: RequestInit,
+): Promise<adminStatisticsMarkerListResponse> => {
+  return fetcher<Promise<adminStatisticsMarkerListResponse>>(
+    getAdminStatisticsMarkerListUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Marks a stretch of days in the charts, such as an exam phase.
+
+ */
+export type adminStatisticsMarkerCreateResponse = {
+  data: StatisticsMarker;
+  status: number;
+};
+
+export const getAdminStatisticsMarkerCreateUrl = () => {
+  return `/admin/statistics/markers`;
+};
+
+export const adminStatisticsMarkerCreate = async (
+  statisticsMarkerInput: StatisticsMarkerInput,
+  options?: RequestInit,
+): Promise<adminStatisticsMarkerCreateResponse> => {
+  return fetcher<Promise<adminStatisticsMarkerCreateResponse>>(
+    getAdminStatisticsMarkerCreateUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(statisticsMarkerInput),
+    },
+  );
+};
+
+/**
+ * Removes a marker from the charts.
+
+ */
+export type adminStatisticsMarkerDeleteResponse = {
+  data: NoContentResponse;
+  status: number;
+};
+
+export const getAdminStatisticsMarkerDeleteUrl = (markerId: Identifier) => {
+  return `/admin/statistics/markers/${markerId}`;
+};
+
+export const adminStatisticsMarkerDelete = async (
+  markerId: Identifier,
+  options?: RequestInit,
+): Promise<adminStatisticsMarkerDeleteResponse> => {
+  return fetcher<Promise<adminStatisticsMarkerDeleteResponse>>(
+    getAdminStatisticsMarkerDeleteUrl(markerId),
+    {
+      ...options,
+      method: "DELETE",
     },
   );
 };

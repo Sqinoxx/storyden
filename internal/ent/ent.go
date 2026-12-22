@@ -22,6 +22,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/analyticscounter"
 	"github.com/Southclaws/storyden/internal/ent/analyticsevent"
 	"github.com/Southclaws/storyden/internal/ent/analyticsgoal"
+	"github.com/Southclaws/storyden/internal/ent/analyticsmarker"
 	"github.com/Southclaws/storyden/internal/ent/analyticssubscription"
 	"github.com/Southclaws/storyden/internal/ent/analyticsview"
 	"github.com/Southclaws/storyden/internal/ent/asset"
@@ -154,6 +155,7 @@ func checkColumn(t, c string) error {
 			analyticscounter.Table:             analyticscounter.ValidColumn,
 			analyticsevent.Table:               analyticsevent.ValidColumn,
 			analyticsgoal.Table:                analyticsgoal.ValidColumn,
+			analyticsmarker.Table:              analyticsmarker.ValidColumn,
 			analyticssubscription.Table:        analyticssubscription.ValidColumn,
 			analyticsview.Table:                analyticsview.ValidColumn,
 			asset.Table:                        asset.ValidColumn,

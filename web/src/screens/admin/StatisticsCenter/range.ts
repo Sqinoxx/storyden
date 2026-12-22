@@ -228,5 +228,6 @@ export function formatPoint(
 export const COMPARE_LABEL: Record<StatisticsReportCompare, string> = {
   previous: "Zeitraum davor",
   year: "Vor einem Jahr",
+  semester: "Ein Semester vorher",
   none: "Kein Vergleich",
 };

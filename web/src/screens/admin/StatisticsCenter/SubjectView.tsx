@@ -81,13 +81,19 @@ export function SubjectView({
       ) : !data ? (
         <LoadState error={undefined} onRetry={() => mutate()} />
       ) : (
-        <Details data={data} />
+        <Details data={data} onZoom={filters.zoomTo} />
       )}
     </div>
   );
 }
 
-function Details({ data }: { data: StatisticsSubject }) {
+function Details({
+  data,
+  onZoom,
+}: {
+  data: StatisticsSubject;
+  onZoom: Filters["zoomTo"];
+}) {
   const { kind } = data.subject;
   const [selectedID, setSelectedID] = useState<string>();
   const metrics = indexMetrics(data.report);
@@ -165,6 +171,7 @@ function Details({ data }: { data: StatisticsSubject }) {
         channels={readings}
         selected={selected}
         onSelect={setSelectedID}
+        onZoom={onZoom}
       />
 
       {lists.length > 0 && (

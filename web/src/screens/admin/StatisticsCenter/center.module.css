@@ -659,7 +659,8 @@
   margin-top: var(--spacing-3);
 }
 
-.chart :global(.recharts-surface):focus {
+.chart :global(.recharts-surface):focus,
+.chart :global(.recharts-surface) [tabindex="-1"]:focus {
   outline: none;
 }
 
@@ -680,6 +681,152 @@
 
 .tooltip span {
   color: var(--muted);
+}
+
+.tooltip p[data-line="marker"]::before {
+  height: 10px;
+  background: var(--muted);
+  opacity: 0.5;
+}
+
+.chart[data-zoom] {
+  cursor: crosshair;
+  user-select: none;
+}
+
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--spacing-1) var(--spacing-5);
+  margin-top: var(--spacing-2);
+  color: var(--muted);
+  font-size: var(--font-sizes-xs);
+}
+
+@media (pointer: coarse) {
+  .marks > p {
+    display: none;
+  }
+}
+
+.marks ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-5);
+}
+
+.hints {
+  margin-top: var(--spacing-4);
+  padding: var(--spacing-4) var(--spacing-5);
+  background: var(--panel);
+  border-radius: 16px;
+}
+
+.hints h2 {
+  font-size: var(--font-sizes-md);
+  font-weight: 600;
+}
+
+.hints ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+  gap: 0 var(--spacing-5);
+  margin: var(--spacing-1) calc(var(--spacing-3) * -1) 0;
+}
+
+.hints button {
+  display: flex;
+  gap: var(--spacing-3);
+  width: 100%;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: 8px;
+  color: var(--muted);
+  text-align: left;
+}
+
+.hints button:hover {
+  background: var(--hover);
+}
+
+.hints strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.hints svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.hints svg[data-tone="good"] {
+  color: var(--good);
+}
+
+.hints svg[data-tone="bad"] {
+  color: var(--bad);
+}
+
+.cohortScroll {
+  overflow-x: auto;
+}
+
+.cohorts {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cohorts :is(th, td) {
+  padding: var(--spacing-1) var(--spacing-2);
+  font-weight: 400;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.cohorts th {
+  color: var(--muted);
+  font-size: var(--font-sizes-xs);
+}
+
+.cohorts :is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.cohorts tbody th {
+  color: var(--text);
+  font-size: inherit;
+}
+
+.cohorts td {
+  color: var(--muted);
+}
+
+.cohorts td[data-heat] {
+  min-width: 3rem;
+  background: color-mix(
+    in oklab,
+    var(--lamp) calc(var(--heat) * 35%),
+    var(--cold)
+  );
+  border-radius: 4px;
+  color: var(--text);
+}
+
+.cohorts td[data-partial] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--grid);
+  color: var(--muted);
+}
+
+.marker {
+  padding-block: var(--spacing-1);
+}
+
+.marker small {
+  display: block;
 }
 
 .chart[data-low] {
@@ -1101,6 +1248,12 @@
 .facts dd {
   font-size: var(--font-sizes-md);
   font-weight: 600;
+}
+
+.facts dd[data-hint] {
+  color: var(--muted);
+  font-size: var(--font-sizes-xs);
+  font-weight: 400;
 }
 
 .queue {
@@ -1753,7 +1906,7 @@
   color: var(--muted);
 }
 
-.saveView input::placeholder {
+:is(.saveView, .field) input::placeholder {
   color: var(--muted);
   opacity: 1;
 }

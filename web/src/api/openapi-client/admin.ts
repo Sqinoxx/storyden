@@ -34,9 +34,11 @@ import type {
   AdminSettingsUpdateOKResponse,
   AdminStatistics200,
   AdminStatisticsCollectionDeleteParams,
+  AdminStatisticsDiscussionsParams,
   AdminStatisticsExamsParams,
   AdminStatisticsFilesParams,
   AdminStatisticsMarketParams,
+  AdminStatisticsMembersParams,
   AdminStatisticsModerationParams,
   AdminStatisticsPagesParams,
   AdminStatisticsReportParams,
@@ -86,12 +88,17 @@ import type {
   StatisticsAlert,
   StatisticsAlertInput,
   StatisticsCollection,
+  StatisticsDiscussions,
   StatisticsExams,
   StatisticsFiles,
   StatisticsGoal,
   StatisticsGoalInput,
   StatisticsLive,
+  StatisticsMarker,
+  StatisticsMarkerInput,
+  StatisticsMarkers,
   StatisticsMarket,
+  StatisticsMembers,
   StatisticsModeration,
   StatisticsPages,
   StatisticsReport,
@@ -1456,6 +1463,308 @@ export const useAdminStatisticsMarket = <
     swrFn,
     swrOptions,
   );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * How new members settle in, how many of them keep coming back and who has
+not been here for a while. Only administrators get to see names.
+
+ */
+export const adminStatisticsMembers = (
+  params?: AdminStatisticsMembersParams,
+) => {
+  return fetcher<StatisticsMembers>({
+    url: `/admin/statistics/members`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsMembersKey = (
+  params?: AdminStatisticsMembersParams,
+) => [`/admin/statistics/members`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsMembersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsMembers>>
+>;
+export type AdminStatisticsMembersQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsMembers = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsMembersParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsMembers>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsMembersKey(params) : null));
+  const swrFn = () => adminStatisticsMembers(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Whether threads get answered and how fast, which ones are still waiting,
+and which categories and tags are gaining or losing.
+
+ */
+export const adminStatisticsDiscussions = (
+  params?: AdminStatisticsDiscussionsParams,
+) => {
+  return fetcher<StatisticsDiscussions>({
+    url: `/admin/statistics/discussions`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsDiscussionsKey = (
+  params?: AdminStatisticsDiscussionsParams,
+) => [`/admin/statistics/discussions`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsDiscussionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsDiscussions>>
+>;
+export type AdminStatisticsDiscussionsQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsDiscussions = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsDiscussionsParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsDiscussions>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsDiscussionsKey(params) : null));
+  const swrFn = () => adminStatisticsDiscussions(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Days that explain a change in the charts: releases, which are noted on
+their own, and what administrators entered.
+
+ */
+export const adminStatisticsMarkerList = () => {
+  return fetcher<StatisticsMarkers>({
+    url: `/admin/statistics/markers`,
+    method: "GET",
+  });
+};
+
+export const getAdminStatisticsMarkerListKey = () =>
+  [`/admin/statistics/markers`] as const;
+
+export type AdminStatisticsMarkerListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsMarkerList>>
+>;
+export type AdminStatisticsMarkerListQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsMarkerList = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof adminStatisticsMarkerList>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsMarkerListKey() : null));
+  const swrFn = () => adminStatisticsMarkerList();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Marks a stretch of days in the charts, such as an exam phase.
+
+ */
+export const adminStatisticsMarkerCreate = (
+  statisticsMarkerInput: StatisticsMarkerInput,
+) => {
+  return fetcher<StatisticsMarker>({
+    url: `/admin/statistics/markers`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: statisticsMarkerInput,
+  });
+};
+
+export const getAdminStatisticsMarkerCreateMutationFetcher = () => {
+  return (
+    _: Key,
+    { arg }: { arg: StatisticsMarkerInput },
+  ): Promise<StatisticsMarker> => {
+    return adminStatisticsMarkerCreate(arg);
+  };
+};
+export const getAdminStatisticsMarkerCreateMutationKey = () =>
+  [`/admin/statistics/markers`] as const;
+
+export type AdminStatisticsMarkerCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsMarkerCreate>>
+>;
+export type AdminStatisticsMarkerCreateMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsMarkerCreate = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof adminStatisticsMarkerCreate>>,
+    TError,
+    Key,
+    StatisticsMarkerInput,
+    Awaited<ReturnType<typeof adminStatisticsMarkerCreate>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminStatisticsMarkerCreateMutationKey();
+  const swrFn = getAdminStatisticsMarkerCreateMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Removes a marker from the charts.
+
+ */
+export const adminStatisticsMarkerDelete = (markerId: Identifier) => {
+  return fetcher<NoContentResponse>({
+    url: `/admin/statistics/markers/${markerId}`,
+    method: "DELETE",
+  });
+};
+
+export const getAdminStatisticsMarkerDeleteMutationFetcher = (
+  markerId: Identifier,
+) => {
+  return (_: Key, __: { arg: Arguments }): Promise<NoContentResponse> => {
+    return adminStatisticsMarkerDelete(markerId);
+  };
+};
+export const getAdminStatisticsMarkerDeleteMutationKey = (
+  markerId: Identifier,
+) => [`/admin/statistics/markers/${markerId}`] as const;
+
+export type AdminStatisticsMarkerDeleteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsMarkerDelete>>
+>;
+export type AdminStatisticsMarkerDeleteMutationError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsMarkerDelete = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  markerId: Identifier,
+  options?: {
+    swr?: SWRMutationConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsMarkerDelete>>,
+      TError,
+      Key,
+      Arguments,
+      Awaited<ReturnType<typeof adminStatisticsMarkerDelete>>
+    > & { swrKey?: string };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminStatisticsMarkerDeleteMutationKey(markerId);
+  const swrFn = getAdminStatisticsMarkerDeleteMutationFetcher(markerId);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
 
   return {
     swrKey,

@@ -57,6 +57,7 @@ type Service struct {
 	notifier *notify.Notifier
 	mail     *mailqueue.Queuer
 	address  url.URL
+	build    string
 }
 
 func New(
@@ -71,10 +72,15 @@ func New(
 	return &Service{
 		logger: logger, repo: repo, figures: figures, accounts: accounts,
 		notifier: notifier, mail: mail, address: cfg.PublicWebAddress,
+		build: cfg.BuildNumber,
 	}
 }
 
 func (s *Service) run(ctx context.Context) {
+	if err := s.MarkRelease(ctx, time.Now()); err != nil && ctx.Err() == nil {
+		s.logger.Error("failed to mark release in statistics", slog.String("error", err.Error()))
+	}
+
 	timer := time.NewTimer(startDelay)
 	defer timer.Stop()
 

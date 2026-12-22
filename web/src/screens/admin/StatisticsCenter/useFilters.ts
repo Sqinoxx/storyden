@@ -22,13 +22,15 @@ import {
   todayInBerlin,
 } from "./range";
 
-const COMPARES = ["previous", "year", "none"] as const;
+const COMPARES = ["previous", "semester", "year", "none"] as const;
 const STEPS = ["auto", "day", "week", "month"] as const;
 export const SECTIONS = [
   "uebersicht",
   "live",
   "bericht",
   "ziele",
+  "mitglieder",
+  "inhalte",
   "nutzung",
   "dateien",
   "flohmarkt",
@@ -121,6 +123,11 @@ export function useFilters() {
       setState({ zeitraum, von: null, bis: null }),
     setRange: ({ from, to }: Range) =>
       setState({ zeitraum: null, von: from ?? null, bis: to }),
+    zoomTo: ({ from, to }: Range) =>
+      setState(
+        { zeitraum: null, von: from ?? null, bis: to },
+        { history: "push" },
+      ),
     setCompare: (vergleich: Compare) => setState({ vergleich }),
     setSegment: (wer: string) => setState({ wer }),
     setStep: (schritt: StepChoice) => setState({ schritt }),

@@ -67,6 +67,7 @@ export function FilterBar({
           onChange={(v) => filters.setCompare(v as Compare)}
         >
           <option value="previous">{COMPARE_LABEL.previous}</option>
+          <option value="semester">{COMPARE_LABEL.semester}</option>
           <option value="year">{COMPARE_LABEL.year}</option>
           <option value="none">{COMPARE_LABEL.none}</option>
         </Choice>

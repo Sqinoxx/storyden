@@ -24,6 +24,11 @@ import (
 
 func fakeModel(t *testing.T) *httptest.Server {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.NotFound(w, r)
+			return
+		}
+
 		var body struct {
 			Messages []struct {
 				Content string `json:"content"`

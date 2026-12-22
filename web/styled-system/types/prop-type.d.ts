@@ -165,7 +165,7 @@ export interface UtilityValues {
 	transitionProperty: "common" | "colors" | "size" | "position" | "background";
 	transition: "all" | "common" | "size" | "position" | "background" | "colors" | "opacity" | "shadow" | "transform";
 	animation: Tokens["animations"];
-	animationName: "shimmer" | "targetPulse" | "scaleFadeIn" | "scaleFadeOut" | "spotlightPing" | "spotlightNudgeY" | "pushPreviewIn" | "spotlightNudgeX" | "easterEggFall";
+	animationName: "shimmer" | "targetPulse" | "originIn" | "originOut" | "scaleFadeIn" | "scaleFadeOut" | "spotlightPing" | "spotlightNudgeY" | "pushPreviewIn" | "spotlightNudgeX" | "easterEggFall";
 	animationTimingFunction: Tokens["easings"];
 	animationDuration: Tokens["durations"];
 	animationDelay: Tokens["durations"];

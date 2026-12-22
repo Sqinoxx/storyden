@@ -132,6 +132,7 @@ export function useListingForm({ listing }: Props) {
             setTimeout(resolve, PUBLISHED_HOLD_MS),
           );
           pushPrompt.offer("listing_create");
+          router.replace("/flohmarkt");
         }
         router.push(listingURL(saved));
       } else {

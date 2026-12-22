@@ -14598,11 +14598,8 @@ type AnalyticsSubscriptionMutation struct {
 	typ            string
 	id             *xid.ID
 	created_at     *time.Time
-	report_email   *bool
-	report_notice  *bool
 	alert_email    *bool
 	alert_notice   *bool
-	report_week    *string
 	clearedFields  map[string]struct{}
 	account        *xid.ID
 	clearedaccount bool
@@ -14787,78 +14784,6 @@ func (m *AnalyticsSubscriptionMutation) ResetAccountID() {
 	m.account = nil
 }
 
-// SetReportEmail sets the "report_email" field.
-func (m *AnalyticsSubscriptionMutation) SetReportEmail(b bool) {
-	m.report_email = &b
-}
-
-// ReportEmail returns the value of the "report_email" field in the mutation.
-func (m *AnalyticsSubscriptionMutation) ReportEmail() (r bool, exists bool) {
-	v := m.report_email
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReportEmail returns the old "report_email" field's value of the AnalyticsSubscription entity.
-// If the AnalyticsSubscription object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AnalyticsSubscriptionMutation) OldReportEmail(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReportEmail is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReportEmail requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReportEmail: %w", err)
-	}
-	return oldValue.ReportEmail, nil
-}
-
-// ResetReportEmail resets all changes to the "report_email" field.
-func (m *AnalyticsSubscriptionMutation) ResetReportEmail() {
-	m.report_email = nil
-}
-
-// SetReportNotice sets the "report_notice" field.
-func (m *AnalyticsSubscriptionMutation) SetReportNotice(b bool) {
-	m.report_notice = &b
-}
-
-// ReportNotice returns the value of the "report_notice" field in the mutation.
-func (m *AnalyticsSubscriptionMutation) ReportNotice() (r bool, exists bool) {
-	v := m.report_notice
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReportNotice returns the old "report_notice" field's value of the AnalyticsSubscription entity.
-// If the AnalyticsSubscription object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AnalyticsSubscriptionMutation) OldReportNotice(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReportNotice is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReportNotice requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReportNotice: %w", err)
-	}
-	return oldValue.ReportNotice, nil
-}
-
-// ResetReportNotice resets all changes to the "report_notice" field.
-func (m *AnalyticsSubscriptionMutation) ResetReportNotice() {
-	m.report_notice = nil
-}
-
 // SetAlertEmail sets the "alert_email" field.
 func (m *AnalyticsSubscriptionMutation) SetAlertEmail(b bool) {
 	m.alert_email = &b
@@ -14931,42 +14856,6 @@ func (m *AnalyticsSubscriptionMutation) ResetAlertNotice() {
 	m.alert_notice = nil
 }
 
-// SetReportWeek sets the "report_week" field.
-func (m *AnalyticsSubscriptionMutation) SetReportWeek(s string) {
-	m.report_week = &s
-}
-
-// ReportWeek returns the value of the "report_week" field in the mutation.
-func (m *AnalyticsSubscriptionMutation) ReportWeek() (r string, exists bool) {
-	v := m.report_week
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReportWeek returns the old "report_week" field's value of the AnalyticsSubscription entity.
-// If the AnalyticsSubscription object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AnalyticsSubscriptionMutation) OldReportWeek(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReportWeek is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReportWeek requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReportWeek: %w", err)
-	}
-	return oldValue.ReportWeek, nil
-}
-
-// ResetReportWeek resets all changes to the "report_week" field.
-func (m *AnalyticsSubscriptionMutation) ResetReportWeek() {
-	m.report_week = nil
-}
-
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *AnalyticsSubscriptionMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -15028,27 +14917,18 @@ func (m *AnalyticsSubscriptionMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AnalyticsSubscriptionMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 4)
 	if m.created_at != nil {
 		fields = append(fields, analyticssubscription.FieldCreatedAt)
 	}
 	if m.account != nil {
 		fields = append(fields, analyticssubscription.FieldAccountID)
 	}
-	if m.report_email != nil {
-		fields = append(fields, analyticssubscription.FieldReportEmail)
-	}
-	if m.report_notice != nil {
-		fields = append(fields, analyticssubscription.FieldReportNotice)
-	}
 	if m.alert_email != nil {
 		fields = append(fields, analyticssubscription.FieldAlertEmail)
 	}
 	if m.alert_notice != nil {
 		fields = append(fields, analyticssubscription.FieldAlertNotice)
-	}
-	if m.report_week != nil {
-		fields = append(fields, analyticssubscription.FieldReportWeek)
 	}
 	return fields
 }
@@ -15062,16 +14942,10 @@ func (m *AnalyticsSubscriptionMutation) Field(name string) (ent.Value, bool) {
 		return m.CreatedAt()
 	case analyticssubscription.FieldAccountID:
 		return m.AccountID()
-	case analyticssubscription.FieldReportEmail:
-		return m.ReportEmail()
-	case analyticssubscription.FieldReportNotice:
-		return m.ReportNotice()
 	case analyticssubscription.FieldAlertEmail:
 		return m.AlertEmail()
 	case analyticssubscription.FieldAlertNotice:
 		return m.AlertNotice()
-	case analyticssubscription.FieldReportWeek:
-		return m.ReportWeek()
 	}
 	return nil, false
 }
@@ -15085,16 +14959,10 @@ func (m *AnalyticsSubscriptionMutation) OldField(ctx context.Context, name strin
 		return m.OldCreatedAt(ctx)
 	case analyticssubscription.FieldAccountID:
 		return m.OldAccountID(ctx)
-	case analyticssubscription.FieldReportEmail:
-		return m.OldReportEmail(ctx)
-	case analyticssubscription.FieldReportNotice:
-		return m.OldReportNotice(ctx)
 	case analyticssubscription.FieldAlertEmail:
 		return m.OldAlertEmail(ctx)
 	case analyticssubscription.FieldAlertNotice:
 		return m.OldAlertNotice(ctx)
-	case analyticssubscription.FieldReportWeek:
-		return m.OldReportWeek(ctx)
 	}
 	return nil, fmt.Errorf("unknown AnalyticsSubscription field %s", name)
 }
@@ -15118,20 +14986,6 @@ func (m *AnalyticsSubscriptionMutation) SetField(name string, value ent.Value) e
 		}
 		m.SetAccountID(v)
 		return nil
-	case analyticssubscription.FieldReportEmail:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReportEmail(v)
-		return nil
-	case analyticssubscription.FieldReportNotice:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReportNotice(v)
-		return nil
 	case analyticssubscription.FieldAlertEmail:
 		v, ok := value.(bool)
 		if !ok {
@@ -15145,13 +14999,6 @@ func (m *AnalyticsSubscriptionMutation) SetField(name string, value ent.Value) e
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAlertNotice(v)
-		return nil
-	case analyticssubscription.FieldReportWeek:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReportWeek(v)
 		return nil
 	}
 	return fmt.Errorf("unknown AnalyticsSubscription field %s", name)
@@ -15208,20 +15055,11 @@ func (m *AnalyticsSubscriptionMutation) ResetField(name string) error {
 	case analyticssubscription.FieldAccountID:
 		m.ResetAccountID()
 		return nil
-	case analyticssubscription.FieldReportEmail:
-		m.ResetReportEmail()
-		return nil
-	case analyticssubscription.FieldReportNotice:
-		m.ResetReportNotice()
-		return nil
 	case analyticssubscription.FieldAlertEmail:
 		m.ResetAlertEmail()
 		return nil
 	case analyticssubscription.FieldAlertNotice:
 		m.ResetAlertNotice()
-		return nil
-	case analyticssubscription.FieldReportWeek:
-		m.ResetReportWeek()
 		return nil
 	}
 	return fmt.Errorf("unknown AnalyticsSubscription field %s", name)

@@ -202,10 +202,6 @@ func (m *Mapping) AdminStatisticsWeek() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionViewStatistics
 }
 
-func (m *Mapping) AdminStatisticsWeekSend() (bool, *rbac.Permission) {
-	return true, &rbac.PermissionViewStatistics
-}
-
 func (m *Mapping) AdminServerMetrics() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionAdministrator
 }

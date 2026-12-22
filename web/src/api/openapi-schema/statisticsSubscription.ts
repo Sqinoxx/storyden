@@ -15,6 +15,4 @@ export interface StatisticsSubscription {
   alert_notice: boolean;
   /** Whether this instance can send email. */
   mails: boolean;
-  report_email: boolean;
-  report_notice: boolean;
 }

@@ -66,16 +66,6 @@ func AccountID(v xid.ID) predicate.AnalyticsSubscription {
 	return predicate.AnalyticsSubscription(sql.FieldEQ(FieldAccountID, v))
 }
 
-// ReportEmail applies equality check predicate on the "report_email" field. It's identical to ReportEmailEQ.
-func ReportEmail(v bool) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldEQ(FieldReportEmail, v))
-}
-
-// ReportNotice applies equality check predicate on the "report_notice" field. It's identical to ReportNoticeEQ.
-func ReportNotice(v bool) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldEQ(FieldReportNotice, v))
-}
-
 // AlertEmail applies equality check predicate on the "alert_email" field. It's identical to AlertEmailEQ.
 func AlertEmail(v bool) predicate.AnalyticsSubscription {
 	return predicate.AnalyticsSubscription(sql.FieldEQ(FieldAlertEmail, v))
@@ -84,11 +74,6 @@ func AlertEmail(v bool) predicate.AnalyticsSubscription {
 // AlertNotice applies equality check predicate on the "alert_notice" field. It's identical to AlertNoticeEQ.
 func AlertNotice(v bool) predicate.AnalyticsSubscription {
 	return predicate.AnalyticsSubscription(sql.FieldEQ(FieldAlertNotice, v))
-}
-
-// ReportWeek applies equality check predicate on the "report_week" field. It's identical to ReportWeekEQ.
-func ReportWeek(v string) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldEQ(FieldReportWeek, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -201,26 +186,6 @@ func AccountIDContainsFold(v xid.ID) predicate.AnalyticsSubscription {
 	return predicate.AnalyticsSubscription(sql.FieldContainsFold(FieldAccountID, vc))
 }
 
-// ReportEmailEQ applies the EQ predicate on the "report_email" field.
-func ReportEmailEQ(v bool) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldEQ(FieldReportEmail, v))
-}
-
-// ReportEmailNEQ applies the NEQ predicate on the "report_email" field.
-func ReportEmailNEQ(v bool) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldNEQ(FieldReportEmail, v))
-}
-
-// ReportNoticeEQ applies the EQ predicate on the "report_notice" field.
-func ReportNoticeEQ(v bool) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldEQ(FieldReportNotice, v))
-}
-
-// ReportNoticeNEQ applies the NEQ predicate on the "report_notice" field.
-func ReportNoticeNEQ(v bool) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldNEQ(FieldReportNotice, v))
-}
-
 // AlertEmailEQ applies the EQ predicate on the "alert_email" field.
 func AlertEmailEQ(v bool) predicate.AnalyticsSubscription {
 	return predicate.AnalyticsSubscription(sql.FieldEQ(FieldAlertEmail, v))
@@ -239,71 +204,6 @@ func AlertNoticeEQ(v bool) predicate.AnalyticsSubscription {
 // AlertNoticeNEQ applies the NEQ predicate on the "alert_notice" field.
 func AlertNoticeNEQ(v bool) predicate.AnalyticsSubscription {
 	return predicate.AnalyticsSubscription(sql.FieldNEQ(FieldAlertNotice, v))
-}
-
-// ReportWeekEQ applies the EQ predicate on the "report_week" field.
-func ReportWeekEQ(v string) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldEQ(FieldReportWeek, v))
-}
-
-// ReportWeekNEQ applies the NEQ predicate on the "report_week" field.
-func ReportWeekNEQ(v string) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldNEQ(FieldReportWeek, v))
-}
-
-// ReportWeekIn applies the In predicate on the "report_week" field.
-func ReportWeekIn(vs ...string) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldIn(FieldReportWeek, vs...))
-}
-
-// ReportWeekNotIn applies the NotIn predicate on the "report_week" field.
-func ReportWeekNotIn(vs ...string) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldNotIn(FieldReportWeek, vs...))
-}
-
-// ReportWeekGT applies the GT predicate on the "report_week" field.
-func ReportWeekGT(v string) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldGT(FieldReportWeek, v))
-}
-
-// ReportWeekGTE applies the GTE predicate on the "report_week" field.
-func ReportWeekGTE(v string) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldGTE(FieldReportWeek, v))
-}
-
-// ReportWeekLT applies the LT predicate on the "report_week" field.
-func ReportWeekLT(v string) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldLT(FieldReportWeek, v))
-}
-
-// ReportWeekLTE applies the LTE predicate on the "report_week" field.
-func ReportWeekLTE(v string) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldLTE(FieldReportWeek, v))
-}
-
-// ReportWeekContains applies the Contains predicate on the "report_week" field.
-func ReportWeekContains(v string) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldContains(FieldReportWeek, v))
-}
-
-// ReportWeekHasPrefix applies the HasPrefix predicate on the "report_week" field.
-func ReportWeekHasPrefix(v string) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldHasPrefix(FieldReportWeek, v))
-}
-
-// ReportWeekHasSuffix applies the HasSuffix predicate on the "report_week" field.
-func ReportWeekHasSuffix(v string) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldHasSuffix(FieldReportWeek, v))
-}
-
-// ReportWeekEqualFold applies the EqualFold predicate on the "report_week" field.
-func ReportWeekEqualFold(v string) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldEqualFold(FieldReportWeek, v))
-}
-
-// ReportWeekContainsFold applies the ContainsFold predicate on the "report_week" field.
-func ReportWeekContainsFold(v string) predicate.AnalyticsSubscription {
-	return predicate.AnalyticsSubscription(sql.FieldContainsFold(FieldReportWeek, v))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

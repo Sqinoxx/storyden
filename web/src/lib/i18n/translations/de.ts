@@ -995,7 +995,6 @@ export const de: Translations = {
       exam_protocol_reminder: "Erinnerungen an Gedankenprotokolle",
       statistics_alert: "Warnungen aus der Statistik",
       statistics_goal: "Erreichte Ziele aus der Statistik",
-      statistics_report: "Wochenbericht der Statistik",
     },
     prompt: {
       listing_create: {
@@ -1073,7 +1072,6 @@ export const de: Translations = {
       examProtocolReminder: "erinnert dich an deine offenen Gedankenprotokolle",
       statisticsAlert: "Eine Kennzahl aus der Statistik ist auffällig",
       statisticsGoal: "Ein Ziel aus der Statistik ist erreicht",
-      statisticsReport: "Dein Wochenbericht ist da",
     },
   },
   toasts: {

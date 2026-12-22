@@ -96,11 +96,8 @@ func (AnalyticsSubscription) Mixin() []ent.Mixin {
 func (AnalyticsSubscription) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("account_id").GoType(xid.ID{}).Unique().Immutable(),
-		field.Bool("report_email").Default(false),
-		field.Bool("report_notice").Default(false),
 		field.Bool("alert_email").Default(false),
 		field.Bool("alert_notice").Default(false),
-		field.String("report_week").Default(""),
 	}
 }
 

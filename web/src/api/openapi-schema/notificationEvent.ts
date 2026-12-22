@@ -48,5 +48,4 @@ export const NotificationEvent = {
   exam_protocol_reminder: "exam_protocol_reminder",
   statistics_alert: "statistics_alert",
   statistics_goal: "statistics_goal",
-  statistics_report: "statistics_report",
 } as const;

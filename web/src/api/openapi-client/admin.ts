@@ -2871,61 +2871,6 @@ export const useAdminStatisticsWeek = <
   };
 };
 /**
- * Mails the report about the last whole week to the requesting member.
-
- */
-export const adminStatisticsWeekSend = () => {
-  return fetcher<NoContentResponse>({
-    url: `/admin/statistics/week/send`,
-    method: "POST",
-  });
-};
-
-export const getAdminStatisticsWeekSendMutationFetcher = () => {
-  return (_: Key, __: { arg: Arguments }): Promise<NoContentResponse> => {
-    return adminStatisticsWeekSend();
-  };
-};
-export const getAdminStatisticsWeekSendMutationKey = () =>
-  [`/admin/statistics/week/send`] as const;
-
-export type AdminStatisticsWeekSendMutationResult = NonNullable<
-  Awaited<ReturnType<typeof adminStatisticsWeekSend>>
->;
-export type AdminStatisticsWeekSendMutationError =
-  | BadRequestResponse
-  | UnauthorisedResponse
-  | ForbiddenResponse
-  | InternalServerErrorResponse;
-
-export const useAdminStatisticsWeekSend = <
-  TError =
-    | BadRequestResponse
-    | UnauthorisedResponse
-    | ForbiddenResponse
-    | InternalServerErrorResponse,
->(options?: {
-  swr?: SWRMutationConfiguration<
-    Awaited<ReturnType<typeof adminStatisticsWeekSend>>,
-    TError,
-    Key,
-    Arguments,
-    Awaited<ReturnType<typeof adminStatisticsWeekSend>>
-  > & { swrKey?: string };
-}) => {
-  const { swr: swrOptions } = options ?? {};
-
-  const swrKey = swrOptions?.swrKey ?? getAdminStatisticsWeekSendMutationKey();
-  const swrFn = getAdminStatisticsWeekSendMutationFetcher();
-
-  const query = useSWRMutation(swrKey, swrFn, swrOptions);
-
-  return {
-    swrKey,
-    ...query,
-  };
-};
-/**
  * Live resource usage of the machine running the instance (CPU, memory,
 disk, network), request throughput and latency, database and
 background work, plus an in-memory history of up to 24 hours. History

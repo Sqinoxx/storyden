@@ -36,5 +36,4 @@ const (
 	eventExamProtocolReminder  eventEnum = "exam_protocol_reminder"
 	eventStatisticsAlert       eventEnum = "statistics_alert"
 	eventStatisticsGoal        eventEnum = "statistics_goal"
-	eventStatisticsReport      eventEnum = "statistics_report"
 )

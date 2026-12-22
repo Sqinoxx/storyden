@@ -643,26 +643,14 @@ func init() {
 	analyticssubscriptionDescCreatedAt := analyticssubscriptionMixinFields1[0].Descriptor()
 	// analyticssubscription.DefaultCreatedAt holds the default value on creation for the created_at field.
 	analyticssubscription.DefaultCreatedAt = analyticssubscriptionDescCreatedAt.Default.(func() time.Time)
-	// analyticssubscriptionDescReportEmail is the schema descriptor for report_email field.
-	analyticssubscriptionDescReportEmail := analyticssubscriptionFields[1].Descriptor()
-	// analyticssubscription.DefaultReportEmail holds the default value on creation for the report_email field.
-	analyticssubscription.DefaultReportEmail = analyticssubscriptionDescReportEmail.Default.(bool)
-	// analyticssubscriptionDescReportNotice is the schema descriptor for report_notice field.
-	analyticssubscriptionDescReportNotice := analyticssubscriptionFields[2].Descriptor()
-	// analyticssubscription.DefaultReportNotice holds the default value on creation for the report_notice field.
-	analyticssubscription.DefaultReportNotice = analyticssubscriptionDescReportNotice.Default.(bool)
 	// analyticssubscriptionDescAlertEmail is the schema descriptor for alert_email field.
-	analyticssubscriptionDescAlertEmail := analyticssubscriptionFields[3].Descriptor()
+	analyticssubscriptionDescAlertEmail := analyticssubscriptionFields[1].Descriptor()
 	// analyticssubscription.DefaultAlertEmail holds the default value on creation for the alert_email field.
 	analyticssubscription.DefaultAlertEmail = analyticssubscriptionDescAlertEmail.Default.(bool)
 	// analyticssubscriptionDescAlertNotice is the schema descriptor for alert_notice field.
-	analyticssubscriptionDescAlertNotice := analyticssubscriptionFields[4].Descriptor()
+	analyticssubscriptionDescAlertNotice := analyticssubscriptionFields[2].Descriptor()
 	// analyticssubscription.DefaultAlertNotice holds the default value on creation for the alert_notice field.
 	analyticssubscription.DefaultAlertNotice = analyticssubscriptionDescAlertNotice.Default.(bool)
-	// analyticssubscriptionDescReportWeek is the schema descriptor for report_week field.
-	analyticssubscriptionDescReportWeek := analyticssubscriptionFields[5].Descriptor()
-	// analyticssubscription.DefaultReportWeek holds the default value on creation for the report_week field.
-	analyticssubscription.DefaultReportWeek = analyticssubscriptionDescReportWeek.Default.(string)
 	// analyticssubscriptionDescID is the schema descriptor for id field.
 	analyticssubscriptionDescID := analyticssubscriptionMixinFields0[0].Descriptor()
 	// analyticssubscription.DefaultID holds the default value on creation for the id field.

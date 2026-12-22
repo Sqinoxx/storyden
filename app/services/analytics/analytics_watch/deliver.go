@@ -6,12 +6,9 @@ import (
 	"log/slog"
 	"net/mail"
 	"strings"
-	"time"
 
 	"github.com/Southclaws/fault"
 	"github.com/Southclaws/fault/fctx"
-	"github.com/Southclaws/fault/fmsg"
-	"github.com/Southclaws/fault/ftag"
 	"github.com/Southclaws/opt"
 	"github.com/rs/xid"
 
@@ -23,16 +20,12 @@ import (
 	"github.com/Southclaws/storyden/app/services/comms/mailtemplate"
 )
 
-const (
-	goalsPath  = "/admin/statistik?bereich=ziele"
-	reportPath = "/admin/statistik?bereich=bericht&woche="
-)
+const goalsPath = "/admin/statistik?bereich=ziele"
 
 type recipient struct {
-	sub        usage.Subscription
-	name       string
-	address    *mail.Address
-	everything bool
+	sub     usage.Subscription
+	name    string
+	address *mail.Address
 }
 
 // recipients leaves out everyone who may no longer see the statistics.
@@ -68,10 +61,9 @@ func (s *Service) recipient(ctx context.Context, sub usage.Subscription) (*recip
 		return nil, nil
 	}
 	return &recipient{
-		sub:        sub,
-		name:       acc.Name,
-		address:    verifiedAddress(acc),
-		everything: perms.HasAny(rbac.PermissionAdministrator),
+		sub:     sub,
+		name:    acc.Name,
+		address: verifiedAddress(acc),
 	}, nil
 }
 
@@ -112,36 +104,8 @@ func (s *Service) Subscription(ctx context.Context, id account.AccountID) (*Subs
 	return out, nil
 }
 
-// Subscribe stores what a member wants. The first report is the one about the
-// running week, not about the last one that is already over.
-func (s *Service) Subscribe(ctx context.Context, sub usage.Subscription, now time.Time) error {
-	existing, err := s.repo.Subscription(ctx, sub.AccountID)
-	if err != nil {
-		return fault.Wrap(err, fctx.With(ctx))
-	}
-	sub.ReportWeek = usage.Day(lastWeek(now))
-	if existing != nil && (existing.ReportEmail || existing.ReportNotice) {
-		sub.ReportWeek = existing.ReportWeek
-	}
+func (s *Service) Subscribe(ctx context.Context, sub usage.Subscription) error {
 	return s.repo.SaveSubscription(ctx, sub)
-}
-
-// SendReport mails last week's report to one member right away.
-func (s *Service) SendReport(ctx context.Context, id account.AccountID, now time.Time) error {
-	r, err := s.recipient(ctx, usage.Subscription{AccountID: xid.ID(id)})
-	if err != nil {
-		return fault.Wrap(err, fctx.With(ctx))
-	}
-	if r == nil || r.address == nil || !s.mail.Enabled() {
-		return fault.New("no address to send to", fctx.With(ctx), ftag.With(ftag.InvalidArgument),
-			fmsg.WithDesc("no address", "There is no confirmed email address or this community cannot send email."))
-	}
-
-	week, err := s.Week(ctx, "", r.everything, now)
-	if err != nil {
-		return fault.Wrap(err, fctx.With(ctx))
-	}
-	return s.mailReport(ctx, *r, week)
 }
 
 func (s *Service) notice(ctx context.Context, r recipient, event notification.Event) {
@@ -208,88 +172,4 @@ func (s *Service) announceGoals(ctx context.Context, goals []GoalStatus) error {
 		Intros:  lines,
 		Actions: s.link(goalsPath, "Ziele ansehen"),
 	})
-}
-
-func (s *Service) deliverReport(ctx context.Context, r recipient, week *WeekReport) {
-	if r.sub.ReportNotice {
-		s.notice(ctx, r, notification.EventStatisticsReport)
-	}
-	if r.sub.ReportEmail && r.address != nil && s.mail.Enabled() {
-		if err := s.mailReport(ctx, r, week); err != nil {
-			s.logger.Error("failed to mail weekly report", slog.String("error", err.Error()))
-		}
-	}
-}
-
-func (s *Service) mailReport(ctx context.Context, r recipient, week *WeekReport) error {
-	span := spanOf(week.From, week.To)
-	return s.send(ctx, r, "Wochenbericht "+span, mailtemplate.Body{
-		Intros:  []string{"Das war die Woche vom " + span + "."},
-		Tables:  reportTables(week),
-		Actions: s.link(reportPath+week.From, "Ganzen Bericht ansehen"),
-	})
-}
-
-func reportTables(week *WeekReport) []mailtemplate.Table {
-	tables := []mailtemplate.Table{}
-	add := func(title string, rows [][]mailtemplate.Entry) {
-		if len(rows) > 0 {
-			tables = append(tables, mailtemplate.Table{Title: title, Data: rows})
-		}
-	}
-
-	figures := [][]mailtemplate.Entry{}
-	for _, f := range week.Figures {
-		change := changeText(f.Value, f.Previous)
-		if f.Best {
-			change = strings.TrimPrefix(change+", bester Wert seit Wochen", ", ")
-		}
-		figures = append(figures, []mailtemplate.Entry{
-			{Key: "Kennzahl", Value: f.Measure.Label},
-			{Key: "Diese Woche", Value: format(f.Measure.Unit, *f.Value)},
-			{Key: "Zur Vorwoche", Value: change},
-		})
-	}
-	add("Zahlen der Woche", figures)
-
-	goals := [][]mailtemplate.Entry{}
-	for _, g := range week.Goals {
-		m, _ := analytics.FindMeasure(g.Measure)
-		value := "–"
-		if g.Value != nil {
-			value = format(m.Unit, *g.Value)
-		}
-		goals = append(goals, []mailtemplate.Entry{
-			{Key: "Ziel", Value: m.Label},
-			{Key: "Stand", Value: value + " von " + format(m.Unit, g.Target)},
-			{Key: "Aussicht", Value: goalText[g.State]},
-		})
-	}
-	add("Ziele", goals)
-
-	alerts := [][]mailtemplate.Entry{}
-	for _, a := range week.Alerts {
-		alerts = append(alerts, []mailtemplate.Entry{{Key: "Warnung", Value: describeAlert(a)}})
-	}
-	add("Warnungen", alerts)
-
-	read := [][]mailtemplate.Entry{}
-	for _, item := range week.Read {
-		read = append(read, []mailtemplate.Entry{
-			{Key: "Thema", Value: item.Label},
-			{Key: "Aufrufe", Value: format(analytics.UnitCount, item.Count)},
-		})
-	}
-	add("Meistgelesen", read)
-
-	unfound := [][]mailtemplate.Entry{}
-	for _, t := range week.Unfound {
-		unfound = append(unfound, []mailtemplate.Entry{
-			{Key: "Suchbegriff", Value: t.Term},
-			{Key: "Gesucht", Value: format(analytics.UnitCount, float64(t.Count))},
-		})
-	}
-	add("Gesucht und nichts gefunden", unfound)
-
-	return tables
 }

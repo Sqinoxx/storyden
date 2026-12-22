@@ -20,7 +20,6 @@ import (
 	"github.com/Southclaws/storyden/internal/infrastructure/mailer"
 	"github.com/Southclaws/storyden/internal/integration"
 	"github.com/Southclaws/storyden/internal/integration/e2e"
-	"github.com/Southclaws/storyden/tests"
 )
 
 func TestUsageWatch(t *testing.T) {
@@ -105,7 +104,7 @@ func TestUsageWatch(t *testing.T) {
 			r.Equal(http.StatusBadRequest, invalid.StatusCode())
 
 			sub, err := cl.AdminStatisticsSubscriptionUpdateWithResponse(root, openapi.StatisticsSubscriptionInput{
-				ReportEmail: true, ReportNotice: true, AlertEmail: true, AlertNotice: true,
+				AlertEmail: true, AlertNotice: true,
 			}, admin)
 			r.NoError(err)
 			r.Equal(http.StatusOK, sub.StatusCode(), string(sub.Body))
@@ -136,28 +135,13 @@ func TestUsageWatch(t *testing.T) {
 			r.InDelta(140, figures["search"].Value, 0.001)
 			r.InDelta(140, *figures["search"].Previous, 0.001)
 
-			before := inbox.Count()
-			sent, err := cl.AdminStatisticsWeekSendWithResponse(root, admin)
-			r.NoError(err)
-			r.Equal(http.StatusNoContent, sent.StatusCode(), string(sent.Body))
-			mail := tests.WaitForNextEmail(t, inbox, before)
-			r.Contains(mail.Subject, "Wochenbericht")
-			r.Contains(mail.Html, "140")
-
-			before = inbox.Count()
-			y, m, d := now.In(usage_data.Location).Date()
-			afterThisWeek := time.Date(y, m, d+8, 12, 0, 0, 0, usage_data.Location)
-			watch.Check(root, afterThisWeek)
-			watch.Check(root, afterThisWeek)
-			tests.WaitForNextEmail(t, inbox, before)
-
 			count := func(event string) int {
 				n, err := db.Notification.Query().Where(notification.EventType(event), notification.OwnerAccountID(odin)).Count(root)
 				r.NoError(err)
 				return n
 			}
-			r.Eventually(func() bool { return count("statistics_report") > 0 }, 5*time.Second, 50*time.Millisecond)
-			r.Equal([]int{1, 1, 1}, []int{count("statistics_alert"), count("statistics_goal"), count("statistics_report")}, "nobody is told twice")
+			r.Eventually(func() bool { return count("statistics_goal") > 0 }, 5*time.Second, 50*time.Millisecond)
+			r.Equal([]int{1, 1}, []int{count("statistics_alert"), count("statistics_goal")}, "nobody is told twice")
 		}))
 	}))
 }

@@ -53,7 +53,6 @@ var copies = map[notification.Event]eventCopy{
 	notification.EventExamProtocolReminder:  {"Gedankenprotokolle", "erinnert dich an deine offenen Gedankenprotokolle"},
 	notification.EventStatisticsAlert:       {"Statistik-Warnung", "eine Kennzahl ist auffällig"},
 	notification.EventStatisticsGoal:        {"Ziel erreicht", "ihr habt ein Ziel aus der Statistik erreicht"},
-	notification.EventStatisticsReport:      {"Wochenbericht", "dein Bericht über die letzte Woche ist da"},
 }
 
 func BuildMessage(n *notification.Notification) Message {
@@ -180,9 +179,6 @@ func urlFor(n *notification.Notification) string {
 
 	case notification.EventStatisticsAlert, notification.EventStatisticsGoal:
 		return "/admin/statistik?bereich=ziele"
-
-	case notification.EventStatisticsReport:
-		return "/admin/statistik?bereich=bericht"
 	}
 
 	return "/notifications"

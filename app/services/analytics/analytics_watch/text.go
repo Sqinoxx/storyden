@@ -3,7 +3,6 @@ package analytics_watch
 import (
 	"fmt"
 	"math"
-	"time"
 
 	"golang.org/x/text/language"
 	"golang.org/x/text/message"
@@ -13,14 +12,6 @@ import (
 )
 
 var german = message.NewPrinter(language.German)
-
-var goalText = map[GoalState]string{
-	GoalReached: "Erreicht",
-	GoalOnTrack: "Auf Kurs",
-	GoalBehind:  "Reicht so nicht",
-	GoalMissed:  "Verfehlt",
-	GoalOpen:    "Offen",
-}
 
 func format(unit analytics.Unit, v float64) string {
 	switch unit {
@@ -67,27 +58,6 @@ func formatBytes(v float64) string {
 	return german.Sprintf("%.1f %s", v, units[i])
 }
 
-func changeText(value, previous *float64) string {
-	if value == nil || previous == nil {
-		return ""
-	}
-	if *previous == 0 {
-		if *value == 0 {
-			return "unverändert"
-		}
-		return "vorher 0"
-	}
-	percent := (*value - *previous) / *previous * 100
-	switch {
-	case math.Abs(percent) < 0.5:
-		return "unverändert"
-	case percent > 0:
-		return german.Sprintf("+%.0f %%", percent)
-	default:
-		return german.Sprintf("−%.0f %%", -percent)
-	}
-}
-
 func describeAlert(a usage.Alert) string {
 	m, _ := analytics.FindMeasure(a.Measure)
 
@@ -117,15 +87,4 @@ func describeAlert(a usage.Alert) string {
 		return fmt.Sprintf("%s Gemessen: %s statt %s.", out, format(m.Unit, *a.Value), format(m.Unit, *a.Base))
 	}
 	return fmt.Sprintf("%s Gemessen: %s.", out, format(m.Unit, *a.Value))
-}
-
-func spanOf(from, to string) string {
-	short := func(day string) string {
-		at, err := time.Parse(usage.DayFormat, day)
-		if err != nil {
-			return day
-		}
-		return at.Format("2.1.")
-	}
-	return short(from) + " bis " + short(to)
 }

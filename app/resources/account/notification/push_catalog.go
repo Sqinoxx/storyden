@@ -68,7 +68,6 @@ var PushCatalog = []PushCatalogEntry{
 	{Event: EventBugReportSubmitted, Group: PushGroupAdmin, Default: true, Requires: administrators},
 	{Event: EventStatisticsAlert, Group: PushGroupAdmin, Default: true, Requires: statisticians},
 	{Event: EventStatisticsGoal, Group: PushGroupAdmin, Default: true, Requires: statisticians},
-	{Event: EventStatisticsReport, Group: PushGroupAdmin, Default: false, Requires: statisticians},
 
 	{Event: EventWarningIssued, Group: PushGroupAccount, Default: true, Locked: true},
 

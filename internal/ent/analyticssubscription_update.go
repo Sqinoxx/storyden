@@ -28,34 +28,6 @@ func (_u *AnalyticsSubscriptionUpdate) Where(ps ...predicate.AnalyticsSubscripti
 	return _u
 }
 
-// SetReportEmail sets the "report_email" field.
-func (_u *AnalyticsSubscriptionUpdate) SetReportEmail(v bool) *AnalyticsSubscriptionUpdate {
-	_u.mutation.SetReportEmail(v)
-	return _u
-}
-
-// SetNillableReportEmail sets the "report_email" field if the given value is not nil.
-func (_u *AnalyticsSubscriptionUpdate) SetNillableReportEmail(v *bool) *AnalyticsSubscriptionUpdate {
-	if v != nil {
-		_u.SetReportEmail(*v)
-	}
-	return _u
-}
-
-// SetReportNotice sets the "report_notice" field.
-func (_u *AnalyticsSubscriptionUpdate) SetReportNotice(v bool) *AnalyticsSubscriptionUpdate {
-	_u.mutation.SetReportNotice(v)
-	return _u
-}
-
-// SetNillableReportNotice sets the "report_notice" field if the given value is not nil.
-func (_u *AnalyticsSubscriptionUpdate) SetNillableReportNotice(v *bool) *AnalyticsSubscriptionUpdate {
-	if v != nil {
-		_u.SetReportNotice(*v)
-	}
-	return _u
-}
-
 // SetAlertEmail sets the "alert_email" field.
 func (_u *AnalyticsSubscriptionUpdate) SetAlertEmail(v bool) *AnalyticsSubscriptionUpdate {
 	_u.mutation.SetAlertEmail(v)
@@ -80,20 +52,6 @@ func (_u *AnalyticsSubscriptionUpdate) SetAlertNotice(v bool) *AnalyticsSubscrip
 func (_u *AnalyticsSubscriptionUpdate) SetNillableAlertNotice(v *bool) *AnalyticsSubscriptionUpdate {
 	if v != nil {
 		_u.SetAlertNotice(*v)
-	}
-	return _u
-}
-
-// SetReportWeek sets the "report_week" field.
-func (_u *AnalyticsSubscriptionUpdate) SetReportWeek(v string) *AnalyticsSubscriptionUpdate {
-	_u.mutation.SetReportWeek(v)
-	return _u
-}
-
-// SetNillableReportWeek sets the "report_week" field if the given value is not nil.
-func (_u *AnalyticsSubscriptionUpdate) SetNillableReportWeek(v *string) *AnalyticsSubscriptionUpdate {
-	if v != nil {
-		_u.SetReportWeek(*v)
 	}
 	return _u
 }
@@ -156,20 +114,11 @@ func (_u *AnalyticsSubscriptionUpdate) sqlSave(ctx context.Context) (_node int, 
 			}
 		}
 	}
-	if value, ok := _u.mutation.ReportEmail(); ok {
-		_spec.SetField(analyticssubscription.FieldReportEmail, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.ReportNotice(); ok {
-		_spec.SetField(analyticssubscription.FieldReportNotice, field.TypeBool, value)
-	}
 	if value, ok := _u.mutation.AlertEmail(); ok {
 		_spec.SetField(analyticssubscription.FieldAlertEmail, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.AlertNotice(); ok {
 		_spec.SetField(analyticssubscription.FieldAlertNotice, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.ReportWeek(); ok {
-		_spec.SetField(analyticssubscription.FieldReportWeek, field.TypeString, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -191,34 +140,6 @@ type AnalyticsSubscriptionUpdateOne struct {
 	hooks     []Hook
 	mutation  *AnalyticsSubscriptionMutation
 	modifiers []func(*sql.UpdateBuilder)
-}
-
-// SetReportEmail sets the "report_email" field.
-func (_u *AnalyticsSubscriptionUpdateOne) SetReportEmail(v bool) *AnalyticsSubscriptionUpdateOne {
-	_u.mutation.SetReportEmail(v)
-	return _u
-}
-
-// SetNillableReportEmail sets the "report_email" field if the given value is not nil.
-func (_u *AnalyticsSubscriptionUpdateOne) SetNillableReportEmail(v *bool) *AnalyticsSubscriptionUpdateOne {
-	if v != nil {
-		_u.SetReportEmail(*v)
-	}
-	return _u
-}
-
-// SetReportNotice sets the "report_notice" field.
-func (_u *AnalyticsSubscriptionUpdateOne) SetReportNotice(v bool) *AnalyticsSubscriptionUpdateOne {
-	_u.mutation.SetReportNotice(v)
-	return _u
-}
-
-// SetNillableReportNotice sets the "report_notice" field if the given value is not nil.
-func (_u *AnalyticsSubscriptionUpdateOne) SetNillableReportNotice(v *bool) *AnalyticsSubscriptionUpdateOne {
-	if v != nil {
-		_u.SetReportNotice(*v)
-	}
-	return _u
 }
 
 // SetAlertEmail sets the "alert_email" field.
@@ -245,20 +166,6 @@ func (_u *AnalyticsSubscriptionUpdateOne) SetAlertNotice(v bool) *AnalyticsSubsc
 func (_u *AnalyticsSubscriptionUpdateOne) SetNillableAlertNotice(v *bool) *AnalyticsSubscriptionUpdateOne {
 	if v != nil {
 		_u.SetAlertNotice(*v)
-	}
-	return _u
-}
-
-// SetReportWeek sets the "report_week" field.
-func (_u *AnalyticsSubscriptionUpdateOne) SetReportWeek(v string) *AnalyticsSubscriptionUpdateOne {
-	_u.mutation.SetReportWeek(v)
-	return _u
-}
-
-// SetNillableReportWeek sets the "report_week" field if the given value is not nil.
-func (_u *AnalyticsSubscriptionUpdateOne) SetNillableReportWeek(v *string) *AnalyticsSubscriptionUpdateOne {
-	if v != nil {
-		_u.SetReportWeek(*v)
 	}
 	return _u
 }
@@ -351,20 +258,11 @@ func (_u *AnalyticsSubscriptionUpdateOne) sqlSave(ctx context.Context) (_node *A
 			}
 		}
 	}
-	if value, ok := _u.mutation.ReportEmail(); ok {
-		_spec.SetField(analyticssubscription.FieldReportEmail, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.ReportNotice(); ok {
-		_spec.SetField(analyticssubscription.FieldReportNotice, field.TypeBool, value)
-	}
 	if value, ok := _u.mutation.AlertEmail(); ok {
 		_spec.SetField(analyticssubscription.FieldAlertEmail, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.AlertNotice(); ok {
 		_spec.SetField(analyticssubscription.FieldAlertNotice, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.ReportWeek(); ok {
-		_spec.SetField(analyticssubscription.FieldReportWeek, field.TypeString, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &AnalyticsSubscription{config: _u.config}

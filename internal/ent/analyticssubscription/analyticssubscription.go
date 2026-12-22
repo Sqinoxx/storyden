@@ -19,16 +19,10 @@ const (
 	FieldCreatedAt = "created_at"
 	// FieldAccountID holds the string denoting the account_id field in the database.
 	FieldAccountID = "account_id"
-	// FieldReportEmail holds the string denoting the report_email field in the database.
-	FieldReportEmail = "report_email"
-	// FieldReportNotice holds the string denoting the report_notice field in the database.
-	FieldReportNotice = "report_notice"
 	// FieldAlertEmail holds the string denoting the alert_email field in the database.
 	FieldAlertEmail = "alert_email"
 	// FieldAlertNotice holds the string denoting the alert_notice field in the database.
 	FieldAlertNotice = "alert_notice"
-	// FieldReportWeek holds the string denoting the report_week field in the database.
-	FieldReportWeek = "report_week"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the analyticssubscription in the database.
@@ -47,11 +41,8 @@ var Columns = []string{
 	FieldID,
 	FieldCreatedAt,
 	FieldAccountID,
-	FieldReportEmail,
-	FieldReportNotice,
 	FieldAlertEmail,
 	FieldAlertNotice,
-	FieldReportWeek,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -67,16 +58,10 @@ func ValidColumn(column string) bool {
 var (
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
-	// DefaultReportEmail holds the default value on creation for the "report_email" field.
-	DefaultReportEmail bool
-	// DefaultReportNotice holds the default value on creation for the "report_notice" field.
-	DefaultReportNotice bool
 	// DefaultAlertEmail holds the default value on creation for the "alert_email" field.
 	DefaultAlertEmail bool
 	// DefaultAlertNotice holds the default value on creation for the "alert_notice" field.
 	DefaultAlertNotice bool
-	// DefaultReportWeek holds the default value on creation for the "report_week" field.
-	DefaultReportWeek string
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() xid.ID
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -101,16 +86,6 @@ func ByAccountID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAccountID, opts...).ToFunc()
 }
 
-// ByReportEmail orders the results by the report_email field.
-func ByReportEmail(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldReportEmail, opts...).ToFunc()
-}
-
-// ByReportNotice orders the results by the report_notice field.
-func ByReportNotice(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldReportNotice, opts...).ToFunc()
-}
-
 // ByAlertEmail orders the results by the alert_email field.
 func ByAlertEmail(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAlertEmail, opts...).ToFunc()
@@ -119,11 +94,6 @@ func ByAlertEmail(opts ...sql.OrderTermOption) OrderOption {
 // ByAlertNotice orders the results by the alert_notice field.
 func ByAlertNotice(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAlertNotice, opts...).ToFunc()
-}
-
-// ByReportWeek orders the results by the report_week field.
-func ByReportWeek(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldReportWeek, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

@@ -45,34 +45,6 @@ func (_c *AnalyticsSubscriptionCreate) SetAccountID(v xid.ID) *AnalyticsSubscrip
 	return _c
 }
 
-// SetReportEmail sets the "report_email" field.
-func (_c *AnalyticsSubscriptionCreate) SetReportEmail(v bool) *AnalyticsSubscriptionCreate {
-	_c.mutation.SetReportEmail(v)
-	return _c
-}
-
-// SetNillableReportEmail sets the "report_email" field if the given value is not nil.
-func (_c *AnalyticsSubscriptionCreate) SetNillableReportEmail(v *bool) *AnalyticsSubscriptionCreate {
-	if v != nil {
-		_c.SetReportEmail(*v)
-	}
-	return _c
-}
-
-// SetReportNotice sets the "report_notice" field.
-func (_c *AnalyticsSubscriptionCreate) SetReportNotice(v bool) *AnalyticsSubscriptionCreate {
-	_c.mutation.SetReportNotice(v)
-	return _c
-}
-
-// SetNillableReportNotice sets the "report_notice" field if the given value is not nil.
-func (_c *AnalyticsSubscriptionCreate) SetNillableReportNotice(v *bool) *AnalyticsSubscriptionCreate {
-	if v != nil {
-		_c.SetReportNotice(*v)
-	}
-	return _c
-}
-
 // SetAlertEmail sets the "alert_email" field.
 func (_c *AnalyticsSubscriptionCreate) SetAlertEmail(v bool) *AnalyticsSubscriptionCreate {
 	_c.mutation.SetAlertEmail(v)
@@ -97,20 +69,6 @@ func (_c *AnalyticsSubscriptionCreate) SetAlertNotice(v bool) *AnalyticsSubscrip
 func (_c *AnalyticsSubscriptionCreate) SetNillableAlertNotice(v *bool) *AnalyticsSubscriptionCreate {
 	if v != nil {
 		_c.SetAlertNotice(*v)
-	}
-	return _c
-}
-
-// SetReportWeek sets the "report_week" field.
-func (_c *AnalyticsSubscriptionCreate) SetReportWeek(v string) *AnalyticsSubscriptionCreate {
-	_c.mutation.SetReportWeek(v)
-	return _c
-}
-
-// SetNillableReportWeek sets the "report_week" field if the given value is not nil.
-func (_c *AnalyticsSubscriptionCreate) SetNillableReportWeek(v *string) *AnalyticsSubscriptionCreate {
-	if v != nil {
-		_c.SetReportWeek(*v)
 	}
 	return _c
 }
@@ -173,14 +131,6 @@ func (_c *AnalyticsSubscriptionCreate) defaults() {
 		v := analyticssubscription.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
 	}
-	if _, ok := _c.mutation.ReportEmail(); !ok {
-		v := analyticssubscription.DefaultReportEmail
-		_c.mutation.SetReportEmail(v)
-	}
-	if _, ok := _c.mutation.ReportNotice(); !ok {
-		v := analyticssubscription.DefaultReportNotice
-		_c.mutation.SetReportNotice(v)
-	}
 	if _, ok := _c.mutation.AlertEmail(); !ok {
 		v := analyticssubscription.DefaultAlertEmail
 		_c.mutation.SetAlertEmail(v)
@@ -188,10 +138,6 @@ func (_c *AnalyticsSubscriptionCreate) defaults() {
 	if _, ok := _c.mutation.AlertNotice(); !ok {
 		v := analyticssubscription.DefaultAlertNotice
 		_c.mutation.SetAlertNotice(v)
-	}
-	if _, ok := _c.mutation.ReportWeek(); !ok {
-		v := analyticssubscription.DefaultReportWeek
-		_c.mutation.SetReportWeek(v)
 	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := analyticssubscription.DefaultID()
@@ -207,20 +153,11 @@ func (_c *AnalyticsSubscriptionCreate) check() error {
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "AnalyticsSubscription.account_id"`)}
 	}
-	if _, ok := _c.mutation.ReportEmail(); !ok {
-		return &ValidationError{Name: "report_email", err: errors.New(`ent: missing required field "AnalyticsSubscription.report_email"`)}
-	}
-	if _, ok := _c.mutation.ReportNotice(); !ok {
-		return &ValidationError{Name: "report_notice", err: errors.New(`ent: missing required field "AnalyticsSubscription.report_notice"`)}
-	}
 	if _, ok := _c.mutation.AlertEmail(); !ok {
 		return &ValidationError{Name: "alert_email", err: errors.New(`ent: missing required field "AnalyticsSubscription.alert_email"`)}
 	}
 	if _, ok := _c.mutation.AlertNotice(); !ok {
 		return &ValidationError{Name: "alert_notice", err: errors.New(`ent: missing required field "AnalyticsSubscription.alert_notice"`)}
-	}
-	if _, ok := _c.mutation.ReportWeek(); !ok {
-		return &ValidationError{Name: "report_week", err: errors.New(`ent: missing required field "AnalyticsSubscription.report_week"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := analyticssubscription.IDValidator(v.String()); err != nil {
@@ -270,14 +207,6 @@ func (_c *AnalyticsSubscriptionCreate) createSpec() (*AnalyticsSubscription, *sq
 		_spec.SetField(analyticssubscription.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
 	}
-	if value, ok := _c.mutation.ReportEmail(); ok {
-		_spec.SetField(analyticssubscription.FieldReportEmail, field.TypeBool, value)
-		_node.ReportEmail = value
-	}
-	if value, ok := _c.mutation.ReportNotice(); ok {
-		_spec.SetField(analyticssubscription.FieldReportNotice, field.TypeBool, value)
-		_node.ReportNotice = value
-	}
 	if value, ok := _c.mutation.AlertEmail(); ok {
 		_spec.SetField(analyticssubscription.FieldAlertEmail, field.TypeBool, value)
 		_node.AlertEmail = value
@@ -285,10 +214,6 @@ func (_c *AnalyticsSubscriptionCreate) createSpec() (*AnalyticsSubscription, *sq
 	if value, ok := _c.mutation.AlertNotice(); ok {
 		_spec.SetField(analyticssubscription.FieldAlertNotice, field.TypeBool, value)
 		_node.AlertNotice = value
-	}
-	if value, ok := _c.mutation.ReportWeek(); ok {
-		_spec.SetField(analyticssubscription.FieldReportWeek, field.TypeString, value)
-		_node.ReportWeek = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -359,30 +284,6 @@ type (
 	}
 )
 
-// SetReportEmail sets the "report_email" field.
-func (u *AnalyticsSubscriptionUpsert) SetReportEmail(v bool) *AnalyticsSubscriptionUpsert {
-	u.Set(analyticssubscription.FieldReportEmail, v)
-	return u
-}
-
-// UpdateReportEmail sets the "report_email" field to the value that was provided on create.
-func (u *AnalyticsSubscriptionUpsert) UpdateReportEmail() *AnalyticsSubscriptionUpsert {
-	u.SetExcluded(analyticssubscription.FieldReportEmail)
-	return u
-}
-
-// SetReportNotice sets the "report_notice" field.
-func (u *AnalyticsSubscriptionUpsert) SetReportNotice(v bool) *AnalyticsSubscriptionUpsert {
-	u.Set(analyticssubscription.FieldReportNotice, v)
-	return u
-}
-
-// UpdateReportNotice sets the "report_notice" field to the value that was provided on create.
-func (u *AnalyticsSubscriptionUpsert) UpdateReportNotice() *AnalyticsSubscriptionUpsert {
-	u.SetExcluded(analyticssubscription.FieldReportNotice)
-	return u
-}
-
 // SetAlertEmail sets the "alert_email" field.
 func (u *AnalyticsSubscriptionUpsert) SetAlertEmail(v bool) *AnalyticsSubscriptionUpsert {
 	u.Set(analyticssubscription.FieldAlertEmail, v)
@@ -404,18 +305,6 @@ func (u *AnalyticsSubscriptionUpsert) SetAlertNotice(v bool) *AnalyticsSubscript
 // UpdateAlertNotice sets the "alert_notice" field to the value that was provided on create.
 func (u *AnalyticsSubscriptionUpsert) UpdateAlertNotice() *AnalyticsSubscriptionUpsert {
 	u.SetExcluded(analyticssubscription.FieldAlertNotice)
-	return u
-}
-
-// SetReportWeek sets the "report_week" field.
-func (u *AnalyticsSubscriptionUpsert) SetReportWeek(v string) *AnalyticsSubscriptionUpsert {
-	u.Set(analyticssubscription.FieldReportWeek, v)
-	return u
-}
-
-// UpdateReportWeek sets the "report_week" field to the value that was provided on create.
-func (u *AnalyticsSubscriptionUpsert) UpdateReportWeek() *AnalyticsSubscriptionUpsert {
-	u.SetExcluded(analyticssubscription.FieldReportWeek)
 	return u
 }
 
@@ -473,34 +362,6 @@ func (u *AnalyticsSubscriptionUpsertOne) Update(set func(*AnalyticsSubscriptionU
 	return u
 }
 
-// SetReportEmail sets the "report_email" field.
-func (u *AnalyticsSubscriptionUpsertOne) SetReportEmail(v bool) *AnalyticsSubscriptionUpsertOne {
-	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
-		s.SetReportEmail(v)
-	})
-}
-
-// UpdateReportEmail sets the "report_email" field to the value that was provided on create.
-func (u *AnalyticsSubscriptionUpsertOne) UpdateReportEmail() *AnalyticsSubscriptionUpsertOne {
-	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
-		s.UpdateReportEmail()
-	})
-}
-
-// SetReportNotice sets the "report_notice" field.
-func (u *AnalyticsSubscriptionUpsertOne) SetReportNotice(v bool) *AnalyticsSubscriptionUpsertOne {
-	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
-		s.SetReportNotice(v)
-	})
-}
-
-// UpdateReportNotice sets the "report_notice" field to the value that was provided on create.
-func (u *AnalyticsSubscriptionUpsertOne) UpdateReportNotice() *AnalyticsSubscriptionUpsertOne {
-	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
-		s.UpdateReportNotice()
-	})
-}
-
 // SetAlertEmail sets the "alert_email" field.
 func (u *AnalyticsSubscriptionUpsertOne) SetAlertEmail(v bool) *AnalyticsSubscriptionUpsertOne {
 	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
@@ -526,20 +387,6 @@ func (u *AnalyticsSubscriptionUpsertOne) SetAlertNotice(v bool) *AnalyticsSubscr
 func (u *AnalyticsSubscriptionUpsertOne) UpdateAlertNotice() *AnalyticsSubscriptionUpsertOne {
 	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
 		s.UpdateAlertNotice()
-	})
-}
-
-// SetReportWeek sets the "report_week" field.
-func (u *AnalyticsSubscriptionUpsertOne) SetReportWeek(v string) *AnalyticsSubscriptionUpsertOne {
-	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
-		s.SetReportWeek(v)
-	})
-}
-
-// UpdateReportWeek sets the "report_week" field to the value that was provided on create.
-func (u *AnalyticsSubscriptionUpsertOne) UpdateReportWeek() *AnalyticsSubscriptionUpsertOne {
-	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
-		s.UpdateReportWeek()
 	})
 }
 
@@ -764,34 +611,6 @@ func (u *AnalyticsSubscriptionUpsertBulk) Update(set func(*AnalyticsSubscription
 	return u
 }
 
-// SetReportEmail sets the "report_email" field.
-func (u *AnalyticsSubscriptionUpsertBulk) SetReportEmail(v bool) *AnalyticsSubscriptionUpsertBulk {
-	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
-		s.SetReportEmail(v)
-	})
-}
-
-// UpdateReportEmail sets the "report_email" field to the value that was provided on create.
-func (u *AnalyticsSubscriptionUpsertBulk) UpdateReportEmail() *AnalyticsSubscriptionUpsertBulk {
-	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
-		s.UpdateReportEmail()
-	})
-}
-
-// SetReportNotice sets the "report_notice" field.
-func (u *AnalyticsSubscriptionUpsertBulk) SetReportNotice(v bool) *AnalyticsSubscriptionUpsertBulk {
-	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
-		s.SetReportNotice(v)
-	})
-}
-
-// UpdateReportNotice sets the "report_notice" field to the value that was provided on create.
-func (u *AnalyticsSubscriptionUpsertBulk) UpdateReportNotice() *AnalyticsSubscriptionUpsertBulk {
-	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
-		s.UpdateReportNotice()
-	})
-}
-
 // SetAlertEmail sets the "alert_email" field.
 func (u *AnalyticsSubscriptionUpsertBulk) SetAlertEmail(v bool) *AnalyticsSubscriptionUpsertBulk {
 	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
@@ -817,20 +636,6 @@ func (u *AnalyticsSubscriptionUpsertBulk) SetAlertNotice(v bool) *AnalyticsSubsc
 func (u *AnalyticsSubscriptionUpsertBulk) UpdateAlertNotice() *AnalyticsSubscriptionUpsertBulk {
 	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
 		s.UpdateAlertNotice()
-	})
-}
-
-// SetReportWeek sets the "report_week" field.
-func (u *AnalyticsSubscriptionUpsertBulk) SetReportWeek(v string) *AnalyticsSubscriptionUpsertBulk {
-	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
-		s.SetReportWeek(v)
-	})
-}
-
-// UpdateReportWeek sets the "report_week" field to the value that was provided on create.
-func (u *AnalyticsSubscriptionUpsertBulk) UpdateReportWeek() *AnalyticsSubscriptionUpsertBulk {
-	return u.Update(func(s *AnalyticsSubscriptionUpsert) {
-		s.UpdateReportWeek()
 	})
 }
 

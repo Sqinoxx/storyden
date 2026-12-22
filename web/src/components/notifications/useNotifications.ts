@@ -233,10 +233,5 @@ function getNotificationContent(t: Translations, n: Notification) {
         description: d.statisticsGoal,
         url: "/admin/statistik?bereich=ziele",
       };
-    case "statistics_report":
-      return {
-        description: d.statisticsReport,
-        url: "/admin/statistik?bereich=bericht",
-      };
   }
 }

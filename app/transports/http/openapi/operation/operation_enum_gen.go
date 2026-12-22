@@ -71,7 +71,6 @@ var (
 	OperationIDAdminStatisticsSubscriptionGet         = OperationID{`AdminStatisticsSubscriptionGet`}
 	OperationIDAdminStatisticsSubscriptionUpdate      = OperationID{`AdminStatisticsSubscriptionUpdate`}
 	OperationIDAdminStatisticsWeek                    = OperationID{`AdminStatisticsWeek`}
-	OperationIDAdminStatisticsWeekSend                = OperationID{`AdminStatisticsWeekSend`}
 	OperationIDAdminServerMetrics                     = OperationID{`AdminServerMetrics`}
 	OperationIDAdminServerServices                    = OperationID{`AdminServerServices`}
 	OperationIDAdminStorageGet                        = OperationID{`AdminStorageGet`}
@@ -542,8 +541,6 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDAdminStatisticsSubscriptionUpdate, nil
 	case string(`AdminStatisticsWeek`):
 		return OperationIDAdminStatisticsWeek, nil
-	case string(`AdminStatisticsWeekSend`):
-		return OperationIDAdminStatisticsWeekSend, nil
 	case string(`AdminServerMetrics`):
 		return OperationIDAdminServerMetrics, nil
 	case string(`AdminServerServices`):

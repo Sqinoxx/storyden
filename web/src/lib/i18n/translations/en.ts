@@ -996,7 +996,6 @@ export const en = {
       exam_protocol_reminder: "Reminders about exam protocols",
       statistics_alert: "Alerts from the statistics",
       statistics_goal: "Goals reached in the statistics",
-      statistics_report: "Weekly statistics report",
     },
     prompt: {
       listing_create: {
@@ -1074,7 +1073,6 @@ export const en = {
       examProtocolReminder: "reminds you about your open exam protocols",
       statisticsAlert: "A figure in the statistics stands out",
       statisticsGoal: "A goal from the statistics was reached",
-      statisticsReport: "Your weekly report is here",
     },
   },
   toasts: {

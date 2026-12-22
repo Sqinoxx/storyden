@@ -1,5 +1,5 @@
-// Package analytics_watch keeps an eye on the statistics: goals, alerts and the
-// weekly report, and tells the members who asked for it.
+// Package analytics_watch keeps an eye on the statistics: goals and alerts,
+// and tells the members who asked for it.
 package analytics_watch
 
 import (
@@ -103,7 +103,6 @@ func (s *Service) Check(ctx context.Context, now time.Time) {
 	}{
 		{"alerts", s.checkAlerts},
 		{"goals", s.checkGoals},
-		{"report", s.sendReports},
 	} {
 		if err := step.run(ctx, now); err != nil && ctx.Err() == nil {
 			s.logger.Error("failed to watch statistics", slog.String("step", step.name), slog.String("error", err.Error()))

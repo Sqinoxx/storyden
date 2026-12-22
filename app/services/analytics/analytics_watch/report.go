@@ -16,8 +16,6 @@ const (
 	// A record needs some history to stand out from.
 	recordWeeks = 4
 	reportTop   = 5
-	// The night leaves time for the last figures of Sunday to come in.
-	reportHour = 7
 )
 
 var reportMeasures = []string{
@@ -164,40 +162,4 @@ func weekFigure(r analytics.Reading, finished bool) (WeekFigure, bool) {
 		f.Best = f.Best && *f.Value > *p.Value
 	}
 	return f, true
-}
-
-// sendReports delivers last week's report once to everyone who wants it. A
-// server that was off on Monday catches up later in the week.
-func (s *Service) sendReports(ctx context.Context, now time.Time) error {
-	start := lastWeek(now)
-	due := start.AddDate(0, 0, 7)
-	due = time.Date(due.Year(), due.Month(), due.Day(), reportHour, 0, 0, 0, usage.Location)
-	if now.Before(due) || !s.figures.Collects(ctx) {
-		return nil
-	}
-
-	week := usage.Day(start)
-	recipients, err := s.recipients(ctx, func(sub usage.Subscription) bool {
-		return (sub.ReportEmail || sub.ReportNotice) && sub.ReportWeek < week
-	})
-	if err != nil {
-		return fault.Wrap(err, fctx.With(ctx))
-	}
-
-	reports := map[bool]*WeekReport{}
-	for _, r := range recipients {
-		if reports[r.everything] == nil {
-			if reports[r.everything], err = s.Week(ctx, week, r.everything, now); err != nil {
-				return fault.Wrap(err, fctx.With(ctx))
-			}
-		}
-		first, err := s.repo.ClaimReport(ctx, r.sub.AccountID, week)
-		if err != nil {
-			return fault.Wrap(err, fctx.With(ctx))
-		}
-		if first {
-			s.deliverReport(ctx, r, reports[r.everything])
-		}
-	}
-	return nil
 }

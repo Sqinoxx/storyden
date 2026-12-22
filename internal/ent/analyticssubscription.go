@@ -23,16 +23,10 @@ type AnalyticsSubscription struct {
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// AccountID holds the value of the "account_id" field.
 	AccountID xid.ID `json:"account_id,omitempty"`
-	// ReportEmail holds the value of the "report_email" field.
-	ReportEmail bool `json:"report_email,omitempty"`
-	// ReportNotice holds the value of the "report_notice" field.
-	ReportNotice bool `json:"report_notice,omitempty"`
 	// AlertEmail holds the value of the "alert_email" field.
 	AlertEmail bool `json:"alert_email,omitempty"`
 	// AlertNotice holds the value of the "alert_notice" field.
 	AlertNotice bool `json:"alert_notice,omitempty"`
-	// ReportWeek holds the value of the "report_week" field.
-	ReportWeek string `json:"report_week,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the AnalyticsSubscriptionQuery when eager-loading is set.
 	Edges        AnalyticsSubscriptionEdges `json:"edges"`
@@ -64,10 +58,8 @@ func (*AnalyticsSubscription) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case analyticssubscription.FieldReportEmail, analyticssubscription.FieldReportNotice, analyticssubscription.FieldAlertEmail, analyticssubscription.FieldAlertNotice:
+		case analyticssubscription.FieldAlertEmail, analyticssubscription.FieldAlertNotice:
 			values[i] = new(sql.NullBool)
-		case analyticssubscription.FieldReportWeek:
-			values[i] = new(sql.NullString)
 		case analyticssubscription.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
 		case analyticssubscription.FieldID, analyticssubscription.FieldAccountID:
@@ -105,18 +97,6 @@ func (_m *AnalyticsSubscription) assignValues(columns []string, values []any) er
 			} else if value != nil {
 				_m.AccountID = *value
 			}
-		case analyticssubscription.FieldReportEmail:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field report_email", values[i])
-			} else if value.Valid {
-				_m.ReportEmail = value.Bool
-			}
-		case analyticssubscription.FieldReportNotice:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field report_notice", values[i])
-			} else if value.Valid {
-				_m.ReportNotice = value.Bool
-			}
 		case analyticssubscription.FieldAlertEmail:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field alert_email", values[i])
@@ -128,12 +108,6 @@ func (_m *AnalyticsSubscription) assignValues(columns []string, values []any) er
 				return fmt.Errorf("unexpected type %T for field alert_notice", values[i])
 			} else if value.Valid {
 				_m.AlertNotice = value.Bool
-			}
-		case analyticssubscription.FieldReportWeek:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field report_week", values[i])
-			} else if value.Valid {
-				_m.ReportWeek = value.String
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -182,20 +156,11 @@ func (_m *AnalyticsSubscription) String() string {
 	builder.WriteString("account_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AccountID))
 	builder.WriteString(", ")
-	builder.WriteString("report_email=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ReportEmail))
-	builder.WriteString(", ")
-	builder.WriteString("report_notice=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ReportNotice))
-	builder.WriteString(", ")
 	builder.WriteString("alert_email=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AlertEmail))
 	builder.WriteString(", ")
 	builder.WriteString("alert_notice=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AlertNotice))
-	builder.WriteString(", ")
-	builder.WriteString("report_week=")
-	builder.WriteString(_m.ReportWeek)
 	builder.WriteByte(')')
 	return builder.String()
 }

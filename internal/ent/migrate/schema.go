@@ -348,11 +348,8 @@ var (
 	AnalyticsSubscriptionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Size: 20},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "report_email", Type: field.TypeBool, Default: false},
-		{Name: "report_notice", Type: field.TypeBool, Default: false},
 		{Name: "alert_email", Type: field.TypeBool, Default: false},
 		{Name: "alert_notice", Type: field.TypeBool, Default: false},
-		{Name: "report_week", Type: field.TypeString, Default: ""},
 		{Name: "account_id", Type: field.TypeString, Unique: true, Size: 20},
 	}
 	// AnalyticsSubscriptionsTable holds the schema information for the "analytics_subscriptions" table.
@@ -363,7 +360,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "analytics_subscriptions_accounts_analytics_subscription",
-				Columns:    []*schema.Column{AnalyticsSubscriptionsColumns[7]},
+				Columns:    []*schema.Column{AnalyticsSubscriptionsColumns[4]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},

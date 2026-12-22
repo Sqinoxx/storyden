@@ -1543,31 +1543,6 @@ export const adminStatisticsWeek = async (
 };
 
 /**
- * Mails the report about the last whole week to the requesting member.
-
- */
-export type adminStatisticsWeekSendResponse = {
-  data: NoContentResponse;
-  status: number;
-};
-
-export const getAdminStatisticsWeekSendUrl = () => {
-  return `/admin/statistics/week/send`;
-};
-
-export const adminStatisticsWeekSend = async (
-  options?: RequestInit,
-): Promise<adminStatisticsWeekSendResponse> => {
-  return fetcher<Promise<adminStatisticsWeekSendResponse>>(
-    getAdminStatisticsWeekSendUrl(),
-    {
-      ...options,
-      method: "POST",
-    },
-  );
-};
-
-/**
  * Live resource usage of the machine running the instance (CPU, memory,
 disk, network), request throughput and latency, database and
 background work, plus an in-memory history of up to 24 hours. History

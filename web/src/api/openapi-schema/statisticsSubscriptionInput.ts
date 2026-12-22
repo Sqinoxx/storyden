@@ -11,6 +11,4 @@ The Storyden API does not adhere to semantic versioning but instead applies a ro
 export interface StatisticsSubscriptionInput {
   alert_email: boolean;
   alert_notice: boolean;
-  report_email: boolean;
-  report_notice: boolean;
 }

@@ -62,7 +62,6 @@ type OperationPermissions interface {
 	AdminStatisticsSubscriptionGet() (bool, *rbac.Permission)
 	AdminStatisticsSubscriptionUpdate() (bool, *rbac.Permission)
 	AdminStatisticsWeek() (bool, *rbac.Permission)
-	AdminStatisticsWeekSend() (bool, *rbac.Permission)
 	AdminServerMetrics() (bool, *rbac.Permission)
 	AdminServerServices() (bool, *rbac.Permission)
 	AdminStorageGet() (bool, *rbac.Permission)
@@ -498,8 +497,6 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.AdminStatisticsSubscriptionUpdate()
 	case "AdminStatisticsWeek":
 		return optable.AdminStatisticsWeek()
-	case "AdminStatisticsWeekSend":
-		return optable.AdminStatisticsWeekSend()
 	case "AdminServerMetrics":
 		return optable.AdminServerMetrics()
 	case "AdminServerServices":

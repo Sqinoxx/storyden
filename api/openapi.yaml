@@ -1606,19 +1606,6 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/StatisticsWeek" }
 
-  /admin/statistics/week/send:
-    post:
-      operationId: AdminStatisticsWeekSend
-      description: |
-        Mails the report about the last whole week to the requesting member.
-      tags: [admin]
-      responses:
-        default: { $ref: "#/components/responses/InternalServerError" }
-        "401": { $ref: "#/components/responses/Unauthorised" }
-        "403": { $ref: "#/components/responses/Forbidden" }
-        "400": { $ref: "#/components/responses/BadRequest" }
-        "204": { $ref: "#/components/responses/NoContent" }
-
   /admin/server/metrics:
     get:
       operationId: AdminServerMetrics
@@ -11202,19 +11189,15 @@ components:
 
     StatisticsSubscriptionInput:
       type: object
-      required: [report_email, report_notice, alert_email, alert_notice]
+      required: [alert_email, alert_notice]
       properties:
-        report_email: { type: boolean }
-        report_notice: { type: boolean }
         alert_email: { type: boolean }
         alert_notice: { type: boolean }
 
     StatisticsSubscription:
       type: object
-      required: [report_email, report_notice, alert_email, alert_notice, mails]
+      required: [alert_email, alert_notice, mails]
       properties:
-        report_email: { type: boolean }
-        report_notice: { type: boolean }
         alert_email: { type: boolean }
         alert_notice: { type: boolean }
         address:
@@ -15705,7 +15688,6 @@ components:
         - exam_protocol_reminder
         - statistics_alert
         - statistics_goal
-        - statistics_report
 
     PushConfig:
       type: object

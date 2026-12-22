@@ -49,12 +49,9 @@ type Alert struct {
 }
 
 type Subscription struct {
-	AccountID    xid.ID
-	ReportEmail  bool
-	ReportNotice bool
-	AlertEmail   bool
-	AlertNotice  bool
-	ReportWeek   string
+	AccountID   xid.ID
+	AlertEmail  bool
+	AlertNotice bool
 }
 
 func wrapWatch(ctx context.Context, err error) error {
@@ -265,8 +262,7 @@ func (r *Repository) RecordAlert(ctx context.Context, id xid.ID, value, base *fl
 
 func mapSubscription(in *ent.AnalyticsSubscription) Subscription {
 	return Subscription{
-		AccountID: in.AccountID, ReportEmail: in.ReportEmail, ReportNotice: in.ReportNotice,
-		AlertEmail: in.AlertEmail, AlertNotice: in.AlertNotice, ReportWeek: in.ReportWeek,
+		AccountID: in.AccountID, AlertEmail: in.AlertEmail, AlertNotice: in.AlertNotice,
 	}
 }
 
@@ -298,28 +294,14 @@ func (r *Repository) Subscription(ctx context.Context, accountID xid.ID) (*Subsc
 func (r *Repository) SaveSubscription(ctx context.Context, s Subscription) error {
 	err := r.db.AnalyticsSubscription.Create().
 		SetAccountID(s.AccountID).
-		SetReportEmail(s.ReportEmail).SetReportNotice(s.ReportNotice).
 		SetAlertEmail(s.AlertEmail).SetAlertNotice(s.AlertNotice).
-		SetReportWeek(s.ReportWeek).
 		OnConflictColumns(analyticssubscription.FieldAccountID).
 		Update(func(u *ent.AnalyticsSubscriptionUpsert) {
-			u.UpdateReportEmail().UpdateReportNotice().UpdateAlertEmail().UpdateAlertNotice().UpdateReportWeek()
+			u.UpdateAlertEmail().UpdateAlertNotice()
 		}).
 		Exec(ctx)
 	if err != nil {
 		return wrapWatch(ctx, err)
 	}
 	return nil
-}
-
-// ClaimReport is true for the one caller that may send this week's report.
-func (r *Repository) ClaimReport(ctx context.Context, accountID xid.ID, week string) (bool, error) {
-	n, err := r.db.AnalyticsSubscription.Update().
-		Where(analyticssubscription.AccountID(accountID), analyticssubscription.ReportWeekLT(week)).
-		SetReportWeek(week).
-		Save(ctx)
-	if err != nil {
-		return false, wrapWatch(ctx, err)
-	}
-	return n > 0, nil
 }

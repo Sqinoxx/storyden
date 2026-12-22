@@ -194,12 +194,10 @@ func (a *Admin) AdminStatisticsSubscriptionUpdate(ctx context.Context, request o
 	}
 
 	if err := a.usageWatch.Subscribe(ctx, usage_data.Subscription{
-		AccountID:    xid.ID(id),
-		ReportEmail:  request.Body.ReportEmail,
-		ReportNotice: request.Body.ReportNotice,
-		AlertEmail:   request.Body.AlertEmail,
-		AlertNotice:  request.Body.AlertNotice,
-	}, time.Now()); err != nil {
+		AccountID:   xid.ID(id),
+		AlertEmail:  request.Body.AlertEmail,
+		AlertNotice: request.Body.AlertNotice,
+	}); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
@@ -240,19 +238,6 @@ func (a *Admin) AdminStatisticsWeek(ctx context.Context, request openapi.AdminSt
 		Goals:   dt.Map(week.Goals, serialiseUsageGoal),
 		Alerts:  dt.Map(week.Alerts, serialiseUsageAlert),
 	}, nil
-}
-
-func (a *Admin) AdminStatisticsWeekSend(ctx context.Context, request openapi.AdminStatisticsWeekSendRequestObject) (openapi.AdminStatisticsWeekSendResponseObject, error) {
-	id, _, err := statisticsReader(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := a.usageWatch.SendReport(ctx, id, time.Now()); err != nil {
-		return nil, fault.Wrap(err, fctx.With(ctx))
-	}
-
-	return openapi.AdminStatisticsWeekSend204Response{}, nil
 }
 
 func serialiseUsageView(in usage_data.View, reader account.AccountID) openapi.StatisticsView {
@@ -319,11 +304,9 @@ func serialiseUsageAlert(in usage_data.Alert) openapi.StatisticsAlert {
 
 func serialiseUsageSubscription(in *analytics_watch.Subscription) openapi.StatisticsSubscription {
 	return openapi.StatisticsSubscription{
-		ReportEmail:  in.ReportEmail,
-		ReportNotice: in.ReportNotice,
-		AlertEmail:   in.AlertEmail,
-		AlertNotice:  in.AlertNotice,
-		Address:      in.Address,
-		Mails:        in.Mails,
+		AlertEmail:  in.AlertEmail,
+		AlertNotice: in.AlertNotice,
+		Address:     in.Address,
+		Mails:       in.Mails,
 	}
 }

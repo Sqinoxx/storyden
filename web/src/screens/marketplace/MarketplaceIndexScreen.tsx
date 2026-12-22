@@ -8,7 +8,6 @@ import {
   useState,
 } from "react";
 
-import { useListingList } from "@/api/openapi-client/listings";
 import {
   ListingScopeQueryParameter,
   ListingSortQueryParameter,
@@ -18,6 +17,7 @@ import { useSession } from "@/auth";
 import { Chip, ChoiceChips } from "@/components/marketplace/ChoiceChips";
 import { ListingCard } from "@/components/marketplace/ListingCard";
 import {
+  ListingCardBones,
   ListingGridSkeleton,
   listingGridColumns,
 } from "@/components/marketplace/MarketplaceSkeletons";
@@ -30,7 +30,6 @@ import {
 } from "@/components/marketplace/options";
 import { useMarketCategories } from "@/components/marketplace/useMarketCategories";
 import { ModalDrawer } from "@/components/site/Modaldrawer/Modaldrawer";
-import { PaginationControls } from "@/components/site/PaginationControls/PaginationControls";
 import { UnreadyBanner } from "@/components/site/Unready";
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
@@ -57,26 +56,65 @@ import { useStuck } from "@/utils/useStuck";
 
 import styles from "./MarketplaceIndexScreen.module.css";
 
+import { useInfiniteListings } from "./useInfiniteListings";
 import { useMarketplaceFilters } from "./useMarketplaceFilters";
+
+const PRIORITY_CARDS = 4;
+const MAX_UPCOMING_BONES = 8;
+const LOAD_MARGIN = "100000px 0px 800px";
 
 export function MarketplaceIndexScreen() {
   const t = useTranslation();
   const scopesFadeRef = useScrollFade<HTMLDivElement>();
   const categoriesFadeRef = useScrollFade<HTMLDivElement>();
   const filtersFadeRef = useScrollFade<HTMLDivElement>();
-  const { filters, params, update } = useMarketplaceFilters();
-  const { data, error, mutate } = useListingList(params);
+  const { filters, params, update: updateFilters } = useMarketplaceFilters();
+  const {
+    summary: data,
+    listings,
+    error,
+    failed,
+    pending,
+    outdated,
+    hasMore,
+    moreFailed,
+    remaining,
+    canLoadMore,
+    loadMore,
+    refresh,
+  } = useInfiniteListings(params);
+  const showGrid = !failed && !pending && listings.length > 0;
   const marketCategories = useMarketCategories();
   const session = useSession();
   const canManage = hasPermission(session, Permission.MANAGE_LISTINGS);
   const filterSheet = useDisclosure();
   const gridRef = useRef<HTMLDivElement>(null);
-  useFlipReflow(gridRef, data?.listings.map((l) => l.id) ?? []);
-  useBorderSpotlight(gridRef, Boolean(data?.listings.length));
+  useFlipReflow(gridRef, showGrid ? listings.map((l) => l.id) : []);
+  useBorderSpotlight(gridRef, showGrid);
   useScrollRestoration("flohmarkt", data !== undefined);
 
   const headerRef = useRef<HTMLDivElement>(null);
   const stuck = useStuck(headerRef);
+
+  function update(next: Parameters<typeof updateFilters>[0]) {
+    updateFilters(next);
+    if (stuck) window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  useEffect(() => {
+    const lastCard = gridRef.current?.children[listings.length - 1];
+    if (!lastCard || !showGrid || !canLoadMore) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        loadMore();
+      },
+      { rootMargin: LOAD_MARGIN },
+    );
+    observer.observe(lastCard);
+    return () => observer.disconnect();
+  }, [showGrid, canLoadMore, listings.length]);
 
   const lastBounds = useRef({ min: 0, max: 0 });
   if (data) {
@@ -185,9 +223,7 @@ export function MarketplaceIndexScreen() {
   }[];
 
   const showRecent =
-    scope === ListingScopeQueryParameter.all &&
-    activeFilters.length === 0 &&
-    filters.page <= 1;
+    scope === ListingScopeQueryParameter.all && activeFilters.length === 0;
 
   const sheetFilterCount =
     [filters.condition, filters.price_type, filters.sort].filter(
@@ -231,9 +267,10 @@ export function MarketplaceIndexScreen() {
     });
   }
 
-  const resultsLabel = data
-    ? t.marketplace.results.replace("{count}", String(data.results))
-    : "\u00a0";
+  const resultsLabel =
+    data && !pending && !failed
+      ? t.marketplace.results.replace("{count}", String(data.results))
+      : "\u00a0";
 
   return (
     <LStack
@@ -515,13 +552,11 @@ export function MarketplaceIndexScreen() {
         )}
       </HStack>
 
-      {!data ? (
-        error ? (
-          <UnreadyBanner error={error} />
-        ) : (
-          <ListingGridSkeleton />
-        )
-      ) : data.listings.length === 0 ? (
+      {failed ? (
+        <UnreadyBanner error={error} />
+      ) : pending ? (
+        <ListingGridSkeleton />
+      ) : listings.length === 0 ? (
         <LStack
           w="full"
           gap="3"
@@ -574,7 +609,7 @@ export function MarketplaceIndexScreen() {
         </LStack>
       ) : (
         <>
-          {data.fuzzy && filters.q && (
+          {data?.fuzzy && filters.q && (
             <styled.p
               w="full"
               fontSize="sm"
@@ -589,22 +624,38 @@ export function MarketplaceIndexScreen() {
             className={styles["grid"]}
             position="relative"
             w="full"
+            aria-busy={outdated || (hasMore && !canLoadMore && !moreFailed)}
             columnGap={{ base: "3", md: "5" }}
             rowGap={{ base: "5", md: "7" }}
             gridTemplateColumns={listingGridColumns}
           >
-            {data.listings.map((l) => (
-              <ListingCard key={l.id} listing={l} onChange={() => mutate()} />
+            {listings.map((l, i) => (
+              <ListingCard
+                key={l.id}
+                listing={l}
+                onChange={refresh}
+                priority={i < PRIORITY_CARDS}
+              />
             ))}
+            {hasMore && !moreFailed && (
+              <ListingCardBones
+                count={Math.min(remaining, MAX_UPCOMING_BONES)}
+              />
+            )}
           </Grid>
 
-          <PaginationControls
-            path="/flohmarkt"
-            currentPage={data.current_page}
-            totalPages={data.total_pages}
-            pageSize={data.page_size}
-            onClick={(page) => update({ page })}
-          />
+          {moreFailed && (
+            <Button
+              type="button"
+              variant="outline"
+              borderRadius="full"
+              bg="bg.default"
+              mx="auto"
+              onClick={loadMore}
+            >
+              {t.actions.tryAgain}
+            </Button>
+          )}
         </>
       )}
 

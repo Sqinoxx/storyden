@@ -55,6 +55,14 @@ export function useFlipReflow<T extends HTMLElement>(
       return;
     }
 
+    const gliding = Array.from(before).some(([key, from]) => {
+      const to = next.get(key);
+      return (
+        !to || Math.abs(from.x - to.x) >= 1 || Math.abs(from.y - to.y) >= 1
+      );
+    });
+    const enter = gliding ? ENTER : { ...ENTER, delay: 0 };
+
     children.forEach((child, i) => {
       const key = keys[i];
       const to = key && next.get(key);
@@ -67,7 +75,7 @@ export function useFlipReflow<T extends HTMLElement>(
             { opacity: 0, transform: "scale(0.96)" },
             { opacity: 1, transform: "scale(1)" },
           ],
-          ENTER,
+          enter,
         );
         return;
       }

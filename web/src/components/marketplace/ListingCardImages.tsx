@@ -18,9 +18,10 @@ type Props = {
   urls: string[];
   href?: string;
   faded?: boolean;
+  priority?: boolean;
 };
 
-export function ListingCardImages({ urls, href, faded }: Props) {
+export function ListingCardImages({ urls, href, faded, priority }: Props) {
   const t = useTranslation();
   const trackRef = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
@@ -91,7 +92,8 @@ export function ListingCardImages({ urls, href, faded }: Props) {
                 srcSet={getAssetThumbnailSrcSet(url)}
                 sizes={CARD_SIZES}
                 alt=""
-                loading={i === 0 ? undefined : "lazy"}
+                loading={priority && i === 0 ? "eager" : "lazy"}
+                fetchPriority={priority && i === 0 ? "high" : undefined}
                 decoding="async"
                 draggable={false}
                 className={imgClass}

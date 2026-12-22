@@ -4,6 +4,10 @@
     both;
 }
 
+.region[data-immediate] {
+  animation: none;
+}
+
 .region[data-handoff="leaving"] {
   animation: none;
   pointer-events: none;

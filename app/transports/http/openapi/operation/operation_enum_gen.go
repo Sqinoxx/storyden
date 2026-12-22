@@ -43,6 +43,12 @@ var (
 	OperationIDAdminStatisticsCollectionGet           = OperationID{`AdminStatisticsCollectionGet`}
 	OperationIDAdminStatisticsCollectionDelete        = OperationID{`AdminStatisticsCollectionDelete`}
 	OperationIDAdminStatisticsReport                  = OperationID{`AdminStatisticsReport`}
+	OperationIDAdminStatisticsLive                    = OperationID{`AdminStatisticsLive`}
+	OperationIDAdminStatisticsSearches                = OperationID{`AdminStatisticsSearches`}
+	OperationIDAdminStatisticsPages                   = OperationID{`AdminStatisticsPages`}
+	OperationIDAdminStatisticsFiles                   = OperationID{`AdminStatisticsFiles`}
+	OperationIDAdminStatisticsSubjectFind             = OperationID{`AdminStatisticsSubjectFind`}
+	OperationIDAdminStatisticsSubject                 = OperationID{`AdminStatisticsSubject`}
 	OperationIDAdminServerMetrics                     = OperationID{`AdminServerMetrics`}
 	OperationIDAdminServerServices                    = OperationID{`AdminServerServices`}
 	OperationIDAdminStorageGet                        = OperationID{`AdminStorageGet`}
@@ -457,6 +463,18 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDAdminStatisticsCollectionDelete, nil
 	case string(`AdminStatisticsReport`):
 		return OperationIDAdminStatisticsReport, nil
+	case string(`AdminStatisticsLive`):
+		return OperationIDAdminStatisticsLive, nil
+	case string(`AdminStatisticsSearches`):
+		return OperationIDAdminStatisticsSearches, nil
+	case string(`AdminStatisticsPages`):
+		return OperationIDAdminStatisticsPages, nil
+	case string(`AdminStatisticsFiles`):
+		return OperationIDAdminStatisticsFiles, nil
+	case string(`AdminStatisticsSubjectFind`):
+		return OperationIDAdminStatisticsSubjectFind, nil
+	case string(`AdminStatisticsSubject`):
+		return OperationIDAdminStatisticsSubject, nil
 	case string(`AdminServerMetrics`):
 		return OperationIDAdminServerMetrics, nil
 	case string(`AdminServerServices`):

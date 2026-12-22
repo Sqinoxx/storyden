@@ -36,7 +36,11 @@ func (a *Admin) AdminStatisticsReport(ctx context.Context, request openapi.Admin
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	return openapi.AdminStatisticsReport200JSONResponse{
+	return openapi.AdminStatisticsReport200JSONResponse(serialiseUsageReport(report)), nil
+}
+
+func serialiseUsageReport(report *analytics.PeriodReport) openapi.StatisticsReport {
+	return openapi.StatisticsReport{
 		From:              report.From,
 		To:                report.To,
 		PreviousFrom:      nonEmpty(report.PreviousFrom),
@@ -49,7 +53,7 @@ func (a *Admin) AdminStatisticsReport(ctx context.Context, request openapi.Admin
 		Heatmap: dt.Map(report.Heatmap, func(h analytics.ReportHour) openapi.StatisticsReportHour {
 			return openapi.StatisticsReportHour{Weekday: h.Weekday, Hour: h.Hour, Count: int(h.Count)}
 		}),
-	}, nil
+	}
 }
 
 func nonEmpty(s string) *string {

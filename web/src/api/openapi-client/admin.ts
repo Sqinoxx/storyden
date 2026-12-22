@@ -34,7 +34,12 @@ import type {
   AdminSettingsUpdateOKResponse,
   AdminStatistics200,
   AdminStatisticsCollectionDeleteParams,
+  AdminStatisticsFilesParams,
+  AdminStatisticsPagesParams,
   AdminStatisticsReportParams,
+  AdminStatisticsSearchesParams,
+  AdminStatisticsSubjectFindParams,
+  AdminStatisticsSubjectParams,
   AdminStorageOKResponse,
   AdminStorageUpdateBody,
   AdminTagBackfillApplyBody,
@@ -73,7 +78,13 @@ import type {
   ServerMetrics,
   ServerServices,
   StatisticsCollection,
+  StatisticsFiles,
+  StatisticsLive,
+  StatisticsPages,
   StatisticsReport,
+  StatisticsSearches,
+  StatisticsSubject,
+  StatisticsSubjectFindResult,
   UnauthorisedResponse,
 } from "../openapi-schema";
 
@@ -1123,6 +1134,363 @@ export const useAdminStatisticsReport = <
     swrOptions?.swrKey ??
     (() => (isEnabled ? getAdminStatisticsReportKey(params) : null));
   const swrFn = () => adminStatisticsReport(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * What is going on right now: how many people are here, which pages are
+open, and what was posted lately. Open pages are never linked to a
+person and stay hidden while fewer than three people are here. Who was
+here today is only listed for administrators.
+
+ */
+export const adminStatisticsLive = () => {
+  return fetcher<StatisticsLive>({
+    url: `/admin/statistics/live`,
+    method: "GET",
+  });
+};
+
+export const getAdminStatisticsLiveKey = () =>
+  [`/admin/statistics/live`] as const;
+
+export type AdminStatisticsLiveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsLive>>
+>;
+export type AdminStatisticsLiveQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsLive = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof adminStatisticsLive>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsLiveKey() : null));
+  const swrFn = () => adminStatisticsLive();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * What was searched for, which searches found nothing and which addresses
+led nowhere. Reaches back as far as raw events are kept.
+
+ */
+export const adminStatisticsSearches = (
+  params?: AdminStatisticsSearchesParams,
+) => {
+  return fetcher<StatisticsSearches>({
+    url: `/admin/statistics/searches`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsSearchesKey = (
+  params?: AdminStatisticsSearchesParams,
+) => [`/admin/statistics/searches`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsSearchesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsSearches>>
+>;
+export type AdminStatisticsSearchesQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsSearches = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsSearchesParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsSearches>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsSearchesKey(params) : null));
+  const swrFn = () => adminStatisticsSearches(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Views, readers and reading time of every page of one kind.
+ */
+export const adminStatisticsPages = (params: AdminStatisticsPagesParams) => {
+  return fetcher<StatisticsPages>({
+    url: `/admin/statistics/pages`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsPagesKey = (
+  params: AdminStatisticsPagesParams,
+) => [`/admin/statistics/pages`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsPagesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsPages>>
+>;
+export type AdminStatisticsPagesQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsPages = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params: AdminStatisticsPagesParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsPages>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsPagesKey(params) : null));
+  const swrFn = () => adminStatisticsPages(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Which files are opened, which never were, how much storage they take and
+when the disk will be full, and which library pages nobody reads.
+
+ */
+export const adminStatisticsFiles = (params?: AdminStatisticsFilesParams) => {
+  return fetcher<StatisticsFiles>({
+    url: `/admin/statistics/files`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsFilesKey = (
+  params?: AdminStatisticsFilesParams,
+) => [`/admin/statistics/files`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsFilesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsFiles>>
+>;
+export type AdminStatisticsFilesQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsFiles = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsFilesParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsFiles>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsFilesKey(params) : null));
+  const swrFn = () => adminStatisticsFiles(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Finds content by its name, for administrators also members.
+ */
+export const adminStatisticsSubjectFind = (
+  params: AdminStatisticsSubjectFindParams,
+) => {
+  return fetcher<StatisticsSubjectFindResult>({
+    url: `/admin/statistics/subjects`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsSubjectFindKey = (
+  params: AdminStatisticsSubjectFindParams,
+) => [`/admin/statistics/subjects`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsSubjectFindQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsSubjectFind>>
+>;
+export type AdminStatisticsSubjectFindQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsSubjectFind = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params: AdminStatisticsSubjectFindParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsSubjectFind>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsSubjectFindKey(params) : null));
+  const swrFn = () => adminStatisticsSubjectFind(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Everything known about one thread, category, library page, file or
+member. Members are limited to administrators.
+
+ */
+export const adminStatisticsSubject = (
+  params: AdminStatisticsSubjectParams,
+) => {
+  return fetcher<StatisticsSubject>({
+    url: `/admin/statistics/subject`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsSubjectKey = (
+  params: AdminStatisticsSubjectParams,
+) => [`/admin/statistics/subject`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsSubjectQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsSubject>>
+>;
+export type AdminStatisticsSubjectQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsSubject = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  params: AdminStatisticsSubjectParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsSubject>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsSubjectKey(params) : null));
+  const swrFn = () => adminStatisticsSubject(params);
 
   const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
     swrKey,

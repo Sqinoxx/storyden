@@ -54,7 +54,8 @@ func (b *Beacon) SendBeacon(ctx context.Context, request openapi.SendBeaconReque
 
 	var report analytics.Report
 	if err := json.Unmarshal([]byte(bodyStr), &report); err == nil && len(report.Events) > 0 {
-		b.usage.Ingest(ctx, accountID, reqinfo.GetUserAgent(ctx), report)
+		ua := reqinfo.GetUserAgent(ctx)
+		b.usage.Ingest(ctx, accountID, reqinfo.GetClientAddress(ctx)+" "+ua.String, ua, report)
 		return openapi.SendBeacon202Response{}, nil
 	}
 

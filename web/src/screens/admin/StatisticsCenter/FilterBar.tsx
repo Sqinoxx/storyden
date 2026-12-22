@@ -24,10 +24,12 @@ export function FilterBar({
   filters,
   from,
   busy,
+  choices = ["compare", "segment", "step"],
 }: {
   filters: Filters;
   from: string | undefined;
   busy: boolean;
+  choices?: ("compare" | "segment" | "step")[];
 }) {
   const { range, today, days } = filters;
   const back = shiftRange(range, -1, today);
@@ -57,32 +59,40 @@ export function FilterBar({
         </button>
       </div>
 
-      <Choice
-        label="Vergleich"
-        value={range.from ? filters.compare : "none"}
-        disabled={!range.from}
-        onChange={(v) => filters.setCompare(v as Compare)}
-      >
-        <option value="previous">{COMPARE_LABEL.previous}</option>
-        <option value="year">{COMPARE_LABEL.year}</option>
-        <option value="none">{COMPARE_LABEL.none}</option>
-      </Choice>
+      {choices.includes("compare") && (
+        <Choice
+          label="Vergleich"
+          value={range.from ? filters.compare : "none"}
+          disabled={!range.from}
+          onChange={(v) => filters.setCompare(v as Compare)}
+        >
+          <option value="previous">{COMPARE_LABEL.previous}</option>
+          <option value="year">{COMPARE_LABEL.year}</option>
+          <option value="none">{COMPARE_LABEL.none}</option>
+        </Choice>
+      )}
 
-      <Choice label="Wer" value={filters.segment} onChange={filters.setSegment}>
-        <option value="all">Alle</option>
-        <option value="member">Mitglieder ohne Admins</option>
-        <option value="team">Admins</option>
-        <option value="guest">Gäste</option>
-        <optgroup label="Studiensemester">
-          {[...SEMESTERS, "finished", "unknown"].map((s) => (
-            <option key={s} value={`semester:${s}`}>
-              {semesterLabel(s)}
-            </option>
-          ))}
-        </optgroup>
-      </Choice>
+      {choices.includes("segment") && (
+        <Choice
+          label="Wer"
+          value={filters.segment}
+          onChange={filters.setSegment}
+        >
+          <option value="all">Alle</option>
+          <option value="member">Mitglieder ohne Admins</option>
+          <option value="team">Admins</option>
+          <option value="guest">Gäste</option>
+          <optgroup label="Studiensemester">
+            {[...SEMESTERS, "finished", "unknown"].map((s) => (
+              <option key={s} value={`semester:${s}`}>
+                {semesterLabel(s)}
+              </option>
+            ))}
+          </optgroup>
+        </Choice>
+      )}
 
-      {days !== 1 && (
+      {days !== 1 && choices.includes("step") && (
         <Choice
           label="Einteilung"
           value={filters.step}

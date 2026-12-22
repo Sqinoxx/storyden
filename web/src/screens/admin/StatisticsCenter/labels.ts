@@ -59,6 +59,27 @@ const MODES: Record<string, string> = {
   browser: "Im Browser",
 };
 
+const FILE_TYPES: Record<string, string> = {
+  pdf: "PDF",
+  image: "Bilder",
+  video: "Videos",
+  audio: "Audio",
+  document: "Textdokumente",
+  presentation: "Präsentationen",
+  spreadsheet: "Tabellen",
+  archive: "Archive",
+  text: "Reiner Text",
+  other: "Sonstige",
+};
+
+export function fileTypeLabel(type: string | undefined): string {
+  return FILE_TYPES[type ?? "other"] ?? "Sonstige";
+}
+
+export function routeLabel(route: string): string {
+  return ROUTES[route] ?? route;
+}
+
 export function semesterLabel(key: string): string {
   if (key === "unknown") return "Nicht angegeben";
   if (key === "finished") return "Studium beendet";
@@ -76,6 +97,8 @@ export function keyLabel(dimension: string, key: string): string {
     case "route":
     case "entry":
       return ROUTES[key] ?? key;
+    case "path":
+      return key.split(">").map(routeLabel).join(" → ");
     case "device":
       return DEVICES[key] ?? (key || "Unbekannt");
     case "mode":
@@ -88,6 +111,8 @@ export function keyLabel(dimension: string, key: string): string {
       return key;
     case "category":
       return "Gelöschte oder verborgene Kategorie";
+    case "listing":
+      return "Gelöschtes Inserat";
     default:
       return key || "Unbekannt";
   }

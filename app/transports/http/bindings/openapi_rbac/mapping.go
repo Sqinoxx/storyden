@@ -82,6 +82,30 @@ func (m *Mapping) AdminStatisticsReport() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionViewStatistics
 }
 
+func (m *Mapping) AdminStatisticsLive() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsSearches() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsPages() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsFiles() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsSubjectFind() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsSubject() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
 func (m *Mapping) AdminStatisticsCollectionGet() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionViewStatistics
 }

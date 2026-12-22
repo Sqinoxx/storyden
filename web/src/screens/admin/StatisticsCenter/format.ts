@@ -36,6 +36,45 @@ export function formatBytes(bytes: number): string {
   return `${(value < 10 && unit > 0 ? oneDigit : whole).format(value)} ${BYTE_UNITS[unit]}`;
 }
 
+const relative = new Intl.RelativeTimeFormat("de-DE", { numeric: "auto" });
+
+export function formatAgo(date: string, now: number): string {
+  const seconds = Math.max(0, (now - Date.parse(date)) / 1000);
+  if (seconds < 60) return "gerade eben";
+  if (seconds < 3600)
+    return relative.format(-Math.floor(seconds / 60), "minute");
+  if (seconds < 86_400)
+    return relative.format(-Math.floor(seconds / 3600), "hour");
+  return relative.format(-Math.floor(seconds / 86_400), "day");
+}
+
+const moment = new Intl.DateTimeFormat("de-DE", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/Berlin",
+});
+const clock = new Intl.DateTimeFormat("de-DE", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/Berlin",
+});
+
+export function formatDate(date: string): string {
+  return moment.format(new Date(date));
+}
+
+export function formatClock(date: string): string {
+  return clock.format(new Date(date));
+}
+
+export function formatRunway(days: number): string {
+  if (days < 60) return `${days} ${days === 1 ? "Tag" : "Tage"}`;
+  if (days < 730) return `etwa ${Math.round(days / 30.4)} Monate`;
+  if (days < 3650) return `etwa ${Math.round(days / 365)} Jahre`;
+  return "mehr als zehn Jahre";
+}
+
 export function formatValue(value: number | undefined, unit: Unit): string {
   if (value === undefined) return "–";
   switch (unit) {

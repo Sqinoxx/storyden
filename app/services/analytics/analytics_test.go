@@ -100,7 +100,7 @@ func TestCollectorCountsPageViewsWithoutNamingAnybody(t *testing.T) {
 
 	view := func(e Entry) {
 		e.Type = analytics.KindPageView
-		c.Ingest(ctx, as(member), ua, Report{Events: []Entry{e}})
+		c.Ingest(ctx, as(member), "1.2.3.4", ua, Report{Events: []Entry{e}})
 	}
 	view(Entry{Path: thread, First: true, Referrer: "https://www.google.com/search?q=x"})
 	clk.advance(time.Minute)
@@ -132,19 +132,19 @@ func TestCollectorIgnoresTeamBotsAndSwitchedOffParts(t *testing.T) {
 	report := Report{Events: []Entry{{Type: analytics.KindPageView, Path: "/"}}}
 
 	c, _ := testCollector(settings.StatisticsServiceSettings{}, admin, bot)
-	c.Ingest(ctx, as(admin), ua, report)
-	c.Ingest(ctx, as(bot), ua, report)
-	c.Ingest(ctx, guest, useragent.Parse("Googlebot/2.1 (+http://www.google.com/bot.html)"), report)
+	c.Ingest(ctx, as(admin), "1.2.3.4", ua, report)
+	c.Ingest(ctx, as(bot), "1.2.3.4", ua, report)
+	c.Ingest(ctx, guest, "1.2.3.4", useragent.Parse("Googlebot/2.1 (+http://www.google.com/bot.html)"), report)
 	assert.Empty(t, c.events)
 	assert.Empty(t, c.counters)
 	assert.Len(t, c.activity, 1, "an admin still shows up as active")
 
 	c, _ = testCollector(settings.StatisticsServiceSettings{IncludeTeam: opt.New(true)}, admin)
-	c.Ingest(ctx, as(admin), ua, report)
+	c.Ingest(ctx, as(admin), "1.2.3.4", ua, report)
 	assert.Len(t, c.events, 1)
 
 	c, _ = testCollector(settings.StatisticsServiceSettings{Enabled: opt.New(false)}, admin)
-	c.Ingest(ctx, guest, ua, report)
+	c.Ingest(ctx, guest, "1.2.3.4", ua, report)
 	c.Heartbeat(ctx, account.AccountID(admin.ID), 1)
 	c.Search(ctx, guest, "1.2.3.4", ua, "search", "anatomie", 3)
 	c.Login(ctx, "password")
@@ -208,7 +208,7 @@ func TestCollectorCountsTypingAsOneSearch(t *testing.T) {
 
 func TestCollectorKeepsSmallLayoutShifts(t *testing.T) {
 	c, _ := testCollector(settings.StatisticsServiceSettings{})
-	c.Ingest(context.Background(), guest, useragent.Parse(iphone), Report{Events: []Entry{
+	c.Ingest(context.Background(), guest, "1.2.3.4", useragent.Parse(iphone), Report{Events: []Entry{
 		{Type: analytics.KindVital, Path: "/", Name: "CLS", Rating: "good", Value: 0.05},
 		{Type: analytics.KindVital, Path: "/", Name: "Evil", Rating: "good", Value: 1},
 	}})
@@ -279,4 +279,87 @@ func TestServerHours(t *testing.T) {
 	assert.EqualValues(t, 1000, hours[0].NetInBytes)
 	assert.Equal(t, 1, hours[0].TemperatureSamples)
 	assert.InDelta(t, 50, hours[1].CPUAvg, 0.001)
+}
+
+func TestLiveNeverGivesAwayWhoReadsWhat(t *testing.T) {
+	member := analytics.Person{ID: xid.New()}
+	admin := analytics.Person{ID: xid.New(), Team: true}
+	c, clk := testCollector(settings.StatisticsServiceSettings{}, member, admin)
+	ctx := context.Background()
+	ua := useragent.Parse(iphone)
+	send := func(who opt.Optional[account.AccountID], guestKey, kind, path string) {
+		c.Ingest(ctx, who, guestKey, ua, Report{Events: []Entry{{Type: kind, Path: path}}})
+	}
+
+	send(as(member), "", analytics.KindPageView, "/drive")
+	send(as(admin), "", analytics.KindPageView, "/admin")
+	send(guest, "a", analytics.KindPageView, "/")
+
+	live := c.Live()
+	assert.Equal(t, 1, live.Members, "admins are not counted")
+	assert.Equal(t, 1, live.Guests)
+	assert.True(t, live.PagesHidden)
+	assert.Empty(t, live.Pages)
+
+	send(guest, "b", analytics.KindPageView, "/")
+	live = c.Live()
+	assert.False(t, live.PagesHidden)
+	assert.Equal(t, []LivePage{{Route: "/", Count: 2}, {Route: "/drive", Count: 1}}, live.Pages)
+	assert.Len(t, live.Minutes, liveMinutes)
+	assert.Equal(t, 3, live.Minutes[liveMinutes-1].Views)
+
+	send(guest, "b", analytics.KindPageExit, "/t")
+	assert.Equal(t, 2, c.Live().Guests, "closing another tab changes nothing")
+	send(guest, "b", analytics.KindPageExit, "/")
+	assert.Equal(t, 1, c.Live().Guests)
+
+	clk.advance(2 * time.Minute)
+	assert.Equal(t, 0, c.Live().Members, "no sign of life")
+	c.Heartbeat(ctx, account.AccountID(member.ID), 1)
+	assert.Equal(t, 1, c.Live().Members)
+}
+
+func TestSearchTerms(t *testing.T) {
+	terms, unanswered, total := searchTerms(
+		[]analytics.LabelCount{{Label: "anatomie", Count: 4, Sum: 20}, {Label: "physikum", Count: 6, Sum: 3}},
+		[]analytics.LabelCount{{Label: "physikum", Count: 5}},
+	)
+	assert.EqualValues(t, 10, total)
+	assert.Equal(t, "physikum", terms[0].Term)
+	assert.InDelta(t, 5, terms[1].Results, 0.001)
+	assert.Len(t, unanswered, 1)
+	assert.EqualValues(t, 5, unanswered[0].Empty)
+}
+
+func TestPageRowsJoinIDAndSlug(t *testing.T) {
+	label := analytics.Label{ID: "1", Name: "Kopf", Path: "/l/kopf"}
+	rows, total := pageRows(map[string]map[string]analytics.CounterValue{
+		"page_view": {"1": {Count: 2}, "kopf": {Count: 3}, "weg": {Count: 1}},
+		"page_time": {"1": {Count: 1, Sum: 4000}, "kopf": {Count: 1, Sum: 2000}},
+	}, map[string]analytics.CounterValue{"kopf": {Count: 7}}, true, map[string]analytics.Label{"1": label, "kopf": label})
+
+	assert.EqualValues(t, 6, total)
+	assert.Len(t, rows, 2)
+	assert.EqualValues(t, 5, rows[0].Views)
+	assert.InDelta(t, 3, rows[0].Seconds, 0.001)
+	assert.EqualValues(t, 7, *rows[0].PreviousViews)
+	assert.Equal(t, "weg", rows[1].Key)
+}
+
+func TestStorageForecast(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	files := []analytics.File{
+		{Size: 600, CreatedAt: now.AddDate(0, 0, -10)},
+		{Size: 400, CreatedAt: now.AddDate(0, 0, -1)},
+	}
+	server := &analytics.ServerHour{DiskUsedBytes: 5000, DiskTotalBytes: 6000}
+
+	got := storageOf(files, []string{"2026-12-09", "2026-12-10", "2026-12-11"}, server, now)
+
+	assert.EqualValues(t, 1000, got.Bytes)
+	assert.Equal(t, []StoragePoint{{"2026-12-09", 600}, {"2026-12-10", 1000}, {"2026-12-11", 1000}}, got.Points)
+	assert.InDelta(t, 100, got.BytesPerDay, 0.001)
+	assert.Equal(t, 10, *got.FullInDays)
+
+	assert.Nil(t, storageOf(nil, []string{"2026-12-11"}, server, now).FullInDays)
 }

@@ -1,6 +1,15 @@
-import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
+import {
+  parseAsString,
+  parseAsStringLiteral,
+  useQueryState,
+  useQueryStates,
+} from "nuqs";
 
-import type { AdminStatisticsReportParams } from "@/api/openapi-schema";
+import {
+  AdminStatisticsReportParams,
+  StatisticsSubjectKind,
+  StatisticsSubjectRef,
+} from "@/api/openapi-schema";
 
 import {
   PRESETS,
@@ -14,6 +23,7 @@ import {
 
 const COMPARES = ["previous", "year", "none"] as const;
 const STEPS = ["auto", "day", "week", "month"] as const;
+export const SECTIONS = ["uebersicht", "live", "nutzung", "dateien"] as const;
 
 const PARSERS = {
   zeitraum: parseAsStringLiteral(PRESETS).withDefault("30"),
@@ -23,9 +33,12 @@ const PARSERS = {
   wer: parseAsString.withDefault("all"),
   schritt: parseAsStringLiteral(STEPS).withDefault("auto"),
   wert: parseAsString,
+  bereich: parseAsStringLiteral(SECTIONS).withDefault("uebersicht"),
+  detail: parseAsString,
 };
 
 export type Compare = (typeof COMPARES)[number];
+export type Section = (typeof SECTIONS)[number];
 export type StepChoice = (typeof STEPS)[number];
 
 export function useFilters() {
@@ -53,6 +66,8 @@ export function useFilters() {
     segment: state.wer,
     step: state.schritt,
     selected: state.wert,
+    section: state.bereich,
+    subject: parseSubject(state.detail),
     params,
     setPreset: (zeitraum: Preset) =>
       setState({ zeitraum, von: null, bis: null }),
@@ -62,6 +77,29 @@ export function useFilters() {
     setSegment: (wer: string) => setState({ wer }),
     setStep: (schritt: StepChoice) => setState({ schritt }),
     select: (wert: string) => setState({ wert }),
+    openSection: (bereich: Section) =>
+      setState({ bereich, detail: null }, { history: "push" }),
+  };
+}
+
+export function parseSubject(
+  raw: string | null,
+): StatisticsSubjectRef | undefined {
+  const [kind = "", ...rest] = (raw ?? "").split(":");
+  const key = rest.join(":");
+  return key && kind in StatisticsSubjectKind
+    ? { kind: kind as StatisticsSubjectKind, key }
+    : undefined;
+}
+
+export function useSubjectLink() {
+  const [, setDetail] = useQueryState("detail", parseAsString);
+  return {
+    open: ({ kind, key }: StatisticsSubjectRef) => {
+      void setDetail(`${kind}:${key}`, { history: "push" });
+      window.scrollTo({ top: 0 });
+    },
+    close: () => void setDetail(null, { history: "push" }),
   };
 }
 

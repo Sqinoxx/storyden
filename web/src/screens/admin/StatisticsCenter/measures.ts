@@ -433,8 +433,15 @@ export type Change =
   | { kind: "new" }
   | { kind: "up" | "down"; percent: number; good?: boolean };
 
-export function changeOf(reading: Reading): Change {
-  const { current, previous, measure } = reading;
+export function changeOf({ current, previous, measure }: Reading): Change {
+  return changeBetween(current, previous, measure.higherIsBetter);
+}
+
+export function changeBetween(
+  current: number | undefined,
+  previous: number | undefined,
+  higherIsBetter: boolean | undefined,
+): Change {
   if (current === undefined || previous === undefined) return { kind: "none" };
   if (current === previous) return { kind: "same" };
   if (previous === 0) return { kind: "new" };
@@ -446,9 +453,6 @@ export function changeOf(reading: Reading): Change {
   return {
     kind: up ? "up" : "down",
     percent: Math.abs(percent),
-    good:
-      measure.higherIsBetter === undefined
-        ? undefined
-        : up === measure.higherIsBetter,
+    good: higherIsBetter === undefined ? undefined : up === higherIsBetter,
   };
 }

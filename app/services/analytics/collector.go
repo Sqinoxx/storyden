@@ -94,6 +94,7 @@ type Collector struct {
 	seenDay    string
 	searches   map[string]pendingSearch
 	lastSearch map[string]pendingSearch
+	live       liveState
 	dropped    int
 }
 
@@ -118,6 +119,7 @@ func newCollector(logger *slog.Logger, repo *analytics.Repository, set settingsR
 		seen:       map[string]struct{}{},
 		searches:   map[string]pendingSearch{},
 		lastSearch: map[string]pendingSearch{},
+		live:       newLiveState(),
 	}
 }
 
@@ -214,7 +216,9 @@ func clientName(ua useragent.UserAgent, device string, standalone bool) string {
 	return strings.Join([]string{device, part(ua.Name), part(ua.OS), mode}, "|")
 }
 
-func (c *Collector) Ingest(ctx context.Context, accountID opt.Optional[account.AccountID], ua useragent.UserAgent, r Report) {
+// Ingest notes what happened in a browser. The guest key only tells guests apart
+// who are here at the same moment and never leaves memory.
+func (c *Collector) Ingest(ctx context.Context, accountID opt.Optional[account.AccountID], guestKey string, ua useragent.UserAgent, r Report) {
 	cfg := c.Config(ctx)
 	if !cfg.Enabled || len(r.Events) == 0 {
 		return
@@ -243,6 +247,23 @@ func (c *Collector) Ingest(ctx context.Context, accountID opt.Optional[account.A
 		}
 		if anonymous {
 			c.record(cfg, v, e, now)
+			c.follow(cfg, v, v.liveKey(guestKey), e, now)
+		}
+	}
+}
+
+func (c *Collector) follow(cfg settings.Statistics, v visitor, key string, e Entry, now time.Time) {
+	switch e.Type {
+	case analytics.KindPageView:
+		if cfg.Pages {
+			c.live.pulse(now, pulseView)
+			c.live.visit(key, liveView{page: resolvePage(e.Path), member: v.member, device: v.device, at: now})
+		}
+	case analytics.KindPageExit:
+		c.live.leave(key, resolvePage(e.Path))
+	case analytics.KindFilePreview, analytics.KindFileDownload:
+		if _, _, ok := resolveFile(e.URL); ok && cfg.Files {
+			c.live.pulse(now, pulseFile)
 		}
 	}
 }
@@ -485,6 +506,8 @@ func (c *Collector) Heartbeat(ctx context.Context, accountID account.AccountID, 
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
+	c.live.stay(id.String(), now)
+
 	if cfg.Activity && known && !p.bot && !p.deleted {
 		delta := analytics.Activity{FirstSeenAt: now, LastSeenAt: now}
 		if last, ok := c.lastBeat[id]; ok {
@@ -565,6 +588,7 @@ func (c *Collector) commitSearch(key string, s pendingSearch) {
 		v.semester = c.dir.anonymousSemester(s.person)
 	}
 
+	c.live.pulse(s.at, pulseSearch)
 	c.countAnonymous(s.at, analytics.KindSearch, v, int64(s.results))
 	c.add(s.at, analytics.KindSearch, "source", s.source, 1, 0)
 	if s.results == 0 {
@@ -675,6 +699,8 @@ func (c *Collector) Flush(ctx context.Context, final bool) {
 		}
 	}
 
+	c.live.prune(now)
+
 	events, counters, peaks, activity, dropped := c.events, c.counters, c.peaks, c.activity, c.dropped
 	c.events = nil
 	c.counters = analytics.Counters{}
@@ -707,6 +733,7 @@ func (c *Collector) discard(scope Scope) {
 	if scope != ScopeActivity {
 		c.events = nil
 		c.searches = map[string]pendingSearch{}
+		c.live = newLiveState()
 	}
 	if scope != ScopeEvents {
 		c.activity = map[analytics.ActivityKey]analytics.Activity{}

@@ -1,92 +1,46 @@
 "use client";
 
-import { ArrowLeft, SlidersHorizontal } from "lucide-react";
-import Link from "next/link";
-import { useRef } from "react";
-
 import {
-  useAdminStatisticsCollectionGet,
-  useAdminStatisticsReport,
-} from "@/api/openapi-client/admin";
-import { Permission } from "@/api/openapi-schema";
+  Activity,
+  ArrowLeft,
+  Files,
+  LayoutDashboard,
+  MousePointerClick,
+  SlidersHorizontal,
+} from "lucide-react";
+import Link from "next/link";
+import { ReactNode } from "react";
+
+import { useAdminStatisticsCollectionGet } from "@/api/openapi-client/admin";
+import { Permission, StatisticsServiceSettings } from "@/api/openapi-schema";
 import { useSession } from "@/auth";
 import { usePresence } from "@/lib/presence/usePresence";
 import { hasPermission } from "@/utils/permissions";
 
 import styles from "./center.module.css";
 
-import { BREAKDOWNS, BreakdownPanel } from "./Breakdowns";
-import { FilterBar } from "./FilterBar";
-import { MeasureList } from "./MeasureList";
-import { Recorder } from "./Recorder";
-import { WeekMap } from "./WeekMap";
+import { FilesSection } from "./FilesSection";
+import { Finder } from "./Finder";
+import { LiveSection } from "./LiveSection";
+import { OverviewSection } from "./OverviewSection";
+import { SubjectView } from "./SubjectView";
+import { UsageSection } from "./UsageSection";
 import { formatCount } from "./format";
-import {
-  ALL_METRICS,
-  CHANNELS,
-  findMeasure,
-  indexMetrics,
-  readMeasure,
-} from "./measures";
-import { useFilters } from "./useFilters";
+import { Filters, SECTIONS, Section, useFilters } from "./useFilters";
 
-const REFRESH = 60_000;
-const FALLBACK_HOURS = "visit";
-
-const HOURS_LABEL: Record<string, string> = {
-  visit: "Besuche",
-  reply: "Antworten",
-  like: "Likes",
-  search_empty: "Suchen ohne Treffer",
-  push_open: "Angetippte Push-Nachrichten",
+const SECTION_LABEL: Record<Section, { label: string; icon: ReactNode }> = {
+  uebersicht: { label: "Übersicht", icon: <LayoutDashboard size={18} /> },
+  live: { label: "Live", icon: <Activity size={18} /> },
+  nutzung: { label: "Nutzung", icon: <MousePointerClick size={18} /> },
+  dateien: { label: "Dateien & Wiki", icon: <Files size={18} /> },
 };
 
 export function StatisticsCenterScreen() {
   const session = useSession();
   const filters = useFilters();
-  const recorder = useRef<HTMLDivElement>(null);
-  const live = filters.range.to === filters.today;
-  const measure = findMeasure(filters.selected);
-  const hours = measure.hours ?? FALLBACK_HOURS;
-
-  const refreshInterval = live ? REFRESH : 0;
-  const { data, error, isLoading, isValidating, mutate } =
-    useAdminStatisticsReport(
-      { ...filters.params, metric: ALL_METRICS },
-      { swr: { refreshInterval } },
-    );
-  const { data: details } = useAdminStatisticsReport(
-    {
-      from: filters.params.from,
-      to: filters.params.to,
-      breakdown: BREAKDOWNS,
-      heatmap: hours,
-    },
-    { swr: { refreshInterval } },
-  );
   const { data: collection } = useAdminStatisticsCollectionGet();
-
-  const breakdowns = details?.breakdowns ?? [];
-  const metrics = indexMetrics(data);
   const settings = collection?.settings;
-  const filtered = filters.segment !== "all";
-  const stale =
-    !!data &&
-    (data.to !== filters.range.to ||
-      (!!filters.range.from && data.from !== filters.range.from) ||
-      data.segment !== filters.segment);
-
-  function handleSelect(id: string) {
-    filters.select(id);
-    const top = recorder.current?.getBoundingClientRect().top ?? 0;
-    if (top < 0) {
-      recorder.current?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-      });
-    }
-  }
+  const { subject } = filters;
 
   return (
     <main className={`${styles["ink"]} ${styles["page"]}`}>
@@ -97,10 +51,11 @@ export function StatisticsCenterScreen() {
           aria-label="Zur Administration"
         >
           <ArrowLeft size={18} aria-hidden />
-          Administration
+          <span>Administration</span>
         </Link>
         <h1>Statistik</h1>
         <Online />
+        <Finder members={hasPermission(session, Permission.ADMINISTRATOR)} />
         {hasPermission(session, Permission.MANAGE_SETTINGS) && (
           <Link
             href="/admin?tab=statistics#erfassung"
@@ -113,88 +68,67 @@ export function StatisticsCenterScreen() {
         )}
       </header>
 
-      <FilterBar
-        filters={filters}
-        from={data?.from}
-        busy={isLoading || (stale && isValidating)}
-      />
+      <div className={styles["shell"]}>
+        <nav className={styles["rail"]} aria-label="Bereiche der Statistik">
+          {SECTIONS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={
+                !subject && filters.section === id ? "page" : undefined
+              }
+              onClick={() => filters.openSection(id)}
+            >
+              {SECTION_LABEL[id].icon}
+              {SECTION_LABEL[id].label}
+            </button>
+          ))}
+        </nav>
 
-      {settings?.enabled === false && (
-        <p className={styles["notice"]}>
-          Die Erfassung ist ausgeschaltet. Es kommen keine neuen Zahlen dazu.
-        </p>
-      )}
-      {filters.segment === "team" && settings?.include_team === false && (
-        <p className={styles["notice"]}>
-          Besuche, Seitenaufrufe, Suchen und Dateien von Admins werden nicht
-          gezählt. Das lässt sich unter „Erfassung einstellen“ ändern.
-        </p>
-      )}
-
-      {error && !data ? (
-        <div className={styles["failed"]} role="alert">
-          <p>Die Statistik konnte nicht geladen werden.</p>
-          <button
-            type="button"
-            className={styles["primary"]}
-            onClick={() => mutate()}
-          >
-            Erneut versuchen
-          </button>
-        </div>
-      ) : !data ? (
-        <div className={styles["loading"]} role="status">
-          <span className={styles["srOnly"]}>Statistik wird geladen</span>
-        </div>
-      ) : (
-        <div className={styles["body"]} data-stale={stale || undefined}>
-          <div ref={recorder} className={styles["anchor"]}>
-            <Recorder
-              report={data}
-              channels={CHANNELS.map((id) =>
-                readMeasure(findMeasure(id), metrics),
-              )}
-              selected={readMeasure(measure, metrics)}
-              onSelect={handleSelect}
-            />
-          </div>
-
-          {filtered && (
-            <p className={styles["scope"]}>
-              Die folgenden Aufschlüsselungen gelten immer für alle.
+        <div className={styles["content"]}>
+          {settings?.enabled === false && (
+            <p className={styles["notice"]}>
+              Die Erfassung ist ausgeschaltet. Es kommen keine neuen Zahlen
+              dazu.
             </p>
           )}
-          <div className={styles["panels"]}>
-            <div className={styles["stack"]}>
-              <WeekMap
-                label={HOURS_LABEL[hours] ?? findMeasure(hours).label}
-                cells={details?.heatmap ?? []}
-              />
-              <BreakdownPanel name="reading" breakdowns={breakdowns} />
-              <BreakdownPanel name="writing" breakdowns={breakdowns} />
-            </div>
-            <div className={styles["stack"]}>
-              <BreakdownPanel name="devices" breakdowns={breakdowns} />
-              <BreakdownPanel name="sources" breakdowns={breakdowns} />
-              <BreakdownPanel name="semesters" breakdowns={breakdowns} />
-            </div>
-          </div>
-
-          <MeasureList
-            metrics={metrics}
-            selected={measure.id}
-            onSelect={handleSelect}
-          />
-
+          {subject ? (
+            <SubjectView
+              key={`${subject.kind}:${subject.key}`}
+              subject={subject}
+              filters={filters}
+            />
+          ) : (
+            <CurrentSection filters={filters} settings={settings} />
+          )}
           <footer className={styles["foot"]}>
             Besuche und Seitenaufrufe erscheinen nach wenigen Sekunden, Beiträge
             und Mitglieder nach bis zu 15 Minuten. Tage beginnen um Mitternacht
             deutscher Zeit.
           </footer>
         </div>
-      )}
+      </div>
     </main>
   );
+}
+
+function CurrentSection({
+  filters,
+  settings,
+}: {
+  filters: Filters;
+  settings: StatisticsServiceSettings | undefined;
+}) {
+  switch (filters.section) {
+    case "live":
+      return <LiveSection includesTeam={settings?.include_team !== false} />;
+    case "nutzung":
+      return <UsageSection filters={filters} />;
+    case "dateien":
+      return <FilesSection filters={filters} />;
+    default:
+      return <OverviewSection filters={filters} settings={settings} />;
+  }
 }
 
 function Online() {
@@ -204,7 +138,7 @@ function Online() {
   return (
     <p className={styles["online"]}>
       <i aria-hidden />
-      {formatCount(presence.online)} gerade online
+      {formatCount(presence.online)} online
     </p>
   );
 }

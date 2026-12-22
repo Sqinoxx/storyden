@@ -12,9 +12,12 @@ import (
 	"github.com/Southclaws/storyden/internal/ent"
 	"github.com/Southclaws/storyden/internal/ent/accountactivity"
 	"github.com/Southclaws/storyden/internal/ent/analyticscounter"
+	"github.com/Southclaws/storyden/internal/ent/asset"
 	"github.com/Southclaws/storyden/internal/ent/category"
+	"github.com/Southclaws/storyden/internal/ent/listing"
 	"github.com/Southclaws/storyden/internal/ent/node"
 	"github.com/Southclaws/storyden/internal/ent/post"
+	"github.com/Southclaws/storyden/internal/ent/predicate"
 )
 
 type CounterRow struct {
@@ -162,6 +165,8 @@ func (r *Repository) FirstActivityDay(ctx context.Context) (string, error) {
 }
 
 type Label struct {
+	// ID is the same for every key that leads to the same content.
+	ID   string
 	Name string
 	Path string
 }
@@ -176,25 +181,88 @@ func (r *Repository) Labels(ctx context.Context, dimension string, keys []string
 		return r.nodeLabels(ctx, keys, everything)
 	case "category":
 		return r.categoryLabels(ctx, keys, everything)
+	case "asset":
+		return r.assetLabels(ctx, keys, everything)
+	case "listing":
+		return r.listingLabels(ctx, keys)
 	default:
 		return nil, nil
 	}
 }
 
-func (r *Repository) threadLabels(ctx context.Context, keys []string, everything bool) (map[string]Label, error) {
+func parseIDs(keys []string) []xid.ID {
 	ids := []xid.ID{}
 	for _, k := range keys {
 		if id, err := xid.FromString(k); err == nil {
 			ids = append(ids, id)
 		}
 	}
+	return ids
+}
+
+func publicThread() predicate.Post {
+	return post.And(
+		post.VisibilityEQ(post.VisibilityPublished),
+		post.Not(post.HasCategoryWith(category.Hidden(true))),
+	)
+}
+
+// publicAsset is a file somebody can come across without any special rights.
+func publicAsset() predicate.Asset {
+	return asset.Or(
+		asset.HasPostsWith(
+			post.DeletedAtIsNil(),
+			post.Or(
+				post.And(post.RootPostIDIsNil(), publicThread()),
+				post.HasRootWith(post.DeletedAtIsNil(), publicThread()),
+			),
+		),
+		asset.HasNodesWith(node.VisibilityEQ(node.VisibilityPublished)),
+	)
+}
+
+func (r *Repository) assetLabels(ctx context.Context, keys []string, everything bool) (map[string]Label, error) {
+	query := r.db.Asset.Query().Where(asset.IDIn(parseIDs(keys)...))
+	if !everything {
+		query.Where(publicAsset())
+	}
+	rows, err := query.Select(asset.FieldID, asset.FieldFilename).All(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	out := map[string]Label{}
+	for _, a := range rows {
+		out[a.ID.String()] = Label{ID: a.ID.String(), Name: a.Filename, Path: "/api/assets/" + a.Filename}
+	}
+	return out, nil
+}
+
+func (r *Repository) listingLabels(ctx context.Context, keys []string) (map[string]Label, error) {
+	ids, slugs, keysOf := byMark(keys)
+	rows, err := r.db.Listing.Query().
+		Where(listing.Or(listing.IDIn(ids...), listing.SlugIn(slugs...)), listing.DeletedAtIsNil()).
+		Select(listing.FieldID, listing.FieldTitle, listing.FieldSlug).
+		All(ctx)
+	if err != nil {
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+
+	out := map[string]Label{}
+	for _, l := range rows {
+		for _, k := range keysOf(l.ID, l.Slug) {
+			out[k] = Label{ID: l.ID.String(), Name: l.Title, Path: "/flohmarkt/" + l.Slug}
+		}
+	}
+	return out, nil
+}
+
+func (r *Repository) threadLabels(ctx context.Context, keys []string, everything bool) (map[string]Label, error) {
+	ids := parseIDs(keys)
 
 	query := r.db.Post.Query().Where(post.IDIn(ids...), post.DeletedAtIsNil())
 	if !everything {
-		query.Where(
-			post.VisibilityEQ(post.VisibilityPublished),
-			post.Not(post.HasCategoryWith(category.Hidden(true))),
-		)
+		query.Where(publicThread())
 	}
 	rows, err := query.Select(post.FieldID, post.FieldTitle, post.FieldSlug).All(ctx)
 	if err != nil {
@@ -203,7 +271,7 @@ func (r *Repository) threadLabels(ctx context.Context, keys []string, everything
 
 	out := map[string]Label{}
 	for _, p := range rows {
-		out[p.ID.String()] = Label{Name: p.Title, Path: "/t/" + mark.NewMark(p.ID, p.Slug).String()}
+		out[p.ID.String()] = Label{ID: p.ID.String(), Name: p.Title, Path: "/t/" + mark.NewMark(p.ID, p.Slug).String()}
 	}
 	return out, nil
 }
@@ -242,7 +310,7 @@ func (r *Repository) nodeLabels(ctx context.Context, keys []string, everything b
 	out := map[string]Label{}
 	for _, n := range rows {
 		for _, k := range keysOf(n.ID, n.Slug) {
-			out[k] = Label{Name: n.Name, Path: "/l/" + n.Slug}
+			out[k] = Label{ID: n.ID.String(), Name: n.Name, Path: "/l/" + n.Slug}
 		}
 	}
 	return out, nil
@@ -263,7 +331,7 @@ func (r *Repository) categoryLabels(ctx context.Context, keys []string, everythi
 	out := map[string]Label{}
 	for _, c := range rows {
 		for _, k := range keysOf(c.ID, c.Slug) {
-			out[k] = Label{Name: c.Name, Path: "/d/" + c.Slug}
+			out[k] = Label{ID: c.ID.String(), Name: c.Name, Path: "/d/" + c.Slug}
 		}
 	}
 	return out, nil

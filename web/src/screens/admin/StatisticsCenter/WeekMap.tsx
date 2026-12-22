@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, ReactNode, useState } from "react";
 
 import type { StatisticsReportHour } from "@/api/openapi-schema";
 
@@ -23,8 +23,10 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
 export function WeekMap({
   label,
   cells,
+  action,
 }: {
   label: string;
+  action?: ReactNode;
   cells: StatisticsReportHour[];
 }) {
   const [active, setActive] = useState<StatisticsReportHour>();
@@ -38,7 +40,7 @@ export function WeekMap({
     <section className={styles["panel"]}>
       <header className={styles["panelHead"]}>
         <h2>Wann ist was los?</h2>
-        <p>{label} nach Wochentag und Uhrzeit</p>
+        {action ?? <p>{label} nach Wochentag und Uhrzeit</p>}
       </header>
 
       {!top ? (

@@ -14,6 +14,8 @@ import (
 	"github.com/Southclaws/storyden/app/resources/settings"
 	"github.com/Southclaws/storyden/app/services/system/server_metrics"
 	"github.com/Southclaws/storyden/internal/infrastructure/ai"
+	"github.com/Southclaws/storyden/internal/infrastructure/cache"
+	"github.com/Southclaws/storyden/internal/infrastructure/gdrive"
 )
 
 const (
@@ -56,6 +58,8 @@ type Service struct {
 	repo      *analytics.Repository
 	collector *Collector
 	metrics   *server_metrics.Service
+	drive     gdrive.Client
+	cache     cache.Store
 
 	serverAt time.Time
 
@@ -63,8 +67,8 @@ type Service struct {
 	fullDay string
 }
 
-func New(logger *slog.Logger, repo *analytics.Repository, collector *Collector, metrics *server_metrics.Service) *Service {
-	return &Service{logger: logger, repo: repo, collector: collector, metrics: metrics}
+func New(logger *slog.Logger, repo *analytics.Repository, collector *Collector, metrics *server_metrics.Service, drive gdrive.Client, store cache.Store) *Service {
+	return &Service{logger: logger, repo: repo, collector: collector, metrics: metrics, drive: drive, cache: store}
 }
 
 func (s *Service) runFlush(ctx context.Context) {

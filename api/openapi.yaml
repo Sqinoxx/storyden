@@ -931,6 +931,185 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/StatisticsReport" }
 
+  /admin/statistics/live:
+    get:
+      operationId: AdminStatisticsLive
+      description: |
+        What is going on right now: how many people are here, which pages are
+        open, and what was posted lately. Open pages are never linked to a
+        person and stay hidden while fewer than three people are here. Who was
+        here today is only listed for administrators.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsLive" }
+
+  /admin/statistics/searches:
+    get:
+      operationId: AdminStatisticsSearches
+      description: |
+        What was searched for, which searches found nothing and which addresses
+        led nowhere. Reaches back as far as raw events are kept.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsSearches" }
+
+  /admin/statistics/pages:
+    get:
+      operationId: AdminStatisticsPages
+      description: Views, readers and reading time of every page of one kind.
+      tags: [admin]
+      parameters:
+        - name: kind
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/StatisticsPageKind" }
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+        - name: compare
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/StatisticsReportCompare" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsPages" }
+
+  /admin/statistics/files:
+    get:
+      operationId: AdminStatisticsFiles
+      description: |
+        Which files are opened, which never were, how much storage they take and
+        when the disk will be full, and which library pages nobody reads.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsFiles" }
+
+  /admin/statistics/subjects:
+    get:
+      operationId: AdminStatisticsSubjectFind
+      description: Finds content by its name, for administrators also members.
+      tags: [admin]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, maxLength: 100 }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsSubjectFindResult" }
+
+  /admin/statistics/subject:
+    get:
+      operationId: AdminStatisticsSubject
+      description: |
+        Everything known about one thread, category, library page, file or
+        member. Members are limited to administrators.
+      tags: [admin]
+      parameters:
+        - name: kind
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/StatisticsSubjectKind" }
+        - name: key
+          in: query
+          required: true
+          description: The ID, for categories and library pages also the slug.
+          schema: { type: string }
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+        - name: compare
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/StatisticsReportCompare" }
+        - name: step
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/StatisticsReportStep" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsSubject" }
+
   /admin/server/metrics:
     get:
       operationId: AdminServerMetrics
@@ -10481,6 +10660,302 @@ components:
         weekday: { type: integer, description: 1 is Monday. }
         hour: { type: integer }
         count: { type: integer }
+
+    StatisticsPageKind:
+      type: string
+      enum: [route, thread, node, category, tag, listing]
+      x-enum-varnames: [StatisticsPageKindRoute, StatisticsPageKindThread, StatisticsPageKindNode, StatisticsPageKindCategory, StatisticsPageKindTag, StatisticsPageKindListing]
+
+    StatisticsSubjectKind:
+      type: string
+      enum: [thread, category, node, asset, member]
+      x-enum-varnames: [StatisticsSubjectKindThread, StatisticsSubjectKindCategory, StatisticsSubjectKindNode, StatisticsSubjectKindAsset, StatisticsSubjectKindMember]
+
+    StatisticsLive:
+      type: object
+      required: [members, guests, devices, pages, pages_hidden, minutes, happenings]
+      properties:
+        members:
+          type: integer
+          description: Members with an open page. Leaves out administrators unless they are counted.
+        guests: { type: integer }
+        devices:
+          type: object
+          additionalProperties: { type: integer }
+        pages:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsLivePage" }
+        pages_hidden:
+          type: boolean
+          description: Set while too few people are here to show the open pages without giving away who reads what.
+        minutes:
+          type: array
+          description: The last 30 minutes, the current one last.
+          items: { $ref: "#/components/schemas/StatisticsLiveMinute" }
+        happenings:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsHappening" }
+        today:
+          type: array
+          description: Who was here today, only for administrators.
+          items: { $ref: "#/components/schemas/StatisticsAttendance" }
+
+    StatisticsLivePage:
+      type: object
+      required: [route, count]
+      properties:
+        route: { type: string }
+        kind: { type: string }
+        key: { type: string }
+        label: { type: string }
+        path: { type: string }
+        count: { type: integer }
+
+    StatisticsLiveMinute:
+      type: object
+      required: [at, views, searches, files]
+      properties:
+        at: { type: string, format: date-time }
+        views: { type: integer }
+        searches: { type: integer }
+        files: { type: integer }
+
+    StatisticsHappening:
+      type: object
+      required: [kind, at, name, path]
+      properties:
+        kind:
+          type: string
+          description: One of `thread`, `reply`, `signup`, `library_edit` and `listing`.
+        at: { type: string, format: date-time }
+        name: { type: string }
+        path: { type: string }
+        subject: { $ref: "#/components/schemas/StatisticsSubjectRef" }
+
+    StatisticsSubjectRef:
+      type: object
+      required: [kind, key]
+      properties:
+        kind: { $ref: "#/components/schemas/StatisticsSubjectKind" }
+        key: { type: string }
+
+    StatisticsAttendance:
+      type: object
+      required: [id, name, handle, first_seen_at, last_seen_at, active_seconds, page_views, visits]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        handle: { type: string }
+        first_seen_at: { type: string, format: date-time }
+        last_seen_at: { type: string, format: date-time }
+        active_seconds: { type: integer }
+        page_views: { type: integer }
+        visits: { type: integer }
+
+    StatisticsSearches:
+      type: object
+      required: [from, to, total, terms, unanswered, missing_pages]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        since:
+          type: string
+          description: The first day searches are known for. Missing when there are none.
+        total: { type: integer }
+        terms:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsSearchTerm" }
+        unanswered:
+          type: array
+          description: Terms that found nothing at least once.
+          items: { $ref: "#/components/schemas/StatisticsSearchTerm" }
+        missing_pages:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsMissingPage" }
+
+    StatisticsSearchTerm:
+      type: object
+      required: [term, count, empty, results, last_day]
+      properties:
+        term: { type: string }
+        count: { type: integer }
+        empty: { type: integer, description: How many of the searches found nothing. }
+        results: { type: number, format: double, description: The average number of results. }
+        last_day: { type: string }
+
+    StatisticsMissingPage:
+      type: object
+      required: [path, count, last_day]
+      properties:
+        path: { type: string }
+        count: { type: integer }
+        last_day: { type: string }
+
+    StatisticsPages:
+      type: object
+      required: [from, to, kind, total, pages]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        since: { type: string }
+        kind: { $ref: "#/components/schemas/StatisticsPageKind" }
+        total: { type: integer }
+        pages:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsPage" }
+
+    StatisticsPage:
+      type: object
+      required: [key, views, readers, exits, seconds]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        path: { type: string }
+        views: { type: integer }
+        readers: { type: integer, description: How many members opened it, counted once per day. }
+        exits: { type: integer }
+        seconds: { type: number, format: double, description: How long it stays visible on average. }
+        previous_views: { type: integer }
+
+    StatisticsFiles:
+      type: object
+      required: [from, to, opened, unopened, unopened_count, unopened_bytes, documents, types, storage, unread_pages, unread_page_count, published_pages]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        since:
+          type: string
+          description: Since when opened files are counted. Missing before the first day.
+        opened:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsFile" }
+        unopened:
+          type: array
+          description: The largest files nobody opened since counting began, without images.
+          items: { $ref: "#/components/schemas/StatisticsFile" }
+        unopened_count: { type: integer }
+        unopened_bytes: { type: integer, format: int64 }
+        documents: { type: integer, description: How many files there are apart from images. }
+        types:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsFileType" }
+        storage: { $ref: "#/components/schemas/StatisticsStorage" }
+        unread_pages:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsUnreadPage" }
+        unread_page_count: { type: integer }
+        published_pages: { type: integer }
+
+    StatisticsFile:
+      type: object
+      required: [kind, key, size, previews, downloads]
+      properties:
+        kind: { type: string, description: Either `asset` or `drive_file`. }
+        key: { type: string }
+        name: { type: string }
+        type: { type: string }
+        size: { type: integer, format: int64 }
+        created_at: { type: string, format: date-time }
+        previews: { type: integer }
+        downloads: { type: integer }
+
+    StatisticsFileType:
+      type: object
+      required: [type, count, bytes]
+      properties:
+        type: { type: string }
+        count: { type: integer }
+        bytes: { type: integer, format: int64 }
+
+    StatisticsStorage:
+      type: object
+      required: [files, bytes, bytes_per_day, points]
+      properties:
+        files: { type: integer }
+        bytes: { type: integer, format: int64 }
+        disk_used: { type: integer, format: int64 }
+        disk_total: { type: integer, format: int64 }
+        bytes_per_day:
+          type: number
+          format: double
+          description: How much was uploaded per day over the last 90 days.
+        full_in_days: { type: integer }
+        points:
+          type: array
+          items:
+            type: object
+            required: [day, bytes]
+            properties:
+              day: { type: string }
+              bytes: { type: integer, format: int64 }
+
+    StatisticsUnreadPage:
+      type: object
+      required: [key, name, path, updated_at]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        path: { type: string }
+        updated_at: { type: string, format: date-time }
+
+    StatisticsSubjectLink:
+      type: object
+      required: [kind, key, name, path]
+      properties:
+        kind: { $ref: "#/components/schemas/StatisticsSubjectKind" }
+        key: { type: string }
+        name: { type: string }
+        path: { type: string }
+
+    StatisticsSubjectFindResult:
+      type: object
+      required: [subjects]
+      properties:
+        subjects:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsSubjectLink" }
+
+    StatisticsSubjectListItem:
+      type: object
+      required: [subject, count, sum]
+      properties:
+        subject: { $ref: "#/components/schemas/StatisticsSubjectLink" }
+        count: { type: integer }
+        sum: { type: integer, format: int64 }
+
+    StatisticsSubjectList:
+      type: object
+      required: [name, items]
+      properties:
+        name:
+          type: string
+          description: One of `files`, `threads`, `used_in` and `categories`.
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsSubjectListItem" }
+
+    StatisticsSubject:
+      type: object
+      required: [subject, created_at, facts, lists, report]
+      properties:
+        subject: { $ref: "#/components/schemas/StatisticsSubjectLink" }
+        created_at: { type: string, format: date-time }
+        last_at:
+          type: string
+          format: date-time
+          description: The latest reply, change or visit, depending on the kind.
+        type: { type: string, description: The kind of file. }
+        semester: { type: string, description: The study semester of a member. }
+        author: { $ref: "#/components/schemas/StatisticsSubjectLink" }
+        parent: { $ref: "#/components/schemas/StatisticsSubjectLink" }
+        facts:
+          type: object
+          description: Totals over all time.
+          additionalProperties: { type: integer, format: int64 }
+        lists:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsSubjectList" }
+        report: { $ref: "#/components/schemas/StatisticsReport" }
 
     StatisticsSeriesPoint:
       type: object

@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
 import type { StatisticsReportBreakdown } from "@/api/openapi-schema";
 
 import styles from "./center.module.css";
 
+import { SubjectName } from "./SubjectName";
 import { formatCount, formatShare } from "./format";
 import { keyLabel, semesterOrder } from "./labels";
 
@@ -36,6 +36,11 @@ const PANELS = {
       { id: "page_view:route", label: "Bereiche", unit: "Aufrufe" },
     ],
   },
+  paths: {
+    title: "Wie geht es weiter?",
+    note: "Von welchem Bereich aus welcher als Nächstes geöffnet wird.",
+    views: [{ id: "page_view:path", label: "Wege", unit: "Aufrufe" }],
+  },
   sources: {
     title: "Wie kommen sie her?",
     note: "Besuche ohne erkennbare Herkunft fehlen in der Liste.",
@@ -62,9 +67,11 @@ const PANELS = {
   },
 } satisfies Record<string, PanelSpec>;
 
-export const BREAKDOWNS = Object.values(PANELS).flatMap((p) =>
-  p.views.map((v) => v.id),
-);
+type PanelName = keyof typeof PANELS;
+
+export function breakdownsOf(...names: PanelName[]): string[] {
+  return names.flatMap((n) => PANELS[n].views.map((v) => v.id));
+}
 
 const SHORT = 8;
 
@@ -72,7 +79,7 @@ export function BreakdownPanel({
   name,
   breakdowns,
 }: {
-  name: keyof typeof PANELS;
+  name: PanelName;
   breakdowns: StatisticsReportBreakdown[];
 }) {
   const spec: PanelSpec = PANELS[name];
@@ -96,7 +103,7 @@ export function BreakdownPanel({
     <section className={styles["panel"]}>
       <header className={styles["panelHead"]}>
         <h2>{spec.title}</h2>
-        <div className={styles["views"]}>
+        <div className={styles["views"]} hidden={spec.views.length === 1}>
           {spec.views.map((v) => (
             <button
               key={v.id}
@@ -127,7 +134,14 @@ export function BreakdownPanel({
             return (
               <li key={item.key}>
                 <span className={styles["barName"]} title={name}>
-                  {item.path ? <Link href={item.path}>{name}</Link> : name}
+                  <SubjectName
+                    kind={breakdown!.dimension}
+                    subjectKey={item.key}
+                    known={!!item.label}
+                    path={item.path}
+                  >
+                    {name}
+                  </SubjectName>
                 </span>
                 <span className={styles["barValue"]}>
                   {formatCount(item.count)}

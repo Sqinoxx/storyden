@@ -25,7 +25,14 @@ import { FormLabel } from "@/components/ui/form/FormLabel";
 import { NumberInputField } from "@/components/ui/form/NumberInputField";
 import { Switch } from "@/components/ui/switch";
 import { useSettingsMutation } from "@/lib/settings/mutation";
-import { CardBox, Grid, LStack, WStack, styled } from "@/styled-system/jsx";
+import {
+  Box,
+  CardBox,
+  Grid,
+  LStack,
+  WStack,
+  styled,
+} from "@/styled-system/jsx";
 import { lstack } from "@/styled-system/patterns";
 import { hasPermission } from "@/utils/permissions";
 
@@ -136,6 +143,13 @@ const TOGGLES: Toggle[] = [
   },
 ];
 
+// This renders long after the browser looked for the anchor.
+function scrollToHash(element: HTMLElement | null) {
+  if (element && window.location.hash === `#${element.id}`) {
+    element.scrollIntoView();
+  }
+}
+
 export function CollectionSettings() {
   const session = useSession();
   const allowed = hasPermission(session, Permission.MANAGE_SETTINGS);
@@ -144,15 +158,17 @@ export function CollectionSettings() {
   if (!allowed || !data) return null;
 
   return (
-    <StatSection
-      title="Datenerfassung"
-      description="Was für die Statistik gesammelt wird und wie lange. Es werden keine IP-Adressen gespeichert und keine Cookies gesetzt."
-    >
-      <CollectionForm settings={data.services?.statistics} />
-      <CollectionStatus
-        canDelete={hasPermission(session, Permission.ADMINISTRATOR)}
-      />
-    </StatSection>
+    <Box id="erfassung" ref={scrollToHash}>
+      <StatSection
+        title="Datenerfassung"
+        description="Was für die Statistik gesammelt wird und wie lange. Es werden keine IP-Adressen gespeichert und keine Cookies gesetzt."
+      >
+        <CollectionForm settings={data.services?.statistics} />
+        <CollectionStatus
+          canDelete={hasPermission(session, Permission.ADMINISTRATOR)}
+        />
+      </StatSection>
+    </Box>
   );
 }
 

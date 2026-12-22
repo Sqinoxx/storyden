@@ -34,6 +34,7 @@ import type {
   AdminSettingsUpdateOKResponse,
   AdminStatistics200,
   AdminStatisticsCollectionDeleteParams,
+  AdminStatisticsReportParams,
   AdminStorageOKResponse,
   AdminStorageUpdateBody,
   AdminTagBackfillApplyBody,
@@ -72,6 +73,7 @@ import type {
   ServerMetrics,
   ServerServices,
   StatisticsCollection,
+  StatisticsReport,
   UnauthorisedResponse,
 } from "../openapi-schema";
 
@@ -1066,6 +1068,67 @@ export const useAdminStatisticsCollectionDelete = <
   const swrFn = getAdminStatisticsCollectionDeleteMutationFetcher(params);
 
   const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Reads the daily usage figures for any period: totals and a time series
+per metric, compared with an earlier period, breakdowns of a metric by
+one dimension, and how a metric spreads over the hours of the week.
+
+ */
+export const adminStatisticsReport = (params?: AdminStatisticsReportParams) => {
+  return fetcher<StatisticsReport>({
+    url: `/admin/statistics/report`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsReportKey = (
+  params?: AdminStatisticsReportParams,
+) => [`/admin/statistics/report`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsReportQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsReport>>
+>;
+export type AdminStatisticsReportQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsReport = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsReportParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsReport>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsReportKey(params) : null));
+  const swrFn = () => adminStatisticsReport(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
 
   return {
     swrKey,

@@ -30,7 +30,7 @@ var staticRoutes = map[string]bool{
 	"/drafts": true, "/drive": true, "/flohmarkt": true,
 	"/gedankenprotokolle": true, "/impressum": true, "/l": true, "/links": true,
 	"/m": true, "/new": true, "/notifications": true, "/queue": true,
-	"/flohmarkt/new": true, "/admin/tags": true,
+	"/flohmarkt/new": true, "/admin/tags": true, "/admin/statistik": true,
 }
 
 // resolvePage reduces an address to its page and, where harmless, the content

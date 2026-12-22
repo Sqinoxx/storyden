@@ -863,6 +863,74 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "204": { $ref: "#/components/responses/NoContent" }
 
+  /admin/statistics/report:
+    get:
+      operationId: AdminStatisticsReport
+      description: |
+        Reads the daily usage figures for any period: totals and a time series
+        per metric, compared with an earlier period, breakdowns of a metric by
+        one dimension, and how a metric spreads over the hours of the week.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it the report starts with the first day of the community.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+        - name: compare
+          in: query
+          required: false
+          description: |
+            `previous` compares with the same number of days right before,
+            `year` with the same days one year earlier.
+          schema: { $ref: "#/components/schemas/StatisticsReportCompare" }
+        - name: step
+          in: query
+          required: false
+          description: |
+            What one point of a series covers. `hour` only works for a single
+            day without a segment. Without it a fitting one is picked.
+          schema: { $ref: "#/components/schemas/StatisticsReportStep" }
+        - name: segment
+          in: query
+          required: false
+          description: |
+            Only counts one group: `guest`, `member`, `team` or `semester:`
+            followed by a study semester, `finished` or `unknown`.
+          schema: { type: string }
+        - name: metric
+          in: query
+          required: false
+          explode: true
+          description: The metrics to report.
+          schema: { type: array, maxItems: 60, items: { type: string } }
+        - name: breakdown
+          in: query
+          required: false
+          explode: true
+          description: A metric and the dimension to split it by, such as `visit:device`. Always covers everybody.
+          schema: { type: array, maxItems: 20, items: { type: string } }
+        - name: heatmap
+          in: query
+          required: false
+          description: A metric to spread over weekdays and hours. Always covers everybody.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsReport" }
+
   /admin/server/metrics:
     get:
       operationId: AdminServerMetrics
@@ -10300,6 +10368,119 @@ components:
         events_by_kind_7d:
           type: object
           additionalProperties: { type: integer }
+
+    StatisticsReportCompare:
+      type: string
+      enum: [none, previous, year]
+      x-enum-varnames: [StatisticsReportCompareNone, StatisticsReportComparePrevious, StatisticsReportCompareYear]
+
+    StatisticsReportStep:
+      type: string
+      enum: [hour, day, week, month]
+      x-enum-varnames: [StatisticsReportStepHour, StatisticsReportStepDay, StatisticsReportStepWeek, StatisticsReportStepMonth]
+
+    StatisticsReportAggregate:
+      type: string
+      description: |
+        How days are combined: added up, averaged per day, the highest one, the
+        last one, or by counting every member once.
+      enum: [sum, average, max, last, distinct]
+      x-enum-varnames: [StatisticsReportAggregateSum, StatisticsReportAggregateAverage, StatisticsReportAggregateMax, StatisticsReportAggregateLast, StatisticsReportAggregateDistinct]
+
+    StatisticsReport:
+      type: object
+      required: [from, to, step, segment, metrics, breakdowns, heatmap]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        previous_from: { type: string }
+        previous_to: { type: string }
+        previous_until_hour:
+          type: integer
+          description: Set when today is compared with an earlier day, which then only counts up to and including this hour.
+        step: { $ref: "#/components/schemas/StatisticsReportStep" }
+        segment: { type: string }
+        metrics:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsReportMetric" }
+        breakdowns:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsReportBreakdown" }
+        heatmap:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsReportHour" }
+
+    StatisticsReportValue:
+      type: object
+      required: [count, sum]
+      properties:
+        count: { type: number, format: double }
+        sum:
+          type: number
+          format: double
+          description: What was measured alongside, such as milliseconds, seconds, bytes or cents.
+
+    StatisticsReportMetric:
+      type: object
+      required: [metric, aggregate, segmented, points]
+      properties:
+        metric: { type: string }
+        aggregate: { $ref: "#/components/schemas/StatisticsReportAggregate" }
+        segmented:
+          type: boolean
+          description: False when a segment was asked for but the metric can't be split, so it covers everybody.
+        since:
+          type: string
+          description: The first day this is known for. Missing when there is nothing yet.
+        current: { $ref: "#/components/schemas/StatisticsReportValue" }
+        previous: { $ref: "#/components/schemas/StatisticsReportValue" }
+        points:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsReportPoint" }
+
+    StatisticsReportPoint:
+      type: object
+      required: [date]
+      properties:
+        date: { type: string }
+        hour: { type: integer }
+        current: { $ref: "#/components/schemas/StatisticsReportValue" }
+        previous: { $ref: "#/components/schemas/StatisticsReportValue" }
+
+    StatisticsReportBreakdown:
+      type: object
+      required: [metric, dimension, total, items]
+      properties:
+        metric: { type: string }
+        dimension: { type: string }
+        total:
+          type: number
+          format: double
+          description: The sum over all keys, including those left out of the items.
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsReportBreakdownItem" }
+
+    StatisticsReportBreakdownItem:
+      type: object
+      required: [key, count, sum]
+      properties:
+        key: { type: string }
+        label:
+          type: string
+          description: The title or name of the content, if it still exists and may be seen.
+        path: { type: string }
+        count: { type: number, format: double }
+        sum: { type: number, format: double }
+        previous_count: { type: number, format: double }
+
+    StatisticsReportHour:
+      type: object
+      required: [weekday, hour, count]
+      properties:
+        weekday: { type: integer, description: 1 is Monday. }
+        hour: { type: integer }
+        count: { type: integer }
 
     StatisticsSeriesPoint:
       type: object

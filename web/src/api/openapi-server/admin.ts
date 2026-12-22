@@ -28,6 +28,7 @@ import type {
   AdminSettingsUpdateOKResponse,
   AdminStatistics200,
   AdminStatisticsCollectionDeleteParams,
+  AdminStatisticsReportParams,
   AdminStorageOKResponse,
   AdminStorageUpdateBody,
   AdminTagBackfillApplyBody,
@@ -62,6 +63,7 @@ import type {
   ServerMetrics,
   ServerServices,
   StatisticsCollection,
+  StatisticsReport,
 } from "../openapi-schema";
 import { fetcher } from "../server";
 
@@ -552,6 +554,55 @@ export const adminStatisticsCollectionDelete = async (
     {
       ...options,
       method: "DELETE",
+    },
+  );
+};
+
+/**
+ * Reads the daily usage figures for any period: totals and a time series
+per metric, compared with an earlier period, breakdowns of a metric by
+one dimension, and how a metric spreads over the hours of the week.
+
+ */
+export type adminStatisticsReportResponse = {
+  data: StatisticsReport;
+  status: number;
+};
+
+export const getAdminStatisticsReportUrl = (
+  params?: AdminStatisticsReportParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["metric", "breakdown"];
+
+    if (value instanceof Array && explodeParameters.includes(key)) {
+      value.forEach((v) =>
+        normalizedParams.append(key, v === null ? "null" : v.toString()),
+      );
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  return normalizedParams.size
+    ? `/admin/statistics/report?${normalizedParams.toString()}`
+    : `/admin/statistics/report`;
+};
+
+export const adminStatisticsReport = async (
+  params?: AdminStatisticsReportParams,
+  options?: RequestInit,
+): Promise<adminStatisticsReportResponse> => {
+  return fetcher<Promise<adminStatisticsReportResponse>>(
+    getAdminStatisticsReportUrl(params),
+    {
+      ...options,
+      method: "GET",
     },
   );
 };

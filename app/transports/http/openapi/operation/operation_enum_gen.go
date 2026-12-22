@@ -42,6 +42,7 @@ var (
 	OperationIDAdminStatistics                        = OperationID{`AdminStatistics`}
 	OperationIDAdminStatisticsCollectionGet           = OperationID{`AdminStatisticsCollectionGet`}
 	OperationIDAdminStatisticsCollectionDelete        = OperationID{`AdminStatisticsCollectionDelete`}
+	OperationIDAdminStatisticsReport                  = OperationID{`AdminStatisticsReport`}
 	OperationIDAdminServerMetrics                     = OperationID{`AdminServerMetrics`}
 	OperationIDAdminServerServices                    = OperationID{`AdminServerServices`}
 	OperationIDAdminStorageGet                        = OperationID{`AdminStorageGet`}
@@ -454,6 +455,8 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDAdminStatisticsCollectionGet, nil
 	case string(`AdminStatisticsCollectionDelete`):
 		return OperationIDAdminStatisticsCollectionDelete, nil
+	case string(`AdminStatisticsReport`):
+		return OperationIDAdminStatisticsReport, nil
 	case string(`AdminServerMetrics`):
 		return OperationIDAdminServerMetrics, nil
 	case string(`AdminServerServices`):

@@ -21,6 +21,7 @@ import type {
 import { ProfileRoute } from "@/components/site/Navigation/Anchors/Profile";
 import { ReportsRoute } from "@/components/site/Navigation/Anchors/Reports";
 import { TagsRoute } from "@/components/site/Navigation/Anchors/Tags";
+import { LinkButton } from "@/components/ui/link-button";
 import * as Table from "@/components/ui/table";
 import { categoryPathLabels } from "@/lib/category/tree";
 import { formatTermKeyLabel } from "@/lib/thread/semester";
@@ -55,15 +56,28 @@ export function StatisticsSettingsScreen() {
 
   return (
     <Stack gap="10" width="full">
-      <Box borderBottomWidth="thin" borderColor="border.subtle" pb="4">
-        <styled.h2 fontSize="xl" fontWeight="bold" color="fg.default">
-          Nutzungsstatistiken
-        </styled.h2>
-        <styled.p fontSize="sm" color="fg.muted" mt="1">
-          Wachstum, Engagement und Aktivität der Community auf einen Blick.
-          Trends vergleichen die letzten 30 Tage mit den 30 Tagen davor.
-        </styled.p>
-      </Box>
+      <Flex
+        borderBottomWidth="thin"
+        borderColor="border.subtle"
+        pb="4"
+        gap="4"
+        flexWrap="wrap"
+        alignItems="center"
+        justifyContent="space-between"
+      >
+        <Box>
+          <styled.h2 fontSize="xl" fontWeight="bold" color="fg.default">
+            Nutzungsstatistiken
+          </styled.h2>
+          <styled.p fontSize="sm" color="fg.muted" mt="1">
+            Wachstum, Engagement und Aktivität der Community auf einen Blick.
+            Trends vergleichen die letzten 30 Tage mit den 30 Tagen davor.
+          </styled.p>
+        </Box>
+        <LinkButton href="/admin/statistik" size="sm">
+          Große Statistik öffnen
+        </LinkButton>
+      </Flex>
 
       <OverviewSection data={data} loading={isLoading} />
       <GrowthSection data={data} loading={isLoading} />

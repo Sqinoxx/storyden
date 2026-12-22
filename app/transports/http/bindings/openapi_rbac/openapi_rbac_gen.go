@@ -33,6 +33,7 @@ type OperationPermissions interface {
 	AdminStatistics() (bool, *rbac.Permission)
 	AdminStatisticsCollectionGet() (bool, *rbac.Permission)
 	AdminStatisticsCollectionDelete() (bool, *rbac.Permission)
+	AdminStatisticsReport() (bool, *rbac.Permission)
 	AdminServerMetrics() (bool, *rbac.Permission)
 	AdminServerServices() (bool, *rbac.Permission)
 	AdminStorageGet() (bool, *rbac.Permission)
@@ -410,6 +411,8 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.AdminStatisticsCollectionGet()
 	case "AdminStatisticsCollectionDelete":
 		return optable.AdminStatisticsCollectionDelete()
+	case "AdminStatisticsReport":
+		return optable.AdminStatisticsReport()
 	case "AdminServerMetrics":
 		return optable.AdminServerMetrics()
 	case "AdminServerServices":

@@ -17,9 +17,9 @@ type Detector interface {
 
 func New() Detector {
 	return &repeatedContentDetector{
-		// a compression ratio of 0.0003 is very leniant and only blocks spammy
-		// sequences of characters repeated hundreds or thousands of times.
-		threshold: 0.0003,
+		// Real text compresses to roughly a quarter of its size or more, while
+		// a phrase repeated hundreds of times ends up well below 3%.
+		threshold: 0.05,
 	}
 }
 
@@ -46,10 +46,14 @@ func (d *repeatedContentDetector) getRatio(r io.Reader) (float64, error) {
 	writer := countWriter{}
 
 	compressor := gzip.NewWriter(&writer)
-	defer compressor.Close()
 
 	originalSize, err := io.Copy(compressor, treader)
 	if err != nil {
+		return 0, err
+	}
+
+	// The compressor buffers its output, the size is only known once closed.
+	if err := compressor.Close(); err != nil {
 		return 0, err
 	}
 

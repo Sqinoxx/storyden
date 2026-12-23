@@ -6,9 +6,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--sizes-64);
-  height: var(--sizes-11);
-  padding-inline: var(--spacing-5);
+  min-width: min(var(--sizes-64), 100%);
+  max-width: 100%;
+  min-height: var(--sizes-11);
+  padding-block: var(--spacing-1);
+  padding-inline: var(--spacing-3);
   border-width: var(--border-widths-thin);
   border-style: solid;
   border-color: var(--hold-fill);
@@ -51,7 +53,7 @@
 
 .label {
   position: relative;
-  white-space: nowrap;
+  text-align: center;
 }
 
 .fill {
@@ -60,7 +62,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-inline: var(--spacing-5);
+  padding-inline: var(--spacing-3);
   background: var(--hold-fill);
   color: white;
   clip-path: inset(0 calc((1 - var(--hold-progress)) * 100%) 0 0);

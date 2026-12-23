@@ -42,10 +42,14 @@ const OPEN_OVERLAYS = ["menu", "dialog", "select", "combobox", "popover"]
   .concat('[data-vaul-drawer][data-state="open"]')
   .join(",");
 
-function isOverlayOpen(anchor: HTMLElement) {
-  return Array.from(document.querySelectorAll<HTMLElement>(OPEN_OVERLAYS)).some(
-    (overlay) => !overlay.contains(anchor) && isShown(overlay),
-  );
+function openOverlays(anchor: HTMLElement) {
+  return Array.from(
+    document.querySelectorAll<HTMLElement>(OPEN_OVERLAYS),
+  ).filter((overlay) => !overlay.contains(anchor) && isShown(overlay));
+}
+
+function layerIndex(element: HTMLElement) {
+  return Number(element.style.getPropertyValue("--layer-index") || -1);
 }
 
 type Placement = "top" | "bottom" | "left" | "right";
@@ -71,6 +75,7 @@ export function FeatureSpotlight({
   const { active, dismiss } = useFeatureSpotlight(id, enabled);
   const anchorRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
   const [covered, setCovered] = useState(false);
 
   useEffect(() => {
@@ -88,10 +93,16 @@ export function FeatureSpotlight({
         setOpen(false);
         return;
       }
-      const overlayOpen = isOverlayOpen(anchor);
-      setCovered(overlayOpen);
-      if (overlayOpen) {
+      const overlays = openOverlays(anchor);
+      setCovered(overlays.length > 0);
+      if (overlays.length > 0) {
         visibleSince = undefined;
+        // Closing a layer also dismisses every layer stacked above it.
+        const bubble = contentRef.current;
+        const isBelowOverlay =
+          bubble &&
+          overlays.some((overlay) => layerIndex(overlay) > layerIndex(bubble));
+        if (!isBelowOverlay) setOpen(false);
         return;
       }
       visibleSince ??= Date.now();
@@ -134,6 +145,7 @@ export function FeatureSpotlight({
           visibility={covered ? "hidden" : undefined}
         >
           <Popover.Content
+            ref={contentRef}
             data-testid="feature-spotlight"
             {...bubbleStyle}
             style={

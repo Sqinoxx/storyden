@@ -24,6 +24,12 @@ export async function dismissOnboarding(page: Page) {
  * content and intercept clicks, so close whichever of them is open.
  */
 export async function clearOverlays(page: Page) {
+  const spotlight = page.getByTestId("feature-spotlight");
+  await page.addLocatorHandler(spotlight, async () => {
+    await spotlight
+      .getByRole("button", { name: "Got it" })
+      .dispatchEvent("click");
+  });
   await page.waitForLoadState("networkidle");
   for (const name of [
     "Skip",

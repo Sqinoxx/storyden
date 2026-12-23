@@ -7,6 +7,7 @@ import { useAccountGet } from "@/api/openapi-client/accounts";
 import { isUnauthenticatedError } from "@/auth/unauthenticated";
 
 import { Unready } from "@/components/site/Unready";
+import { isConnectionError } from "@/lib/connection/connection";
 import { GenericError } from "@/screens/errors/GenericError";
 import { deriveError } from "@/utils/error";
 
@@ -22,7 +23,9 @@ export default function Error({
 
   const settled = !account.isLoading;
   const loggedOut =
-    settled && (!account.data || isUnauthenticatedError(account.error));
+    settled &&
+    !isConnectionError(account.error) &&
+    (!account.data || isUnauthenticatedError(account.error));
 
   useEffect(() => {
     console.error("(dashboard) error caught:", error);

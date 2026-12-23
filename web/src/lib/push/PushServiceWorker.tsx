@@ -11,10 +11,12 @@ export function PushServiceWorker() {
   const accountID = session?.id;
 
   useEffect(() => {
-    if (getPushSupport() !== "supported") return;
-
     registerServiceWorker()
-      .then(() => (accountID ? resyncPush(accountID) : undefined))
+      .then(() =>
+        accountID && getPushSupport() === "supported"
+          ? resyncPush(accountID)
+          : undefined,
+      )
       .catch(() => undefined);
   }, [accountID]);
 

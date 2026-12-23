@@ -3,6 +3,7 @@ import { useEffect } from "react";
 
 import { useAccountGet } from "@/api/openapi-client/accounts";
 
+import { isConnectionError } from "@/lib/connection/connection";
 import { usePublicRegistration } from "@/lib/settings/registration";
 
 import {
@@ -29,7 +30,7 @@ export function useAuthProvider() {
       return;
     }
 
-    if (isLoading) return;
+    if (isLoading || isConnectionError(error)) return;
 
     if (!loggedIn && isPrivate) {
       push(canRegister ? "/register" : "/login");

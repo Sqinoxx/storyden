@@ -2,6 +2,10 @@ import { toast } from "sonner";
 import { mutate } from "swr";
 
 import { isPublicPage, isUnauthenticatedError } from "@/auth/unauthenticated";
+import {
+  isGatewayStatus,
+  reportConnectionProblem,
+} from "@/lib/connection/connection";
 import { deriveError } from "@/utils/error";
 
 import { Options, buildRequest, buildResult } from "./common";
@@ -21,7 +25,12 @@ export const fetcher = async <T>(opts: Options): Promise<T> => {
     cache: "default",
   });
 
-  const response = await fetch(request);
+  const response = await fetch(request).catch((error: unknown) => {
+    if (error instanceof TypeError) reportConnectionProblem();
+    throw error;
+  });
+
+  if (isGatewayStatus(response.status)) reportConnectionProblem();
 
   // A 401 on any request may mean the session expired, so re-check the account
   // and let the auth provider send the user to the login page if it has.

@@ -297,6 +297,14 @@ export const en = {
     fileInserted: "Inserted as file",
     fileAttached: "Added as attachment",
   },
+  connection: {
+    lost: "The forum can't be reached.",
+    retryIn: "Next attempt in {seconds} s",
+    retryNow: "Try now",
+    checking: "Connecting...",
+    restored: "Connected again",
+    pageUnavailable: "The forum can't be reached right now. This page reloads by itself once the connection is back.",
+  },
   common: {
     showErrorDetails: "Show error details",
     showLess: "hide",

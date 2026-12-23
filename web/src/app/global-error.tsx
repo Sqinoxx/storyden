@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+import { ConnectionStatus } from "@/components/site/ConnectionStatus/ConnectionStatus";
 import { GenericError } from "@/screens/errors/GenericError";
 import { deriveError } from "@/utils/error";
 
@@ -19,6 +20,7 @@ export default function GlobalError({
   return (
     <html>
       <body>
+        <ConnectionStatus />
         <GenericError reset={reset} message={deriveError(error)} />
       </body>
     </html>

@@ -148,6 +148,20 @@ export async function createThread(
   return page.url();
 }
 
+/**
+ * Playwright scrolls the page when an element is still animating on its third
+ * click attempt, which moves a menu away from the pointer and closes submenus.
+ */
+export async function menuSettled(page: Page) {
+  const menu = page.getByRole("menu").last();
+  await expect(menu).toBeVisible();
+  await menu.evaluate(async (element) => {
+    await Promise.allSettled(
+      element.getAnimations({ subtree: true }).map((a) => a.finished),
+    );
+  });
+}
+
 export async function openSidebar(page: Page) {
   const open = page.getByRole("button", { name: "Open navigation sidebar" });
   const close = page.getByRole("button", { name: "Close navigation sidebar" });

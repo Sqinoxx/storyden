@@ -159,7 +159,7 @@ test.describe("Tags index", () => {
 
     await page.goto("/admin/tags");
     await expect(
-      page.getByText("Nur mit der Berechtigung „Tags verwalten“ sichtbar."),
+      page.getByText("Only visible with the “Manage tags” permission."),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Create Tag" }),
@@ -168,6 +168,8 @@ test.describe("Tags index", () => {
 
   test("guests are asked to log in", async ({ page }) => {
     await page.goto("/tags");
-    await expect(page.getByText("Authentication Required")).toBeVisible();
+    await expect(
+      page.getByText("Authentication Required").filter({ visible: true }),
+    ).toHaveCount(1);
   });
 });

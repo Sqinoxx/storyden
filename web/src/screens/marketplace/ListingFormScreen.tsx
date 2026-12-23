@@ -385,7 +385,7 @@ export function ListingFormScreen(props: Props) {
             gap="3"
             hideBelow="lg"
             position="sticky"
-            top="4"
+            top="[calc(var(--grid-row-padding-top) + var(--sizes-12) + var(--grid-row-padding-inner))]"
             aria-hidden
             data-testid="listing-preview"
           >

@@ -52,6 +52,7 @@ test("admin hides a category for everyone else and shows it again", async ({
   const member = await memberContext.newPage();
   await registerUser(member, unique("hidemember"));
   await member.goto("/d");
+  await openSidebar(member);
   await expect(member.getByText(name).first()).toBeVisible();
 
   await chooseMenuItem(page, name, "Hide for everyone");
@@ -76,6 +77,7 @@ test("admin hides a category for everyone else and shows it again", async ({
   ).toHaveCount(0, { timeout: 10000 });
 
   await member.goto("/d");
+  await openSidebar(member);
   await expect(member.getByText(name).first()).toBeVisible();
 
   await memberContext.close();

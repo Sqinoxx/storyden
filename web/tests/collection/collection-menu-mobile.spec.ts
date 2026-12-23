@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import {
+  clearOverlays,
   createThread,
   ensureThreadCategory,
   registerUser,
@@ -24,6 +25,7 @@ test("creating a collection from the bookmark menu on mobile closes the menu", a
   await page.goto("/");
   await page.getByRole("link", { name: category }).first().click();
   await page.waitForURL(/\/d\//);
+  await clearOverlays(page);
 
   const bookmark = page
     .locator('button[data-scope="menu"][data-part="trigger"]')

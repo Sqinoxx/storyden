@@ -125,7 +125,7 @@ test.describe("Flea market", () => {
     await expect(page).toHaveURL(/\/flohmarkt/);
     await clearOverlays(page);
 
-    await page.getByRole("link", { name: "New listing" }).click();
+    await page.getByRole("link", { name: "New listing" }).first().click();
     await expect(page).toHaveURL("/flohmarkt/new");
     await expect(page.getByTestId("phone-required")).toBeVisible();
 

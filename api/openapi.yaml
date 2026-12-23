@@ -826,6 +826,786 @@ paths:
                     items: { $ref: "#/components/schemas/StatisticsTagPoint" }
                   trends: { $ref: "#/components/schemas/StatisticsTrends" }
 
+  /admin/statistics/collection:
+    get:
+      operationId: AdminStatisticsCollectionGet
+      description: |
+        What usage data is currently stored for the statistics, since when and
+        which parts of the collection are switched on.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsCollection" }
+    delete:
+      operationId: AdminStatisticsCollectionDelete
+      description: |
+        Permanently removes collected usage data. Figures that come from posts,
+        members and other regular content are not affected.
+      tags: [admin]
+      parameters:
+        - name: scope
+          in: query
+          required: true
+          description: |
+            `raw_events` removes the raw events, `member_activity` the activity
+            per member and day, `everything` all that was collected including
+            the daily sums and the server load history.
+          schema: { $ref: "#/components/schemas/StatisticsCollectionScope" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "204": { $ref: "#/components/responses/NoContent" }
+
+  /admin/statistics/report:
+    get:
+      operationId: AdminStatisticsReport
+      description: |
+        Reads the daily usage figures for any period: totals and a time series
+        per metric, compared with an earlier period, breakdowns of a metric by
+        one dimension, and how a metric spreads over the hours of the week.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it the report starts with the first day of the community.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+        - name: compare
+          in: query
+          required: false
+          description: |
+            `previous` compares with the same number of days right before,
+            `year` with the same days one year earlier.
+          schema: { $ref: "#/components/schemas/StatisticsReportCompare" }
+        - name: step
+          in: query
+          required: false
+          description: |
+            What one point of a series covers. `hour` only works for a single
+            day without a segment. Without it a fitting one is picked.
+          schema: { $ref: "#/components/schemas/StatisticsReportStep" }
+        - name: segment
+          in: query
+          required: false
+          description: |
+            Only counts one group: `guest`, `member`, `team` or `semester:`
+            followed by a study semester, `finished` or `unknown`.
+          schema: { type: string }
+        - name: metric
+          in: query
+          required: false
+          explode: true
+          description: The metrics to report.
+          schema: { type: array, maxItems: 60, items: { type: string } }
+        - name: breakdown
+          in: query
+          required: false
+          explode: true
+          description: A metric and the dimension to split it by, such as `visit:device`. Always covers everybody.
+          schema: { type: array, maxItems: 20, items: { type: string } }
+        - name: heatmap
+          in: query
+          required: false
+          description: A metric to spread over weekdays and hours. Always covers everybody.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsReport" }
+
+  /admin/statistics/live:
+    get:
+      operationId: AdminStatisticsLive
+      description: |
+        What is going on right now: how many people are here, which pages are
+        open, and what was posted lately. Open pages are never linked to a
+        person and stay hidden while fewer than three people are here. Who was
+        here today is only listed for administrators.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsLive" }
+
+  /admin/statistics/searches:
+    get:
+      operationId: AdminStatisticsSearches
+      description: |
+        What was searched for, which searches found nothing and which addresses
+        led nowhere. Reaches back as far as raw events are kept.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsSearches" }
+
+  /admin/statistics/pages:
+    get:
+      operationId: AdminStatisticsPages
+      description: Views, readers and reading time of every page of one kind.
+      tags: [admin]
+      parameters:
+        - name: kind
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/StatisticsPageKind" }
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+        - name: compare
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/StatisticsReportCompare" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsPages" }
+
+  /admin/statistics/files:
+    get:
+      operationId: AdminStatisticsFiles
+      description: |
+        Which files are opened, which never were, how much storage they take and
+        when the disk will be full, and which library pages nobody reads.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsFiles" }
+
+  /admin/statistics/market:
+    get:
+      operationId: AdminStatisticsMarket
+      description: |
+        How the marketplace is doing: what is on offer, what gets sold and how
+        fast, and which listings nobody is interested in.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsMarket" }
+
+  /admin/statistics/members:
+    get:
+      operationId: AdminStatisticsMembers
+      description: |
+        How new members settle in, how many of them keep coming back and who has
+        not been here for a while. Only administrators get to see names.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsMembers" }
+
+  /admin/statistics/discussions:
+    get:
+      operationId: AdminStatisticsDiscussions
+      description: |
+        Whether threads get answered and how fast, which ones are still waiting,
+        and which categories and tags are gaining or losing.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+        - name: compare
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/StatisticsReportCompare" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsDiscussions" }
+
+  /admin/statistics/markers:
+    get:
+      operationId: AdminStatisticsMarkerList
+      description: |
+        Days that explain a change in the charts: releases, which are noted on
+        their own, and what administrators entered.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsMarkers" }
+    post:
+      operationId: AdminStatisticsMarkerCreate
+      description: |
+        Marks a stretch of days in the charts, such as an exam phase.
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatisticsMarkerInput" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsMarker" }
+
+  /admin/statistics/markers/{marker_id}:
+    delete:
+      operationId: AdminStatisticsMarkerDelete
+      description: |
+        Removes a marker from the charts.
+      tags: [admin]
+      parameters:
+        - name: marker_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Identifier" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "204": { $ref: "#/components/responses/NoContent" }
+
+  /admin/statistics/exams:
+    get:
+      operationId: AdminStatisticsExams
+      description: |
+        How the exam protocol surveys are going and what the submitted protocols
+        say, without naming who wrote them or who examined.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsExams" }
+
+  /admin/statistics/moderation:
+    get:
+      operationId: AdminStatisticsModeration
+      description: |
+        What is waiting for the team, how fast reports and access requests are
+        dealt with and, for administrators, who takes care of them.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsModeration" }
+
+  /admin/statistics/technology:
+    get:
+      operationId: AdminStatisticsTechnology
+      description: |
+        How fast pages load for visitors and, for administrators, how busy the
+        server was and which errors are open.
+      tags: [admin]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsTechnology" }
+
+  /admin/statistics/subjects:
+    get:
+      operationId: AdminStatisticsSubjectFind
+      description: Finds content by its name, for administrators also members.
+      tags: [admin]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, maxLength: 100 }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsSubjectFindResult" }
+
+  /admin/statistics/subject:
+    get:
+      operationId: AdminStatisticsSubject
+      description: |
+        Everything known about one thread, category, library page, file or
+        member. Members are limited to administrators.
+      tags: [admin]
+      parameters:
+        - name: kind
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/StatisticsSubjectKind" }
+        - name: key
+          in: query
+          required: true
+          description: The ID, for categories and library pages also the slug.
+          schema: { type: string }
+        - name: from
+          in: query
+          required: false
+          description: First day as YYYY-MM-DD. Without it everything since the beginning is covered.
+          schema: { type: string }
+        - name: to
+          in: query
+          required: false
+          description: Last day as YYYY-MM-DD, today at the latest and by default.
+          schema: { type: string }
+        - name: compare
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/StatisticsReportCompare" }
+        - name: step
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/StatisticsReportStep" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsSubject" }
+
+  /admin/statistics/views:
+    get:
+      operationId: AdminStatisticsViewList
+      description: |
+        Named selections of the statistics page: the own ones and those others
+        share.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsViews" }
+    post:
+      operationId: AdminStatisticsViewCreate
+      description: |
+        Saves the current selection of the statistics page under a name.
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatisticsViewInput" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsView" }
+
+  /admin/statistics/views/{view_id}:
+    delete:
+      operationId: AdminStatisticsViewDelete
+      description: |
+        Removes an own selection. Administrators may also remove shared ones.
+      tags: [admin]
+      parameters:
+        - name: view_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Identifier" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "204": { $ref: "#/components/responses/NoContent" }
+
+  /admin/statistics/watch:
+    get:
+      operationId: AdminStatisticsWatch
+      description: |
+        All goals with their standing in the running period, and all alerts with
+        the outcome of their last check.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsWatch" }
+
+  /admin/statistics/goals:
+    post:
+      operationId: AdminStatisticsGoalCreate
+      description: |
+        Adds a goal that starts over with every period. Admin only.
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatisticsGoalInput" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsGoal" }
+
+  /admin/statistics/goals/{goal_id}:
+    put:
+      operationId: AdminStatisticsGoalUpdate
+      description: |
+        Changes a goal. Admin only.
+      tags: [admin]
+      parameters:
+        - name: goal_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Identifier" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatisticsGoalInput" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsGoal" }
+    delete:
+      operationId: AdminStatisticsGoalDelete
+      description: |
+        Removes a goal. Admin only.
+      tags: [admin]
+      parameters:
+        - name: goal_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Identifier" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "204": { $ref: "#/components/responses/NoContent" }
+
+  /admin/statistics/alerts:
+    post:
+      operationId: AdminStatisticsAlertCreate
+      description: |
+        Adds an alert and checks it right away without telling anyone. Admin only.
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatisticsAlertInput" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsAlert" }
+
+  /admin/statistics/alerts/{alert_id}:
+    put:
+      operationId: AdminStatisticsAlertUpdate
+      description: |
+        Changes an alert, which forgets what it found before. Admin only.
+      tags: [admin]
+      parameters:
+        - name: alert_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Identifier" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatisticsAlertInput" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsAlert" }
+    delete:
+      operationId: AdminStatisticsAlertDelete
+      description: |
+        Removes an alert. Admin only.
+      tags: [admin]
+      parameters:
+        - name: alert_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Identifier" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "204": { $ref: "#/components/responses/NoContent" }
+
+  /admin/statistics/subscription:
+    get:
+      operationId: AdminStatisticsSubscriptionGet
+      description: |
+        What the requesting member wants to be told about.
+      tags: [admin]
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsSubscription" }
+    put:
+      operationId: AdminStatisticsSubscriptionUpdate
+      description: |
+        Changes what the requesting member wants to be told about.
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatisticsSubscriptionInput" }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsSubscription" }
+
+  /admin/statistics/week:
+    get:
+      operationId: AdminStatisticsWeek
+      description: |
+        The report about one week, Monday to Sunday.
+      tags: [admin]
+      parameters:
+        - name: day
+          in: query
+          required: false
+          description: Any day of the week as YYYY-MM-DD, by default the last week that is over.
+          schema: { type: string }
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatisticsWeek" }
+
   /admin/server/metrics:
     get:
       operationId: AdminServerMetrics
@@ -10180,6 +10960,1185 @@ components:
           $ref: "#/components/schemas/AIServiceSettings"
         exam:
           $ref: "#/components/schemas/ExamServiceSettings"
+        statistics:
+          $ref: "#/components/schemas/StatisticsServiceSettings"
+
+    StatisticsServiceSettings:
+      type: object
+      description: |
+        Which usage data is collected for the admin statistics. Everything
+        except include_team is on by default.
+      properties:
+        enabled:
+          type: boolean
+          description: Turns the whole collection on or off.
+        pages:
+          type: boolean
+          description: Page views, reading time and where visitors come from.
+        activity:
+          type: boolean
+          description: When and how long each member was here, per day.
+        devices:
+          type: boolean
+          description: Device class, browser and operating system.
+        search:
+          type: boolean
+          description: Search terms, without who searched.
+        files:
+          type: boolean
+          description: Previews and downloads of files.
+        notifications:
+          type: boolean
+          description: Delivered and opened notifications.
+        logins:
+          type: boolean
+          description: Login methods and failed logins.
+        ai:
+          type: boolean
+          description: How often and how long AI features run.
+        performance:
+          type: boolean
+          description: Loading times measured in the browser.
+        server:
+          type: boolean
+          description: Hourly server load.
+        include_team:
+          type: boolean
+          description: Whether administrators count in anonymous figures.
+        raw_retention_days:
+          type: integer
+          minimum: 7
+          maximum: 3650
+        activity_retention_days:
+          type: integer
+          minimum: 7
+          maximum: 3650
+
+    StatisticsCollectionScope:
+      type: string
+      enum: [raw_events, member_activity, everything]
+
+    StatisticsCollectionPart:
+      type: object
+      required: [count]
+      properties:
+        count:
+          type: integer
+        since:
+          type: string
+          description: The first day with data, as YYYY-MM-DD.
+
+    StatisticsCollection:
+      type: object
+      required: [settings, events, activity, counters, server, events_by_kind, events_by_kind_7d]
+      properties:
+        settings: { $ref: "#/components/schemas/StatisticsServiceSettings" }
+        events: { $ref: "#/components/schemas/StatisticsCollectionPart" }
+        activity: { $ref: "#/components/schemas/StatisticsCollectionPart" }
+        counters: { $ref: "#/components/schemas/StatisticsCollectionPart" }
+        server: { $ref: "#/components/schemas/StatisticsCollectionPart" }
+        events_by_kind:
+          type: object
+          additionalProperties: { type: integer }
+        events_by_kind_7d:
+          type: object
+          additionalProperties: { type: integer }
+
+    StatisticsView:
+      type: object
+      required: [id, name, query, shared, own]
+      properties:
+        id: { $ref: "#/components/schemas/Identifier" }
+        name: { type: string }
+        query:
+          type: string
+          description: The query string of the statistics page.
+        shared: { type: boolean }
+        own: { type: boolean }
+
+    StatisticsViewInput:
+      type: object
+      required: [name, query, shared]
+      properties:
+        name: { type: string }
+        query: { type: string }
+        shared: { type: boolean }
+
+    StatisticsViews:
+      type: object
+      required: [views]
+      properties:
+        views:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsView" }
+
+    StatisticsGoalPeriod:
+      type: string
+      enum: [week, month, semester, year]
+      x-enum-varnames: [StatisticsGoalPeriodWeek, StatisticsGoalPeriodMonth, StatisticsGoalPeriodSemester, StatisticsGoalPeriodYear]
+
+    StatisticsGoalState:
+      type: string
+      description: |
+        `reached` and `missed` are final for the period, `open` means that
+        nothing can be said yet.
+      enum: [reached, on_track, behind, missed, open]
+      x-enum-varnames: [StatisticsGoalStateReached, StatisticsGoalStateOnTrack, StatisticsGoalStateBehind, StatisticsGoalStateMissed, StatisticsGoalStateOpen]
+
+    StatisticsGoalInput:
+      type: object
+      required: [measure, period, target]
+      properties:
+        measure: { type: string }
+        period: { $ref: "#/components/schemas/StatisticsGoalPeriod" }
+        target: { type: number, format: double }
+
+    StatisticsGoal:
+      type: object
+      required: [id, measure, period, target, lower, from, to, elapsed, state, earlier]
+      properties:
+        id: { $ref: "#/components/schemas/Identifier" }
+        measure: { type: string }
+        period: { $ref: "#/components/schemas/StatisticsGoalPeriod" }
+        target: { type: number, format: double }
+        lower:
+          type: boolean
+          description: The target is a limit that should not be exceeded.
+        from: { type: string }
+        to: { type: string }
+        elapsed:
+          type: number
+          format: double
+          description: How much of the period is over, from 0 to 1.
+        value: { type: number, format: double }
+        forecast:
+          type: number
+          format: double
+          description: Where the figure ends up if it goes on like this.
+        state: { $ref: "#/components/schemas/StatisticsGoalState" }
+        earlier:
+          type: array
+          description: The periods before, oldest first.
+          items: { $ref: "#/components/schemas/StatisticsMeasurePoint" }
+
+    StatisticsMeasurePoint:
+      type: object
+      required: [date]
+      properties:
+        date: { type: string }
+        value: { type: number, format: double }
+
+    StatisticsAlertCondition:
+      type: string
+      description: |
+        `above` and `below` compare with a fixed value, `rise` and `drop` with
+        the same weekdays one week earlier.
+      enum: [above, below, rise, drop]
+      x-enum-varnames: [StatisticsAlertConditionAbove, StatisticsAlertConditionBelow, StatisticsAlertConditionRise, StatisticsAlertConditionDrop]
+
+    StatisticsAlertWindow:
+      type: string
+      enum: [day, week]
+      x-enum-varnames: [StatisticsAlertWindowDay, StatisticsAlertWindowWeek]
+
+    StatisticsAlertInput:
+      type: object
+      required: [measure, condition, threshold, window, enabled]
+      properties:
+        measure: { type: string }
+        condition: { $ref: "#/components/schemas/StatisticsAlertCondition" }
+        threshold:
+          type: number
+          format: double
+          description: A value of the measure, or for `rise` and `drop` a share such as 0.3.
+        window: { $ref: "#/components/schemas/StatisticsAlertWindow" }
+        enabled: { type: boolean }
+
+    StatisticsAlert:
+      type: object
+      required: [id, measure, condition, threshold, window, enabled]
+      properties:
+        id: { $ref: "#/components/schemas/Identifier" }
+        measure: { type: string }
+        condition: { $ref: "#/components/schemas/StatisticsAlertCondition" }
+        threshold: { type: number, format: double }
+        window: { $ref: "#/components/schemas/StatisticsAlertWindow" }
+        enabled: { type: boolean }
+        triggered_at:
+          type: string
+          format: date-time
+          description: Since when the condition holds. Missing when it does not.
+        last_triggered_at: { type: string, format: date-time }
+        checked_at: { type: string, format: date-time }
+        value: { type: number, format: double }
+        base:
+          type: number
+          format: double
+          description: The figure one week earlier.
+
+    StatisticsWatch:
+      type: object
+      required: [goals, alerts]
+      properties:
+        goals:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsGoal" }
+        alerts:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsAlert" }
+
+    StatisticsSubscriptionInput:
+      type: object
+      required: [alert_email, alert_notice]
+      properties:
+        alert_email: { type: boolean }
+        alert_notice: { type: boolean }
+
+    StatisticsSubscription:
+      type: object
+      required: [alert_email, alert_notice, mails]
+      properties:
+        alert_email: { type: boolean }
+        alert_notice: { type: boolean }
+        address:
+          type: string
+          description: Where email goes. Missing without a confirmed address.
+        mails:
+          type: boolean
+          description: Whether this instance can send email.
+
+    StatisticsWeekFigure:
+      type: object
+      required: [measure, value, best, points]
+      properties:
+        measure: { type: string }
+        value: { type: number, format: double }
+        previous: { type: number, format: double }
+        best:
+          type: boolean
+          description: No week before in the series was as good.
+        points:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsMeasurePoint" }
+
+    StatisticsWeek:
+      type: object
+      required: [from, to, finished, figures, read, unfound, goals, alerts]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        finished: { type: boolean }
+        figures:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsWeekFigure" }
+        read:
+          type: array
+          description: The most read threads.
+          items: { $ref: "#/components/schemas/StatisticsReportBreakdownItem" }
+        unfound:
+          type: array
+          description: Searches that found nothing.
+          items: { $ref: "#/components/schemas/StatisticsSearchTerm" }
+        goals:
+          type: array
+          description: Only known for the last whole week and the running one.
+          items: { $ref: "#/components/schemas/StatisticsGoal" }
+        alerts:
+          type: array
+          description: What was triggered in this week.
+          items: { $ref: "#/components/schemas/StatisticsAlert" }
+
+    StatisticsReportCompare:
+      type: string
+      enum: [none, previous, year, semester]
+      x-enum-varnames: [StatisticsReportCompareNone, StatisticsReportComparePrevious, StatisticsReportCompareYear, StatisticsReportCompareSemester]
+
+    StatisticsReportStep:
+      type: string
+      enum: [hour, day, week, month]
+      x-enum-varnames: [StatisticsReportStepHour, StatisticsReportStepDay, StatisticsReportStepWeek, StatisticsReportStepMonth]
+
+    StatisticsReportAggregate:
+      type: string
+      description: |
+        How days are combined: added up, averaged per day, the highest one, the
+        last one, or by counting every member once.
+      enum: [sum, average, max, last, distinct]
+      x-enum-varnames: [StatisticsReportAggregateSum, StatisticsReportAggregateAverage, StatisticsReportAggregateMax, StatisticsReportAggregateLast, StatisticsReportAggregateDistinct]
+
+    StatisticsReport:
+      type: object
+      required: [from, to, step, segment, metrics, breakdowns, heatmap]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        previous_from: { type: string }
+        previous_to: { type: string }
+        previous_until_hour:
+          type: integer
+          description: Set when today is compared with an earlier day, which then only counts up to and including this hour.
+        step: { $ref: "#/components/schemas/StatisticsReportStep" }
+        segment: { type: string }
+        metrics:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsReportMetric" }
+        breakdowns:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsReportBreakdown" }
+        heatmap:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsReportHour" }
+
+    StatisticsReportValue:
+      type: object
+      required: [count, sum]
+      properties:
+        count: { type: number, format: double }
+        sum:
+          type: number
+          format: double
+          description: What was measured alongside, such as milliseconds, seconds, bytes or cents.
+
+    StatisticsReportMetric:
+      type: object
+      required: [metric, aggregate, segmented, points]
+      properties:
+        metric: { type: string }
+        aggregate: { $ref: "#/components/schemas/StatisticsReportAggregate" }
+        segmented:
+          type: boolean
+          description: False when a segment was asked for but the metric can't be split, so it covers everybody.
+        since:
+          type: string
+          description: The first day this is known for. Missing when there is nothing yet.
+        current: { $ref: "#/components/schemas/StatisticsReportValue" }
+        previous: { $ref: "#/components/schemas/StatisticsReportValue" }
+        points:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsReportPoint" }
+
+    StatisticsReportPoint:
+      type: object
+      required: [date]
+      properties:
+        date: { type: string }
+        hour: { type: integer }
+        current: { $ref: "#/components/schemas/StatisticsReportValue" }
+        previous: { $ref: "#/components/schemas/StatisticsReportValue" }
+
+    StatisticsReportBreakdown:
+      type: object
+      required: [metric, dimension, total, items]
+      properties:
+        metric: { type: string }
+        dimension: { type: string }
+        total:
+          type: number
+          format: double
+          description: The sum over all keys, including those left out of the items.
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsReportBreakdownItem" }
+
+    StatisticsReportBreakdownItem:
+      type: object
+      required: [key, count, sum]
+      properties:
+        key: { type: string }
+        label:
+          type: string
+          description: The title or name of the content, if it still exists and may be seen.
+        path: { type: string }
+        count: { type: number, format: double }
+        sum: { type: number, format: double }
+        previous_count: { type: number, format: double }
+
+    StatisticsReportHour:
+      type: object
+      required: [weekday, hour, count]
+      properties:
+        weekday: { type: integer, description: 1 is Monday. }
+        hour: { type: integer }
+        count: { type: integer }
+
+    StatisticsPageKind:
+      type: string
+      enum: [route, thread, node, category, tag, listing]
+      x-enum-varnames: [StatisticsPageKindRoute, StatisticsPageKindThread, StatisticsPageKindNode, StatisticsPageKindCategory, StatisticsPageKindTag, StatisticsPageKindListing]
+
+    StatisticsSubjectKind:
+      type: string
+      enum: [thread, category, node, asset, member]
+      x-enum-varnames: [StatisticsSubjectKindThread, StatisticsSubjectKindCategory, StatisticsSubjectKindNode, StatisticsSubjectKindAsset, StatisticsSubjectKindMember]
+
+    StatisticsLive:
+      type: object
+      required: [members, guests, devices, pages, pages_hidden, minutes, happenings]
+      properties:
+        members:
+          type: integer
+          description: Members with an open page. Leaves out administrators unless they are counted.
+        guests: { type: integer }
+        devices:
+          type: object
+          additionalProperties: { type: integer }
+        pages:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsLivePage" }
+        pages_hidden:
+          type: boolean
+          description: Set while too few people are here to show the open pages without giving away who reads what.
+        minutes:
+          type: array
+          description: The last 30 minutes, the current one last.
+          items: { $ref: "#/components/schemas/StatisticsLiveMinute" }
+        happenings:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsHappening" }
+        today:
+          type: array
+          description: Who was here today, only for administrators.
+          items: { $ref: "#/components/schemas/StatisticsAttendance" }
+
+    StatisticsLivePage:
+      type: object
+      required: [route, count]
+      properties:
+        route: { type: string }
+        kind: { type: string }
+        key: { type: string }
+        label: { type: string }
+        path: { type: string }
+        count: { type: integer }
+
+    StatisticsLiveMinute:
+      type: object
+      required: [at, views, searches, files]
+      properties:
+        at: { type: string, format: date-time }
+        views: { type: integer }
+        searches: { type: integer }
+        files: { type: integer }
+
+    StatisticsHappening:
+      type: object
+      required: [kind, at, name, path]
+      properties:
+        kind:
+          type: string
+          description: One of `thread`, `reply`, `signup`, `library_edit` and `listing`.
+        at: { type: string, format: date-time }
+        name: { type: string }
+        path: { type: string }
+        subject: { $ref: "#/components/schemas/StatisticsSubjectRef" }
+
+    StatisticsSubjectRef:
+      type: object
+      required: [kind, key]
+      properties:
+        kind: { $ref: "#/components/schemas/StatisticsSubjectKind" }
+        key: { type: string }
+
+    StatisticsAttendance:
+      type: object
+      required: [id, name, handle, first_seen_at, last_seen_at, active_seconds, page_views, visits]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        handle: { type: string }
+        first_seen_at: { type: string, format: date-time }
+        last_seen_at: { type: string, format: date-time }
+        active_seconds: { type: integer }
+        page_views: { type: integer }
+        visits: { type: integer }
+
+    StatisticsSearches:
+      type: object
+      required: [from, to, total, terms, unanswered, missing_pages]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        since:
+          type: string
+          description: The first day searches are known for. Missing when there are none.
+        total: { type: integer }
+        terms:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsSearchTerm" }
+        unanswered:
+          type: array
+          description: Terms that found nothing at least once.
+          items: { $ref: "#/components/schemas/StatisticsSearchTerm" }
+        missing_pages:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsMissingPage" }
+
+    StatisticsSearchTerm:
+      type: object
+      required: [term, count, empty, results, last_day]
+      properties:
+        term: { type: string }
+        count: { type: integer }
+        empty: { type: integer, description: How many of the searches found nothing. }
+        results: { type: number, format: double, description: The average number of results. }
+        last_day: { type: string }
+
+    StatisticsMissingPage:
+      type: object
+      required: [path, count, last_day]
+      properties:
+        path: { type: string }
+        count: { type: integer }
+        last_day: { type: string }
+
+    StatisticsPages:
+      type: object
+      required: [from, to, kind, total, pages]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        since: { type: string }
+        kind: { $ref: "#/components/schemas/StatisticsPageKind" }
+        total: { type: integer }
+        pages:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsPage" }
+
+    StatisticsPage:
+      type: object
+      required: [key, views, readers, exits, seconds]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        path: { type: string }
+        views: { type: integer }
+        readers: { type: integer, description: How many members opened it, counted once per day. }
+        exits: { type: integer }
+        seconds: { type: number, format: double, description: How long it stays visible on average. }
+        previous_views: { type: integer }
+
+    StatisticsFiles:
+      type: object
+      required: [from, to, opened, unopened, unopened_count, unopened_bytes, documents, types, storage, unread_pages, unread_page_count, published_pages]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        since:
+          type: string
+          description: Since when opened files are counted. Missing before the first day.
+        opened:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsFile" }
+        unopened:
+          type: array
+          description: The largest files nobody opened since counting began, without images.
+          items: { $ref: "#/components/schemas/StatisticsFile" }
+        unopened_count: { type: integer }
+        unopened_bytes: { type: integer, format: int64 }
+        documents: { type: integer, description: How many files there are apart from images. }
+        types:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsFileType" }
+        storage: { $ref: "#/components/schemas/StatisticsStorage" }
+        unread_pages:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsUnreadPage" }
+        unread_page_count: { type: integer }
+        published_pages: { type: integer }
+
+    StatisticsFile:
+      type: object
+      required: [kind, key, size, previews, downloads]
+      properties:
+        kind: { type: string, description: Either `asset` or `drive_file`. }
+        key: { type: string }
+        name: { type: string }
+        type: { type: string }
+        size: { type: integer, format: int64 }
+        created_at: { type: string, format: date-time }
+        previews: { type: integer }
+        downloads: { type: integer }
+
+    StatisticsFileType:
+      type: object
+      required: [type, count, bytes]
+      properties:
+        type: { type: string }
+        count: { type: integer }
+        bytes: { type: integer, format: int64 }
+
+    StatisticsStorage:
+      type: object
+      required: [files, bytes, bytes_per_day, points]
+      properties:
+        files: { type: integer }
+        bytes: { type: integer, format: int64 }
+        disk_used: { type: integer, format: int64 }
+        disk_total: { type: integer, format: int64 }
+        bytes_per_day:
+          type: number
+          format: double
+          description: How much was uploaded per day over the last 90 days.
+        full_in_days: { type: integer }
+        points:
+          type: array
+          items:
+            type: object
+            required: [day, bytes]
+            properties:
+              day: { type: string }
+              bytes: { type: integer, format: int64 }
+
+    StatisticsUnreadPage:
+      type: object
+      required: [key, name, path, updated_at]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        path: { type: string }
+        updated_at: { type: string, format: date-time }
+
+    StatisticsNamedCount:
+      type: object
+      required: [name, count]
+      properties:
+        name: { type: string }
+        count: { type: integer }
+
+    StatisticsMemberPath:
+      type: object
+      description: What became of the members who joined in the period.
+      required: [joined, wrote, regular]
+      properties:
+        joined: { type: integer }
+        returned:
+          type: integer
+          description: |
+            Came back on a later day. Missing if visits were not counted for the
+            whole period.
+        wrote: { type: integer }
+        regular:
+          type: integer
+          description: Wrote at least five posts.
+        median_hours:
+          type: number
+          format: double
+          description: How long half of those who wrote took at most until their first post.
+
+    StatisticsCohortMonth:
+      type: object
+      required: [month, wrote, partial]
+      properties:
+        month: { type: string, description: The month as YYYY-MM. }
+        present: { type: integer }
+        wrote: { type: integer }
+        partial:
+          type: boolean
+          description: The month is not over or was not counted from its start.
+
+    StatisticsCohort:
+      type: object
+      description: |
+        Everybody who joined in the same month and how many of them were active
+        in each month after it. The months are missing if there are too few
+        members to stay anonymous.
+      required: [month, size, months]
+      properties:
+        month: { type: string }
+        size: { type: integer }
+        months:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsCohortMonth" }
+
+    StatisticsLastSigns:
+      type: object
+      description: How many days ago the members gave their last sign of life.
+      required: [week, month, quarter, longer, unknown]
+      properties:
+        week: { type: integer }
+        month: { type: integer }
+        quarter: { type: integer }
+        longer: { type: integer }
+        unknown: { type: integer }
+
+    StatisticsMissedMember:
+      type: object
+      required: [key, name, posts, last_at]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        posts: { type: integer }
+        last_at: { type: string, format: date-time }
+
+    StatisticsSemesterActivity:
+      type: object
+      required: [semester, members]
+      properties:
+        semester: { type: string }
+        members: { type: integer }
+        active: { type: integer }
+        writers: { type: integer }
+
+    StatisticsMembers:
+      type: object
+      required: [from, to, path, cohorts, last_signs, semesters]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        since:
+          type: string
+          description: The first day visits of members were counted.
+        path: { $ref: "#/components/schemas/StatisticsMemberPath" }
+        cohorts:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsCohort" }
+        last_signs: { $ref: "#/components/schemas/StatisticsLastSigns" }
+        semesters:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsSemesterActivity" }
+        missed:
+          type: array
+          description: Members who used to write and stopped coming. Only for administrators.
+          items: { $ref: "#/components/schemas/StatisticsMissedMember" }
+
+    StatisticsAnswers:
+      type: object
+      required: [threads, answered, quick]
+      properties:
+        threads: { type: integer }
+        answered: { type: integer }
+        quick:
+          type: integer
+          description: Answered by somebody else within a day.
+        median_hours: { type: number, format: double }
+
+    StatisticsAuthors:
+      type: object
+      required: [posts, authors, first]
+      properties:
+        posts: { type: integer }
+        authors: { type: integer }
+        first:
+          type: integer
+          description: Wrote their very first post in the period.
+        top_share:
+          type: number
+          format: double
+          description: The share of posts written by the busiest tenth of the authors.
+
+    StatisticsDiscussionThread:
+      type: object
+      required: [key, title, path, created_at, views, replies]
+      properties:
+        key: { type: string }
+        title: { type: string }
+        path: { type: string }
+        created_at: { type: string, format: date-time }
+        views: { type: integer, format: int64 }
+        replies: { type: integer }
+        answer_hours: { type: number, format: double }
+
+    StatisticsTopic:
+      type: object
+      required: [key, threads, replies, authors]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        path: { type: string }
+        threads: { type: integer }
+        replies: { type: integer }
+        authors: { type: integer }
+        previous_posts: { type: integer }
+
+    StatisticsDiscussions:
+      type: object
+      required: [from, to, answers, authors, unanswered, unanswered_count, popular, categories, tags]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        views_since: { type: string }
+        answers: { $ref: "#/components/schemas/StatisticsAnswers" }
+        previous_answers: { $ref: "#/components/schemas/StatisticsAnswers" }
+        authors: { $ref: "#/components/schemas/StatisticsAuthors" }
+        unanswered:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsDiscussionThread" }
+        unanswered_count: { type: integer }
+        popular:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsDiscussionThread" }
+        categories:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsTopic" }
+        tags:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsTopic" }
+
+    StatisticsMarkerKind:
+      type: string
+      enum: [release, exams, holidays, event]
+      x-enum-varnames: [StatisticsMarkerKindRelease, StatisticsMarkerKindExams, StatisticsMarkerKindHolidays, StatisticsMarkerKindEvent]
+
+    StatisticsMarker:
+      type: object
+      required: [id, kind, label, from, to]
+      properties:
+        id: { $ref: "#/components/schemas/Identifier" }
+        kind: { $ref: "#/components/schemas/StatisticsMarkerKind" }
+        label: { type: string }
+        from: { type: string }
+        to: { type: string }
+
+    StatisticsMarkerInput:
+      type: object
+      required: [kind, label, from, to]
+      properties:
+        kind: { $ref: "#/components/schemas/StatisticsMarkerKind" }
+        label: { type: string }
+        from: { type: string, description: First day as YYYY-MM-DD. }
+        to: { type: string, description: Last day as YYYY-MM-DD. }
+
+    StatisticsMarkers:
+      type: object
+      required: [markers]
+      properties:
+        markers:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsMarker" }
+
+    StatisticsMarketListing:
+      type: object
+      required:
+        [key, title, path, category, status, price_cents, created_at, views, favourites, offers]
+      properties:
+        key: { type: string }
+        title: { type: string }
+        path: { type: string }
+        category: { type: string }
+        status: { type: string }
+        price_cents: { type: integer }
+        created_at: { type: string, format: date-time }
+        views: { type: integer }
+        favourites: { type: integer }
+        offers: { type: integer }
+
+    StatisticsMarketCategory:
+      type: object
+      required: [category, created, sold, active]
+      properties:
+        category: { type: string }
+        created: { type: integer }
+        sold: { type: integer }
+        active: { type: integer }
+        median_price_cents: { type: number, format: double }
+        median_days: { type: number, format: double }
+
+    StatisticsMarketOutcome:
+      type: object
+      description: What became of the listings created in the period.
+      required: [created, viewed, favourited, offered, sold]
+      properties:
+        created: { type: integer }
+        viewed: { type: integer }
+        favourited: { type: integer }
+        offered: { type: integer }
+        sold: { type: integer }
+
+    StatisticsMarket:
+      type: object
+      required:
+        [from, to, active, reserved, expired, sold, sold_cents, outcome, categories, popular, idle, idle_count]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        active: { type: integer }
+        reserved: { type: integer }
+        expired: { type: integer }
+        sold: { type: integer }
+        sold_cents: { type: integer, format: int64 }
+        median_price_cents: { type: number, format: double }
+        median_days:
+          type: number
+          format: double
+          description: How long half of the sold listings took at most.
+        offer_share:
+          type: number
+          format: double
+          description: The median offer as a share of the asking price.
+        outcome: { $ref: "#/components/schemas/StatisticsMarketOutcome" }
+        categories:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsMarketCategory" }
+        popular:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsMarketListing" }
+        idle:
+          type: array
+          description: Listings online for two weeks without any interest.
+          items: { $ref: "#/components/schemas/StatisticsMarketListing" }
+        idle_count: { type: integer }
+
+    StatisticsExamSurvey:
+      type: object
+      required: [id, title, category, created_at, participants, complete]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        category: { type: string }
+        created_at: { type: string, format: date-time }
+        closed_at: { type: string, format: date-time }
+        participants: { type: integer }
+        complete: { type: integer }
+
+    StatisticsExamQuestion:
+      type: object
+      required: [id, label, answered, options]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        answered: { type: integer }
+        options:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsNamedCount" }
+
+    StatisticsExams:
+      type: object
+      required: [from, to, surveys, submitted, subjects, evaluated, grades, questions, filled]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        surveys:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsExamSurvey" }
+        submitted: { type: integer }
+        median_days: { type: number, format: double }
+        subjects:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsNamedCount" }
+        evaluated:
+          type: boolean
+          description: False while there are too few protocols to stay anonymous.
+        average_grade: { type: number, format: double }
+        grades:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsNamedCount" }
+        questions:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsExamQuestion" }
+        filled:
+          type: array
+          description: How many protocols answer each field.
+          items: { $ref: "#/components/schemas/StatisticsNamedCount" }
+
+    StatisticsQueueItem:
+      type: object
+      required: [kind, count]
+      properties:
+        kind: { type: string }
+        count: { type: integer }
+        oldest_at: { type: string, format: date-time }
+
+    StatisticsReportsHandled:
+      type: object
+      required: [total, resolved, automatic, kinds]
+      properties:
+        total: { type: integer }
+        resolved: { type: integer }
+        automatic: { type: integer }
+        median_hours: { type: number, format: double }
+        kinds:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsNamedCount" }
+
+    StatisticsPass:
+      type: object
+      required: [name, active, waiting, requested, approved, rejected]
+      properties:
+        name: { type: string }
+        active: { type: integer }
+        waiting: { type: integer }
+        requested: { type: integer }
+        approved: { type: integer }
+        rejected: { type: integer }
+        median_hours: { type: number, format: double }
+
+    StatisticsFeedback:
+      type: object
+      required: [category, total, statuses]
+      properties:
+        category: { type: string }
+        total: { type: integer }
+        statuses:
+          type: object
+          additionalProperties: { type: integer }
+
+    StatisticsHelper:
+      type: object
+      required: [key, name, actions, reports]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        actions: { type: integer }
+        reports: { type: integer }
+
+    StatisticsModeration:
+      type: object
+      required: [from, to, queue, reports, warnings, passes, feedback]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        queue:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsQueueItem" }
+        reports: { $ref: "#/components/schemas/StatisticsReportsHandled" }
+        warnings: { type: integer }
+        passes:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsPass" }
+        feedback:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsFeedback" }
+        team:
+          type: array
+          description: Only for administrators.
+          items: { $ref: "#/components/schemas/StatisticsHelper" }
+
+    StatisticsVital:
+      type: object
+      required: [name, good, medium, poor, average]
+      properties:
+        name: { type: string }
+        good: { type: integer }
+        medium: { type: integer }
+        poor: { type: integer }
+        average: { type: number, format: double }
+
+    StatisticsRouteSpeed:
+      type: object
+      required: [route, loads, fast]
+      properties:
+        route: { type: string }
+        loads: { type: integer }
+        fast: { type: integer }
+
+    StatisticsServerPoint:
+      type: object
+      required: [at, cpu, cpu_max, memory, memory_max, requests, errors, latency, latency_max, db_bytes]
+      properties:
+        at: { type: string, format: date-time }
+        cpu: { type: number, format: double }
+        cpu_max: { type: number, format: double }
+        memory: { type: number, format: double }
+        memory_max: { type: number, format: double }
+        temperature: { type: number, format: double }
+        temperature_max: { type: number, format: double }
+        requests: { type: integer, format: int64 }
+        errors: { type: integer, format: int64 }
+        latency: { type: number, format: double }
+        latency_max: { type: number, format: double }
+        db_bytes: { type: integer, format: int64 }
+
+    StatisticsOpenError:
+      type: object
+      required: [id, method, route, status, panic, count, first_seen_at, last_seen_at]
+      properties:
+        id: { type: string }
+        method: { type: string }
+        route: { type: string }
+        status: { type: integer }
+        panic: { type: boolean }
+        count: { type: integer }
+        first_seen_at: { type: string, format: date-time }
+        last_seen_at: { type: string, format: date-time }
+
+    StatisticsServerLoad:
+      type: object
+      required: [step, points, errors, error_count]
+      properties:
+        step: { $ref: "#/components/schemas/StatisticsReportStep" }
+        points:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsServerPoint" }
+        total: { $ref: "#/components/schemas/StatisticsServerPoint" }
+        db_growth_bytes: { type: integer, format: int64 }
+        errors:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsOpenError" }
+        error_count: { type: integer }
+
+    StatisticsTechnology:
+      type: object
+      required: [from, to, vitals, routes]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        since: { type: string }
+        vitals:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsVital" }
+        routes:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsRouteSpeed" }
+        server: { $ref: "#/components/schemas/StatisticsServerLoad" }
+
+    StatisticsSubjectLink:
+      type: object
+      required: [kind, key, name, path]
+      properties:
+        kind: { $ref: "#/components/schemas/StatisticsSubjectKind" }
+        key: { type: string }
+        name: { type: string }
+        path: { type: string }
+
+    StatisticsSubjectFindResult:
+      type: object
+      required: [subjects]
+      properties:
+        subjects:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsSubjectLink" }
+
+    StatisticsSubjectListItem:
+      type: object
+      required: [subject, count, sum]
+      properties:
+        subject: { $ref: "#/components/schemas/StatisticsSubjectLink" }
+        count: { type: integer }
+        sum: { type: integer, format: int64 }
+
+    StatisticsSubjectList:
+      type: object
+      required: [name, items]
+      properties:
+        name:
+          type: string
+          description: One of `files`, `threads`, `used_in` and `categories`.
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsSubjectListItem" }
+
+    StatisticsSubject:
+      type: object
+      required: [subject, created_at, facts, lists, report]
+      properties:
+        subject: { $ref: "#/components/schemas/StatisticsSubjectLink" }
+        created_at: { type: string, format: date-time }
+        last_at:
+          type: string
+          format: date-time
+          description: The latest reply, change or visit, depending on the kind.
+        type: { type: string, description: The kind of file. }
+        semester: { type: string, description: The study semester of a member. }
+        author: { $ref: "#/components/schemas/StatisticsSubjectLink" }
+        parent: { $ref: "#/components/schemas/StatisticsSubjectLink" }
+        facts:
+          type: object
+          description: Totals over all time.
+          additionalProperties: { type: integer, format: int64 }
+        lists:
+          type: array
+          items: { $ref: "#/components/schemas/StatisticsSubjectList" }
+        report: { $ref: "#/components/schemas/StatisticsReport" }
 
     StatisticsSeriesPoint:
       type: object
@@ -10189,7 +12148,7 @@ components:
         date:
           type: string
           format: date
-          description: Start of the bucket this point covers (UTC).
+          description: First day of the bucket this point covers, in the time zone of the community.
         count:
           type: integer
           description: Number of records created within the bucket.
@@ -13727,6 +15686,8 @@ components:
         - access_revoked
         - access_expiring
         - exam_protocol_reminder
+        - statistics_alert
+        - statistics_goal
 
     PushConfig:
       type: object

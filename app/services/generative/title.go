@@ -31,7 +31,7 @@ func (g *generator) SuggestTitle(ctx context.Context, content datagraph.Content)
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	result, err := g.prompter.Prompt(ctx, template.String(), ai.WithFastModel(), ai.WithMaxTokens(titleMaxTokens), ai.WithTemperature(0.5))
+	result, err := g.prompter.Prompt(ctx, template.String(), ai.WithFeature("library_title"), ai.WithFastModel(), ai.WithMaxTokens(titleMaxTokens), ai.WithTemperature(0.5))
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}

@@ -90,14 +90,10 @@ test("members request access, get unlocked and see the content", async ({
 
 test("guests are asked to log in", async ({ page }) => {
   const seed = unique("acg");
-  const { thread, pass, secret } = await seedLockedCategory(seed);
+  const { thread, secret } = await seedLockedCategory(seed);
 
   await page.goto(`/t/${thread.slug}`);
 
-  const card = page.getByRole("region", { name: pass.name });
-  await expect(card).toBeVisible({ timeout: 10000 });
-  await expect(
-    card.getByRole("link", { name: "Log in to request access" }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/login/, { timeout: 10000 });
   await expect(page.getByText(secret)).toHaveCount(0);
 });

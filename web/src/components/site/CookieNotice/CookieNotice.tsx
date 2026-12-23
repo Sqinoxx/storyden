@@ -129,7 +129,9 @@ export function CookieNotice() {
 
           {/* Description */}
           <styled.p fontSize="xs" color="fg.subtle" lineHeight="relaxed">
-            Wir nutzen ausschließlich <strong>technisch notwendige Cookies</strong> (z. B. für deine Anmeldung und Einstellungen). Kein Tracking, keine Werbe-Cookies.
+            Wir nutzen ausschließlich <strong>technisch notwendige Cookies</strong> (z. B. für deine Anmeldung und Einstellungen). Keine Werbung, keine Tracking-Cookies.
+            Für die Statistik zählen wir Seitenaufrufe ohne Namen und merken uns
+            bei Mitgliedern, wann und wie lange sie da waren.
           </styled.p>
 
           {/* Collapsible Details */}

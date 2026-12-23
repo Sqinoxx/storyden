@@ -1,4 +1,5 @@
 import { API_ADDRESS } from "@/config";
+import { trackUsage } from "@/lib/usage/usage";
 
 /**
  * With a downloadName, the API names the file that way in Content-Disposition,
@@ -276,6 +277,8 @@ export function buildAttachmentMarkup(assetPath: string, file: File): string {
  * revoked in the same task as the click.
  */
 export async function downloadAsset(url: string, filename: string) {
+  trackUsage({ t: "file_download", p: window.location.pathname, u: url });
+
   const click = (href: string) => {
     const link = document.createElement("a");
     link.href = href;

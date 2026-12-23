@@ -96,7 +96,23 @@ func Build() fx.Option {
 	)
 }
 
+// Enabled is whether this instance can send email at all.
+func (q *Queuer) Enabled() bool { return q.sender != nil }
+
 func (q *Queuer) Queue(ctx context.Context, address mail.Address, name string, subject string, intros []string, actions []mailtemplate.Action) error {
+	return q.enqueue(ctx, address, name, subject, func() (*mailer.Content, error) {
+		return q.templates.Build(ctx, name, intros, actions)
+	})
+}
+
+// QueueBody sends an email with its own layout instead of the usual one.
+func (q *Queuer) QueueBody(ctx context.Context, address mail.Address, name string, subject string, body mailtemplate.Body) error {
+	return q.enqueue(ctx, address, name, subject, func() (*mailer.Content, error) {
+		return q.templates.BuildBody(ctx, body)
+	})
+}
+
+func (q *Queuer) enqueue(ctx context.Context, address mail.Address, name string, subject string, build func() (*mailer.Content, error)) error {
 	if q.sender == nil {
 		return fault.New("email sending is not enabled")
 	}
@@ -118,7 +134,7 @@ func (q *Queuer) Queue(ctx context.Context, address mail.Address, name string, s
 		return fault.Wrap(err, fctx.With(ctx))
 	}
 
-	content, err := q.templates.Build(ctx, name, intros, actions)
+	content, err := build()
 	if err != nil {
 		return fault.Wrap(err, fctx.With(ctx))
 	}

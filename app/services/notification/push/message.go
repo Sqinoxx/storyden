@@ -51,6 +51,8 @@ var copies = map[notification.Event]eventCopy{
 	notification.EventAccessRevoked:         {"Zugang entzogen", "hat dir einen Zugang entzogen"},
 	notification.EventAccessExpiring:        {"Zugang läuft ab", "dein Zugang läuft bald ab"},
 	notification.EventExamProtocolReminder:  {"Gedankenprotokolle", "erinnert dich an deine offenen Gedankenprotokolle"},
+	notification.EventStatisticsAlert:       {"Statistik-Warnung", "eine Kennzahl ist auffällig"},
+	notification.EventStatisticsGoal:        {"Ziel erreicht", "ihr habt ein Ziel aus der Statistik erreicht"},
 }
 
 func BuildMessage(n *notification.Notification) Message {
@@ -174,6 +176,9 @@ func urlFor(n *notification.Notification) string {
 
 	case notification.EventExamProtocolReminder:
 		return "/gedankenprotokolle"
+
+	case notification.EventStatisticsAlert, notification.EventStatisticsGoal:
+		return "/admin/statistik?bereich=ziele"
 	}
 
 	return "/notifications"

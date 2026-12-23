@@ -20,10 +20,26 @@ type Tx struct {
 	AccessPass *AccessPassClient
 	// Account is the client for interacting with the Account builders.
 	Account *AccountClient
+	// AccountActivity is the client for interacting with the AccountActivity builders.
+	AccountActivity *AccountActivityClient
 	// AccountFollow is the client for interacting with the AccountFollow builders.
 	AccountFollow *AccountFollowClient
 	// AccountRoles is the client for interacting with the AccountRoles builders.
 	AccountRoles *AccountRolesClient
+	// AnalyticsAlert is the client for interacting with the AnalyticsAlert builders.
+	AnalyticsAlert *AnalyticsAlertClient
+	// AnalyticsCounter is the client for interacting with the AnalyticsCounter builders.
+	AnalyticsCounter *AnalyticsCounterClient
+	// AnalyticsEvent is the client for interacting with the AnalyticsEvent builders.
+	AnalyticsEvent *AnalyticsEventClient
+	// AnalyticsGoal is the client for interacting with the AnalyticsGoal builders.
+	AnalyticsGoal *AnalyticsGoalClient
+	// AnalyticsMarker is the client for interacting with the AnalyticsMarker builders.
+	AnalyticsMarker *AnalyticsMarkerClient
+	// AnalyticsSubscription is the client for interacting with the AnalyticsSubscription builders.
+	AnalyticsSubscription *AnalyticsSubscriptionClient
+	// AnalyticsView is the client for interacting with the AnalyticsView builders.
+	AnalyticsView *AnalyticsViewClient
 	// Asset is the client for interacting with the Asset builders.
 	Asset *AssetClient
 	// AuditLog is the client for interacting with the AuditLog builders.
@@ -134,6 +150,8 @@ type Tx struct {
 	Role *RoleClient
 	// ServerError is the client for interacting with the ServerError builders.
 	ServerError *ServerErrorClient
+	// ServerMetricHour is the client for interacting with the ServerMetricHour builders.
+	ServerMetricHour *ServerMetricHourClient
 	// Session is the client for interacting with the Session builders.
 	Session *SessionClient
 	// Setting is the client for interacting with the Setting builders.
@@ -276,8 +294,16 @@ func (tx *Tx) init() {
 	tx.AccessGrant = NewAccessGrantClient(tx.config)
 	tx.AccessPass = NewAccessPassClient(tx.config)
 	tx.Account = NewAccountClient(tx.config)
+	tx.AccountActivity = NewAccountActivityClient(tx.config)
 	tx.AccountFollow = NewAccountFollowClient(tx.config)
 	tx.AccountRoles = NewAccountRolesClient(tx.config)
+	tx.AnalyticsAlert = NewAnalyticsAlertClient(tx.config)
+	tx.AnalyticsCounter = NewAnalyticsCounterClient(tx.config)
+	tx.AnalyticsEvent = NewAnalyticsEventClient(tx.config)
+	tx.AnalyticsGoal = NewAnalyticsGoalClient(tx.config)
+	tx.AnalyticsMarker = NewAnalyticsMarkerClient(tx.config)
+	tx.AnalyticsSubscription = NewAnalyticsSubscriptionClient(tx.config)
+	tx.AnalyticsView = NewAnalyticsViewClient(tx.config)
 	tx.Asset = NewAssetClient(tx.config)
 	tx.AuditLog = NewAuditLogClient(tx.config)
 	tx.Authentication = NewAuthenticationClient(tx.config)
@@ -333,6 +359,7 @@ func (tx *Tx) init() {
 	tx.RobotWorkspaceInstance = NewRobotWorkspaceInstanceClient(tx.config)
 	tx.Role = NewRoleClient(tx.config)
 	tx.ServerError = NewServerErrorClient(tx.config)
+	tx.ServerMetricHour = NewServerMetricHourClient(tx.config)
 	tx.Session = NewSessionClient(tx.config)
 	tx.Setting = NewSettingClient(tx.config)
 	tx.Tag = NewTagClient(tx.config)

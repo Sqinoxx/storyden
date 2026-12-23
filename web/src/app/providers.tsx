@@ -15,6 +15,7 @@ import { SiteToaster } from "@/components/site/SiteToaster/SiteToaster";
 import { DndProvider } from "@/lib/dragdrop/provider";
 import { LanguageProvider } from "@/lib/i18n";
 import { PushServiceWorker } from "@/lib/push/PushServiceWorker";
+import { UsageTracker } from "@/lib/usage/UsageTracker";
 import { ThemeProvider } from "@/lib/theme/ThemeProvider";
 
 export function Providers({ children }: PropsWithChildren) {
@@ -36,6 +37,7 @@ export function Providers({ children }: PropsWithChildren) {
                 <CookieNotice />
                 <KonamiEasterEgg />
                 <PushServiceWorker />
+                <UsageTracker />
                 <AttachmentFocusHost />
 
                 {/* -- */}

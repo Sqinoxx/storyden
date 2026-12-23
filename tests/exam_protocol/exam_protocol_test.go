@@ -482,7 +482,7 @@ func TestExamProtocols(t *testing.T) {
 						return false
 					}
 					for _, it := range n.JSON200.Notifications {
-						if it.Event == openapi.ExamProtocolReminder {
+						if it.Event == openapi.NotificationEventExamProtocolReminder {
 							return true
 						}
 					}

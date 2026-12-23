@@ -2002,6 +2002,75 @@ func HasListingFavouritesWith(preds ...predicate.ListingFavourite) predicate.Acc
 	})
 }
 
+// HasActivity applies the HasEdge predicate on the "activity" edge.
+func HasActivity() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ActivityTable, ActivityColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasActivityWith applies the HasEdge predicate on the "activity" edge with a given conditions (other predicates).
+func HasActivityWith(preds ...predicate.AccountActivity) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newActivityStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAnalyticsViews applies the HasEdge predicate on the "analytics_views" edge.
+func HasAnalyticsViews() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AnalyticsViewsTable, AnalyticsViewsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAnalyticsViewsWith applies the HasEdge predicate on the "analytics_views" edge with a given conditions (other predicates).
+func HasAnalyticsViewsWith(preds ...predicate.AnalyticsView) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newAnalyticsViewsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAnalyticsSubscription applies the HasEdge predicate on the "analytics_subscription" edge.
+func HasAnalyticsSubscription() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, AnalyticsSubscriptionTable, AnalyticsSubscriptionColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAnalyticsSubscriptionWith applies the HasEdge predicate on the "analytics_subscription" edge with a given conditions (other predicates).
+func HasAnalyticsSubscriptionWith(preds ...predicate.AnalyticsSubscription) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newAnalyticsSubscriptionStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasAccountRoles applies the HasEdge predicate on the "account_roles" edge.
 func HasAccountRoles() predicate.Account {
 	return predicate.Account(func(s *sql.Selector) {

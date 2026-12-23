@@ -40,7 +40,7 @@ import { fill, formatDateTime } from "@/lib/exam-protocol/format";
 import { nextPendingSubject } from "@/lib/exam-protocol/navigation";
 import { useTranslation } from "@/lib/i18n";
 import { css } from "@/styled-system/css";
-import { Box, HStack, LStack, styled } from "@/styled-system/jsx";
+import { Box, HStack, LStack, VStack, styled } from "@/styled-system/jsx";
 
 type Props = {
   surveyID: string;
@@ -221,7 +221,8 @@ function Editor({
   const awaitingSubmit = !submitted || withdrawn;
 
   return (
-    <LStack
+    <VStack
+      alignItems="start"
       gap="4"
       w="full"
       maxW="breakpoint-md"
@@ -332,7 +333,8 @@ function Editor({
       </Box>
 
       {!readOnly && (
-        <LStack
+        <VStack
+          alignItems="start"
           position="sticky"
           bottom={{
             base: "[calc(var(--spacing-32) + var(--spacing-safe-bottom))]",
@@ -394,9 +396,9 @@ function Editor({
               )}
             </HStack>
           </HStack>
-        </LStack>
+        </VStack>
       )}
-    </LStack>
+    </VStack>
   );
 }
 

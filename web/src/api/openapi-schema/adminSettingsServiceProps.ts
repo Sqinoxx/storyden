@@ -17,6 +17,7 @@ import type { ModerationServiceSettings } from "./moderationServiceSettings";
 import type { RateLimitServiceSettings } from "./rateLimitServiceSettings";
 import type { RobotServiceSettings } from "./robotServiceSettings";
 import type { SessionServiceSettings } from "./sessionServiceSettings";
+import type { StatisticsServiceSettings } from "./statisticsServiceSettings";
 
 export interface AdminSettingsServiceProps {
   ai?: AIServiceSettings;
@@ -29,4 +30,5 @@ export interface AdminSettingsServiceProps {
   rate_limiting?: RateLimitServiceSettings;
   robots?: RobotServiceSettings;
   session?: SessionServiceSettings;
+  statistics?: StatisticsServiceSettings;
 }

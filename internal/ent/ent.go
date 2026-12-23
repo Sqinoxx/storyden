@@ -15,8 +15,16 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/accessgrant"
 	"github.com/Southclaws/storyden/internal/ent/accesspass"
 	"github.com/Southclaws/storyden/internal/ent/account"
+	"github.com/Southclaws/storyden/internal/ent/accountactivity"
 	"github.com/Southclaws/storyden/internal/ent/accountfollow"
 	"github.com/Southclaws/storyden/internal/ent/accountroles"
+	"github.com/Southclaws/storyden/internal/ent/analyticsalert"
+	"github.com/Southclaws/storyden/internal/ent/analyticscounter"
+	"github.com/Southclaws/storyden/internal/ent/analyticsevent"
+	"github.com/Southclaws/storyden/internal/ent/analyticsgoal"
+	"github.com/Southclaws/storyden/internal/ent/analyticsmarker"
+	"github.com/Southclaws/storyden/internal/ent/analyticssubscription"
+	"github.com/Southclaws/storyden/internal/ent/analyticsview"
 	"github.com/Southclaws/storyden/internal/ent/asset"
 	"github.com/Southclaws/storyden/internal/ent/auditlog"
 	"github.com/Southclaws/storyden/internal/ent/authentication"
@@ -72,6 +80,7 @@ import (
 	"github.com/Southclaws/storyden/internal/ent/robotworkspaceinstance"
 	"github.com/Southclaws/storyden/internal/ent/role"
 	"github.com/Southclaws/storyden/internal/ent/servererror"
+	"github.com/Southclaws/storyden/internal/ent/servermetrichour"
 	"github.com/Southclaws/storyden/internal/ent/session"
 	"github.com/Southclaws/storyden/internal/ent/setting"
 	"github.com/Southclaws/storyden/internal/ent/tag"
@@ -139,8 +148,16 @@ func checkColumn(t, c string) error {
 			accessgrant.Table:                  accessgrant.ValidColumn,
 			accesspass.Table:                   accesspass.ValidColumn,
 			account.Table:                      account.ValidColumn,
+			accountactivity.Table:              accountactivity.ValidColumn,
 			accountfollow.Table:                accountfollow.ValidColumn,
 			accountroles.Table:                 accountroles.ValidColumn,
+			analyticsalert.Table:               analyticsalert.ValidColumn,
+			analyticscounter.Table:             analyticscounter.ValidColumn,
+			analyticsevent.Table:               analyticsevent.ValidColumn,
+			analyticsgoal.Table:                analyticsgoal.ValidColumn,
+			analyticsmarker.Table:              analyticsmarker.ValidColumn,
+			analyticssubscription.Table:        analyticssubscription.ValidColumn,
+			analyticsview.Table:                analyticsview.ValidColumn,
 			asset.Table:                        asset.ValidColumn,
 			auditlog.Table:                     auditlog.ValidColumn,
 			authentication.Table:               authentication.ValidColumn,
@@ -196,6 +213,7 @@ func checkColumn(t, c string) error {
 			robotworkspaceinstance.Table:       robotworkspaceinstance.ValidColumn,
 			role.Table:                         role.ValidColumn,
 			servererror.Table:                  servererror.ValidColumn,
+			servermetrichour.Table:             servermetrichour.ValidColumn,
 			session.Table:                      session.ValidColumn,
 			setting.Table:                      setting.ValidColumn,
 			tag.Table:                          tag.ValidColumn,

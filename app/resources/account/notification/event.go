@@ -34,4 +34,6 @@ const (
 	eventAccessRevoked         eventEnum = "access_revoked"
 	eventAccessExpiring        eventEnum = "access_expiring"
 	eventExamProtocolReminder  eventEnum = "exam_protocol_reminder"
+	eventStatisticsAlert       eventEnum = "statistics_alert"
+	eventStatisticsGoal        eventEnum = "statistics_goal"
 )

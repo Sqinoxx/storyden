@@ -71,7 +71,8 @@ function dissolve(node: HTMLElement) {
 export function SkeletonHandoff({
   children,
   label,
-}: PropsWithChildren<{ label?: string }>) {
+  immediate,
+}: PropsWithChildren<{ label?: string; immediate?: boolean }>) {
   const t = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -91,6 +92,7 @@ export function SkeletonHandoff({
     <div
       ref={ref}
       className={styles["region"]}
+      data-immediate={immediate || undefined}
       role="status"
       aria-busy="true"
       aria-live="polite"

@@ -31,6 +31,7 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
+  event.waitUntil(reportOpen());
 
   const target = new URL(
     (event.notification.data && event.notification.data.url) || "/",
@@ -54,6 +55,17 @@ self.addEventListener("notificationclick", (event) => {
       }),
   );
 });
+
+function reportOpen() {
+  return fetch(`${apiAddress()}/api/beacon`, {
+    method: "POST",
+    mode: "cors",
+    credentials: "include",
+    keepalive: true,
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify({ e: [{ t: "push_open" }] }),
+  }).catch(() => undefined);
+}
 
 function apiAddress() {
   const configured = new URL(self.location.href).searchParams.get("api");

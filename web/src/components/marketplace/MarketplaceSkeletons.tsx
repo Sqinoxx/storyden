@@ -11,6 +11,28 @@ export const listingGridColumns = {
 
 const TITLE_WIDTHS = ["3/4", "2/3", "4/5", "1/2"] as const;
 
+export function ListingCardBones({ count }: { count: number }) {
+  return Array.from({ length: count }, (_, i) => (
+    <LStack
+      key={i}
+      aria-hidden="true"
+      gap="0"
+      overflow="hidden"
+      bg="bg.default"
+      borderWidth="thin"
+      borderStyle="solid"
+      borderColor="border.subtle"
+      borderRadius="xl"
+    >
+      <Bone w="full" h="auto" aspectRatio="[1/1]" borderRadius="none" />
+      <LStack gap="2" p="3" w="full">
+        <Bone h="4" w={TITLE_WIDTHS[i % TITLE_WIDTHS.length]} />
+        <Bone h="3" w="1/3" />
+      </LStack>
+    </LStack>
+  ));
+}
+
 export function ListingGridBones({ count = 8 }: { count?: number }) {
   return (
     <Grid
@@ -19,30 +41,14 @@ export function ListingGridBones({ count = 8 }: { count?: number }) {
       rowGap={{ base: "5", md: "7" }}
       gridTemplateColumns={listingGridColumns}
     >
-      {Array.from({ length: count }, (_, i) => (
-        <LStack
-          key={i}
-          gap="0"
-          overflow="hidden"
-          borderWidth="thin"
-          borderStyle="solid"
-          borderColor="border.subtle"
-          borderRadius="xl"
-        >
-          <Bone w="full" h="auto" aspectRatio="[1/1]" borderRadius="none" />
-          <LStack gap="2" p="3" w="full">
-            <Bone h="4" w={TITLE_WIDTHS[i % TITLE_WIDTHS.length]} />
-            <Bone h="3" w="1/3" />
-          </LStack>
-        </LStack>
-      ))}
+      <ListingCardBones count={count} />
     </Grid>
   );
 }
 
 export function ListingGridSkeleton() {
   return (
-    <SkeletonHandoff>
+    <SkeletonHandoff immediate>
       <ListingGridBones />
     </SkeletonHandoff>
   );
@@ -50,7 +56,7 @@ export function ListingGridSkeleton() {
 
 export function MarketplaceIndexSkeleton() {
   return (
-    <SkeletonHandoff>
+    <SkeletonHandoff immediate>
       <LStack gap={{ base: "4", md: "5" }}>
         <HStack w="full" gap="3" justify="space-between" alignItems="end">
           <LStack gap="2" minW="0">
@@ -94,7 +100,7 @@ export function MarketplaceIndexSkeleton() {
 
 export function ListingSkeleton() {
   return (
-    <SkeletonHandoff>
+    <SkeletonHandoff immediate>
       <LStack gap={{ base: "4", md: "5" }}>
         <HStack gap="2">
           <Bone h="4" w="20" />

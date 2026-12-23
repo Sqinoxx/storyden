@@ -37,6 +37,7 @@ var (
 	managersOfAccess  = []rbac.Permission{rbac.PermissionAdministrator, rbac.PermissionManageAccess, rbac.PermissionManageAccessMembers}
 	managersOfReports = []rbac.Permission{rbac.PermissionAdministrator, rbac.PermissionManageReports}
 	administrators    = []rbac.Permission{rbac.PermissionAdministrator}
+	statisticians     = []rbac.Permission{rbac.PermissionAdministrator, rbac.PermissionViewStatistics}
 )
 
 var PushCatalog = []PushCatalogEntry{
@@ -65,6 +66,8 @@ var PushCatalog = []PushCatalogEntry{
 	{Event: EventReportUpdated, Group: PushGroupModeration, Default: false, Requires: managersOfReports},
 
 	{Event: EventBugReportSubmitted, Group: PushGroupAdmin, Default: true, Requires: administrators},
+	{Event: EventStatisticsAlert, Group: PushGroupAdmin, Default: true, Requires: statisticians},
+	{Event: EventStatisticsGoal, Group: PushGroupAdmin, Default: true, Requires: statisticians},
 
 	{Event: EventWarningIssued, Group: PushGroupAccount, Default: true, Locked: true},
 

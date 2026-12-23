@@ -14,7 +14,7 @@ import { withAdminAccessKey } from "../access_key_admin_assignment";
 
 test.describe("Thread Creation", () => {
   test("should create a thread with title and body", async ({ page }) => {
-    await registerUser(page, "thread-creator-01");
+    await registerUser(page, unique("creator"));
 
     const threadUrl = await createThread(
       page,
@@ -36,7 +36,7 @@ test.describe("Thread Replies", () => {
   test("should reply to a thread from a different account", async ({
     page,
   }) => {
-    await registerUser(page, "thread-author-01");
+    await registerUser(page, unique("thread-author"));
     const threadUrl = await createThread(
       page,
       "Thread for Replies",
@@ -44,7 +44,7 @@ test.describe("Thread Replies", () => {
     );
 
     await logout(page);
-    await registerUser(page, "replier-01");
+    await registerUser(page, unique("replier"));
 
     await navigateToThread(page, threadUrl);
     await postReply(page, "This is a reply from another user.");
@@ -57,7 +57,7 @@ test.describe("Thread Replies", () => {
   });
 
   test("should reply to a specific reply", async ({ page }) => {
-    await registerUser(page, "thread-author-02");
+    await registerUser(page, unique("thread-author"));
     const threadUrl = await createThread(
       page,
       "Thread for Reply Threading",
@@ -67,7 +67,7 @@ test.describe("Thread Replies", () => {
     await postReply(page, "First reply to the thread.");
 
     await logout(page);
-    await registerUser(page, "replier-02");
+    await registerUser(page, unique("replier"));
 
     await navigateToThread(page, threadUrl);
 
@@ -100,7 +100,7 @@ test.describe("Thread Replies", () => {
   });
 
   test("should clear reply-to selection", async ({ page }) => {
-    await registerUser(page, "thread-author-03");
+    await registerUser(page, unique("thread-author"));
     const threadUrl = await createThread(
       page,
       "Thread for Clear Reply-To",
@@ -128,7 +128,9 @@ test.describe("Thread Notifications", () => {
   test("should show notification when someone replies to your thread", async ({
     page,
   }) => {
-    await registerUser(page, "notification-author-01");
+    const author = unique("notified");
+    const replier = unique("notifier");
+    await registerUser(page, author);
     const threadUrl = await createThread(
       page,
       "Thread for Notification Test",
@@ -136,20 +138,20 @@ test.describe("Thread Notifications", () => {
     );
 
     await logout(page);
-    await registerUser(page, "notification-replier-01");
+    await registerUser(page, replier);
 
     await navigateToThread(page, threadUrl);
     await postReply(page, "A reply that should trigger a notification.");
 
     await logout(page);
-    await login(page, "notification-author-01");
+    await login(page, author);
 
     await expect(
       page.getByRole("button", { name: "Notifications" }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Notifications" }).click();
 
-    await expect(page.getByText("notification-replier-01")).toBeVisible({
+    await expect(page.getByText(replier)).toBeVisible({
       timeout: 10000,
     });
     await expect(page.getByText("replied to")).toBeVisible();
@@ -158,7 +160,7 @@ test.describe("Thread Notifications", () => {
 
 test.describe("Thread Reactions", () => {
   test("should add a reaction to a reply", async ({ page }) => {
-    await registerUser(page, "reaction-author-01");
+    await registerUser(page, unique("reaction"));
     const threadUrl = await createThread(
       page,
       "Thread for Reaction Test",
@@ -190,7 +192,7 @@ test.describe("Thread Reactions", () => {
 
 test.describe("Thread Editing", () => {
   test("should edit thread title and body", async ({ page }) => {
-    await registerUser(page, "edit-author-01");
+    await registerUser(page, unique("edit-author"));
     const threadUrl = await createThread(
       page,
       "Original Thread Title",
@@ -227,7 +229,7 @@ test.describe("Thread Editing", () => {
   });
 
   test("should discard thread edits", async ({ page }) => {
-    await registerUser(page, "edit-author-02");
+    await registerUser(page, unique("edit-author"));
     const threadUrl = await createThread(
       page,
       "Thread to Not Edit",
@@ -366,7 +368,7 @@ test.describe("Thread Editing", () => {
 
 test.describe("Reply Editing", () => {
   test("should edit a reply", async ({ page }) => {
-    await registerUser(page, "reply-edit-author-01");
+    await registerUser(page, unique("reply-edit"));
     await createThread(
       page,
       "Thread for Reply Editing",
@@ -403,7 +405,7 @@ test.describe("Reply Editing", () => {
   });
 
   test("should discard reply edits", async ({ page }) => {
-    await registerUser(page, "reply-edit-author-02");
+    await registerUser(page, unique("reply-edit"));
     await createThread(
       page,
       "Thread for Reply Discard",
@@ -444,7 +446,7 @@ test.describe("Thread Pagination", () => {
   test("should paginate replies when exceeding page size", async ({ page }) => {
     test.setTimeout(300000);
 
-    await registerUser(page, "pagination-author-01");
+    await registerUser(page, unique("pagination"));
     const threadUrl = await createThread(
       page,
       "Thread for Pagination Test",

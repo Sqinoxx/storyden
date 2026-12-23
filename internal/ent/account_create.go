@@ -14,8 +14,11 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/Southclaws/storyden/internal/ent/accessgrant"
 	"github.com/Southclaws/storyden/internal/ent/account"
+	"github.com/Southclaws/storyden/internal/ent/accountactivity"
 	"github.com/Southclaws/storyden/internal/ent/accountfollow"
 	"github.com/Southclaws/storyden/internal/ent/accountroles"
+	"github.com/Southclaws/storyden/internal/ent/analyticssubscription"
+	"github.com/Southclaws/storyden/internal/ent/analyticsview"
 	"github.com/Southclaws/storyden/internal/ent/asset"
 	"github.com/Southclaws/storyden/internal/ent/auditlog"
 	"github.com/Southclaws/storyden/internal/ent/authentication"
@@ -1037,6 +1040,55 @@ func (_c *AccountCreate) AddListingFavourites(v ...*ListingFavourite) *AccountCr
 		ids[i] = v[i].ID
 	}
 	return _c.AddListingFavouriteIDs(ids...)
+}
+
+// AddActivityIDs adds the "activity" edge to the AccountActivity entity by IDs.
+func (_c *AccountCreate) AddActivityIDs(ids ...xid.ID) *AccountCreate {
+	_c.mutation.AddActivityIDs(ids...)
+	return _c
+}
+
+// AddActivity adds the "activity" edges to the AccountActivity entity.
+func (_c *AccountCreate) AddActivity(v ...*AccountActivity) *AccountCreate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddActivityIDs(ids...)
+}
+
+// AddAnalyticsViewIDs adds the "analytics_views" edge to the AnalyticsView entity by IDs.
+func (_c *AccountCreate) AddAnalyticsViewIDs(ids ...xid.ID) *AccountCreate {
+	_c.mutation.AddAnalyticsViewIDs(ids...)
+	return _c
+}
+
+// AddAnalyticsViews adds the "analytics_views" edges to the AnalyticsView entity.
+func (_c *AccountCreate) AddAnalyticsViews(v ...*AnalyticsView) *AccountCreate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAnalyticsViewIDs(ids...)
+}
+
+// SetAnalyticsSubscriptionID sets the "analytics_subscription" edge to the AnalyticsSubscription entity by ID.
+func (_c *AccountCreate) SetAnalyticsSubscriptionID(id xid.ID) *AccountCreate {
+	_c.mutation.SetAnalyticsSubscriptionID(id)
+	return _c
+}
+
+// SetNillableAnalyticsSubscriptionID sets the "analytics_subscription" edge to the AnalyticsSubscription entity by ID if the given value is not nil.
+func (_c *AccountCreate) SetNillableAnalyticsSubscriptionID(id *xid.ID) *AccountCreate {
+	if id != nil {
+		_c = _c.SetAnalyticsSubscriptionID(*id)
+	}
+	return _c
+}
+
+// SetAnalyticsSubscription sets the "analytics_subscription" edge to the AnalyticsSubscription entity.
+func (_c *AccountCreate) SetAnalyticsSubscription(v *AnalyticsSubscription) *AccountCreate {
+	return _c.SetAnalyticsSubscriptionID(v.ID)
 }
 
 // AddAccountRoleIDs adds the "account_roles" edge to the AccountRoles entity by IDs.
@@ -2092,6 +2144,54 @@ func (_c *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(listingfavourite.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ActivityIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ActivityTable,
+			Columns: []string{account.ActivityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accountactivity.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AnalyticsViewsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.AnalyticsViewsTable,
+			Columns: []string{account.AnalyticsViewsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analyticsview.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AnalyticsSubscriptionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.AnalyticsSubscriptionTable,
+			Columns: []string{account.AnalyticsSubscriptionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analyticssubscription.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

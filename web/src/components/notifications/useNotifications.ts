@@ -223,5 +223,15 @@ function getNotificationContent(t: Translations, n: Notification) {
         description: d.examProtocolReminder,
         url: "/gedankenprotokolle",
       };
+    case "statistics_alert":
+      return {
+        description: d.statisticsAlert,
+        url: "/admin/statistik?bereich=ziele",
+      };
+    case "statistics_goal":
+      return {
+        description: d.statisticsGoal,
+        url: "/admin/statistik?bereich=ziele",
+      };
   }
 }

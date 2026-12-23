@@ -56,7 +56,7 @@ export async function fillRemainingFields(page: Page) {
 export function gradeButton(page: Page, grade: number) {
   return page
     .locator('[data-field="grade"]')
-    .getByRole("button", { name: new RegExp(`^${grade} `) });
+    .getByRole("radio", { name: new RegExp(`^${grade} `) });
 }
 
 export function saveIndicator(page: Page) {

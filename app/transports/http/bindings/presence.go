@@ -12,6 +12,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/post/category"
 	"github.com/Southclaws/storyden/app/resources/profile"
 	"github.com/Southclaws/storyden/app/resources/profile/profile_querier"
+	"github.com/Southclaws/storyden/app/services/analytics"
 	"github.com/Southclaws/storyden/app/services/authentication/session"
 	"github.com/Southclaws/storyden/app/services/presence"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
@@ -20,10 +21,11 @@ import (
 type Presence struct {
 	tracker      *presence.Tracker
 	profileQuery *profile_querier.Querier
+	usage        *analytics.Collector
 }
 
-func NewPresence(tracker *presence.Tracker, profileQuery *profile_querier.Querier) Presence {
-	return Presence{tracker: tracker, profileQuery: profileQuery}
+func NewPresence(tracker *presence.Tracker, profileQuery *profile_querier.Querier, usage *analytics.Collector) Presence {
+	return Presence{tracker: tracker, profileQuery: profileQuery, usage: usage}
 }
 
 func (h *Presence) PresenceHeartbeat(ctx context.Context, request openapi.PresenceHeartbeatRequestObject) (openapi.PresenceHeartbeatResponseObject, error) {
@@ -41,6 +43,8 @@ func (h *Presence) PresenceHeartbeat(ctx context.Context, request openapi.Presen
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
+
+	h.usage.Heartbeat(ctx, accountID, counts.Online)
 
 	return openapi.PresenceHeartbeat200JSONResponse{
 		PresenceHeartbeatOKJSONResponse: openapi.PresenceHeartbeatOKJSONResponse{

@@ -20,6 +20,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/account/push_subscription"
 	"github.com/Southclaws/storyden/app/resources/datagraph"
 	"github.com/Southclaws/storyden/app/resources/rbac"
+	"github.com/Southclaws/storyden/app/services/analytics"
 )
 
 const (
@@ -38,6 +39,7 @@ type Sender struct {
 	accountQuerier *account_querier.Querier
 	notifyQuerier  *notify_querier.Querier
 	accessRepo     *access_repo.Repository
+	usage          *analytics.Collector
 }
 
 func NewSender(
@@ -49,6 +51,7 @@ func NewSender(
 	accountQuerier *account_querier.Querier,
 	notifyQuerier *notify_querier.Querier,
 	accessRepo *access_repo.Repository,
+	usage *analytics.Collector,
 ) *Sender {
 	return &Sender{
 		logger:         logger,
@@ -59,6 +62,7 @@ func NewSender(
 		accountQuerier: accountQuerier,
 		notifyQuerier:  notifyQuerier,
 		accessRepo:     accessRepo,
+		usage:          usage,
 	}
 }
 
@@ -143,7 +147,7 @@ func (s *Sender) Dispatch(ctx context.Context, targetID account.AccountID, ref *
 	g.SetLimit(deliveryConcurrency)
 	for _, sub := range subs {
 		g.Go(func() error {
-			s.deliver(ctx, sub, d)
+			s.usage.Push(ctx, ref.Event.String(), s.deliver(ctx, sub, d))
 			return nil
 		})
 	}
@@ -152,14 +156,14 @@ func (s *Sender) Dispatch(ctx context.Context, targetID account.AccountID, ref *
 	return nil
 }
 
-func (s *Sender) deliver(ctx context.Context, sub *push_subscription.Subscription, d Delivery) {
+func (s *Sender) deliver(ctx context.Context, sub *push_subscription.Subscription, d Delivery) bool {
 	d.Target = Target{Endpoint: sub.Endpoint, P256dh: sub.P256dh, Auth: sub.Auth}
 
 	resp, err := s.send(ctx, d)
 	if transient(resp, err) {
 		select {
 		case <-ctx.Done():
-			return
+			return false
 		case <-time.After(retryDelay(resp)):
 		}
 		resp, err = s.send(ctx, d)
@@ -169,7 +173,7 @@ func (s *Sender) deliver(ctx context.Context, sub *push_subscription.Subscriptio
 		s.logger.Warn("failed to deliver push notification",
 			slog.String("subscription_id", sub.ID.String()),
 			slog.String("error", err.Error()))
-		return
+		return false
 	}
 
 	switch {
@@ -183,6 +187,7 @@ func (s *Sender) deliver(ctx context.Context, sub *push_subscription.Subscriptio
 		if err := s.subs.Touch(ctx, sub.ID); err != nil {
 			s.logger.Warn("failed to touch push subscription", slog.String("error", err.Error()))
 		}
+		return true
 	default:
 		s.logger.Warn("push service rejected notification",
 			slog.String("subscription_id", sub.ID.String()),
@@ -190,6 +195,8 @@ func (s *Sender) deliver(ctx context.Context, sub *push_subscription.Subscriptio
 			slog.Int("status", resp.Status),
 			slog.String("reason", resp.Reason))
 	}
+
+	return false
 }
 
 func (s *Sender) send(ctx context.Context, d Delivery) (Response, error) {

@@ -23,6 +23,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/account/token"
 	"github.com/Southclaws/storyden/app/resources/rbac"
 	"github.com/Southclaws/storyden/app/resources/settings"
+	"github.com/Southclaws/storyden/app/services/analytics"
 	auth_svc "github.com/Southclaws/storyden/app/services/authentication"
 	"github.com/Southclaws/storyden/app/services/authentication/email_verify"
 	"github.com/Southclaws/storyden/app/services/authentication/provider/email_only"
@@ -48,6 +49,7 @@ type Authentication struct {
 	emailVerifier                 *email_verify.Verifier
 	access_key                    *access_key.Repository
 	webAddress                    url.URL
+	usage                         *analytics.Collector
 }
 
 // oauthStateCookieName carries the anti-CSRF nonce for an in-progress OAuth
@@ -72,6 +74,7 @@ func NewAuthentication(
 	emailVerifier *email_verify.Verifier,
 	access_key *access_key.Repository,
 	router *echo.Echo,
+	usage *analytics.Collector,
 ) Authentication {
 	// The strict OpenAPI handler for OAuthProviderCallback has no access to
 	// the raw request, so the incoming cookie is read here and threaded
@@ -89,6 +92,7 @@ func NewAuthentication(
 
 	return Authentication{
 		logger:                        logger,
+		usage:                         usage,
 		cj:                            cj,
 		si:                            si,
 		tokenRepo:                     tokenRepo,

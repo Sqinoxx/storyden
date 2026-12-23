@@ -373,7 +373,7 @@ func (s *Suggester) pick(ctx context.Context, title, body string, meanings []mea
 		Tags []string `json:"tags"`
 	}
 	prompt := fmt.Sprintf(pickTemplate, strings.Join(lines, "\n"), title, body, maxTags)
-	if err := ai.PromptSchema(ctx, s.prompter, "Pick tags for a forum post", prompt, schema, &res); err != nil {
+	if err := ai.PromptSchema(ctx, s.prompter, "Pick tags for a forum post", prompt, schema, &res, ai.WithFeature("tag_suggestion")); err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 

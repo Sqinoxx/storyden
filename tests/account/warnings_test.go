@@ -166,7 +166,7 @@ func TestWarningIssueCreatesNotification(t *testing.T) {
 				}
 
 				for _, n := range notList.JSON200.Notifications {
-					if n.Event == openapi.WarningIssued {
+					if n.Event == openapi.NotificationEventWarningIssued {
 						warningNotification = n
 						return true
 					}
@@ -175,7 +175,7 @@ func TestWarningIssueCreatesNotification(t *testing.T) {
 				return false
 			}, 5*time.Second, 100*time.Millisecond, "expected warning notification for member")
 
-			a.Equal(openapi.WarningIssued, warningNotification.Event)
+			a.Equal(openapi.NotificationEventWarningIssued, warningNotification.Event)
 			if a.NotNil(warningNotification.Source) {
 				a.Equal(admin.ID.String(), warningNotification.Source.Id)
 			}

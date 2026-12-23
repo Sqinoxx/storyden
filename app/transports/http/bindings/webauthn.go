@@ -23,6 +23,7 @@ import (
 	"github.com/rs/xid"
 
 	"github.com/Southclaws/storyden/app/resources/account/account_querier"
+	"github.com/Southclaws/storyden/app/services/analytics"
 	waprovider "github.com/Southclaws/storyden/app/services/authentication/provider/webauthn"
 	"github.com/Southclaws/storyden/app/services/authentication/session"
 	"github.com/Southclaws/storyden/app/transports/http/middleware/session_cookie"
@@ -55,6 +56,7 @@ type WebAuthn struct {
 	wa           *waprovider.Provider
 	address      url.URL
 	cache        cache.Store
+	usage        *analytics.Collector
 }
 
 func NewWebAuthn(
@@ -65,6 +67,7 @@ func NewWebAuthn(
 	wa *waprovider.Provider,
 	cacheStore cache.Store,
 	router *echo.Echo,
+	usage *analytics.Collector,
 ) WebAuthn {
 	// In order to retain context across the credential request and creation,
 	// a cookie carries a random reference to the actual session data, which
@@ -92,7 +95,7 @@ func NewWebAuthn(
 		}
 	})
 
-	return WebAuthn{cj, si, accountQuery, wa, cfg.PublicAPIAddress, cacheStore}
+	return WebAuthn{cj, si, accountQuery, wa, cfg.PublicAPIAddress, cacheStore, usage}
 }
 
 // startWebAuthnSession stores session data server-side under a fresh random
@@ -260,6 +263,7 @@ func (a *WebAuthn) WebAuthnMakeAssertion(ctx context.Context, request openapi.We
 
 	_, acc, err := a.wa.FinishLogin(ctx, string(session.UserID), *session, cr)
 	if err != nil {
+		countFailedLogin(ctx, a.usage, "passkey", err)
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
@@ -267,6 +271,7 @@ func (a *WebAuthn) WebAuthnMakeAssertion(ctx context.Context, request openapi.We
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
+	a.usage.Login(ctx, "passkey")
 
 	return openapi.WebAuthnMakeAssertion200JSONResponse{
 		AuthSuccessOKJSONResponse: openapi.AuthSuccessOKJSONResponse{

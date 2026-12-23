@@ -162,15 +162,15 @@ func TestPushNotifications(t *testing.T) {
 					r.NotContains(ids, openapi.NotificationPreferenceGroupIDAccessManage)
 					r.NotContains(ids, openapi.NotificationPreferenceGroupIDModeration)
 					r.NotContains(ids, openapi.NotificationPreferenceGroupIDAdmin)
-					r.Nil(findPref(prefs, openapi.AccessRequested))
+					r.Nil(findPref(prefs, openapi.NotificationEventAccessRequested))
 
-					offer := findPref(prefs, openapi.ListingOfferReceived)
+					offer := findPref(prefs, openapi.NotificationEventListingOfferReceived)
 					r.NotNil(offer)
 					r.True(offer.Enabled)
 					r.True(offer.Default)
 
 					tests.AssertRequest(cl.NotificationPreferencesUpdateWithResponse(root, openapi.NotificationPreferencesMutableProps{
-						Preferences: []openapi.NotificationPreferenceMutation{{Event: openapi.AccessRequested, Enabled: true}},
+						Preferences: []openapi.NotificationPreferenceMutation{{Event: openapi.NotificationEventAccessRequested, Enabled: true}},
 					}, sellerSession))(t, http.StatusForbidden)
 				})
 
@@ -183,7 +183,7 @@ func TestPushNotifications(t *testing.T) {
 					r.NotContains(ids, openapi.NotificationPreferenceGroupIDModeration)
 					r.NotContains(ids, openapi.NotificationPreferenceGroupIDAdmin)
 
-					requested := findPref(managerPrefs, openapi.AccessRequested)
+					requested := findPref(managerPrefs, openapi.NotificationEventAccessRequested)
 					r.NotNil(requested)
 					r.False(requested.Enabled)
 					r.False(requested.Default)
@@ -199,10 +199,10 @@ func TestPushNotifications(t *testing.T) {
 					r := require.New(t)
 
 					prefs := tests.AssertRequest(cl.NotificationPreferencesUpdateWithResponse(root, openapi.NotificationPreferencesMutableProps{
-						Preferences: []openapi.NotificationPreferenceMutation{{Event: openapi.WarningIssued, Enabled: false}},
+						Preferences: []openapi.NotificationPreferenceMutation{{Event: openapi.NotificationEventWarningIssued, Enabled: false}},
 					}, sellerSession))(t, http.StatusOK).JSON200
 
-					warning := findPref(prefs, openapi.WarningIssued)
+					warning := findPref(prefs, openapi.NotificationEventWarningIssued)
 					r.NotNil(warning)
 					r.True(warning.Enabled)
 					r.True(warning.Locked)
@@ -267,7 +267,7 @@ func TestPushNotifications(t *testing.T) {
 					r := require.New(t)
 
 					tests.AssertRequest(cl.NotificationPreferencesUpdateWithResponse(root, openapi.NotificationPreferencesMutableProps{
-						Preferences: []openapi.NotificationPreferenceMutation{{Event: openapi.ListingOfferReceived, Enabled: false}},
+						Preferences: []openapi.NotificationPreferenceMutation{{Event: openapi.NotificationEventListingOfferReceived, Enabled: false}},
 					}, sellerSession))(t, http.StatusOK)
 
 					before := tests.AssertRequest(cl.NotificationListWithResponse(root, &openapi.NotificationListParams{}, sellerSession))(t, http.StatusOK).JSON200
@@ -298,9 +298,9 @@ func TestPushNotifications(t *testing.T) {
 					r.Empty(fake.to(managerDevice))
 
 					prefs := tests.AssertRequest(cl.NotificationPreferencesUpdateWithResponse(root, openapi.NotificationPreferencesMutableProps{
-						Preferences: []openapi.NotificationPreferenceMutation{{Event: openapi.AccessRequested, Enabled: true}},
+						Preferences: []openapi.NotificationPreferenceMutation{{Event: openapi.NotificationEventAccessRequested, Enabled: true}},
 					}, managerSession))(t, http.StatusOK).JSON200
-					r.True(findPref(prefs, openapi.AccessRequested).Enabled)
+					r.True(findPref(prefs, openapi.NotificationEventAccessRequested).Enabled)
 
 					tests.AssertRequest(cl.AccessPassRequestWithResponse(root, pass.Id, openapi.AccessPassRequestProps{}, sellerSession))(t, http.StatusOK)
 					r.Eventually(func() bool { return len(fake.to(managerDevice)) == 1 }, 5*time.Second, 50*time.Millisecond)
@@ -386,7 +386,7 @@ func TestPushNotifications(t *testing.T) {
 					a := assert.New(t)
 
 					tests.AssertRequest(cl.NotificationPreferencesUpdateWithResponse(root, openapi.NotificationPreferencesMutableProps{
-						Preferences: []openapi.NotificationPreferenceMutation{{Event: openapi.ListingOfferReceived, Enabled: true}},
+						Preferences: []openapi.NotificationPreferenceMutation{{Event: openapi.NotificationEventListingOfferReceived, Enabled: true}},
 					}, sellerSession))(t, http.StatusOK)
 
 					fake.setStatus(sellerDevice, http.StatusGone)

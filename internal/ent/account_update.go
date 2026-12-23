@@ -14,8 +14,11 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/Southclaws/storyden/internal/ent/accessgrant"
 	"github.com/Southclaws/storyden/internal/ent/account"
+	"github.com/Southclaws/storyden/internal/ent/accountactivity"
 	"github.com/Southclaws/storyden/internal/ent/accountfollow"
 	"github.com/Southclaws/storyden/internal/ent/accountroles"
+	"github.com/Southclaws/storyden/internal/ent/analyticssubscription"
+	"github.com/Southclaws/storyden/internal/ent/analyticsview"
 	"github.com/Southclaws/storyden/internal/ent/asset"
 	"github.com/Southclaws/storyden/internal/ent/auditlog"
 	"github.com/Southclaws/storyden/internal/ent/authentication"
@@ -1084,6 +1087,55 @@ func (_u *AccountUpdate) AddListingFavourites(v ...*ListingFavourite) *AccountUp
 		ids[i] = v[i].ID
 	}
 	return _u.AddListingFavouriteIDs(ids...)
+}
+
+// AddActivityIDs adds the "activity" edge to the AccountActivity entity by IDs.
+func (_u *AccountUpdate) AddActivityIDs(ids ...xid.ID) *AccountUpdate {
+	_u.mutation.AddActivityIDs(ids...)
+	return _u
+}
+
+// AddActivity adds the "activity" edges to the AccountActivity entity.
+func (_u *AccountUpdate) AddActivity(v ...*AccountActivity) *AccountUpdate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddActivityIDs(ids...)
+}
+
+// AddAnalyticsViewIDs adds the "analytics_views" edge to the AnalyticsView entity by IDs.
+func (_u *AccountUpdate) AddAnalyticsViewIDs(ids ...xid.ID) *AccountUpdate {
+	_u.mutation.AddAnalyticsViewIDs(ids...)
+	return _u
+}
+
+// AddAnalyticsViews adds the "analytics_views" edges to the AnalyticsView entity.
+func (_u *AccountUpdate) AddAnalyticsViews(v ...*AnalyticsView) *AccountUpdate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAnalyticsViewIDs(ids...)
+}
+
+// SetAnalyticsSubscriptionID sets the "analytics_subscription" edge to the AnalyticsSubscription entity by ID.
+func (_u *AccountUpdate) SetAnalyticsSubscriptionID(id xid.ID) *AccountUpdate {
+	_u.mutation.SetAnalyticsSubscriptionID(id)
+	return _u
+}
+
+// SetNillableAnalyticsSubscriptionID sets the "analytics_subscription" edge to the AnalyticsSubscription entity by ID if the given value is not nil.
+func (_u *AccountUpdate) SetNillableAnalyticsSubscriptionID(id *xid.ID) *AccountUpdate {
+	if id != nil {
+		_u = _u.SetAnalyticsSubscriptionID(*id)
+	}
+	return _u
+}
+
+// SetAnalyticsSubscription sets the "analytics_subscription" edge to the AnalyticsSubscription entity.
+func (_u *AccountUpdate) SetAnalyticsSubscription(v *AnalyticsSubscription) *AccountUpdate {
+	return _u.SetAnalyticsSubscriptionID(v.ID)
 }
 
 // AddAccountRoleIDs adds the "account_roles" edge to the AccountRoles entity by IDs.
@@ -2181,6 +2233,54 @@ func (_u *AccountUpdate) RemoveListingFavourites(v ...*ListingFavourite) *Accoun
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveListingFavouriteIDs(ids...)
+}
+
+// ClearActivity clears all "activity" edges to the AccountActivity entity.
+func (_u *AccountUpdate) ClearActivity() *AccountUpdate {
+	_u.mutation.ClearActivity()
+	return _u
+}
+
+// RemoveActivityIDs removes the "activity" edge to AccountActivity entities by IDs.
+func (_u *AccountUpdate) RemoveActivityIDs(ids ...xid.ID) *AccountUpdate {
+	_u.mutation.RemoveActivityIDs(ids...)
+	return _u
+}
+
+// RemoveActivity removes "activity" edges to AccountActivity entities.
+func (_u *AccountUpdate) RemoveActivity(v ...*AccountActivity) *AccountUpdate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveActivityIDs(ids...)
+}
+
+// ClearAnalyticsViews clears all "analytics_views" edges to the AnalyticsView entity.
+func (_u *AccountUpdate) ClearAnalyticsViews() *AccountUpdate {
+	_u.mutation.ClearAnalyticsViews()
+	return _u
+}
+
+// RemoveAnalyticsViewIDs removes the "analytics_views" edge to AnalyticsView entities by IDs.
+func (_u *AccountUpdate) RemoveAnalyticsViewIDs(ids ...xid.ID) *AccountUpdate {
+	_u.mutation.RemoveAnalyticsViewIDs(ids...)
+	return _u
+}
+
+// RemoveAnalyticsViews removes "analytics_views" edges to AnalyticsView entities.
+func (_u *AccountUpdate) RemoveAnalyticsViews(v ...*AnalyticsView) *AccountUpdate {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAnalyticsViewIDs(ids...)
+}
+
+// ClearAnalyticsSubscription clears the "analytics_subscription" edge to the AnalyticsSubscription entity.
+func (_u *AccountUpdate) ClearAnalyticsSubscription() *AccountUpdate {
+	_u.mutation.ClearAnalyticsSubscription()
+	return _u
 }
 
 // ClearAccountRoles clears all "account_roles" edges to the AccountRoles entity.
@@ -4699,6 +4799,125 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ActivityCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ActivityTable,
+			Columns: []string{account.ActivityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accountactivity.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedActivityIDs(); len(nodes) > 0 && !_u.mutation.ActivityCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ActivityTable,
+			Columns: []string{account.ActivityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accountactivity.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ActivityIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ActivityTable,
+			Columns: []string{account.ActivityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accountactivity.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AnalyticsViewsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.AnalyticsViewsTable,
+			Columns: []string{account.AnalyticsViewsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analyticsview.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAnalyticsViewsIDs(); len(nodes) > 0 && !_u.mutation.AnalyticsViewsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.AnalyticsViewsTable,
+			Columns: []string{account.AnalyticsViewsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analyticsview.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AnalyticsViewsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.AnalyticsViewsTable,
+			Columns: []string{account.AnalyticsViewsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analyticsview.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AnalyticsSubscriptionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.AnalyticsSubscriptionTable,
+			Columns: []string{account.AnalyticsSubscriptionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analyticssubscription.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AnalyticsSubscriptionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.AnalyticsSubscriptionTable,
+			Columns: []string{account.AnalyticsSubscriptionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analyticssubscription.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.AccountRolesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -5772,6 +5991,55 @@ func (_u *AccountUpdateOne) AddListingFavourites(v ...*ListingFavourite) *Accoun
 		ids[i] = v[i].ID
 	}
 	return _u.AddListingFavouriteIDs(ids...)
+}
+
+// AddActivityIDs adds the "activity" edge to the AccountActivity entity by IDs.
+func (_u *AccountUpdateOne) AddActivityIDs(ids ...xid.ID) *AccountUpdateOne {
+	_u.mutation.AddActivityIDs(ids...)
+	return _u
+}
+
+// AddActivity adds the "activity" edges to the AccountActivity entity.
+func (_u *AccountUpdateOne) AddActivity(v ...*AccountActivity) *AccountUpdateOne {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddActivityIDs(ids...)
+}
+
+// AddAnalyticsViewIDs adds the "analytics_views" edge to the AnalyticsView entity by IDs.
+func (_u *AccountUpdateOne) AddAnalyticsViewIDs(ids ...xid.ID) *AccountUpdateOne {
+	_u.mutation.AddAnalyticsViewIDs(ids...)
+	return _u
+}
+
+// AddAnalyticsViews adds the "analytics_views" edges to the AnalyticsView entity.
+func (_u *AccountUpdateOne) AddAnalyticsViews(v ...*AnalyticsView) *AccountUpdateOne {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAnalyticsViewIDs(ids...)
+}
+
+// SetAnalyticsSubscriptionID sets the "analytics_subscription" edge to the AnalyticsSubscription entity by ID.
+func (_u *AccountUpdateOne) SetAnalyticsSubscriptionID(id xid.ID) *AccountUpdateOne {
+	_u.mutation.SetAnalyticsSubscriptionID(id)
+	return _u
+}
+
+// SetNillableAnalyticsSubscriptionID sets the "analytics_subscription" edge to the AnalyticsSubscription entity by ID if the given value is not nil.
+func (_u *AccountUpdateOne) SetNillableAnalyticsSubscriptionID(id *xid.ID) *AccountUpdateOne {
+	if id != nil {
+		_u = _u.SetAnalyticsSubscriptionID(*id)
+	}
+	return _u
+}
+
+// SetAnalyticsSubscription sets the "analytics_subscription" edge to the AnalyticsSubscription entity.
+func (_u *AccountUpdateOne) SetAnalyticsSubscription(v *AnalyticsSubscription) *AccountUpdateOne {
+	return _u.SetAnalyticsSubscriptionID(v.ID)
 }
 
 // AddAccountRoleIDs adds the "account_roles" edge to the AccountRoles entity by IDs.
@@ -6869,6 +7137,54 @@ func (_u *AccountUpdateOne) RemoveListingFavourites(v ...*ListingFavourite) *Acc
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveListingFavouriteIDs(ids...)
+}
+
+// ClearActivity clears all "activity" edges to the AccountActivity entity.
+func (_u *AccountUpdateOne) ClearActivity() *AccountUpdateOne {
+	_u.mutation.ClearActivity()
+	return _u
+}
+
+// RemoveActivityIDs removes the "activity" edge to AccountActivity entities by IDs.
+func (_u *AccountUpdateOne) RemoveActivityIDs(ids ...xid.ID) *AccountUpdateOne {
+	_u.mutation.RemoveActivityIDs(ids...)
+	return _u
+}
+
+// RemoveActivity removes "activity" edges to AccountActivity entities.
+func (_u *AccountUpdateOne) RemoveActivity(v ...*AccountActivity) *AccountUpdateOne {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveActivityIDs(ids...)
+}
+
+// ClearAnalyticsViews clears all "analytics_views" edges to the AnalyticsView entity.
+func (_u *AccountUpdateOne) ClearAnalyticsViews() *AccountUpdateOne {
+	_u.mutation.ClearAnalyticsViews()
+	return _u
+}
+
+// RemoveAnalyticsViewIDs removes the "analytics_views" edge to AnalyticsView entities by IDs.
+func (_u *AccountUpdateOne) RemoveAnalyticsViewIDs(ids ...xid.ID) *AccountUpdateOne {
+	_u.mutation.RemoveAnalyticsViewIDs(ids...)
+	return _u
+}
+
+// RemoveAnalyticsViews removes "analytics_views" edges to AnalyticsView entities.
+func (_u *AccountUpdateOne) RemoveAnalyticsViews(v ...*AnalyticsView) *AccountUpdateOne {
+	ids := make([]xid.ID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAnalyticsViewIDs(ids...)
+}
+
+// ClearAnalyticsSubscription clears the "analytics_subscription" edge to the AnalyticsSubscription entity.
+func (_u *AccountUpdateOne) ClearAnalyticsSubscription() *AccountUpdateOne {
+	_u.mutation.ClearAnalyticsSubscription()
+	return _u
 }
 
 // ClearAccountRoles clears all "account_roles" edges to the AccountRoles entity.
@@ -9410,6 +9726,125 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(listingfavourite.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ActivityCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ActivityTable,
+			Columns: []string{account.ActivityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accountactivity.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedActivityIDs(); len(nodes) > 0 && !_u.mutation.ActivityCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ActivityTable,
+			Columns: []string{account.ActivityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accountactivity.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ActivityIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.ActivityTable,
+			Columns: []string{account.ActivityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accountactivity.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AnalyticsViewsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.AnalyticsViewsTable,
+			Columns: []string{account.AnalyticsViewsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analyticsview.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAnalyticsViewsIDs(); len(nodes) > 0 && !_u.mutation.AnalyticsViewsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.AnalyticsViewsTable,
+			Columns: []string{account.AnalyticsViewsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analyticsview.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AnalyticsViewsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.AnalyticsViewsTable,
+			Columns: []string{account.AnalyticsViewsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analyticsview.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AnalyticsSubscriptionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.AnalyticsSubscriptionTable,
+			Columns: []string{account.AnalyticsSubscriptionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analyticssubscription.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AnalyticsSubscriptionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   account.AnalyticsSubscriptionTable,
+			Columns: []string{account.AnalyticsSubscriptionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analyticssubscription.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

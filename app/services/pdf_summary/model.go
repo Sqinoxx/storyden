@@ -58,6 +58,7 @@ type job struct {
 }
 
 func ask[T any](ctx context.Context, s *Service, j *job, description, prompt string, schema T, opts ...ai.Option) (*T, error) {
+	opts = append([]ai.Option{ai.WithFeature("pdf_summary")}, opts...)
 	if j.large {
 		large := append(append([]ai.Option{}, opts...), ai.WithBackgroundModel())
 		v, err := ai.PromptObject(ctx, s.prompter, description, prompt, schema, large...)

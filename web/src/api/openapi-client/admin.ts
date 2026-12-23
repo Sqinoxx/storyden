@@ -33,6 +33,20 @@ import type {
   AdminSettingsUpdateBody,
   AdminSettingsUpdateOKResponse,
   AdminStatistics200,
+  AdminStatisticsCollectionDeleteParams,
+  AdminStatisticsDiscussionsParams,
+  AdminStatisticsExamsParams,
+  AdminStatisticsFilesParams,
+  AdminStatisticsMarketParams,
+  AdminStatisticsMembersParams,
+  AdminStatisticsModerationParams,
+  AdminStatisticsPagesParams,
+  AdminStatisticsReportParams,
+  AdminStatisticsSearchesParams,
+  AdminStatisticsSubjectFindParams,
+  AdminStatisticsSubjectParams,
+  AdminStatisticsTechnologyParams,
+  AdminStatisticsWeekParams,
   AdminStorageOKResponse,
   AdminStorageUpdateBody,
   AdminTagBackfillApplyBody,
@@ -49,6 +63,7 @@ import type {
   EmailQueueListOKResponse,
   EmailQueueListParams,
   ForbiddenResponse,
+  Identifier,
   InternalServerErrorResponse,
   ModerationActionCreateBody,
   NoContentResponse,
@@ -70,6 +85,34 @@ import type {
   ServerErrorUpdateOKResponse,
   ServerMetrics,
   ServerServices,
+  StatisticsAlert,
+  StatisticsAlertInput,
+  StatisticsCollection,
+  StatisticsDiscussions,
+  StatisticsExams,
+  StatisticsFiles,
+  StatisticsGoal,
+  StatisticsGoalInput,
+  StatisticsLive,
+  StatisticsMarker,
+  StatisticsMarkerInput,
+  StatisticsMarkers,
+  StatisticsMarket,
+  StatisticsMembers,
+  StatisticsModeration,
+  StatisticsPages,
+  StatisticsReport,
+  StatisticsSearches,
+  StatisticsSubject,
+  StatisticsSubjectFindResult,
+  StatisticsSubscription,
+  StatisticsSubscriptionInput,
+  StatisticsTechnology,
+  StatisticsView,
+  StatisticsViewInput,
+  StatisticsViews,
+  StatisticsWatch,
+  StatisticsWeek,
   UnauthorisedResponse,
 } from "../openapi-schema";
 
@@ -941,6 +984,1880 @@ export const useAdminStatistics = <
   const swrKey =
     swrOptions?.swrKey ?? (() => (isEnabled ? getAdminStatisticsKey() : null));
   const swrFn = () => adminStatistics();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * What usage data is currently stored for the statistics, since when and
+which parts of the collection are switched on.
+
+ */
+export const adminStatisticsCollectionGet = () => {
+  return fetcher<StatisticsCollection>({
+    url: `/admin/statistics/collection`,
+    method: "GET",
+  });
+};
+
+export const getAdminStatisticsCollectionGetKey = () =>
+  [`/admin/statistics/collection`] as const;
+
+export type AdminStatisticsCollectionGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsCollectionGet>>
+>;
+export type AdminStatisticsCollectionGetQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsCollectionGet = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof adminStatisticsCollectionGet>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsCollectionGetKey() : null));
+  const swrFn = () => adminStatisticsCollectionGet();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Permanently removes collected usage data. Figures that come from posts,
+members and other regular content are not affected.
+
+ */
+export const adminStatisticsCollectionDelete = (
+  params: AdminStatisticsCollectionDeleteParams,
+) => {
+  return fetcher<NoContentResponse>({
+    url: `/admin/statistics/collection`,
+    method: "DELETE",
+    params,
+  });
+};
+
+export const getAdminStatisticsCollectionDeleteMutationFetcher = (
+  params: AdminStatisticsCollectionDeleteParams,
+) => {
+  return (_: Key, __: { arg: Arguments }): Promise<NoContentResponse> => {
+    return adminStatisticsCollectionDelete(params);
+  };
+};
+export const getAdminStatisticsCollectionDeleteMutationKey = (
+  params: AdminStatisticsCollectionDeleteParams,
+) => [`/admin/statistics/collection`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsCollectionDeleteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsCollectionDelete>>
+>;
+export type AdminStatisticsCollectionDeleteMutationError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsCollectionDelete = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params: AdminStatisticsCollectionDeleteParams,
+  options?: {
+    swr?: SWRMutationConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsCollectionDelete>>,
+      TError,
+      Key,
+      Arguments,
+      Awaited<ReturnType<typeof adminStatisticsCollectionDelete>>
+    > & { swrKey?: string };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminStatisticsCollectionDeleteMutationKey(params);
+  const swrFn = getAdminStatisticsCollectionDeleteMutationFetcher(params);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Reads the daily usage figures for any period: totals and a time series
+per metric, compared with an earlier period, breakdowns of a metric by
+one dimension, and how a metric spreads over the hours of the week.
+
+ */
+export const adminStatisticsReport = (params?: AdminStatisticsReportParams) => {
+  return fetcher<StatisticsReport>({
+    url: `/admin/statistics/report`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsReportKey = (
+  params?: AdminStatisticsReportParams,
+) => [`/admin/statistics/report`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsReportQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsReport>>
+>;
+export type AdminStatisticsReportQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsReport = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsReportParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsReport>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsReportKey(params) : null));
+  const swrFn = () => adminStatisticsReport(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * What is going on right now: how many people are here, which pages are
+open, and what was posted lately. Open pages are never linked to a
+person and stay hidden while fewer than three people are here. Who was
+here today is only listed for administrators.
+
+ */
+export const adminStatisticsLive = () => {
+  return fetcher<StatisticsLive>({
+    url: `/admin/statistics/live`,
+    method: "GET",
+  });
+};
+
+export const getAdminStatisticsLiveKey = () =>
+  [`/admin/statistics/live`] as const;
+
+export type AdminStatisticsLiveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsLive>>
+>;
+export type AdminStatisticsLiveQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsLive = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof adminStatisticsLive>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsLiveKey() : null));
+  const swrFn = () => adminStatisticsLive();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * What was searched for, which searches found nothing and which addresses
+led nowhere. Reaches back as far as raw events are kept.
+
+ */
+export const adminStatisticsSearches = (
+  params?: AdminStatisticsSearchesParams,
+) => {
+  return fetcher<StatisticsSearches>({
+    url: `/admin/statistics/searches`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsSearchesKey = (
+  params?: AdminStatisticsSearchesParams,
+) => [`/admin/statistics/searches`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsSearchesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsSearches>>
+>;
+export type AdminStatisticsSearchesQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsSearches = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsSearchesParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsSearches>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsSearchesKey(params) : null));
+  const swrFn = () => adminStatisticsSearches(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Views, readers and reading time of every page of one kind.
+ */
+export const adminStatisticsPages = (params: AdminStatisticsPagesParams) => {
+  return fetcher<StatisticsPages>({
+    url: `/admin/statistics/pages`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsPagesKey = (
+  params: AdminStatisticsPagesParams,
+) => [`/admin/statistics/pages`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsPagesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsPages>>
+>;
+export type AdminStatisticsPagesQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsPages = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params: AdminStatisticsPagesParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsPages>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsPagesKey(params) : null));
+  const swrFn = () => adminStatisticsPages(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Which files are opened, which never were, how much storage they take and
+when the disk will be full, and which library pages nobody reads.
+
+ */
+export const adminStatisticsFiles = (params?: AdminStatisticsFilesParams) => {
+  return fetcher<StatisticsFiles>({
+    url: `/admin/statistics/files`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsFilesKey = (
+  params?: AdminStatisticsFilesParams,
+) => [`/admin/statistics/files`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsFilesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsFiles>>
+>;
+export type AdminStatisticsFilesQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsFiles = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsFilesParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsFiles>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsFilesKey(params) : null));
+  const swrFn = () => adminStatisticsFiles(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * How the marketplace is doing: what is on offer, what gets sold and how
+fast, and which listings nobody is interested in.
+
+ */
+export const adminStatisticsMarket = (params?: AdminStatisticsMarketParams) => {
+  return fetcher<StatisticsMarket>({
+    url: `/admin/statistics/market`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsMarketKey = (
+  params?: AdminStatisticsMarketParams,
+) => [`/admin/statistics/market`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsMarketQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsMarket>>
+>;
+export type AdminStatisticsMarketQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsMarket = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsMarketParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsMarket>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsMarketKey(params) : null));
+  const swrFn = () => adminStatisticsMarket(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * How new members settle in, how many of them keep coming back and who has
+not been here for a while. Only administrators get to see names.
+
+ */
+export const adminStatisticsMembers = (
+  params?: AdminStatisticsMembersParams,
+) => {
+  return fetcher<StatisticsMembers>({
+    url: `/admin/statistics/members`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsMembersKey = (
+  params?: AdminStatisticsMembersParams,
+) => [`/admin/statistics/members`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsMembersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsMembers>>
+>;
+export type AdminStatisticsMembersQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsMembers = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsMembersParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsMembers>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsMembersKey(params) : null));
+  const swrFn = () => adminStatisticsMembers(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Whether threads get answered and how fast, which ones are still waiting,
+and which categories and tags are gaining or losing.
+
+ */
+export const adminStatisticsDiscussions = (
+  params?: AdminStatisticsDiscussionsParams,
+) => {
+  return fetcher<StatisticsDiscussions>({
+    url: `/admin/statistics/discussions`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsDiscussionsKey = (
+  params?: AdminStatisticsDiscussionsParams,
+) => [`/admin/statistics/discussions`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsDiscussionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsDiscussions>>
+>;
+export type AdminStatisticsDiscussionsQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsDiscussions = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsDiscussionsParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsDiscussions>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsDiscussionsKey(params) : null));
+  const swrFn = () => adminStatisticsDiscussions(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Days that explain a change in the charts: releases, which are noted on
+their own, and what administrators entered.
+
+ */
+export const adminStatisticsMarkerList = () => {
+  return fetcher<StatisticsMarkers>({
+    url: `/admin/statistics/markers`,
+    method: "GET",
+  });
+};
+
+export const getAdminStatisticsMarkerListKey = () =>
+  [`/admin/statistics/markers`] as const;
+
+export type AdminStatisticsMarkerListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsMarkerList>>
+>;
+export type AdminStatisticsMarkerListQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsMarkerList = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof adminStatisticsMarkerList>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsMarkerListKey() : null));
+  const swrFn = () => adminStatisticsMarkerList();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Marks a stretch of days in the charts, such as an exam phase.
+
+ */
+export const adminStatisticsMarkerCreate = (
+  statisticsMarkerInput: StatisticsMarkerInput,
+) => {
+  return fetcher<StatisticsMarker>({
+    url: `/admin/statistics/markers`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: statisticsMarkerInput,
+  });
+};
+
+export const getAdminStatisticsMarkerCreateMutationFetcher = () => {
+  return (
+    _: Key,
+    { arg }: { arg: StatisticsMarkerInput },
+  ): Promise<StatisticsMarker> => {
+    return adminStatisticsMarkerCreate(arg);
+  };
+};
+export const getAdminStatisticsMarkerCreateMutationKey = () =>
+  [`/admin/statistics/markers`] as const;
+
+export type AdminStatisticsMarkerCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsMarkerCreate>>
+>;
+export type AdminStatisticsMarkerCreateMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsMarkerCreate = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof adminStatisticsMarkerCreate>>,
+    TError,
+    Key,
+    StatisticsMarkerInput,
+    Awaited<ReturnType<typeof adminStatisticsMarkerCreate>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminStatisticsMarkerCreateMutationKey();
+  const swrFn = getAdminStatisticsMarkerCreateMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Removes a marker from the charts.
+
+ */
+export const adminStatisticsMarkerDelete = (markerId: Identifier) => {
+  return fetcher<NoContentResponse>({
+    url: `/admin/statistics/markers/${markerId}`,
+    method: "DELETE",
+  });
+};
+
+export const getAdminStatisticsMarkerDeleteMutationFetcher = (
+  markerId: Identifier,
+) => {
+  return (_: Key, __: { arg: Arguments }): Promise<NoContentResponse> => {
+    return adminStatisticsMarkerDelete(markerId);
+  };
+};
+export const getAdminStatisticsMarkerDeleteMutationKey = (
+  markerId: Identifier,
+) => [`/admin/statistics/markers/${markerId}`] as const;
+
+export type AdminStatisticsMarkerDeleteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsMarkerDelete>>
+>;
+export type AdminStatisticsMarkerDeleteMutationError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsMarkerDelete = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  markerId: Identifier,
+  options?: {
+    swr?: SWRMutationConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsMarkerDelete>>,
+      TError,
+      Key,
+      Arguments,
+      Awaited<ReturnType<typeof adminStatisticsMarkerDelete>>
+    > & { swrKey?: string };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminStatisticsMarkerDeleteMutationKey(markerId);
+  const swrFn = getAdminStatisticsMarkerDeleteMutationFetcher(markerId);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * How the exam protocol surveys are going and what the submitted protocols
+say, without naming who wrote them or who examined.
+
+ */
+export const adminStatisticsExams = (params?: AdminStatisticsExamsParams) => {
+  return fetcher<StatisticsExams>({
+    url: `/admin/statistics/exams`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsExamsKey = (
+  params?: AdminStatisticsExamsParams,
+) => [`/admin/statistics/exams`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsExamsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsExams>>
+>;
+export type AdminStatisticsExamsQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsExams = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsExamsParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsExams>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsExamsKey(params) : null));
+  const swrFn = () => adminStatisticsExams(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * What is waiting for the team, how fast reports and access requests are
+dealt with and, for administrators, who takes care of them.
+
+ */
+export const adminStatisticsModeration = (
+  params?: AdminStatisticsModerationParams,
+) => {
+  return fetcher<StatisticsModeration>({
+    url: `/admin/statistics/moderation`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsModerationKey = (
+  params?: AdminStatisticsModerationParams,
+) => [`/admin/statistics/moderation`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsModerationQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsModeration>>
+>;
+export type AdminStatisticsModerationQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsModeration = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsModerationParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsModeration>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsModerationKey(params) : null));
+  const swrFn = () => adminStatisticsModeration(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * How fast pages load for visitors and, for administrators, how busy the
+server was and which errors are open.
+
+ */
+export const adminStatisticsTechnology = (
+  params?: AdminStatisticsTechnologyParams,
+) => {
+  return fetcher<StatisticsTechnology>({
+    url: `/admin/statistics/technology`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsTechnologyKey = (
+  params?: AdminStatisticsTechnologyParams,
+) => [`/admin/statistics/technology`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsTechnologyQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsTechnology>>
+>;
+export type AdminStatisticsTechnologyQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsTechnology = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsTechnologyParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsTechnology>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsTechnologyKey(params) : null));
+  const swrFn = () => adminStatisticsTechnology(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Finds content by its name, for administrators also members.
+ */
+export const adminStatisticsSubjectFind = (
+  params: AdminStatisticsSubjectFindParams,
+) => {
+  return fetcher<StatisticsSubjectFindResult>({
+    url: `/admin/statistics/subjects`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsSubjectFindKey = (
+  params: AdminStatisticsSubjectFindParams,
+) => [`/admin/statistics/subjects`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsSubjectFindQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsSubjectFind>>
+>;
+export type AdminStatisticsSubjectFindQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsSubjectFind = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params: AdminStatisticsSubjectFindParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsSubjectFind>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsSubjectFindKey(params) : null));
+  const swrFn = () => adminStatisticsSubjectFind(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Everything known about one thread, category, library page, file or
+member. Members are limited to administrators.
+
+ */
+export const adminStatisticsSubject = (
+  params: AdminStatisticsSubjectParams,
+) => {
+  return fetcher<StatisticsSubject>({
+    url: `/admin/statistics/subject`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsSubjectKey = (
+  params: AdminStatisticsSubjectParams,
+) => [`/admin/statistics/subject`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsSubjectQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsSubject>>
+>;
+export type AdminStatisticsSubjectQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsSubject = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  params: AdminStatisticsSubjectParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsSubject>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsSubjectKey(params) : null));
+  const swrFn = () => adminStatisticsSubject(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Named selections of the statistics page: the own ones and those others
+share.
+
+ */
+export const adminStatisticsViewList = () => {
+  return fetcher<StatisticsViews>({
+    url: `/admin/statistics/views`,
+    method: "GET",
+  });
+};
+
+export const getAdminStatisticsViewListKey = () =>
+  [`/admin/statistics/views`] as const;
+
+export type AdminStatisticsViewListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsViewList>>
+>;
+export type AdminStatisticsViewListQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsViewList = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof adminStatisticsViewList>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsViewListKey() : null));
+  const swrFn = () => adminStatisticsViewList();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Saves the current selection of the statistics page under a name.
+
+ */
+export const adminStatisticsViewCreate = (
+  statisticsViewInput: StatisticsViewInput,
+) => {
+  return fetcher<StatisticsView>({
+    url: `/admin/statistics/views`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: statisticsViewInput,
+  });
+};
+
+export const getAdminStatisticsViewCreateMutationFetcher = () => {
+  return (
+    _: Key,
+    { arg }: { arg: StatisticsViewInput },
+  ): Promise<StatisticsView> => {
+    return adminStatisticsViewCreate(arg);
+  };
+};
+export const getAdminStatisticsViewCreateMutationKey = () =>
+  [`/admin/statistics/views`] as const;
+
+export type AdminStatisticsViewCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsViewCreate>>
+>;
+export type AdminStatisticsViewCreateMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsViewCreate = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof adminStatisticsViewCreate>>,
+    TError,
+    Key,
+    StatisticsViewInput,
+    Awaited<ReturnType<typeof adminStatisticsViewCreate>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminStatisticsViewCreateMutationKey();
+  const swrFn = getAdminStatisticsViewCreateMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Removes an own selection. Administrators may also remove shared ones.
+
+ */
+export const adminStatisticsViewDelete = (viewId: Identifier) => {
+  return fetcher<NoContentResponse>({
+    url: `/admin/statistics/views/${viewId}`,
+    method: "DELETE",
+  });
+};
+
+export const getAdminStatisticsViewDeleteMutationFetcher = (
+  viewId: Identifier,
+) => {
+  return (_: Key, __: { arg: Arguments }): Promise<NoContentResponse> => {
+    return adminStatisticsViewDelete(viewId);
+  };
+};
+export const getAdminStatisticsViewDeleteMutationKey = (viewId: Identifier) =>
+  [`/admin/statistics/views/${viewId}`] as const;
+
+export type AdminStatisticsViewDeleteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsViewDelete>>
+>;
+export type AdminStatisticsViewDeleteMutationError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsViewDelete = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  viewId: Identifier,
+  options?: {
+    swr?: SWRMutationConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsViewDelete>>,
+      TError,
+      Key,
+      Arguments,
+      Awaited<ReturnType<typeof adminStatisticsViewDelete>>
+    > & { swrKey?: string };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminStatisticsViewDeleteMutationKey(viewId);
+  const swrFn = getAdminStatisticsViewDeleteMutationFetcher(viewId);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * All goals with their standing in the running period, and all alerts with
+the outcome of their last check.
+
+ */
+export const adminStatisticsWatch = () => {
+  return fetcher<StatisticsWatch>({
+    url: `/admin/statistics/watch`,
+    method: "GET",
+  });
+};
+
+export const getAdminStatisticsWatchKey = () =>
+  [`/admin/statistics/watch`] as const;
+
+export type AdminStatisticsWatchQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsWatch>>
+>;
+export type AdminStatisticsWatchQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsWatch = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof adminStatisticsWatch>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsWatchKey() : null));
+  const swrFn = () => adminStatisticsWatch();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Adds a goal that starts over with every period. Admin only.
+
+ */
+export const adminStatisticsGoalCreate = (
+  statisticsGoalInput: StatisticsGoalInput,
+) => {
+  return fetcher<StatisticsGoal>({
+    url: `/admin/statistics/goals`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: statisticsGoalInput,
+  });
+};
+
+export const getAdminStatisticsGoalCreateMutationFetcher = () => {
+  return (
+    _: Key,
+    { arg }: { arg: StatisticsGoalInput },
+  ): Promise<StatisticsGoal> => {
+    return adminStatisticsGoalCreate(arg);
+  };
+};
+export const getAdminStatisticsGoalCreateMutationKey = () =>
+  [`/admin/statistics/goals`] as const;
+
+export type AdminStatisticsGoalCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsGoalCreate>>
+>;
+export type AdminStatisticsGoalCreateMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsGoalCreate = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof adminStatisticsGoalCreate>>,
+    TError,
+    Key,
+    StatisticsGoalInput,
+    Awaited<ReturnType<typeof adminStatisticsGoalCreate>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminStatisticsGoalCreateMutationKey();
+  const swrFn = getAdminStatisticsGoalCreateMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Changes a goal. Admin only.
+
+ */
+export const adminStatisticsGoalUpdate = (
+  goalId: Identifier,
+  statisticsGoalInput: StatisticsGoalInput,
+) => {
+  return fetcher<StatisticsGoal>({
+    url: `/admin/statistics/goals/${goalId}`,
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    data: statisticsGoalInput,
+  });
+};
+
+export const getAdminStatisticsGoalUpdateMutationFetcher = (
+  goalId: Identifier,
+) => {
+  return (
+    _: Key,
+    { arg }: { arg: StatisticsGoalInput },
+  ): Promise<StatisticsGoal> => {
+    return adminStatisticsGoalUpdate(goalId, arg);
+  };
+};
+export const getAdminStatisticsGoalUpdateMutationKey = (goalId: Identifier) =>
+  [`/admin/statistics/goals/${goalId}`] as const;
+
+export type AdminStatisticsGoalUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsGoalUpdate>>
+>;
+export type AdminStatisticsGoalUpdateMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsGoalUpdate = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  goalId: Identifier,
+  options?: {
+    swr?: SWRMutationConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsGoalUpdate>>,
+      TError,
+      Key,
+      StatisticsGoalInput,
+      Awaited<ReturnType<typeof adminStatisticsGoalUpdate>>
+    > & { swrKey?: string };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminStatisticsGoalUpdateMutationKey(goalId);
+  const swrFn = getAdminStatisticsGoalUpdateMutationFetcher(goalId);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Removes a goal. Admin only.
+
+ */
+export const adminStatisticsGoalDelete = (goalId: Identifier) => {
+  return fetcher<NoContentResponse>({
+    url: `/admin/statistics/goals/${goalId}`,
+    method: "DELETE",
+  });
+};
+
+export const getAdminStatisticsGoalDeleteMutationFetcher = (
+  goalId: Identifier,
+) => {
+  return (_: Key, __: { arg: Arguments }): Promise<NoContentResponse> => {
+    return adminStatisticsGoalDelete(goalId);
+  };
+};
+export const getAdminStatisticsGoalDeleteMutationKey = (goalId: Identifier) =>
+  [`/admin/statistics/goals/${goalId}`] as const;
+
+export type AdminStatisticsGoalDeleteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsGoalDelete>>
+>;
+export type AdminStatisticsGoalDeleteMutationError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsGoalDelete = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  goalId: Identifier,
+  options?: {
+    swr?: SWRMutationConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsGoalDelete>>,
+      TError,
+      Key,
+      Arguments,
+      Awaited<ReturnType<typeof adminStatisticsGoalDelete>>
+    > & { swrKey?: string };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminStatisticsGoalDeleteMutationKey(goalId);
+  const swrFn = getAdminStatisticsGoalDeleteMutationFetcher(goalId);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Adds an alert and checks it right away without telling anyone. Admin only.
+
+ */
+export const adminStatisticsAlertCreate = (
+  statisticsAlertInput: StatisticsAlertInput,
+) => {
+  return fetcher<StatisticsAlert>({
+    url: `/admin/statistics/alerts`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: statisticsAlertInput,
+  });
+};
+
+export const getAdminStatisticsAlertCreateMutationFetcher = () => {
+  return (
+    _: Key,
+    { arg }: { arg: StatisticsAlertInput },
+  ): Promise<StatisticsAlert> => {
+    return adminStatisticsAlertCreate(arg);
+  };
+};
+export const getAdminStatisticsAlertCreateMutationKey = () =>
+  [`/admin/statistics/alerts`] as const;
+
+export type AdminStatisticsAlertCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsAlertCreate>>
+>;
+export type AdminStatisticsAlertCreateMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsAlertCreate = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof adminStatisticsAlertCreate>>,
+    TError,
+    Key,
+    StatisticsAlertInput,
+    Awaited<ReturnType<typeof adminStatisticsAlertCreate>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminStatisticsAlertCreateMutationKey();
+  const swrFn = getAdminStatisticsAlertCreateMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Changes an alert, which forgets what it found before. Admin only.
+
+ */
+export const adminStatisticsAlertUpdate = (
+  alertId: Identifier,
+  statisticsAlertInput: StatisticsAlertInput,
+) => {
+  return fetcher<StatisticsAlert>({
+    url: `/admin/statistics/alerts/${alertId}`,
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    data: statisticsAlertInput,
+  });
+};
+
+export const getAdminStatisticsAlertUpdateMutationFetcher = (
+  alertId: Identifier,
+) => {
+  return (
+    _: Key,
+    { arg }: { arg: StatisticsAlertInput },
+  ): Promise<StatisticsAlert> => {
+    return adminStatisticsAlertUpdate(alertId, arg);
+  };
+};
+export const getAdminStatisticsAlertUpdateMutationKey = (alertId: Identifier) =>
+  [`/admin/statistics/alerts/${alertId}`] as const;
+
+export type AdminStatisticsAlertUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsAlertUpdate>>
+>;
+export type AdminStatisticsAlertUpdateMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsAlertUpdate = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  alertId: Identifier,
+  options?: {
+    swr?: SWRMutationConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsAlertUpdate>>,
+      TError,
+      Key,
+      StatisticsAlertInput,
+      Awaited<ReturnType<typeof adminStatisticsAlertUpdate>>
+    > & { swrKey?: string };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminStatisticsAlertUpdateMutationKey(alertId);
+  const swrFn = getAdminStatisticsAlertUpdateMutationFetcher(alertId);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Removes an alert. Admin only.
+
+ */
+export const adminStatisticsAlertDelete = (alertId: Identifier) => {
+  return fetcher<NoContentResponse>({
+    url: `/admin/statistics/alerts/${alertId}`,
+    method: "DELETE",
+  });
+};
+
+export const getAdminStatisticsAlertDeleteMutationFetcher = (
+  alertId: Identifier,
+) => {
+  return (_: Key, __: { arg: Arguments }): Promise<NoContentResponse> => {
+    return adminStatisticsAlertDelete(alertId);
+  };
+};
+export const getAdminStatisticsAlertDeleteMutationKey = (alertId: Identifier) =>
+  [`/admin/statistics/alerts/${alertId}`] as const;
+
+export type AdminStatisticsAlertDeleteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsAlertDelete>>
+>;
+export type AdminStatisticsAlertDeleteMutationError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsAlertDelete = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  alertId: Identifier,
+  options?: {
+    swr?: SWRMutationConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsAlertDelete>>,
+      TError,
+      Key,
+      Arguments,
+      Awaited<ReturnType<typeof adminStatisticsAlertDelete>>
+    > & { swrKey?: string };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminStatisticsAlertDeleteMutationKey(alertId);
+  const swrFn = getAdminStatisticsAlertDeleteMutationFetcher(alertId);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * What the requesting member wants to be told about.
+
+ */
+export const adminStatisticsSubscriptionGet = () => {
+  return fetcher<StatisticsSubscription>({
+    url: `/admin/statistics/subscription`,
+    method: "GET",
+  });
+};
+
+export const getAdminStatisticsSubscriptionGetKey = () =>
+  [`/admin/statistics/subscription`] as const;
+
+export type AdminStatisticsSubscriptionGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsSubscriptionGet>>
+>;
+export type AdminStatisticsSubscriptionGetQueryError =
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsSubscriptionGet = <
+  TError =
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRConfiguration<
+    Awaited<ReturnType<typeof adminStatisticsSubscriptionGet>>,
+    TError
+  > & { swrKey?: Key; enabled?: boolean };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsSubscriptionGetKey() : null));
+  const swrFn = () => adminStatisticsSubscriptionGet();
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Changes what the requesting member wants to be told about.
+
+ */
+export const adminStatisticsSubscriptionUpdate = (
+  statisticsSubscriptionInput: StatisticsSubscriptionInput,
+) => {
+  return fetcher<StatisticsSubscription>({
+    url: `/admin/statistics/subscription`,
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    data: statisticsSubscriptionInput,
+  });
+};
+
+export const getAdminStatisticsSubscriptionUpdateMutationFetcher = () => {
+  return (
+    _: Key,
+    { arg }: { arg: StatisticsSubscriptionInput },
+  ): Promise<StatisticsSubscription> => {
+    return adminStatisticsSubscriptionUpdate(arg);
+  };
+};
+export const getAdminStatisticsSubscriptionUpdateMutationKey = () =>
+  [`/admin/statistics/subscription`] as const;
+
+export type AdminStatisticsSubscriptionUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsSubscriptionUpdate>>
+>;
+export type AdminStatisticsSubscriptionUpdateMutationError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsSubscriptionUpdate = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(options?: {
+  swr?: SWRMutationConfiguration<
+    Awaited<ReturnType<typeof adminStatisticsSubscriptionUpdate>>,
+    TError,
+    Key,
+    StatisticsSubscriptionInput,
+    Awaited<ReturnType<typeof adminStatisticsSubscriptionUpdate>>
+  > & { swrKey?: string };
+}) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const swrKey =
+    swrOptions?.swrKey ?? getAdminStatisticsSubscriptionUpdateMutationKey();
+  const swrFn = getAdminStatisticsSubscriptionUpdateMutationFetcher();
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions);
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * The report about one week, Monday to Sunday.
+
+ */
+export const adminStatisticsWeek = (params?: AdminStatisticsWeekParams) => {
+  return fetcher<StatisticsWeek>({
+    url: `/admin/statistics/week`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getAdminStatisticsWeekKey = (params?: AdminStatisticsWeekParams) =>
+  [`/admin/statistics/week`, ...(params ? [params] : [])] as const;
+
+export type AdminStatisticsWeekQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminStatisticsWeek>>
+>;
+export type AdminStatisticsWeekQueryError =
+  | BadRequestResponse
+  | UnauthorisedResponse
+  | ForbiddenResponse
+  | InternalServerErrorResponse;
+
+export const useAdminStatisticsWeek = <
+  TError =
+    | BadRequestResponse
+    | UnauthorisedResponse
+    | ForbiddenResponse
+    | InternalServerErrorResponse,
+>(
+  params?: AdminStatisticsWeekParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof adminStatisticsWeek>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getAdminStatisticsWeekKey(params) : null));
+  const swrFn = () => adminStatisticsWeek(params);
 
   const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
     swrKey,

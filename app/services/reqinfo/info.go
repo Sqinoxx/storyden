@@ -62,6 +62,11 @@ func GetDeviceName(ctx context.Context) string {
 	return fmt.Sprintf("%s (%s)", ua.Name, ua.OS)
 }
 
+func GetUserAgent(ctx context.Context) useragent.UserAgent {
+	i := getInfo(ctx)
+	return i.UserAgent
+}
+
 func GetCacheQuery(ctx context.Context) cachecontrol.Query {
 	i := getInfo(ctx)
 	return i.CacheQuery

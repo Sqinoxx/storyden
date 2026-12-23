@@ -156,8 +156,8 @@ func TestBugReports(t *testing.T) {
 					status openapi.BugReportStatus
 					event  openapi.NotificationEvent
 				}{
-					{openapi.BugReportStatusPlanned, openapi.SuggestionPlanned},
-					{openapi.BugReportStatusResolved, openapi.SuggestionImplemented},
+					{openapi.BugReportStatusPlanned, openapi.NotificationEventSuggestionPlanned},
+					{openapi.BugReportStatusResolved, openapi.NotificationEventSuggestionImplemented},
 				} {
 					updated, err := cl.AdminBugReportUpdateWithResponse(root, suggestion.JSON200.Id, openapi.BugReportMutableProps{
 						Status: step.status,
@@ -184,9 +184,9 @@ func TestBugReports(t *testing.T) {
 				for _, e := range authorEvents() {
 					count[e]++
 				}
-				a.Equal(1, count[openapi.SuggestionPlanned])
-				a.Equal(1, count[openapi.SuggestionImplemented])
-				a.Zero(count[openapi.SuggestionDeclined])
+				a.Equal(1, count[openapi.NotificationEventSuggestionPlanned])
+				a.Equal(1, count[openapi.NotificationEventSuggestionImplemented])
+				a.Zero(count[openapi.NotificationEventSuggestionDeclined])
 
 				final, err := cl.BugReportListOwnWithResponse(root, &openapi.BugReportListOwnParams{Category: &suggestionCategory}, authorSession)
 				tests.Ok(t, err, final)
@@ -269,7 +269,7 @@ func TestBugReports(t *testing.T) {
 						return false
 					}
 					for _, n := range notifications.JSON200.Notifications {
-						if n.Event == openapi.BugReportSubmitted && n.Source != nil && n.Source.Id == member.ID.String() {
+						if n.Event == openapi.NotificationEventBugReportSubmitted && n.Source != nil && n.Source.Id == member.ID.String() {
 							return true
 						}
 					}

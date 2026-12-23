@@ -1,5 +1,5 @@
 .grid > * {
-  animation: listing-in 260ms var(--easings-emphasized-out) both;
+  animation: listing-in 260ms var(--easings-emphasized-in) both;
 }
 
 :global(html[data-history-navigation]) .grid > * {

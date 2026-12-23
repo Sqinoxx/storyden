@@ -46,7 +46,7 @@ func (g *generator) SuggestTags(ctx context.Context, content datagraph.Content, 
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	result, err := ai.PromptObject(ctx, g.prompter, "Suggest tags for content", template.String(), SuggestTagsResultSchema{})
+	result, err := ai.PromptObject(ctx, g.prompter, "Suggest tags for content", template.String(), SuggestTagsResultSchema{}, ai.WithFeature("library_tags"))
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}

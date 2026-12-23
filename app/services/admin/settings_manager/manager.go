@@ -78,7 +78,8 @@ func requiredPermissions(s settings.Settings) []rbac.Permission {
 			svc.Content.Ok() ||
 			svc.Session.Ok() ||
 			svc.Assets.Ok() ||
-			svc.AI.Ok() {
+			svc.AI.Ok() ||
+			svc.Statistics.Ok() {
 			general = true
 		}
 	}

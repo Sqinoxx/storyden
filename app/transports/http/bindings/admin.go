@@ -3,6 +3,8 @@ package bindings
 import (
 	"context"
 	"fmt"
+	"github.com/Southclaws/storyden/app/services/analytics"
+	"github.com/Southclaws/storyden/app/services/analytics/analytics_watch"
 	"github.com/Southclaws/storyden/app/services/semester_backfill"
 	"github.com/Southclaws/storyden/app/services/tag/tag_backfill"
 	"github.com/Southclaws/storyden/app/services/tag/tag_suggest"
@@ -50,6 +52,7 @@ import (
 	oauthservice "github.com/Southclaws/storyden/app/services/authentication/oauth"
 	"github.com/Southclaws/storyden/app/services/authentication/session"
 	"github.com/Southclaws/storyden/app/services/comms/mailqueue"
+	"github.com/Southclaws/storyden/app/services/exam_survey"
 	"github.com/Southclaws/storyden/app/services/moderation/action_dispatcher"
 	"github.com/Southclaws/storyden/app/services/moderation/warning_manager"
 	"github.com/Southclaws/storyden/app/services/ocr"
@@ -90,6 +93,10 @@ type Admin struct {
 	serverMetrics     *server_metrics.Service
 	pdfSummary        *pdf_summary.Service
 	storageVolumes    *storage_volumes.Service
+	usage             *analytics.Service
+	usageCollector    *analytics.Collector
+	usageWatch        *analytics_watch.Service
+	examSurveys       *exam_survey.Manager
 }
 
 func NewAdmin(
@@ -119,6 +126,10 @@ func NewAdmin(
 	serverMetrics *server_metrics.Service,
 	pdfSummary *pdf_summary.Service,
 	storageVolumes *storage_volumes.Service,
+	usage *analytics.Service,
+	usageCollector *analytics.Collector,
+	usageWatch *analytics_watch.Service,
+	examSurveys *exam_survey.Manager,
 ) Admin {
 	a := Admin{
 		accountQuery:      accountQuery,
@@ -146,6 +157,10 @@ func NewAdmin(
 		serverMetrics:     serverMetrics,
 		pdfSummary:        pdfSummary,
 		storageVolumes:    storageVolumes,
+		usage:             usage,
+		usageCollector:    usageCollector,
+		usageWatch:        usageWatch,
+		examSurveys:       examSurveys,
 	}
 
 	router.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
@@ -717,7 +732,9 @@ func (a *Admin) AdminSettingsUpdate(ctx context.Context, request openapi.AdminSe
 			})
 		}
 
-		if clientIP.Ok() || rateLimit.Ok() || moderation.Ok() || robots.Ok() || content.Ok() || sessionSettings.Ok() || assets.Ok() || market.Ok() || ai.Ok() || exam.Ok() {
+		statistics := opt.Map(opt.NewPtr(request.Body.Services.Statistics), deserialiseStatisticsSettings)
+
+		if clientIP.Ok() || rateLimit.Ok() || moderation.Ok() || robots.Ok() || content.Ok() || sessionSettings.Ok() || assets.Ok() || market.Ok() || ai.Ok() || exam.Ok() || statistics.Ok() {
 			services = opt.New(settings.ServiceSettings{
 				ClientIP:   clientIP,
 				RateLimit:  rateLimit,
@@ -729,6 +746,7 @@ func (a *Admin) AdminSettingsUpdate(ctx context.Context, request openapi.AdminSe
 				Market:     market,
 				AI:         ai,
 				Exam:       exam,
+				Statistics: statistics,
 			})
 		}
 	}
@@ -747,6 +765,7 @@ func (a *Admin) AdminSettingsUpdate(ctx context.Context, request openapi.AdminSe
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
+	a.usageCollector.ForgetConfig()
 
 	info, err := a.instanceInfo.Get(ctx)
 	if err != nil {
@@ -1461,6 +1480,7 @@ func serialiseServiceSettings(in settings.ServiceSettings) openapi.AdminSettings
 		Market:       opt.Map(in.Market, serialiseMarketSettings).Ptr(),
 		Ai:           opt.Map(in.AI, serialiseAISettings).Ptr(),
 		Exam:         opt.Map(in.Exam, serialiseExamSettings).Ptr(),
+		Statistics:   opt.Map(in.Statistics, serialiseStatisticsSettings).Ptr(),
 	}
 }
 

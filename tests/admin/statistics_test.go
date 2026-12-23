@@ -18,6 +18,7 @@ import (
 	"go.uber.org/fx"
 
 	"github.com/Southclaws/storyden/app/resources/account/account_writer"
+	usage_data "github.com/Southclaws/storyden/app/resources/analytics"
 	"github.com/Southclaws/storyden/app/resources/seed"
 	"github.com/Southclaws/storyden/app/services/account/semester"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
@@ -136,13 +137,13 @@ func TestAdminStatistics(t *testing.T) {
 				a.Len(body.ThreadsBySemester, 8)
 
 				today := body.AccountsDaily[len(body.AccountsDaily)-1]
-				a.Equal(time.Now().UTC().Format("2006-01-02"), today.Date.Format("2006-01-02"))
+				a.Equal(time.Now().In(usage_data.Location).Format("2006-01-02"), today.Date.Format("2006-01-02"))
 				a.GreaterOrEqual(today.Count, 2)
 
 				todayThreads := body.ThreadsDaily[len(body.ThreadsDaily)-1]
 				a.GreaterOrEqual(todayThreads.Count, 1)
 
-				currentTerm := semester.TermFor(time.Now().UTC()).String()
+				currentTerm := semester.TermFor(time.Now().In(usage_data.Location)).String()
 				currentPoint, found := lo.Find(body.ThreadsBySemester, func(p openapi.StatisticsSemesterPoint) bool {
 					return p.Term == currentTerm
 				})

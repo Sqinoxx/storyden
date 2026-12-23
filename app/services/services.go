@@ -13,6 +13,8 @@ import (
 	"github.com/Southclaws/storyden/app/services/account/register"
 	"github.com/Southclaws/storyden/app/services/account/semester"
 	"github.com/Southclaws/storyden/app/services/admin/settings_manager"
+	"github.com/Southclaws/storyden/app/services/analytics"
+	"github.com/Southclaws/storyden/app/services/analytics/analytics_watch"
 	"github.com/Southclaws/storyden/app/services/asset"
 	"github.com/Southclaws/storyden/app/services/audit/audit_logger"
 	"github.com/Southclaws/storyden/app/services/authentication"
@@ -30,11 +32,11 @@ import (
 	"github.com/Southclaws/storyden/app/services/drive/drive_credentials"
 	"github.com/Southclaws/storyden/app/services/drive/drive_manage"
 	"github.com/Southclaws/storyden/app/services/event"
+	"github.com/Southclaws/storyden/app/services/exam_survey"
 	"github.com/Southclaws/storyden/app/services/generative"
 	"github.com/Southclaws/storyden/app/services/library"
 	"github.com/Southclaws/storyden/app/services/like/post_liker"
 	"github.com/Southclaws/storyden/app/services/link"
-	"github.com/Southclaws/storyden/app/services/exam_survey"
 	"github.com/Southclaws/storyden/app/services/listing"
 	"github.com/Southclaws/storyden/app/services/mention/mention_job"
 	"github.com/Southclaws/storyden/app/services/moderation"
@@ -65,12 +67,12 @@ import (
 	"github.com/Southclaws/storyden/app/services/system/server_metrics"
 	"github.com/Southclaws/storyden/app/services/system/storage_volumes"
 	"github.com/Southclaws/storyden/app/services/tag/autotagger"
-	"github.com/Southclaws/storyden/app/services/tag/tag_create"
 	"github.com/Southclaws/storyden/app/services/tag/tag_backfill"
+	"github.com/Southclaws/storyden/app/services/tag/tag_create"
 	"github.com/Southclaws/storyden/app/services/tag/tag_suggest"
-	"github.com/Southclaws/storyden/app/services/thread_similar"
 	"github.com/Southclaws/storyden/app/services/thread"
 	"github.com/Southclaws/storyden/app/services/thread_mark"
+	"github.com/Southclaws/storyden/app/services/thread_similar"
 	"github.com/Southclaws/storyden/app/services/thread_summary"
 	"github.com/Southclaws/storyden/app/services/trash"
 )
@@ -132,6 +134,8 @@ func Build() fx.Option {
 		fx.Provide(tag_create.New),
 		fx.Provide(instance_info.New),
 		server_metrics.Build(),
+		analytics.Build(),
+		analytics_watch.Build(),
 		storage_volumes.Build(),
 		error_tracker.Build(),
 		fx.Provide(health.New),

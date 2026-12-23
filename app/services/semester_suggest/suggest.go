@@ -126,7 +126,7 @@ const confirmTemplate = `German forum post: %s
 In this post, is "%s" the time of an exam, test or course the post is about? Category "exam" if yes, "other" if it is anything else (birthday, deadline, start of studies, plans). Give confidence 0-100.`
 
 func (s *Suggester) confirm(ctx context.Context, text, phrase string) (bool, error) {
-	ans, err := ai.PromptObject(ctx, s.prompter, "Confirm a time reference in a forum post", fmt.Sprintf(confirmTemplate, text, phrase), confirmation{})
+	ans, err := ai.PromptObject(ctx, s.prompter, "Confirm a time reference in a forum post", fmt.Sprintf(confirmTemplate, text, phrase), confirmation{}, ai.WithFeature("semester_suggestion"))
 	if err != nil {
 		return false, fault.Wrap(err, fctx.With(ctx))
 	}

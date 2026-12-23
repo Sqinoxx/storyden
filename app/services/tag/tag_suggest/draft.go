@@ -114,7 +114,7 @@ func (s *Suggester) describe(ctx context.Context, tag string, titles []string) (
 		Confident bool   `json:"confident"`
 	}
 	prompt := fmt.Sprintf(describeTemplate, tag, strings.Join(titles, "\n"), tag)
-	if err := ai.PromptSchema(ctx, s.prompter, "Describe a forum tag", prompt, schema, &res); err != nil {
+	if err := ai.PromptSchema(ctx, s.prompter, "Describe a forum tag", prompt, schema, &res, ai.WithFeature("tag_meanings")); err != nil {
 		s.logger.Warn("tag meaning draft failed", slog.String("tag", tag), slog.String("error", err.Error()))
 		return "", false
 	}

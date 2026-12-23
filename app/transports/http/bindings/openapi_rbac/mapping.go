@@ -78,6 +78,130 @@ func (m *Mapping) AdminStatistics() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionViewStatistics
 }
 
+func (m *Mapping) AdminStatisticsReport() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsLive() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsSearches() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsPages() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsFiles() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsMarket() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsMembers() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsDiscussions() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsMarkerList() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsMarkerCreate() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminStatisticsMarkerDelete() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminStatisticsExams() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsModeration() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsTechnology() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsSubjectFind() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsSubject() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsCollectionGet() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsCollectionDelete() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminStatisticsViewList() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsViewCreate() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsViewDelete() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsWatch() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsGoalCreate() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminStatisticsGoalUpdate() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminStatisticsGoalDelete() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminStatisticsAlertCreate() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminStatisticsAlertUpdate() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminStatisticsAlertDelete() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionAdministrator
+}
+
+func (m *Mapping) AdminStatisticsSubscriptionGet() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsSubscriptionUpdate() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
+func (m *Mapping) AdminStatisticsWeek() (bool, *rbac.Permission) {
+	return true, &rbac.PermissionViewStatistics
+}
+
 func (m *Mapping) AdminServerMetrics() (bool, *rbac.Permission) {
 	return true, &rbac.PermissionAdministrator
 }

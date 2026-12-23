@@ -7,6 +7,7 @@ import React, { PropsWithChildren, useEffect, useState } from "react";
 import { recheckSession } from "@/api/client";
 import { LinkButton } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
+import { trackUsage } from "@/lib/usage/usage";
 import { styled } from "@/styled-system/jsx";
 import { downloadAsset, getAssetPreviewPDFURL } from "@/utils/asset";
 
@@ -179,6 +180,10 @@ export function FilePreviewModal({
 
     return () => controller.abort();
   }, [previewType, previewUrl]);
+
+  useEffect(() => {
+    trackUsage({ t: "file_preview", p: window.location.pathname, u: url });
+  }, [url]);
 
   // Close on Escape
   useEffect(() => {

@@ -28,9 +28,10 @@ import { PriceTag } from "./PriceTag";
 type Props = {
   listing: Listing;
   onChange?: () => void;
+  priority?: boolean;
 };
 
-export function ListingCard({ listing, onChange }: Props) {
+export function ListingCard({ listing, onChange, priority }: Props) {
   const t = useTranslation();
 
   const hasStats =
@@ -45,6 +46,7 @@ export function ListingCard({ listing, onChange }: Props) {
       listing={listing}
       href={listingURL(listing)}
       imageURLs={listing.assets.map((a) => getAssetURL(a.path))}
+      priority={priority}
       action={
         <ListingFavouriteButton listing={listing} onChange={onChange} overlay />
       }
@@ -148,6 +150,7 @@ type ViewProps = {
   href?: string;
   coverURL?: string;
   imageURLs?: string[];
+  priority?: boolean;
   action?: ReactNode;
   footer?: ReactNode;
   "data-testid"?: string;
@@ -158,6 +161,7 @@ export function ListingCardView({
   href,
   coverURL,
   imageURLs,
+  priority,
   action,
   footer,
   ...rest
@@ -222,7 +226,12 @@ export function ListingCardView({
         justifyContent="center"
       >
         {urls.length > 0 ? (
-          <ListingCardImages urls={urls} href={href} faded={faded} />
+          <ListingCardImages
+            urls={urls}
+            href={href}
+            faded={faded}
+            priority={priority}
+          />
         ) : (
           <MarketplaceIcon w="10" h="10" color="fg.subtle" />
         )}

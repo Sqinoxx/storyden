@@ -40,6 +40,37 @@ var (
 	OperationIDAdminSemesterBackfillCancel            = OperationID{`AdminSemesterBackfillCancel`}
 	OperationIDAdminSemesterBackfillApply             = OperationID{`AdminSemesterBackfillApply`}
 	OperationIDAdminStatistics                        = OperationID{`AdminStatistics`}
+	OperationIDAdminStatisticsCollectionGet           = OperationID{`AdminStatisticsCollectionGet`}
+	OperationIDAdminStatisticsCollectionDelete        = OperationID{`AdminStatisticsCollectionDelete`}
+	OperationIDAdminStatisticsReport                  = OperationID{`AdminStatisticsReport`}
+	OperationIDAdminStatisticsLive                    = OperationID{`AdminStatisticsLive`}
+	OperationIDAdminStatisticsSearches                = OperationID{`AdminStatisticsSearches`}
+	OperationIDAdminStatisticsPages                   = OperationID{`AdminStatisticsPages`}
+	OperationIDAdminStatisticsFiles                   = OperationID{`AdminStatisticsFiles`}
+	OperationIDAdminStatisticsMarket                  = OperationID{`AdminStatisticsMarket`}
+	OperationIDAdminStatisticsMembers                 = OperationID{`AdminStatisticsMembers`}
+	OperationIDAdminStatisticsDiscussions             = OperationID{`AdminStatisticsDiscussions`}
+	OperationIDAdminStatisticsMarkerList              = OperationID{`AdminStatisticsMarkerList`}
+	OperationIDAdminStatisticsMarkerCreate            = OperationID{`AdminStatisticsMarkerCreate`}
+	OperationIDAdminStatisticsMarkerDelete            = OperationID{`AdminStatisticsMarkerDelete`}
+	OperationIDAdminStatisticsExams                   = OperationID{`AdminStatisticsExams`}
+	OperationIDAdminStatisticsModeration              = OperationID{`AdminStatisticsModeration`}
+	OperationIDAdminStatisticsTechnology              = OperationID{`AdminStatisticsTechnology`}
+	OperationIDAdminStatisticsSubjectFind             = OperationID{`AdminStatisticsSubjectFind`}
+	OperationIDAdminStatisticsSubject                 = OperationID{`AdminStatisticsSubject`}
+	OperationIDAdminStatisticsViewList                = OperationID{`AdminStatisticsViewList`}
+	OperationIDAdminStatisticsViewCreate              = OperationID{`AdminStatisticsViewCreate`}
+	OperationIDAdminStatisticsViewDelete              = OperationID{`AdminStatisticsViewDelete`}
+	OperationIDAdminStatisticsWatch                   = OperationID{`AdminStatisticsWatch`}
+	OperationIDAdminStatisticsGoalCreate              = OperationID{`AdminStatisticsGoalCreate`}
+	OperationIDAdminStatisticsGoalUpdate              = OperationID{`AdminStatisticsGoalUpdate`}
+	OperationIDAdminStatisticsGoalDelete              = OperationID{`AdminStatisticsGoalDelete`}
+	OperationIDAdminStatisticsAlertCreate             = OperationID{`AdminStatisticsAlertCreate`}
+	OperationIDAdminStatisticsAlertUpdate             = OperationID{`AdminStatisticsAlertUpdate`}
+	OperationIDAdminStatisticsAlertDelete             = OperationID{`AdminStatisticsAlertDelete`}
+	OperationIDAdminStatisticsSubscriptionGet         = OperationID{`AdminStatisticsSubscriptionGet`}
+	OperationIDAdminStatisticsSubscriptionUpdate      = OperationID{`AdminStatisticsSubscriptionUpdate`}
+	OperationIDAdminStatisticsWeek                    = OperationID{`AdminStatisticsWeek`}
 	OperationIDAdminServerMetrics                     = OperationID{`AdminServerMetrics`}
 	OperationIDAdminServerServices                    = OperationID{`AdminServerServices`}
 	OperationIDAdminStorageGet                        = OperationID{`AdminStorageGet`}
@@ -448,6 +479,68 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDAdminSemesterBackfillApply, nil
 	case string(`AdminStatistics`):
 		return OperationIDAdminStatistics, nil
+	case string(`AdminStatisticsCollectionGet`):
+		return OperationIDAdminStatisticsCollectionGet, nil
+	case string(`AdminStatisticsCollectionDelete`):
+		return OperationIDAdminStatisticsCollectionDelete, nil
+	case string(`AdminStatisticsReport`):
+		return OperationIDAdminStatisticsReport, nil
+	case string(`AdminStatisticsLive`):
+		return OperationIDAdminStatisticsLive, nil
+	case string(`AdminStatisticsSearches`):
+		return OperationIDAdminStatisticsSearches, nil
+	case string(`AdminStatisticsPages`):
+		return OperationIDAdminStatisticsPages, nil
+	case string(`AdminStatisticsFiles`):
+		return OperationIDAdminStatisticsFiles, nil
+	case string(`AdminStatisticsMarket`):
+		return OperationIDAdminStatisticsMarket, nil
+	case string(`AdminStatisticsMembers`):
+		return OperationIDAdminStatisticsMembers, nil
+	case string(`AdminStatisticsDiscussions`):
+		return OperationIDAdminStatisticsDiscussions, nil
+	case string(`AdminStatisticsMarkerList`):
+		return OperationIDAdminStatisticsMarkerList, nil
+	case string(`AdminStatisticsMarkerCreate`):
+		return OperationIDAdminStatisticsMarkerCreate, nil
+	case string(`AdminStatisticsMarkerDelete`):
+		return OperationIDAdminStatisticsMarkerDelete, nil
+	case string(`AdminStatisticsExams`):
+		return OperationIDAdminStatisticsExams, nil
+	case string(`AdminStatisticsModeration`):
+		return OperationIDAdminStatisticsModeration, nil
+	case string(`AdminStatisticsTechnology`):
+		return OperationIDAdminStatisticsTechnology, nil
+	case string(`AdminStatisticsSubjectFind`):
+		return OperationIDAdminStatisticsSubjectFind, nil
+	case string(`AdminStatisticsSubject`):
+		return OperationIDAdminStatisticsSubject, nil
+	case string(`AdminStatisticsViewList`):
+		return OperationIDAdminStatisticsViewList, nil
+	case string(`AdminStatisticsViewCreate`):
+		return OperationIDAdminStatisticsViewCreate, nil
+	case string(`AdminStatisticsViewDelete`):
+		return OperationIDAdminStatisticsViewDelete, nil
+	case string(`AdminStatisticsWatch`):
+		return OperationIDAdminStatisticsWatch, nil
+	case string(`AdminStatisticsGoalCreate`):
+		return OperationIDAdminStatisticsGoalCreate, nil
+	case string(`AdminStatisticsGoalUpdate`):
+		return OperationIDAdminStatisticsGoalUpdate, nil
+	case string(`AdminStatisticsGoalDelete`):
+		return OperationIDAdminStatisticsGoalDelete, nil
+	case string(`AdminStatisticsAlertCreate`):
+		return OperationIDAdminStatisticsAlertCreate, nil
+	case string(`AdminStatisticsAlertUpdate`):
+		return OperationIDAdminStatisticsAlertUpdate, nil
+	case string(`AdminStatisticsAlertDelete`):
+		return OperationIDAdminStatisticsAlertDelete, nil
+	case string(`AdminStatisticsSubscriptionGet`):
+		return OperationIDAdminStatisticsSubscriptionGet, nil
+	case string(`AdminStatisticsSubscriptionUpdate`):
+		return OperationIDAdminStatisticsSubscriptionUpdate, nil
+	case string(`AdminStatisticsWeek`):
+		return OperationIDAdminStatisticsWeek, nil
 	case string(`AdminServerMetrics`):
 		return OperationIDAdminServerMetrics, nil
 	case string(`AdminServerServices`):

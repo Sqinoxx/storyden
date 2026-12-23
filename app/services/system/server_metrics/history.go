@@ -21,8 +21,11 @@ type Point struct {
 	DiskRead  float64
 	DiskWrite float64
 	RPS       float64
+	AvgMs     float64
 	P95Ms     float64
 	Errors    float64
+
+	TemperatureC *float64
 }
 
 type Range string

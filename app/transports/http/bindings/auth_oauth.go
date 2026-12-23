@@ -30,6 +30,7 @@ func (o *Authentication) OAuthProviderCallback(ctx context.Context, request open
 
 	account, err := op.Login(ctx, request.Body.State, oauthStateNonceFromContext(ctx), request.Body.Code)
 	if err != nil {
+		countFailedLogin(ctx, o.usage, service.String(), err)
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
@@ -37,6 +38,7 @@ func (o *Authentication) OAuthProviderCallback(ctx context.Context, request open
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
+	o.usage.Login(ctx, service.String())
 
 	return openapi.OAuthProviderCallback200JSONResponse{
 		AuthSuccessOKJSONResponse: openapi.AuthSuccessOKJSONResponse{

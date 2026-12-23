@@ -1,6 +1,5 @@
 import {
   parseAsFloat,
-  parseAsInteger,
   parseAsString,
   parseAsStringEnum,
   useQueryStates,
@@ -24,7 +23,6 @@ export const filterParsers = {
   price_max: parseAsFloat,
   sort: parseAsStringEnum(Object.values(ListingSortQueryParameter)),
   scope: parseAsStringEnum(Object.values(ListingScopeQueryParameter)),
-  page: parseAsInteger.withDefault(1),
 };
 
 export function useMarketplaceFilters() {
@@ -47,11 +45,10 @@ export function useMarketplaceFilters() {
         : undefined,
     sort: filters.sort ?? undefined,
     scope: filters.scope ?? undefined,
-    page: filters.page > 1 ? String(filters.page) : undefined,
   };
 
   function update(next: Partial<typeof filters>) {
-    setFilters({ ...next, page: next.page ?? null });
+    setFilters(next);
   }
 
   return { filters, params, update };

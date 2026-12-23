@@ -14,8 +14,11 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/Southclaws/storyden/internal/ent/accessgrant"
 	"github.com/Southclaws/storyden/internal/ent/account"
+	"github.com/Southclaws/storyden/internal/ent/accountactivity"
 	"github.com/Southclaws/storyden/internal/ent/accountfollow"
 	"github.com/Southclaws/storyden/internal/ent/accountroles"
+	"github.com/Southclaws/storyden/internal/ent/analyticssubscription"
+	"github.com/Southclaws/storyden/internal/ent/analyticsview"
 	"github.com/Southclaws/storyden/internal/ent/asset"
 	"github.com/Southclaws/storyden/internal/ent/auditlog"
 	"github.com/Southclaws/storyden/internal/ent/authentication"
@@ -122,6 +125,9 @@ type AccountQuery struct {
 	withListings                          *ListingQuery
 	withListingOffers                     *ListingOfferQuery
 	withListingFavourites                 *ListingFavouriteQuery
+	withActivity                          *AccountActivityQuery
+	withAnalyticsViews                    *AnalyticsViewQuery
+	withAnalyticsSubscription             *AnalyticsSubscriptionQuery
 	withAccountRoles                      *AccountRolesQuery
 	modifiers                             []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -1304,6 +1310,72 @@ func (_q *AccountQuery) QueryListingFavourites() *ListingFavouriteQuery {
 	return query
 }
 
+// QueryActivity chains the current query on the "activity" edge.
+func (_q *AccountQuery) QueryActivity() *AccountActivityQuery {
+	query := (&AccountActivityClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, selector),
+			sqlgraph.To(accountactivity.Table, accountactivity.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.ActivityTable, account.ActivityColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAnalyticsViews chains the current query on the "analytics_views" edge.
+func (_q *AccountQuery) QueryAnalyticsViews() *AnalyticsViewQuery {
+	query := (&AnalyticsViewClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, selector),
+			sqlgraph.To(analyticsview.Table, analyticsview.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.AnalyticsViewsTable, account.AnalyticsViewsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAnalyticsSubscription chains the current query on the "analytics_subscription" edge.
+func (_q *AccountQuery) QueryAnalyticsSubscription() *AnalyticsSubscriptionQuery {
+	query := (&AnalyticsSubscriptionClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, selector),
+			sqlgraph.To(analyticssubscription.Table, analyticssubscription.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, account.AnalyticsSubscriptionTable, account.AnalyticsSubscriptionColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryAccountRoles chains the current query on the "account_roles" edge.
 func (_q *AccountQuery) QueryAccountRoles() *AccountRolesQuery {
 	query := (&AccountRolesClient{config: _q.config}).Query()
@@ -1570,6 +1642,9 @@ func (_q *AccountQuery) Clone() *AccountQuery {
 		withListings:                          _q.withListings.Clone(),
 		withListingOffers:                     _q.withListingOffers.Clone(),
 		withListingFavourites:                 _q.withListingFavourites.Clone(),
+		withActivity:                          _q.withActivity.Clone(),
+		withAnalyticsViews:                    _q.withAnalyticsViews.Clone(),
+		withAnalyticsSubscription:             _q.withAnalyticsSubscription.Clone(),
 		withAccountRoles:                      _q.withAccountRoles.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -2150,6 +2225,39 @@ func (_q *AccountQuery) WithListingFavourites(opts ...func(*ListingFavouriteQuer
 	return _q
 }
 
+// WithActivity tells the query-builder to eager-load the nodes that are connected to
+// the "activity" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithActivity(opts ...func(*AccountActivityQuery)) *AccountQuery {
+	query := (&AccountActivityClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withActivity = query
+	return _q
+}
+
+// WithAnalyticsViews tells the query-builder to eager-load the nodes that are connected to
+// the "analytics_views" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithAnalyticsViews(opts ...func(*AnalyticsViewQuery)) *AccountQuery {
+	query := (&AnalyticsViewClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAnalyticsViews = query
+	return _q
+}
+
+// WithAnalyticsSubscription tells the query-builder to eager-load the nodes that are connected to
+// the "analytics_subscription" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithAnalyticsSubscription(opts ...func(*AnalyticsSubscriptionQuery)) *AccountQuery {
+	query := (&AnalyticsSubscriptionClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAnalyticsSubscription = query
+	return _q
+}
+
 // WithAccountRoles tells the query-builder to eager-load the nodes that are connected to
 // the "account_roles" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *AccountQuery) WithAccountRoles(opts ...func(*AccountRolesQuery)) *AccountQuery {
@@ -2239,7 +2347,7 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 	var (
 		nodes       = []*Account{}
 		_spec       = _q.querySpec()
-		loadedTypes = [53]bool{
+		loadedTypes = [56]bool{
 			_q.withSessions != nil,
 			_q.withPushSubscriptions != nil,
 			_q.withPlugins != nil,
@@ -2292,6 +2400,9 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			_q.withListings != nil,
 			_q.withListingOffers != nil,
 			_q.withListingFavourites != nil,
+			_q.withActivity != nil,
+			_q.withAnalyticsViews != nil,
+			_q.withAnalyticsSubscription != nil,
 			_q.withAccountRoles != nil,
 		}
 	)
@@ -2702,6 +2813,26 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			func(n *Account, e *ListingFavourite) {
 				n.Edges.ListingFavourites = append(n.Edges.ListingFavourites, e)
 			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withActivity; query != nil {
+		if err := _q.loadActivity(ctx, query, nodes,
+			func(n *Account) { n.Edges.Activity = []*AccountActivity{} },
+			func(n *Account, e *AccountActivity) { n.Edges.Activity = append(n.Edges.Activity, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAnalyticsViews; query != nil {
+		if err := _q.loadAnalyticsViews(ctx, query, nodes,
+			func(n *Account) { n.Edges.AnalyticsViews = []*AnalyticsView{} },
+			func(n *Account, e *AnalyticsView) { n.Edges.AnalyticsViews = append(n.Edges.AnalyticsViews, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAnalyticsSubscription; query != nil {
+		if err := _q.loadAnalyticsSubscription(ctx, query, nodes, nil,
+			func(n *Account, e *AnalyticsSubscription) { n.Edges.AnalyticsSubscription = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -4361,6 +4492,93 @@ func (_q *AccountQuery) loadListingFavourites(ctx context.Context, query *Listin
 	}
 	query.Where(predicate.ListingFavourite(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(account.ListingFavouritesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AccountQuery) loadActivity(ctx context.Context, query *AccountActivityQuery, nodes []*Account, init func(*Account), assign func(*Account, *AccountActivity)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[xid.ID]*Account)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(accountactivity.FieldAccountID)
+	}
+	query.Where(predicate.AccountActivity(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.ActivityColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AccountQuery) loadAnalyticsViews(ctx context.Context, query *AnalyticsViewQuery, nodes []*Account, init func(*Account), assign func(*Account, *AnalyticsView)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[xid.ID]*Account)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(analyticsview.FieldAccountID)
+	}
+	query.Where(predicate.AnalyticsView(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.AnalyticsViewsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AccountQuery) loadAnalyticsSubscription(ctx context.Context, query *AnalyticsSubscriptionQuery, nodes []*Account, init func(*Account), assign func(*Account, *AnalyticsSubscription)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[xid.ID]*Account)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(analyticssubscription.FieldAccountID)
+	}
+	query.Where(predicate.AnalyticsSubscription(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.AnalyticsSubscriptionColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

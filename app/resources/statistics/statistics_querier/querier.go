@@ -18,6 +18,7 @@ import (
 	ent_category "github.com/Southclaws/storyden/internal/ent/category"
 	ent_likepost "github.com/Southclaws/storyden/internal/ent/likepost"
 	ent_post "github.com/Southclaws/storyden/internal/ent/post"
+	"github.com/Southclaws/storyden/internal/ent/predicate"
 	ent_react "github.com/Southclaws/storyden/internal/ent/react"
 	ent_report "github.com/Southclaws/storyden/internal/ent/report"
 	ent_session "github.com/Southclaws/storyden/internal/ent/session"
@@ -199,6 +200,37 @@ func mustLoadLocation(name string) *time.Location {
 	return loc
 }
 
+// deletedPlaceholderHandle is the system account that adopts the posts of
+// removed members.
+const deletedPlaceholderHandle = "deleted-user"
+
+func isMember() predicate.Account {
+	return ent_account.And(
+		ent_account.KindEQ(ent_account.KindHuman),
+		ent_account.HandleNEQ(deletedPlaceholderHandle),
+	)
+}
+
+func isThread() predicate.Post {
+	return ent_post.And(
+		ent_post.RootPostIDIsNil(),
+		ent_post.DeletedAtIsNil(),
+		ent_post.VisibilityNEQ(ent_post.VisibilityDraft),
+	)
+}
+
+func isReply() predicate.Post {
+	return ent_post.And(
+		ent_post.RootPostIDNotNil(),
+		ent_post.DeletedAtIsNil(),
+		ent_post.HasRootWith(ent_post.DeletedAtIsNil()),
+	)
+}
+
+func isPost() predicate.Post {
+	return ent_post.Or(isThread(), isReply())
+}
+
 // Get computes usage statistics for the admin dashboard. Totals are plain
 // indexed counts; time series are built from a single bounded, single-column
 // selection of created_at timestamps per entity, bucketed in Go, so growth
@@ -208,17 +240,17 @@ func (q *Querier) Get(ctx context.Context) (*Statistics, error) {
 	now := time.Now().UTC()
 	historyStart := now.Add(-historyWindow)
 
-	accountsTotal, err := q.db.Account.Query().Count(ctx)
+	accountsTotal, err := q.db.Account.Query().Where(isMember(), ent_account.DeletedAtIsNil()).Count(ctx)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	threadsTotal, err := q.db.Post.Query().Where(ent_post.RootPostIDIsNil()).Count(ctx)
+	threadsTotal, err := q.db.Post.Query().Where(isThread()).Count(ctx)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
-	repliesTotal, err := q.db.Post.Query().Where(ent_post.RootPostIDNotNil()).Count(ctx)
+	repliesTotal, err := q.db.Post.Query().Where(isReply()).Count(ctx)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
@@ -229,14 +261,14 @@ func (q *Querier) Get(ctx context.Context) (*Statistics, error) {
 	}
 
 	active7, err := q.db.Account.Query().
-		Where(ent_account.HasPostsWith(ent_post.CreatedAtGTE(now.Add(-7 * 24 * time.Hour)))).
+		Where(isMember(), ent_account.HasPostsWith(isPost(), ent_post.CreatedAtGTE(now.Add(-7*24*time.Hour)))).
 		Count(ctx)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}
 
 	active30, err := q.db.Account.Query().
-		Where(ent_account.HasPostsWith(ent_post.CreatedAtGTE(now.Add(-30 * 24 * time.Hour)))).
+		Where(isMember(), ent_account.HasPostsWith(isPost(), ent_post.CreatedAtGTE(now.Add(-30*24*time.Hour)))).
 		Count(ctx)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
@@ -296,7 +328,7 @@ func (q *Querier) Get(ctx context.Context) (*Statistics, error) {
 
 	var accountRows []createdAtRow
 	err = q.db.Account.Query().
-		Where(ent_account.CreatedAtGTE(historyStart)).
+		Where(isMember(), ent_account.CreatedAtGTE(historyStart)).
 		Select(ent_account.FieldCreatedAt).
 		Scan(ctx, &accountRows)
 	if err != nil {
@@ -305,7 +337,7 @@ func (q *Querier) Get(ctx context.Context) (*Statistics, error) {
 
 	var threadRows []createdAtRow
 	err = q.db.Post.Query().
-		Where(ent_post.RootPostIDIsNil(), ent_post.CreatedAtGTE(historyStart)).
+		Where(isThread(), ent_post.CreatedAtGTE(historyStart)).
 		Select(ent_post.FieldCreatedAt).
 		Scan(ctx, &threadRows)
 	if err != nil {
@@ -323,7 +355,7 @@ func (q *Querier) Get(ctx context.Context) (*Statistics, error) {
 
 	var activityRows []accountActivityRow
 	err = q.db.Post.Query().
-		Where(ent_post.CreatedAtGTE(historyStart)).
+		Where(isPost(), ent_post.HasAuthorWith(isMember()), ent_post.CreatedAtGTE(historyStart)).
 		Select(ent_post.FieldAccountPosts, ent_post.FieldCreatedAt).
 		Scan(ctx, &activityRows)
 	if err != nil {
@@ -332,7 +364,7 @@ func (q *Querier) Get(ctx context.Context) (*Statistics, error) {
 
 	var replyRows []createdAtRow
 	err = q.db.Post.Query().
-		Where(ent_post.RootPostIDNotNil(), ent_post.CreatedAtGTE(now.Add(-2*trendWindow))).
+		Where(isReply(), ent_post.CreatedAtGTE(now.Add(-2*trendWindow))).
 		Select(ent_post.FieldCreatedAt).
 		Scan(ctx, &replyRows)
 	if err != nil {
@@ -476,12 +508,13 @@ func (q *Querier) Get(ctx context.Context) (*Statistics, error) {
 // specifically is behind those numbers.
 func (q *Querier) getAuthorActivity(ctx context.Context, historyStart, now time.Time) ([]FachsemesterPoint, []Contributor, error) {
 	threads, err := q.db.Post.Query().
-		Where(ent_post.RootPostIDIsNil(), ent_post.CreatedAtGTE(historyStart)).
+		Where(isThread(), ent_post.CreatedAtGTE(historyStart)).
 		Select(ent_post.FieldCreatedAt, ent_post.FieldAccountPosts).
 		WithAuthor(func(aq *ent.AccountQuery) {
 			aq.Select(
 				ent_account.FieldID,
 				ent_account.FieldHandle,
+				ent_account.FieldKind,
 				ent_account.FieldName,
 				ent_account.FieldMetadata,
 			)
@@ -496,7 +529,7 @@ func (q *Querier) getAuthorActivity(ctx context.Context, historyStart, now time.
 
 	for _, t := range threads {
 		author := t.Edges.Author
-		if author == nil {
+		if author == nil || author.Kind == ent_account.KindBot || author.Handle == deletedPlaceholderHandle {
 			continue
 		}
 
@@ -627,7 +660,7 @@ func (q *Querier) getTagActivity(ctx context.Context, historyStart time.Time) ([
 	tags, err := q.db.Tag.Query().
 		Select(ent_tag.FieldID, ent_tag.FieldName).
 		WithPosts(func(pq *ent.PostQuery) {
-			pq.Where(ent_post.RootPostIDIsNil(), ent_post.DeletedAtIsNil(), ent_post.CreatedAtGTE(historyStart)).
+			pq.Where(isThread(), ent_post.CreatedAtGTE(historyStart)).
 				Select(ent_post.FieldID)
 		}).
 		All(ctx)
@@ -723,7 +756,7 @@ func uniqueWindowTrend(rows []accountActivityRow, now time.Time, window time.Dur
 // categories draw the most engagement.
 func (q *Querier) getCategoryActivity(ctx context.Context, historyStart time.Time) ([]CategoryPoint, error) {
 	threads, err := q.db.Post.Query().
-		Where(ent_post.RootPostIDIsNil(), ent_post.CreatedAtGTE(historyStart), ent_post.CategoryIDNotNil()).
+		Where(isThread(), ent_post.CreatedAtGTE(historyStart), ent_post.CategoryIDNotNil()).
 		Select(ent_post.FieldCategoryID).
 		WithCategory(func(cq *ent.CategoryQuery) {
 			cq.Select(ent_category.FieldID, ent_category.FieldName)
@@ -820,6 +853,7 @@ type accountActivityRow struct {
 // daily, monthly and yearly series ending on the bucket containing now,
 // counting each distinct account once per bucket rather than once per row.
 func bucketUniqueByCalendar(rows []accountActivityRow, now time.Time) (daily, monthly, yearly []SeriesPoint) {
+	now = now.In(communityLocation)
 	daySets := make(map[time.Time]map[xid.ID]bool)
 	monthSets := make(map[time.Time]map[xid.ID]bool)
 	yearSets := make(map[time.Time]map[xid.ID]bool)
@@ -834,7 +868,7 @@ func bucketUniqueByCalendar(rows []accountActivityRow, now time.Time) (daily, mo
 	}
 
 	for _, r := range rows {
-		t := r.CreatedAt.UTC()
+		t := r.CreatedAt.In(communityLocation)
 		addUnique(daySets, time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC), r.AccountPosts)
 		addUnique(monthSets, time.Date(t.Year(), t.Month(), 1, 0, 0, 0, 0, time.UTC), r.AccountPosts)
 		addUnique(yearSets, time.Date(t.Year(), time.January, 1, 0, 0, 0, 0, time.UTC), r.AccountPosts)
@@ -902,12 +936,13 @@ func bucketByWeekday(times []time.Time, loc *time.Location) []WeekdayPoint {
 // bucketByCalendar buckets timestamps into zero-filled daily, monthly and
 // yearly series ending on the bucket containing now.
 func bucketByCalendar(times []time.Time, now time.Time) (daily, monthly, yearly []SeriesPoint) {
+	now = now.In(communityLocation)
 	dayCounts := make(map[time.Time]int)
 	monthCounts := make(map[time.Time]int)
 	yearCounts := make(map[time.Time]int)
 
 	for _, t := range times {
-		t = t.UTC()
+		t = t.In(communityLocation)
 		dayCounts[time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)]++
 		monthCounts[time.Date(t.Year(), t.Month(), 1, 0, 0, 0, 0, time.UTC)]++
 		yearCounts[time.Date(t.Year(), time.January, 1, 0, 0, 0, 0, time.UTC)]++
@@ -939,11 +974,11 @@ func bucketByCalendar(times []time.Time, now time.Time) (daily, monthly, yearly 
 func bucketBySemester(times []time.Time, now time.Time) []SemesterPoint {
 	counts := make(map[semester.Term]int)
 	for _, t := range times {
-		counts[semester.TermFor(t.UTC())]++
+		counts[semester.TermFor(t.In(communityLocation))]++
 	}
 
 	terms := make([]semester.Term, semesterBuckets)
-	term := semester.TermFor(now)
+	term := semester.TermFor(now.In(communityLocation))
 	for i := semesterBuckets - 1; i >= 0; i-- {
 		terms[i] = term
 		term = prevTerm(term)

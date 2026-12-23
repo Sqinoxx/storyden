@@ -6,6 +6,7 @@ import { Download, Eye } from "lucide-react";
 import { IntelligenceAction } from "@/components/site/Action/Intelligence";
 import { Heading } from "@/components/ui/heading";
 import { HeadingInput } from "@/components/ui/heading-input";
+import { trackUsage } from "@/lib/usage/usage";
 import { HStack, LStack, WStack, styled } from "@/styled-system/jsx";
 import { getAssetURL, getCleanFilename } from "@/utils/asset";
 import { FilePreviewModal, isPreviewableAsset } from "@/components/post/FilePreviewModal";
@@ -37,6 +38,11 @@ export function LibraryPageTitleBlock() {
   async function handleDownload(e: React.MouseEvent) {
     e.preventDefault();
     if (!downloadUrl) return;
+    trackUsage({
+      t: "file_download",
+      p: window.location.pathname,
+      u: downloadUrl,
+    });
     try {
       const res = await fetch(downloadUrl);
       if (!res.ok) throw new Error();

@@ -73,6 +73,7 @@ async function createFixedPriceListing(
   page: Page,
   title: string,
   price: number,
+  description = "Wie neu.",
 ) {
   await page.goto("/flohmarkt/new");
   await clearOverlays(page);
@@ -82,7 +83,7 @@ async function createFixedPriceListing(
   await chooseChip(page, "Condition", "Like new");
   await page.locator('input[name="price"]').fill(String(price));
   await page.locator('select[name="category"]').selectOption("instruments");
-  await page.locator('textarea[name="description"]').fill("Wie neu.");
+  await page.locator('textarea[name="description"]').fill(description);
   await page.getByRole("button", { name: "Publish listing" }).click();
   await expect(page).toHaveURL(/\/flohmarkt\/[a-z0-9]+-/, { timeout: 15000 });
   return new URL(page.url()).pathname;
@@ -125,7 +126,7 @@ test.describe("Flea market", () => {
     await expect(page).toHaveURL(/\/flohmarkt/);
     await clearOverlays(page);
 
-    await page.getByRole("link", { name: "New listing" }).click();
+    await page.getByRole("link", { name: "New listing" }).first().click();
     await expect(page).toHaveURL("/flohmarkt/new");
     await expect(page.getByTestId("phone-required")).toBeVisible();
 
@@ -304,7 +305,12 @@ test.describe("Flea market", () => {
     await registerUser(page, unique("mobile"));
     await setPhone(page, "0664 3334455");
 
-    const listingURL = await createFixedPriceListing(page, title, 120);
+    const listingURL = await createFixedPriceListing(
+      page,
+      title,
+      120,
+      "Wie neu, kaum benutzt. ".repeat(60),
+    );
 
     const status = page.getByRole("radiogroup", { name: "Status" });
     await expect(status).toBeVisible();

@@ -5,7 +5,13 @@ import {
   login,
   withAdminAccessKey,
 } from "../access_key_admin_assignment";
-import { PASSWORD, dismissOnboarding, openSidebar, unique } from "../helpers";
+import {
+  PASSWORD,
+  dismissOnboarding,
+  menuSettled,
+  openSidebar,
+  unique,
+} from "../helpers";
 
 function sidebarBranch(page: Page, name: string) {
   return page
@@ -73,6 +79,7 @@ test("admin moves a category into another category from the sidebar menu", async
   await row.hover();
   await row.getByRole("button", { name: "More options" }).click();
 
+  await menuSettled(page);
   await page.getByRole("menuitem", { name: "Move into category" }).click();
   await page
     .getByRole("menuitem")

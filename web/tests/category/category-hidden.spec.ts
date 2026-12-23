@@ -67,7 +67,9 @@ test("admin hides a category for everyone else and shows it again", async ({
   await expect(member.getByText(name)).toHaveCount(0);
 
   await page.goto(`/d/${slug}`);
-  await expect(page.getByTestId("category-hidden-banner")).toBeVisible();
+  await expect(
+    page.getByTestId("category-hidden-banner").filter({ visible: true }),
+  ).toHaveCount(1);
 
   await page.goto("/d");
   await openSidebar(page);

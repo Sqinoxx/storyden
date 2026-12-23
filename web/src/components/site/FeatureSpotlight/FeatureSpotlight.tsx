@@ -34,6 +34,24 @@ function isShown(element: HTMLElement) {
   });
 }
 
+const OPEN_OVERLAYS = ["menu", "dialog", "select", "combobox", "popover"]
+  .map(
+    (scope) =>
+      `[data-scope="${scope}"][data-part="content"][data-state="open"]:not([data-testid="feature-spotlight"])`,
+  )
+  .concat('[data-vaul-drawer][data-state="open"]')
+  .join(",");
+
+function openOverlays(anchor: HTMLElement) {
+  return Array.from(
+    document.querySelectorAll<HTMLElement>(OPEN_OVERLAYS),
+  ).filter((overlay) => !overlay.contains(anchor) && isShown(overlay));
+}
+
+function layerIndex(element: HTMLElement) {
+  return Number(element.style.getPropertyValue("--layer-index") || -1);
+}
+
 type Placement = "top" | "bottom" | "left" | "right";
 
 export type FeatureSpotlightProps = PropsWithChildren<{
@@ -57,6 +75,8 @@ export function FeatureSpotlight({
   const { active, dismiss } = useFeatureSpotlight(id, enabled);
   const anchorRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [covered, setCovered] = useState(false);
 
   useEffect(() => {
     if (!active) {
@@ -71,6 +91,18 @@ export function FeatureSpotlight({
       if (!isShown(anchor)) {
         visibleSince = undefined;
         setOpen(false);
+        return;
+      }
+      const overlays = openOverlays(anchor);
+      setCovered(overlays.length > 0);
+      if (overlays.length > 0) {
+        visibleSince = undefined;
+        // Closing a layer also dismisses every layer stacked above it.
+        const bubble = contentRef.current;
+        const isBelowOverlay =
+          bubble &&
+          overlays.some((overlay) => layerIndex(overlay) > layerIndex(bubble));
+        if (!isBelowOverlay) setOpen(false);
         return;
       }
       visibleSince ??= Date.now();
@@ -110,8 +142,10 @@ export function FeatureSpotlight({
         <Popover.Positioner
           animation={vertical ? "spotlight-nudge-y" : "spotlight-nudge-x"}
           _motionReduce={{ animationName: "[none]" }}
+          visibility={covered ? "hidden" : undefined}
         >
           <Popover.Content
+            ref={contentRef}
             data-testid="feature-spotlight"
             {...bubbleStyle}
             style={

@@ -24,6 +24,12 @@ export async function dismissOnboarding(page: Page) {
  * content and intercept clicks, so close whichever of them is open.
  */
 export async function clearOverlays(page: Page) {
+  const spotlight = page.getByTestId("feature-spotlight");
+  await page.addLocatorHandler(spotlight, async () => {
+    await spotlight
+      .getByRole("button", { name: "Got it" })
+      .dispatchEvent("click");
+  });
   await page.waitForLoadState("networkidle");
   for (const name of [
     "Skip",
@@ -140,6 +146,20 @@ export async function createThread(
   await dismissOnboarding(page);
 
   return page.url();
+}
+
+/**
+ * Playwright scrolls the page when an element is still animating on its third
+ * click attempt, which moves a menu away from the pointer and closes submenus.
+ */
+export async function menuSettled(page: Page) {
+  const menu = page.getByRole("menu").last();
+  await expect(menu).toBeVisible();
+  await menu.evaluate(async (element) => {
+    await Promise.allSettled(
+      element.getAnimations({ subtree: true }).map((a) => a.finished),
+    );
+  });
 }
 
 export async function openSidebar(page: Page) {

@@ -133,7 +133,9 @@ export function ListingScreen({ slug, initialListing }: Props) {
           w="full"
           minW="0"
           position={{ lg: "sticky" }}
-          top={{ lg: "4" }}
+          top={{
+            lg: "[calc(var(--grid-row-padding-top) + var(--sizes-12) + var(--grid-row-padding-inner))]",
+          }}
         >
           <LStack gap="4" w="full">
             <WStack alignItems="start" gap="3">

@@ -118,6 +118,28 @@ test.describe("Feature spotlight", () => {
     await page.context().close();
   });
 
+  test("stays out of the way while a menu is open", async ({ browser }) => {
+    const page = await openHome(browser, PHONE);
+    const menu = page.getByRole("menu");
+
+    await page.getByRole("button", { name: "Account menu" }).click();
+    await expect(menu).toBeVisible();
+    await expect(spotlight(page)).toBeHidden();
+    await page.waitForTimeout(1500);
+    await expect(menu).toBeVisible();
+    await expect(spotlight(page)).toBeHidden();
+
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(spotlight(page)).toBeVisible({ timeout: 10000 });
+
+    await page.getByRole("button", { name: "Account menu" }).click();
+    await expect(spotlight(page)).toBeHidden();
+    await expect(menu).toBeVisible();
+
+    await page.context().close();
+  });
+
   test("screenshots", async ({ browser }) => {
     test.skip(!SCREENSHOT_DIR, "SPOTLIGHT_SCREENSHOT_DIR not set");
 

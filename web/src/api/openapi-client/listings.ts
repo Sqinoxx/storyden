@@ -20,6 +20,7 @@ import type {
   ListingContactOKResponse,
   ListingCreateBody,
   ListingGetOKResponse,
+  ListingGetParams,
   ListingListOKResponse,
   ListingListParams,
   ListingOfferListOKResponse,
@@ -149,15 +150,18 @@ export const useListingCreate = <
 /**
  * Get a listing by its ID or slug.
  */
-export const listingGet = (listingMark: string) => {
+export const listingGet = (listingMark: string, params?: ListingGetParams) => {
   return fetcher<ListingGetOKResponse>({
     url: `/listings/${listingMark}`,
     method: "GET",
+    params,
   });
 };
 
-export const getListingGetKey = (listingMark: string) =>
-  [`/listings/${listingMark}`] as const;
+export const getListingGetKey = (
+  listingMark: string,
+  params?: ListingGetParams,
+) => [`/listings/${listingMark}`, ...(params ? [params] : [])] as const;
 
 export type ListingGetQueryResult = NonNullable<
   Awaited<ReturnType<typeof listingGet>>
@@ -174,6 +178,7 @@ export const useListingGet = <
     | InternalServerErrorResponse,
 >(
   listingMark: string,
+  params?: ListingGetParams,
   options?: {
     swr?: SWRConfiguration<Awaited<ReturnType<typeof listingGet>>, TError> & {
       swrKey?: Key;
@@ -186,8 +191,8 @@ export const useListingGet = <
   const isEnabled = swrOptions?.enabled !== false && !!listingMark;
   const swrKey =
     swrOptions?.swrKey ??
-    (() => (isEnabled ? getListingGetKey(listingMark) : null));
-  const swrFn = () => listingGet(listingMark);
+    (() => (isEnabled ? getListingGetKey(listingMark, params) : null));
+  const swrFn = () => listingGet(listingMark, params);
 
   const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
     swrKey,

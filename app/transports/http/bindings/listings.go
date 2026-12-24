@@ -99,7 +99,9 @@ func (h *Listings) ListingCreate(ctx context.Context, request openapi.ListingCre
 }
 
 func (h *Listings) ListingGet(ctx context.Context, request openapi.ListingGetRequestObject) (openapi.ListingGetResponseObject, error) {
-	v, err := h.manager.Get(ctx, listing.NewKey(request.ListingMark))
+	prefetch := opt.NewPtr(request.Params.Prefetch).OrZero()
+
+	v, err := h.manager.Get(ctx, listing.NewKey(request.ListingMark), !prefetch)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
 	}

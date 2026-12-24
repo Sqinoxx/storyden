@@ -1,9 +1,11 @@
 "use client";
 
 import { MouseEvent, useEffect, useState } from "react";
+import { useSWRConfig } from "swr";
 
 import { handle } from "@/api/client";
 import {
+  getListingGetKey,
   listingFavouriteAdd,
   listingFavouriteRemove,
 } from "@/api/openapi-client/listings";
@@ -23,6 +25,7 @@ type Props = {
 export function ListingFavouriteButton({ listing, onChange, overlay }: Props) {
   const t = useTranslation();
   const describeError = useListingErrorMessage();
+  const { mutate } = useSWRConfig();
   const [favourite, setFavourite] = useState(listing.is_favourite);
 
   useEffect(() => {
@@ -46,6 +49,11 @@ export function ListingFavouriteButton({ listing, onChange, overlay }: Props) {
         } else {
           await listingFavouriteRemove(listing.slug);
         }
+        await mutate(
+          getListingGetKey(listing.slug),
+          { ...listing, is_favourite: next },
+          { revalidate: false },
+        );
         onChange?.();
       },
       {

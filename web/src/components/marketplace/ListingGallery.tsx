@@ -10,6 +10,7 @@ import {
   useScrollFade,
 } from "@/components/ui/scroll-fade/useScrollFade";
 import { useTranslation } from "@/lib/i18n";
+import { GALLERY_IMAGE_WIDTH } from "@/lib/marketplace/prefetch";
 import { css } from "@/styled-system/css";
 import { Box, HStack, LStack, styled } from "@/styled-system/jsx";
 import { getAssetThumbnailURL, getAssetURL } from "@/utils/asset";
@@ -112,7 +113,10 @@ export function ListingGallery({
             >
               <ListingImage
                 reveal={false}
-                src={getAssetThumbnailURL(getAssetURL(a.path), 1280)}
+                src={getAssetThumbnailURL(
+                  getAssetURL(a.path),
+                  GALLERY_IMAGE_WIDTH,
+                )}
                 alt={`${title} ${i + 1}`}
                 loading="eager"
                 decoding="async"

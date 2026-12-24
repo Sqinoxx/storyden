@@ -225,7 +225,7 @@ func (m *Manager) Create(ctx context.Context, title string, partial Partial) (*V
 	return m.annotate(ctx, acc, l)
 }
 
-func (m *Manager) Get(ctx context.Context, key listing.QueryKey) (*View, error) {
+func (m *Manager) Get(ctx context.Context, key listing.QueryKey, countView bool) (*View, error) {
 	acc, err := m.viewer(ctx)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))
@@ -245,7 +245,7 @@ func (m *Manager) Get(ctx context.Context, key listing.QueryKey) (*View, error) 
 		return nil, fault.New("listing expired", fctx.With(ctx), ftag.With(ftag.NotFound))
 	}
 
-	if !v.IsOwn {
+	if countView && !v.IsOwn {
 		if _, err := m.repo.RecordView(ctx, l.ID, acc.ID, time.Now(), ViewWindow); err != nil {
 			return nil, fault.Wrap(err, fctx.With(ctx))
 		}

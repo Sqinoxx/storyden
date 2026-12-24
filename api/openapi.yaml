@@ -6254,7 +6254,9 @@ paths:
       operationId: ListingGet
       description: Get a listing by its ID or slug.
       tags: [listings]
-      parameters: [$ref: "#/components/parameters/ListingMarkParam"]
+      parameters:
+        - $ref: "#/components/parameters/ListingMarkParam"
+        - $ref: "#/components/parameters/ListingPrefetchQuery"
       responses:
         default: { $ref: "#/components/responses/InternalServerError" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -7787,6 +7789,15 @@ components:
       required: true
       schema:
         type: string
+
+    ListingPrefetchQuery:
+      description: |
+        Load the listing ahead of the member opening it, without counting the
+        request as a view.
+      name: prefetch
+      in: query
+      required: false
+      schema: { type: boolean }
 
     ListingCategoryQuery:
       description: Filter listings by category.

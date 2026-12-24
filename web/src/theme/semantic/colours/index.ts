@@ -3,7 +3,10 @@ import { defineSemanticTokens } from "@pandacss/dev";
 import amber from "@/theme/base/colours/amber";
 import blue from "@/theme/base/colours/blue";
 import green from "@/theme/base/colours/green";
+import orange from "@/theme/base/colours/orange";
+import pink from "@/theme/base/colours/pink";
 import red from "@/theme/base/colours/red";
+import slate from "@/theme/base/colours/slate";
 
 import { accent } from "./accent";
 import { bg } from "./bg";
@@ -24,6 +27,9 @@ export const colours = defineSemanticTokens.colors({
   green: green.semanticTokens,
   red: red.semanticTokens,
   amber: amber.semanticTokens,
+  orange: orange.semanticTokens,
+  pink: pink.semanticTokens,
+  slate: slate.semanticTokens,
 
   cardBackgroundGradient: {
     value: "linear-gradient(90deg, var(--colors-bg), transparent)",

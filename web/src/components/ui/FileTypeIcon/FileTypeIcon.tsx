@@ -16,7 +16,7 @@ const PALETTES: Record<FileKind, Palette> = {
   audio: { accent: "#12a594", ink: WHITE },
   text: { accent: "var(--colors-slate-10)", ink: WHITE },
   code: { accent: "var(--colors-slate-light-11)", ink: WHITE },
-  file: { accent: "var(--colors-gray-9)", ink: WHITE },
+  file: { accent: "var(--colors-gray-light-9)", ink: WHITE },
 };
 
 type Props = {

@@ -396,6 +396,8 @@ export * from "./datagraphSearchOKResponse";
 export * from "./datagraphSearchParams";
 export * from "./datagraphSearchResult";
 export * from "./datagraphSearchResultAllOf";
+export * from "./datagraphSearchStreamOKResponse";
+export * from "./datagraphSearchStreamParams";
 export * from "./driveChildIDQueryParameter";
 export * from "./driveCredentialsSource";
 export * from "./driveCredentialsStatus";

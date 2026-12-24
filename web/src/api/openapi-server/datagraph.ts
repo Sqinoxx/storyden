@@ -12,6 +12,8 @@ import type {
   DatagraphMatchesParams,
   DatagraphSearchOKResponse,
   DatagraphSearchParams,
+  DatagraphSearchStreamOKResponse,
+  DatagraphSearchStreamParams,
 } from "../openapi-schema";
 import { fetcher } from "../server";
 
@@ -52,6 +54,57 @@ export const datagraphSearch = async (
 ): Promise<datagraphSearchResponse> => {
   return fetcher<Promise<datagraphSearchResponse>>(
     getDatagraphSearchUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+/**
+ * Query and search content like `DatagraphSearch` but receive results as
+server-sent events as soon as they are found. Every `results` event
+carries a full `DatagraphSearchResult` which replaces the previous one.
+The stream ends with a `done` event, or an `error` event when the search
+failed after the first results were already sent.
+
+ */
+export type datagraphSearchStreamResponse = {
+  data: DatagraphSearchStreamOKResponse;
+  status: number;
+};
+
+export const getDatagraphSearchStreamUrl = (
+  params?: DatagraphSearchStreamParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["kind", "authors", "categories"];
+
+    if (value instanceof Array && explodeParameters.includes(key)) {
+      value.forEach((v) =>
+        normalizedParams.append(key, v === null ? "null" : v.toString()),
+      );
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  return normalizedParams.size
+    ? `/datagraph/stream?${normalizedParams.toString()}`
+    : `/datagraph/stream`;
+};
+
+export const datagraphSearchStream = async (
+  params?: DatagraphSearchStreamParams,
+  options?: RequestInit,
+): Promise<datagraphSearchStreamResponse> => {
+  return fetcher<Promise<datagraphSearchStreamResponse>>(
+    getDatagraphSearchStreamUrl(params),
     {
       ...options,
       method: "GET",

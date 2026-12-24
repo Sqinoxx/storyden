@@ -16,6 +16,8 @@ import type {
   DatagraphMatchesParams,
   DatagraphSearchOKResponse,
   DatagraphSearchParams,
+  DatagraphSearchStreamOKResponse,
+  DatagraphSearchStreamParams,
   InternalServerErrorResponse,
   NotFoundResponse,
   UnauthorisedResponse,
@@ -64,6 +66,67 @@ export const useDatagraphSearch = <
     swrOptions?.swrKey ??
     (() => (isEnabled ? getDatagraphSearchKey(params) : null));
   const swrFn = () => datagraphSearch(params);
+
+  const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
+    swrKey,
+    swrFn,
+    swrOptions,
+  );
+
+  return {
+    swrKey,
+    ...query,
+  };
+};
+/**
+ * Query and search content like `DatagraphSearch` but receive results as
+server-sent events as soon as they are found. Every `results` event
+carries a full `DatagraphSearchResult` which replaces the previous one.
+The stream ends with a `done` event, or an `error` event when the search
+failed after the first results were already sent.
+
+ */
+export const datagraphSearchStream = (params?: DatagraphSearchStreamParams) => {
+  return fetcher<DatagraphSearchStreamOKResponse>({
+    url: `/datagraph/stream`,
+    method: "GET",
+    params,
+  });
+};
+
+export const getDatagraphSearchStreamKey = (
+  params?: DatagraphSearchStreamParams,
+) => [`/datagraph/stream`, ...(params ? [params] : [])] as const;
+
+export type DatagraphSearchStreamQueryResult = NonNullable<
+  Awaited<ReturnType<typeof datagraphSearchStream>>
+>;
+export type DatagraphSearchStreamQueryError =
+  | UnauthorisedResponse
+  | NotFoundResponse
+  | InternalServerErrorResponse;
+
+export const useDatagraphSearchStream = <
+  TError =
+    | UnauthorisedResponse
+    | NotFoundResponse
+    | InternalServerErrorResponse,
+>(
+  params?: DatagraphSearchStreamParams,
+  options?: {
+    swr?: SWRConfiguration<
+      Awaited<ReturnType<typeof datagraphSearchStream>>,
+      TError
+    > & { swrKey?: Key; enabled?: boolean };
+  },
+) => {
+  const { swr: swrOptions } = options ?? {};
+
+  const isEnabled = swrOptions?.enabled !== false;
+  const swrKey =
+    swrOptions?.swrKey ??
+    (() => (isEnabled ? getDatagraphSearchStreamKey(params) : null));
+  const swrFn = () => datagraphSearchStream(params);
 
   const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(
     swrKey,

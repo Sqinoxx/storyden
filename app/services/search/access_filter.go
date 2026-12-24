@@ -35,6 +35,29 @@ func (s *accessFilteredSearcher) Search(ctx context.Context, q string, p paginat
 	return r, nil
 }
 
+func (s *accessFilteredSearcher) SearchStream(ctx context.Context, q string, p pagination.Parameters, opts searcher.Options) searcher.Snapshots {
+	return func(yield func(*pagination.Result[datagraph.Item], error) bool) {
+		for r, err := range searcher.Stream(ctx, s.next, q, p, opts) {
+			if err != nil {
+				yield(nil, err)
+				return
+			}
+
+			items, err := s.access.FilterItems(ctx, r.Items)
+			if err != nil {
+				yield(nil, fault.Wrap(err, fctx.With(ctx)))
+				return
+			}
+
+			out := *r
+			out.Items = items
+			if !yield(&out, nil) {
+				return
+			}
+		}
+	}
+}
+
 func (s *accessFilteredSearcher) MatchFast(ctx context.Context, q string, limit int, opts searcher.Options) (datagraph.MatchList, error) {
 	m, err := s.next.MatchFast(ctx, q, limit, opts)
 	if err != nil {

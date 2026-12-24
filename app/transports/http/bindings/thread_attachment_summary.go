@@ -2,8 +2,6 @@ package bindings
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"net/http"
 
 	"github.com/Southclaws/fault"
@@ -94,53 +92,22 @@ func (s summaryStream) VisitThreadSummaryStreamResponse(w http.ResponseWriter) e
 }
 
 func (s summaryStream) write(w http.ResponseWriter) error {
-	w.Header().Set("Content-Type", "text/event-stream; charset=utf-8")
-	w.Header().Set("Cache-Control", "no-cache")
-	w.Header().Set("Connection", "keep-alive")
-	w.Header().Set("X-Accel-Buffering", "no")
-
-	flusher, _ := w.(http.Flusher)
-	if flusher == nil {
-		if inner := unwrapWriter(w); inner != nil {
-			flusher, _ = inner.(http.Flusher)
-		}
-	}
-
-	w.WriteHeader(http.StatusOK)
-
-	send := func(event string, payload any) bool {
-		data, err := json.Marshal(payload)
-		if err != nil {
-			return false
-		}
-		if event != "" {
-			if _, err := fmt.Fprintf(w, "event: %s\n", event); err != nil {
-				return false
-			}
-		}
-		if _, err := fmt.Fprintf(w, "data: %s\n\n", data); err != nil {
-			return false
-		}
-		if flusher != nil {
-			flusher.Flush()
-		}
-		return s.ctx.Err() == nil
-	}
+	out := newEventWriter(s.ctx, w)
 
 	for ev := range s.events {
 		switch {
 		case ev.Done && ev.Err != nil:
-			send("error", map[string]string{"message": "summary failed"})
+			out.send("error", map[string]string{"message": "summary failed"})
 			return nil
 		case ev.Done:
 			payload := map[string]any{"summary": ev.HTML}
 			for k, v := range s.done {
 				payload[k] = v
 			}
-			send("done", payload)
+			out.send("done", payload)
 			return nil
 		default:
-			if !send("", map[string]string{"t": ev.Text}) {
+			if !out.send("", map[string]string{"t": ev.Text}) {
 				return nil
 			}
 		}

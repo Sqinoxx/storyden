@@ -124,6 +124,10 @@ func TestHiddenCategories(t *testing.T) {
 
 					search := tests.AssertRequest(cl.DatagraphSearchWithResponse(root, &openapi.DatagraphSearchParams{Q: lo.ToPtr(openapi.SearchQuery("Thread"))}, eds...))(t, http.StatusOK)
 					r.NotContains(string(search.Body), inNovels.Id)
+
+					stream := tests.AssertRequest(cl.DatagraphSearchStreamWithResponse(root, &openapi.DatagraphSearchStreamParams{Q: lo.ToPtr(openapi.SearchQuery("Thread"))}, eds...))(t, http.StatusOK)
+					r.Contains(string(stream.Body), inOpen.Id)
+					r.NotContains(string(stream.Body), inNovels.Id)
 				})
 			}
 

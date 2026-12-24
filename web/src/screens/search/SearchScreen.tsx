@@ -3,12 +3,12 @@
 import { SlidersHorizontalIcon } from "lucide-react";
 import { useState } from "react";
 
-import { DatagraphSearchResults } from "@/components/search/DatagraphSearchResults";
-import { UnreadyBanner } from "@/components/site/Unready";
-
 import { DatagraphItemKind } from "@/api/openapi-schema";
+import { DatagraphSearchResults } from "@/components/search/DatagraphSearchResults";
 import { PaginationControls } from "@/components/site/PaginationControls/PaginationControls";
+import { UnreadyBanner } from "@/components/site/Unready";
 import { MultiSelectPicker } from "@/components/ui/MultiSelectPicker";
+import { Spinner } from "@/components/ui/Spinner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DatagraphKindFilterField } from "@/components/ui/form/DatagraphKindFilterField";
@@ -18,26 +18,20 @@ import { LibraryIcon } from "@/components/ui/icons/Library";
 import { ReplyIcon } from "@/components/ui/icons/Reply";
 import { SearchIcon } from "@/components/ui/icons/Search";
 import { Input } from "@/components/ui/input";
-import {
-  Box,
-  Center,
-  Flex,
-  HStack,
-  VStack,
-  styled,
-} from "@/styled-system/jsx";
+import { useTranslation } from "@/lib/i18n";
+import { Box, Center, Flex, HStack, VStack, styled } from "@/styled-system/jsx";
 import { vstack } from "@/styled-system/patterns";
 
 import { Props, useSearchScreen } from "./useSearch";
-import { useTranslation } from "@/lib/i18n";
 
 export function SearchScreen(props: Props) {
   const t = useTranslation();
-  const { ready, form, error, isLoading, data, handlers, filters } =
+  const { form, error, isSearching, data, handlers, filters } =
     useSearchScreen(props);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const { query, page, results } = data;
+  const isWaiting = isSearching && !results?.items.length;
 
   const activeFilterCount =
     filters.authorsValue.length +
@@ -118,7 +112,7 @@ export function SearchScreen(props: Props) {
           borderRadius="full"
           flexShrink="0"
           type="submit"
-          loading={isLoading}
+          loading={isWaiting}
           aria-label={t.search.searchButton}
         >
           <SearchIcon hideFrom="md" />
@@ -240,7 +234,7 @@ export function SearchScreen(props: Props) {
         )}
       </Flex>
 
-      {isLoading || error !== undefined ? (
+      {error !== undefined || isWaiting ? (
         <UnreadyBanner error={error} />
       ) : results?.items.length ? (
         <>
@@ -252,6 +246,12 @@ export function SearchScreen(props: Props) {
             pageSize={results.page_size}
           />
           <DatagraphSearchResults result={results} query={query} />
+          {isSearching && (
+            <HStack role="status" gap="2" py="2" color="fg.muted" fontSize="sm">
+              <Spinner size="sm" />
+              {t.search.stillSearching}
+            </HStack>
+          )}
         </>
       ) : (
         <VStack w="full" gap="3" py="16" px="6" textAlign="center">

@@ -9,19 +9,17 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { categoryList } from "@/api/openapi-client/categories";
-import { useDatagraphSearch } from "@/api/openapi-client/datagraph";
 import { profileList } from "@/api/openapi-client/profiles";
 import { tagList } from "@/api/openapi-client/tags";
 import { Category } from "@/api/openapi-schema";
-import {
-  DatagraphItemKind,
-  DatagraphSearchOKResponse,
-} from "@/api/openapi-schema";
+import { DatagraphItemKind } from "@/api/openapi-schema";
 import { useSearchQueryState } from "@/components/search/Search/useSearch";
 import { MultiSelectPickerItem } from "@/components/ui/MultiSelectPicker";
 import { categoryPathLabels } from "@/lib/category/tree";
 import { DatagraphKindSchema } from "@/lib/datagraph/schema";
 import { deriveError } from "@/utils/error";
+
+import { useStreamingSearch } from "./useStreamingSearch";
 
 export type Props = {
   initialQuery: string;
@@ -30,7 +28,6 @@ export type Props = {
   initialAuthors: string[];
   initialCategories: string[];
   initialTags: string[];
-  initialResults?: DatagraphSearchOKResponse;
 };
 
 export const FormSchema = z.object({
@@ -63,6 +60,7 @@ export function useSearchScreen(props: Props) {
   );
 
   const [allCategories, setAllCategories] = useState<Category[]>([]);
+  const [categoriesSettled, setCategoriesSettled] = useState(false);
   const categoryLabels = useMemo(
     () => categoryPathLabels(allCategories),
     [allCategories],
@@ -86,6 +84,8 @@ export function useSearchScreen(props: Props) {
         setAllCategories(categories);
       } catch (error) {
         setCategoriesError(deriveError(error));
+      } finally {
+        setCategoriesSettled(true);
       }
     }
 
@@ -220,8 +220,6 @@ export function useSearchScreen(props: Props) {
     selectedKinds.includes("thread") ||
     selectedKinds.includes("node");
 
-  const [categoryIds, setCategoryIds] = useState<string[]>([]);
-
   const form = useForm<Form>({
     mode: "onTouched",
     resolver: zodResolver(FormSchema),
@@ -233,21 +231,13 @@ export function useSearchScreen(props: Props) {
 
   const kind = form.watch("kind");
 
-  useEffect(() => {
-    if (!filters.categories || filters.categories.length === 0) {
-      setCategoryIds([]);
-      return;
-    }
-
-    const ids = filters.categories
-      .map((slug) => {
-        const cat = allCategories.find((c) => c.slug === slug);
-        return cat?.id;
-      })
-      .filter((id): id is string => !!id);
-
-    setCategoryIds(ids);
-  }, [filters.categories, allCategories]);
+  const categoryIds = useMemo(
+    () =>
+      (filters.categories ?? [])
+        .map((slug) => allCategories.find((c) => c.slug === slug)?.id)
+        .filter((id): id is string => !!id),
+    [filters.categories, allCategories],
+  );
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -265,7 +255,11 @@ export function useSearchScreen(props: Props) {
     (filters.categories?.length ?? 0) > 0 ||
     (filters.tags?.length ?? 0) > 0;
 
-  const { data, error, isLoading, mutate } = useDatagraphSearch(
+  const hasSearch = !!query || hasActiveFilters;
+  const filtersResolved =
+    (filters.categories?.length ?? 0) === 0 || categoriesSettled;
+
+  const { results, error, isSearching } = useStreamingSearch(
     {
       q: query,
       kind: kind,
@@ -274,33 +268,14 @@ export function useSearchScreen(props: Props) {
       categories: categoryIds.length > 0 ? categoryIds : undefined,
       tags: filters.tags || undefined,
     },
-    {
-      swr: {
-        enabled: !!query || hasActiveFilters,
-        fallbackData: props.initialResults,
-      },
-    },
+    hasSearch && filtersResolved,
   );
-
-  // NOTE: This is done via a useEffect because we don't want this to be present
-  // on a server-render, only for client side search interactions.
-  const [isSearchLoading, setLoading] = useState(false);
-  useEffect(() => {
-    setLoading(isLoading ?? false);
-  }, [isLoading]);
 
   const handleSearch = form.handleSubmit((data) => {
     setQuery(data.q);
   });
 
-  const handleReset = async () => {
-    await mutate({
-      current_page: 1,
-      total_pages: 0,
-      results: 0,
-      items: [],
-      page_size: 50,
-    });
+  const handleReset = () => {
     form.clearErrors();
     form.reset();
     setQuery("");
@@ -309,12 +284,12 @@ export function useSearchScreen(props: Props) {
   return {
     ready: true as const,
     form,
-    isLoading: isSearchLoading,
+    isSearching: isSearching || (hasSearch && !filtersResolved),
     error,
     data: {
       query,
       page: page,
-      results: data,
+      results,
     },
     handlers: {
       handleSearch,

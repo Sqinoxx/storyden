@@ -316,6 +316,7 @@ var (
 	OperationIDLinkList                               = OperationID{`LinkList`}
 	OperationIDLinkGet                                = OperationID{`LinkGet`}
 	OperationIDDatagraphSearch                        = OperationID{`DatagraphSearch`}
+	OperationIDDatagraphSearchStream                  = OperationID{`DatagraphSearchStream`}
 	OperationIDDatagraphMatches                       = OperationID{`DatagraphMatches`}
 	OperationIDEventList                              = OperationID{`EventList`}
 	OperationIDEventCreate                            = OperationID{`EventCreate`}
@@ -1031,6 +1032,8 @@ func NewOperationID(__iNpUt__ string) (OperationID, error) {
 		return OperationIDLinkGet, nil
 	case string(`DatagraphSearch`):
 		return OperationIDDatagraphSearch, nil
+	case string(`DatagraphSearchStream`):
+		return OperationIDDatagraphSearchStream, nil
 	case string(`DatagraphMatches`):
 		return OperationIDDatagraphMatches, nil
 	case string(`EventList`):

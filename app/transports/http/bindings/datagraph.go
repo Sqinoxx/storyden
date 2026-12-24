@@ -3,7 +3,10 @@ package bindings
 import (
 	"context"
 	"errors"
+	"iter"
 	"log/slog"
+	"maps"
+	"net/http"
 
 	"github.com/Southclaws/dt"
 	"github.com/Southclaws/fault"
@@ -19,6 +22,7 @@ import (
 	"github.com/Southclaws/storyden/app/resources/datagraph"
 	"github.com/Southclaws/storyden/app/resources/library"
 	"github.com/Southclaws/storyden/app/resources/listing"
+	"github.com/Southclaws/storyden/app/resources/pagination"
 	"github.com/Southclaws/storyden/app/resources/post"
 	"github.com/Southclaws/storyden/app/resources/post/category"
 	"github.com/Southclaws/storyden/app/resources/post/reply"
@@ -66,38 +70,10 @@ const (
 )
 
 func (d Datagraph) DatagraphSearch(ctx context.Context, request openapi.DatagraphSearchRequestObject) (openapi.DatagraphSearchResponseObject, error) {
-	pp := deserialisePageParams(request.Params.Page, datagraphSearchPageSize)
-
-	kindFilter, err := opt.MapErr(opt.NewPtr(request.Params.Kind), deserialiseDatagraphKindList)
+	q, pp, opts, err := d.deserialiseSearch(ctx, request.Params)
 	if err != nil {
-		return nil, fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.InvalidArgument))
+		return nil, err
 	}
-
-	authorFilter, err := opt.MapErr(opt.NewPtr(request.Params.Authors), func(ids []openapi.Identifier) ([]account.AccountID, error) {
-		return d.resolveAuthorFilter(ctx, ids)
-	})
-	if err != nil {
-		return nil, fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.InvalidArgument))
-	}
-
-	categoryFilter, err := opt.MapErr(opt.NewPtr(request.Params.Categories), deserialiseCategoryList)
-	if err != nil {
-		return nil, fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.InvalidArgument))
-	}
-
-	tagFilter, err := opt.MapErr(opt.NewPtr(request.Params.Tags), deserialiseTagList)
-	if err != nil {
-		return nil, fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.InvalidArgument))
-	}
-
-	opts := searcher.Options{
-		Kinds:      kindFilter,
-		Authors:    authorFilter,
-		Categories: categoryFilter,
-		Tags:       tagFilter,
-	}
-
-	q := opt.NewPtr(request.Params.Q).Or("")
 
 	sctx, semantic := search.WithSemanticMatches(ctx)
 	r, err := d.searcher.Search(sctx, q, pp, opts)
@@ -107,6 +83,144 @@ func (d Datagraph) DatagraphSearch(ctx context.Context, request openapi.Datagrap
 
 	d.countSearch(ctx, "search", q, r.Results)
 
+	matches := d.annotate(ctx, q, r.Items)
+
+	return openapi.DatagraphSearch200JSONResponse{
+		DatagraphSearchOKJSONResponse: openapi.DatagraphSearchOKJSONResponse(serialiseSearchResult(r, semantic, matches)),
+	}, nil
+}
+
+func (d Datagraph) DatagraphSearchStream(ctx context.Context, request openapi.DatagraphSearchStreamRequestObject) (openapi.DatagraphSearchStreamResponseObject, error) {
+	q, pp, opts, err := d.deserialiseSearch(ctx, openapi.DatagraphSearchParams(request.Params))
+	if err != nil {
+		return nil, err
+	}
+
+	sctx, semantic := search.WithSemanticMatches(ctx)
+	next, stop := iter.Pull2(searcher.Stream(sctx, d.searcher, q, pp, opts))
+
+	// Waiting for the first results before the response starts means a search
+	// that fails right away is still answered with a regular error status.
+	first, err, ok := next()
+	if err != nil {
+		stop()
+		return nil, fault.Wrap(err, fctx.With(ctx))
+	}
+	if !ok {
+		stop()
+		return nil, fault.New("search yielded no results", fctx.With(ctx))
+	}
+
+	return searchStream{ctx: ctx, d: d, q: q, semantic: semantic, first: first, next: next, stop: stop}, nil
+}
+
+type searchStream struct {
+	ctx      context.Context
+	d        Datagraph
+	q        string
+	semantic *search.SemanticMatches
+	first    *pagination.Result[datagraph.Item]
+	next     func() (*pagination.Result[datagraph.Item], error, bool)
+	stop     func()
+}
+
+func (s searchStream) VisitDatagraphSearchStreamResponse(w http.ResponseWriter) error {
+	defer s.stop()
+
+	out := newEventWriter(s.ctx, w)
+	matches := map[xid.ID][]asset_match.Match{}
+	annotated := map[xid.ID]bool{}
+
+	r := s.first
+	defer func() {
+		s.d.countSearch(context.WithoutCancel(s.ctx), "search", s.q, r.Results)
+	}()
+
+	for {
+		if !out.send("results", serialiseSearchResult(r, s.semantic, matches)) {
+			return nil
+		}
+
+		var fresh datagraph.ItemList
+		for _, item := range r.Items {
+			if !annotated[item.GetID()] {
+				annotated[item.GetID()] = true
+				fresh = append(fresh, item)
+			}
+		}
+		if found := s.d.annotate(s.ctx, s.q, fresh); len(found) > 0 {
+			maps.Copy(matches, found)
+			if !out.send("results", serialiseSearchResult(r, s.semantic, matches)) {
+				return nil
+			}
+		}
+
+		following, err, ok := s.next()
+		if err != nil {
+			if s.ctx.Err() == nil {
+				slog.Error("search failed while streaming results", slog.String("error", err.Error()))
+				out.send("error", map[string]string{"message": "search failed"})
+			}
+			return nil
+		}
+		if !ok {
+			out.send("done", struct{}{})
+			return nil
+		}
+		r = following
+	}
+}
+
+func (d Datagraph) deserialiseSearch(ctx context.Context, params openapi.DatagraphSearchParams) (string, pagination.Parameters, searcher.Options, error) {
+	pp := deserialisePageParams(params.Page, datagraphSearchPageSize)
+
+	invalid := func(err error) (string, pagination.Parameters, searcher.Options, error) {
+		return "", pp, searcher.Options{}, fault.Wrap(err, fctx.With(ctx), ftag.With(ftag.InvalidArgument))
+	}
+
+	kindFilter, err := opt.MapErr(opt.NewPtr(params.Kind), deserialiseDatagraphKindList)
+	if err != nil {
+		return invalid(err)
+	}
+
+	authorFilter, err := opt.MapErr(opt.NewPtr(params.Authors), func(ids []openapi.Identifier) ([]account.AccountID, error) {
+		return d.resolveAuthorFilter(ctx, ids)
+	})
+	if err != nil {
+		return invalid(err)
+	}
+
+	categoryFilter, err := opt.MapErr(opt.NewPtr(params.Categories), deserialiseCategoryList)
+	if err != nil {
+		return invalid(err)
+	}
+
+	tagFilter, err := opt.MapErr(opt.NewPtr(params.Tags), deserialiseTagList)
+	if err != nil {
+		return invalid(err)
+	}
+
+	return opt.NewPtr(params.Q).Or(""), pp, searcher.Options{
+		Kinds:      kindFilter,
+		Authors:    authorFilter,
+		Categories: categoryFilter,
+		Tags:       tagFilter,
+	}, nil
+}
+
+// A failure to annotate matches must never break search itself.
+func (d Datagraph) annotate(ctx context.Context, q string, items datagraph.ItemList) map[xid.ID][]asset_match.Match {
+	matches, err := d.assetMatches.Annotate(ctx, q, items)
+	if err != nil {
+		if ctx.Err() == nil {
+			slog.Error("failed to annotate asset matches for search results", slog.String("error", err.Error()))
+		}
+		return nil
+	}
+	return matches
+}
+
+func serialiseSearchResult(r *pagination.Result[datagraph.Item], semantic *search.SemanticMatches, matches map[xid.ID][]asset_match.Match) openapi.DatagraphSearchResult {
 	var semanticIDs *[]openapi.Identifier
 	if ids := semantic.IDs(); len(ids) > 0 {
 		visible := map[xid.ID]bool{}
@@ -122,28 +236,17 @@ func (d Datagraph) DatagraphSearch(ctx context.Context, request openapi.Datagrap
 		semanticIDs = &list
 	}
 
-	// A failure to annotate matches must never break search itself.
-	matches, err := d.assetMatches.Annotate(ctx, q, r.Items)
-	if err != nil {
-		slog.Error("failed to annotate asset matches for search results", slog.String("error", err.Error()))
-		matches = nil
+	return openapi.DatagraphSearchResult{
+		CurrentPage: r.CurrentPage,
+		Items: dt.Map(r.Items, func(item datagraph.Item) openapi.DatagraphItem {
+			return serialiseDatagraphItemWithMatches(item, matches[item.GetID()])
+		}),
+		SemanticMatches: semanticIDs,
+		NextPage:        r.NextPage.Ptr(),
+		PageSize:        r.Size,
+		Results:         r.Results,
+		TotalPages:      r.TotalPages,
 	}
-
-	items := dt.Map(r.Items, func(item datagraph.Item) openapi.DatagraphItem {
-		return serialiseDatagraphItemWithMatches(item, matches[item.GetID()])
-	})
-
-	return openapi.DatagraphSearch200JSONResponse{
-		DatagraphSearchOKJSONResponse: openapi.DatagraphSearchOKJSONResponse{
-			CurrentPage: r.CurrentPage,
-			Items:           items,
-			SemanticMatches: semanticIDs,
-			NextPage:        r.NextPage.Ptr(),
-			PageSize:    r.Size,
-			Results:     r.Results,
-			TotalPages:  r.TotalPages,
-		},
-	}, nil
 }
 
 func (d Datagraph) DatagraphMatches(ctx context.Context, request openapi.DatagraphMatchesRequestObject) (openapi.DatagraphMatchesResponseObject, error) {

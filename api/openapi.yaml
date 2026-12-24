@@ -5792,6 +5792,29 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorised" }
         "200": { $ref: "#/components/responses/DatagraphSearchOK" }
 
+  /datagraph/stream:
+    get:
+      operationId: DatagraphSearchStream
+      description: |
+        Query and search content like `DatagraphSearch` but receive results as
+        server-sent events as soon as they are found. Every `results` event
+        carries a full `DatagraphSearchResult` which replaces the previous one.
+        The stream ends with a `done` event, or an `error` event when the search
+        failed after the first results were already sent.
+      tags: [datagraph]
+      parameters:
+        - $ref: "#/components/parameters/SearchQuery"
+        - $ref: "#/components/parameters/DatagraphKindQuery"
+        - $ref: "#/components/parameters/DatagraphAuthorQuery"
+        - $ref: "#/components/parameters/DatagraphCategoryQuery"
+        - $ref: "#/components/parameters/TagNameListQueryParam"
+        - $ref: "#/components/parameters/PaginationQuery"
+      responses:
+        default: { $ref: "#/components/responses/InternalServerError" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "401": { $ref: "#/components/responses/Unauthorised" }
+        "200": { $ref: "#/components/responses/DatagraphSearchStreamOK" }
+
   /datagraph/matches:
     get:
       operationId: DatagraphMatches
@@ -9835,6 +9858,13 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/DatagraphSearchResult" }
+
+    DatagraphSearchStreamOK:
+      description: Server-sent events stream of search results.
+      content:
+        text/event-stream:
+          schema:
+            type: string
 
     DatagraphMatchesOK:
       description: Search results.

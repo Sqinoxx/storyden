@@ -21,10 +21,10 @@ import (
 const (
 	semanticTimeout     = 1500 * time.Millisecond
 	semanticLoadTimeout = 30 * time.Second
-	semanticCandidates = 20
-	semanticMaxResults = 8
-	minQueryRunes      = 3
-	rrfK               = 60.0
+	semanticCandidates  = 20
+	semanticMaxResults  = 8
+	minQueryRunes       = 3
+	rrfK                = 60.0
 )
 
 // bge-m3 rates almost any query and forum thread above 0.4. On the
@@ -71,10 +71,43 @@ func (h *hybridSearcher) Search(ctx context.Context, q string, p pagination.Para
 		return nil, err
 	}
 
+	if merged, ok := h.addSemantic(ctx, q, keyword, refs); ok {
+		return merged, nil
+	}
+	return keyword, nil
+}
+
+func (h *hybridSearcher) SearchStream(ctx context.Context, q string, p pagination.Parameters, opts searcher.Options) searcher.Snapshots {
+	if !semanticApplies(q, p, opts) {
+		return searcher.Stream(ctx, h.next, q, p, opts)
+	}
+
+	return func(yield func(*pagination.Result[datagraph.Item], error) bool) {
+		refs := h.nearest(ctx, q)
+
+		var keyword *pagination.Result[datagraph.Item]
+		for r, err := range searcher.Stream(ctx, h.next, q, p, opts) {
+			if !yield(r, err) || err != nil {
+				return
+			}
+			keyword = r
+		}
+		if keyword == nil {
+			return
+		}
+
+		if merged, ok := h.addSemantic(ctx, q, keyword, refs); ok {
+			yield(merged, nil)
+		}
+	}
+}
+
+func (h *hybridSearcher) addSemantic(ctx context.Context, q string, keyword *pagination.Result[datagraph.Item], refs <-chan []*datagraph.Ref) (*pagination.Result[datagraph.Item], bool) {
 	var semantic datagraph.ItemList
 	select {
 	case r := <-refs:
 		if len(r) > 0 {
+			var err error
 			semantic, err = h.hydrator.Hydrate(ctx, r...)
 			if err != nil {
 				h.logger.Warn("semantic search failed, using keyword results only", slog.String("error", err.Error()))
@@ -85,7 +118,7 @@ func (h *hybridSearcher) Search(ctx context.Context, q string, p pagination.Para
 	case <-ctx.Done():
 	}
 	if len(semantic) == 0 {
-		return keyword, nil
+		return nil, false
 	}
 
 	merged, added := Fuse(q, keyword.Items, semantic)
@@ -96,7 +129,7 @@ func (h *hybridSearcher) Search(ctx context.Context, q string, p pagination.Para
 	out := *keyword
 	out.Items = merged
 	out.Results += len(added)
-	return &out, nil
+	return &out, true
 }
 
 // nearest looks up the threads closest to the query. The lookup outlives the

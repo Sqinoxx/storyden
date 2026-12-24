@@ -307,6 +307,7 @@ type OperationPermissions interface {
 	LinkList() (bool, *rbac.Permission)
 	LinkGet() (bool, *rbac.Permission)
 	DatagraphSearch() (bool, *rbac.Permission)
+	DatagraphSearchStream() (bool, *rbac.Permission)
 	DatagraphMatches() (bool, *rbac.Permission)
 	EventList() (bool, *rbac.Permission)
 	EventCreate() (bool, *rbac.Permission)
@@ -987,6 +988,8 @@ func GetOperationPermission(optable OperationPermissions, op string) (bool, *rba
 		return optable.LinkGet()
 	case "DatagraphSearch":
 		return optable.DatagraphSearch()
+	case "DatagraphSearchStream":
+		return optable.DatagraphSearchStream()
 	case "DatagraphMatches":
 		return optable.DatagraphMatches()
 	case "EventList":

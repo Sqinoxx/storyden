@@ -251,6 +251,7 @@ export const de: Translations = {
     moveIntoCategory: "In Kategorie verschieben",
   },
   search: {
+    stillSearching: "Es wird noch weitergesucht …",
     semanticMatch: "Inhaltlich passend",
     semanticMatchHint: "Gefunden, weil das Thema passt, auch ohne dass dein Suchbegriff darin vorkommt.",
     kindThreads: "Threads",

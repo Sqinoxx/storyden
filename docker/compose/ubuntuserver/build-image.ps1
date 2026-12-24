@@ -38,6 +38,18 @@ Write-Host "Tags         : ${Repo}:latest, ${Repo}:$Tag"
 Write-Host ""
 
 $started = Get-Date
+$dockerfile = Join-Path $repoRoot "docker\all\Dockerfile"
+
+# Go zuerst und allein: laufen Go- und Next.js-Build gleichzeitig, reicht der
+# Speicher von Docker Desktop nicht und der Daemon stuerzt ab.
+docker buildx build `
+    --platform $Platform `
+    --target api-builder `
+    --output type=cacheonly `
+    -f $dockerfile `
+    $repoRoot
+
+if ($LASTEXITCODE -ne 0) { throw "Go-Build fehlgeschlagen (Exit $LASTEXITCODE)" }
 
 # provenance/sbom aus: sonst legt buildx neben dem Image ein
 # Attestation-Manifest ab, und "docker load" auf dem Server bricht mit
@@ -51,7 +63,7 @@ docker buildx build `
     --build-arg "BUILD_DATE=$($build.Date)" `
     -t "${Repo}:latest" `
     -t "${Repo}:$Tag" `
-    -f (Join-Path $repoRoot "docker\all\Dockerfile") `
+    -f $dockerfile `
     --load `
     $repoRoot
 

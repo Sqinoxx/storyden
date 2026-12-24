@@ -229,17 +229,17 @@ except for the commands below. There is no registry transfer on Windows: the ful
 over as a tar (~190 MB+, minutes).
 
 **Build.** Building Go and Next.js in parallel crashed the daemon (`failed to receive status:
-rpc error: code = Unavailable desc = error reading from server: EOF`), so prebuild the Go
-stage first. Run it with `run_in_background: true` and **no output redirection**: in Windows
-PowerShell 5.1, `*>&1`/`2>&1` turns docker's progress output on stderr into a terminating
-NativeCommandError under `$ErrorActionPreference = "Stop"`.
+rpc error: code = Unavailable desc = error reading from server: EOF`), so `build-image.ps1`
+builds the Go stage first on its own. Run it with `run_in_background: true` and **no output
+redirection**: in Windows PowerShell 5.1, `*>&1`/`2>&1` turns docker's progress output on
+stderr into a terminating NativeCommandError under `$ErrorActionPreference = "Stop"`.
 
 ```powershell
-cd F:\Zahnmedizin\Forum\storyden
-docker buildx build --platform linux/amd64 --provenance=false --sbom=false --target api-builder -f docker\all\Dockerfile .
-if ($LASTEXITCODE -ne 0) { throw "api-builder failed" }
-cd docker\compose\ubuntuserver; .\build-image.ps1
+cd F:\Zahnmedizin\Forum\storyden\docker\compose\ubuntuserver; .\build-image.ps1
 ```
+
+The build number is a runtime env of the image (last Dockerfile lines), not part of the
+Next.js build: a commit that only touches Go must show the `next build` step as `CACHED`.
 
 If the daemon crashes: check `docker info`, then retry. Success ends with
 `Fertig: ...\transfer\storyden-amd64.tar`. If the output stops for over 10 minutes (often in

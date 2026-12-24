@@ -5,6 +5,7 @@ import { getColourAsHex } from "@/utils/colour";
 
 import { inter } from "@/app/fonts";
 import { serverEnvironment } from "@/config";
+import { serverBuildInfo } from "@/lib/build-info";
 import { getSettings } from "@/lib/settings/settings-server";
 import { buildThemeCSS } from "@/lib/settings/theme-css";
 import { getIconURL } from "@/utils/icon";
@@ -14,6 +15,7 @@ import "./global.css";
 import { Providers } from "./providers";
 
 const { API_ADDRESS, WEB_ADDRESS } = serverEnvironment();
+const BUILD_INFO = JSON.stringify(serverBuildInfo() ?? null);
 
 export default async function RootLayout({ children }: PropsWithChildren) {
   const settings = await getSettings();
@@ -30,7 +32,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
         */}
         <script dangerouslySetInnerHTML={{
           __html: `
-          window.__storyden__ = {"API_ADDRESS":"${API_ADDRESS}", "WEB_ADDRESS":"${WEB_ADDRESS}", "source": "script"};
+          window.__storyden__ = {"API_ADDRESS":"${API_ADDRESS}", "WEB_ADDRESS":"${WEB_ADDRESS}", "source": "script", "build": ${BUILD_INFO}};
           console.log("set up window config", window.__storyden__);
         `}} />
 

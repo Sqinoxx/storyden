@@ -72,6 +72,9 @@ func run(ctx context.Context, playwrightArgs []string) error {
 	frontendCmd.Env = append(os.Environ(),
 		"PUBLIC_API_ADDRESS=http://localhost:8001",
 		"PUBLIC_WEB_ADDRESS=http://localhost:3001",
+		"BUILD_NUMBER=4242",
+		"BUILD_COMMIT=e2e1234",
+		"BUILD_DATE=2026-12-24",
 	)
 	frontendCmd.Stdout = os.Stdout
 	frontendCmd.Stderr = os.Stderr

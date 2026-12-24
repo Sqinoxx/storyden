@@ -16,3 +16,9 @@ cmd/backend/__debug*
 
 web/node_modules
 web/.next
+web/tests
+web/test-results
+web/playwright-report
+web/tsconfig.tsbuildinfo
+web/**/*.test.ts
+web/**/*.test.tsx

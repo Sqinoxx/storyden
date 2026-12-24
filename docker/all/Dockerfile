@@ -25,7 +25,7 @@ COPY ./internal ./internal
 
 RUN --mount=type=cache,target=/go/pkg/mod/ \
     --mount=type=cache,target="/root/.cache/go-build",id=go-build-$TARGETARCH \
-    CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build -o /server/storyden-api ./cmd/backend
+    CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build -ldflags="-s -w" -o /server/storyden-api ./cmd/backend
 
 # Dependency install and Next.js build also stay on the build machine's
 # architecture. Their output is plain JS that any Node can serve, while
@@ -55,27 +55,19 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
 # BUILDER LAYER
 #
 
-FROM build-base AS builder
-WORKDIR /storyden
-COPY --from=deps /storyden/node_modules ./node_modules
+# Extends deps instead of copying node_modules out of it, which would duplicate
+# more than 1 GB on every dependency change.
+FROM deps AS builder
 COPY ./web .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_BUILD_STANDALONE=true
 
-ARG BUILD_NUMBER=""
-ARG BUILD_COMMIT=""
-ARG BUILD_DATE=""
-ENV NEXT_PUBLIC_BUILD_NUMBER=$BUILD_NUMBER
-ENV NEXT_PUBLIC_BUILD_COMMIT=$BUILD_COMMIT
-ENV NEXT_PUBLIC_BUILD_DATE=$BUILD_DATE
-
 # NOTE: A regular Next.js build will attempt to do static generation for every
 # page. But we don't want to constantly be adding force-dynamic to every page so
 # this ensures no SSG runs during the Docker build.
 RUN --mount=type=cache,target=/storyden/.next/cache \
-    corepack enable && \
-    pnpm next build --experimental-build-mode=compile
+    node_modules/.bin/next build --experimental-build-mode=compile
 
 #
 # RUNTIME IMAGE
@@ -146,9 +138,14 @@ ENV PUBLIC_WEB_ADDRESS="http://localhost:8000"
 # This setting is pretty much only used when both services run side by side.
 ENV SSR_API_ADDRESS="http://localhost:8000"
 
-# Tells the API which release it is. Stays last so a new number leaves every
-# layer above untouched.
+# Read at runtime by the API and the frontend. Declared last: these change with
+# every commit, so setting them in the builder stage would force a full Next.js
+# build each time.
 ARG BUILD_NUMBER=""
+ARG BUILD_COMMIT=""
+ARG BUILD_DATE=""
 ENV BUILD_NUMBER=$BUILD_NUMBER
+ENV BUILD_COMMIT=$BUILD_COMMIT
+ENV BUILD_DATE=$BUILD_DATE
 
 ENTRYPOINT ["/storyden/storyden-api"]

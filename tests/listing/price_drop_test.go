@@ -60,7 +60,7 @@ func TestListingPriceDropBadge(t *testing.T) {
 				return tests.AssertRequest(cl.ListingUpdateWithResponse(root, created.Slug, p, sellerSession))(t, http.StatusOK).JSON200
 			}
 			get := func() *openapi.Listing {
-				return tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, buyerSession))(t, http.StatusOK).JSON200
+				return tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, buyerSession))(t, http.StatusOK).JSON200
 			}
 
 			t.Run("new_listing_has_no_drop", func(t *testing.T) {

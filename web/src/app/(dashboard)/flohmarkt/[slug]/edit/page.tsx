@@ -24,7 +24,7 @@ export default async function Page(props: Props) {
       return <UnauthenticatedBanner initialSettings={settings} />;
     }
 
-    const { data } = await listingGet(slug, {
+    const { data } = await listingGet(slug, undefined, {
       cache: "no-store",
       next: { revalidate: 0 },
     });

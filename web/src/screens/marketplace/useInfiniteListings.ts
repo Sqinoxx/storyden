@@ -3,6 +3,7 @@ import useSWRInfinite from "swr/infinite";
 
 import { getListingListKey, listingList } from "@/api/openapi-client/listings";
 import { ListingListOKResponse, ListingListParams } from "@/api/openapi-schema";
+import { takePrefetchedListings } from "@/lib/marketplace/prefetch";
 import { useSustained } from "@/utils/useSustained";
 
 const STALE_GRACE_MS = 200;
@@ -16,7 +17,8 @@ function signatureOf(params: ListingListParams) {
 async function fetchPage([, params = {}]: ReturnType<
   typeof getListingListKey
 >): Promise<Page> {
-  const result = await listingList(params);
+  const result =
+    (await takePrefetchedListings(params)) ?? (await listingList(params));
   return { ...result, signature: signatureOf(params) };
 }
 

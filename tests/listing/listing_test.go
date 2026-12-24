@@ -218,7 +218,7 @@ func TestListings(t *testing.T) {
 				contact := tests.AssertRequest(cl.ListingContactGetWithResponse(root, created.Slug, buyerSession))(t, http.StatusOK)
 				a.Equal("+4915112345678", contact.JSON200.Phone)
 
-				get := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, buyerSession))(t, http.StatusOK)
+				get := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, buyerSession))(t, http.StatusOK)
 				a.True(get.JSON200.HasOffered)
 				a.Nil(get.JSON200.OfferCount)
 
@@ -259,7 +259,7 @@ func TestListings(t *testing.T) {
 				}, buyerSession))(t, http.StatusOK)
 				r.Never(func() bool { return len(offerNotifications()) != 2 }, 500*time.Millisecond, 50*time.Millisecond)
 
-				updated := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, buyerSession))(t, http.StatusOK)
+				updated := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, buyerSession))(t, http.StatusOK)
 				r.NotNil(updated.JSON200.MyOffer)
 				a.Equal(11000, updated.JSON200.MyOffer.Amount)
 				a.Equal("Abholung auch unter der Woche möglich.", updated.JSON200.MyOffer.Message)
@@ -273,7 +273,7 @@ func TestListings(t *testing.T) {
 				r.NotNil(offers.JSON200.Offers[0].BuyerPhone)
 				a.Equal("+4915112345678", *offers.JSON200.Offers[0].BuyerPhone)
 
-				own := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, sellerSession))(t, http.StatusOK)
+				own := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, sellerSession))(t, http.StatusOK)
 				r.NotNil(own.JSON200.OfferCount)
 				a.Equal(1, *own.JSON200.OfferCount)
 				a.Nil(own.JSON200.MyOffer)
@@ -349,10 +349,10 @@ func TestListings(t *testing.T) {
 					a.NotEqual(created.Id, l.Id)
 				}
 
-				hidden, err := cl.ListingGetWithResponse(root, created.Slug, strangerSession)
+				hidden, err := cl.ListingGetWithResponse(root, created.Slug, nil, strangerSession)
 				tests.Status(t, err, hidden, http.StatusNotFound)
 
-				stillVisibleToBuyer := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, buyerSession))(t, http.StatusOK)
+				stillVisibleToBuyer := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, buyerSession))(t, http.StatusOK)
 				a.True(stillVisibleToBuyer.JSON200.IsExpired)
 
 				offer, err := cl.ListingOfferSubmitWithResponse(root, created.Slug, openapi.ListingOfferProps{Amount: 1}, buyerSession)
@@ -365,7 +365,7 @@ func TestListings(t *testing.T) {
 				renewed := tests.AssertRequest(cl.ListingRenewWithResponse(root, created.Slug, sellerSession))(t, http.StatusOK)
 				a.False(renewed.JSON200.IsExpired)
 
-				tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, strangerSession))(t, http.StatusOK)
+				tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, strangerSession))(t, http.StatusOK)
 			})
 
 			t.Run("admin_duration_setting", func(t *testing.T) {
@@ -400,12 +400,12 @@ func TestListings(t *testing.T) {
 				stranger, err := cl.ListingDeleteWithResponse(root, created.Slug, strangerSession)
 				tests.Status(t, err, stranger, http.StatusForbidden)
 
-				current := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, sellerSession))(t, http.StatusOK).JSON200
+				current := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, sellerSession))(t, http.StatusOK).JSON200
 				require.NotEmpty(t, current.Assets)
 
 				tests.AssertRequest(cl.ListingDeleteWithResponse(root, created.Slug, adminSession))(t, http.StatusOK)
 
-				gone, err := cl.ListingGetWithResponse(root, created.Slug, sellerSession)
+				gone, err := cl.ListingGetWithResponse(root, created.Slug, nil, sellerSession)
 				tests.Status(t, err, gone, http.StatusNotFound)
 
 				_, err = db.Listing.Get(root, openapi.ParseID(created.Id))
@@ -540,7 +540,7 @@ func TestListingsWatchList(t *testing.T) {
 				a.Contains(ids(watcherSession, opt.New(openapi.ListingListParamsScopeFavourites).Ptr()), created.Id)
 				a.Contains(ids(adminSession, opt.New(openapi.ListingListParamsScopeManage).Ptr()), created.Id)
 
-				get := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, strangerSession))(t, http.StatusOK)
+				get := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, strangerSession))(t, http.StatusOK)
 				a.Equal(openapi.ListingStatusSold, get.JSON200.Status)
 
 				r.Never(func() bool { return len(priceDrops(watcherSession)) != 2 }, 500*time.Millisecond, 50*time.Millisecond)
@@ -584,7 +584,7 @@ func TestListingsBetaVisibility(t *testing.T) {
 				Condition: openapi.ListingConditionNew,
 			}, adminSession))(t, http.StatusOK)
 
-			get, err := cl.ListingGetWithResponse(root, created.JSON200.Slug, memberSession)
+			get, err := cl.ListingGetWithResponse(root, created.JSON200.Slug, nil, memberSession)
 			tests.Status(t, err, get, http.StatusNotFound)
 
 			tests.AssertRequest(cl.AdminSettingsUpdateWithResponse(root, openapi.AdminSettingsUpdateJSONRequestBody{
@@ -596,7 +596,7 @@ func TestListingsBetaVisibility(t *testing.T) {
 			info = tests.AssertRequest(cl.GetInfoWithResponse(root))(t, http.StatusOK)
 			a.True(*info.JSON200.MarketplaceEnabled)
 
-			tests.AssertRequest(cl.ListingGetWithResponse(root, created.JSON200.Slug, memberSession))(t, http.StatusOK)
+			tests.AssertRequest(cl.ListingGetWithResponse(root, created.JSON200.Slug, nil, memberSession))(t, http.StatusOK)
 
 			for _, enabled := range []bool{false, true} {
 				tests.AssertRequest(cl.AdminSettingsUpdateWithResponse(root, openapi.AdminSettingsUpdateJSONRequestBody{
@@ -686,7 +686,7 @@ func TestListingsAdminCategories(t *testing.T) {
 				},
 			}, adminSession))(t, http.StatusOK)
 
-			kept := tests.AssertRequest(cl.ListingGetWithResponse(root, created.JSON200.Slug, memberSession))(t, http.StatusOK)
+			kept := tests.AssertRequest(cl.ListingGetWithResponse(root, created.JSON200.Slug, nil, memberSession))(t, http.StatusOK)
 			a.Equal("skripten", kept.JSON200.Category)
 
 			tests.AssertRequest(cl.ListingUpdateWithResponse(root, created.JSON200.Slug, openapi.ListingMutableProps{Title: opt.New("Histologie Skript v2").Ptr(), Category: opt.New[openapi.ListingCategory]("skripten").Ptr()}, memberSession))(t, http.StatusOK)
@@ -758,17 +758,17 @@ func TestListingsModerator(t *testing.T) {
 			tests.AssertRequest(cl.ListingOfferSubmitWithResponse(root, created.Slug, openapi.ListingOfferProps{Amount: 2500}, strangerSession))(t, http.StatusOK)
 
 			t.Run("can_manage_flag", func(t *testing.T) {
-				asMod := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, modSession))(t, http.StatusOK)
+				asMod := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, modSession))(t, http.StatusOK)
 				a.True(asMod.JSON200.CanManage)
 				a.False(asMod.JSON200.IsOwn)
 				r.NotNil(asMod.JSON200.OfferCount)
 				a.Equal(1, *asMod.JSON200.OfferCount)
 
-				asStranger := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, strangerSession))(t, http.StatusOK)
+				asStranger := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, strangerSession))(t, http.StatusOK)
 				a.False(asStranger.JSON200.CanManage)
 				a.Nil(asStranger.JSON200.OfferCount)
 
-				asSeller := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, sellerSession))(t, http.StatusOK)
+				asSeller := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, sellerSession))(t, http.StatusOK)
 				a.True(asSeller.JSON200.CanManage)
 			})
 
@@ -788,7 +788,7 @@ func TestListingsModerator(t *testing.T) {
 				}, adminSession)
 				tests.Status(t, err, adminStatus, http.StatusForbidden)
 
-				get := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, sellerSession))(t, http.StatusOK)
+				get := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, sellerSession))(t, http.StatusOK)
 				a.Equal("Anatomie Atlas", get.JSON200.Title)
 				a.Equal(openapi.ListingStatusActive, get.JSON200.Status)
 			})
@@ -807,7 +807,7 @@ func TestListingsModerator(t *testing.T) {
 				tests.AssertRequest(cl.AccountPhoneSetWithResponse(root, openapi.AccountPhoneSetProps{Phone: "+436641234571"}, modSession))(t, http.StatusOK)
 				tests.AssertRequest(cl.ListingOfferSubmitWithResponse(root, created.Slug, openapi.ListingOfferProps{Amount: 2800}, modSession))(t, http.StatusOK)
 
-				get := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, modSession))(t, http.StatusOK)
+				get := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, modSession))(t, http.StatusOK)
 				r.NotNil(get.JSON200.MyOffer)
 				a.Equal(2800, get.JSON200.MyOffer.Amount)
 
@@ -862,7 +862,7 @@ func TestListingsModerator(t *testing.T) {
 			t.Run("delete", func(t *testing.T) {
 				tests.AssertRequest(cl.ListingDeleteWithResponse(root, created.Slug, modSession))(t, http.StatusOK)
 
-				gone, err := cl.ListingGetWithResponse(root, created.Slug, sellerSession)
+				gone, err := cl.ListingGetWithResponse(root, created.Slug, nil, sellerSession)
 				tests.Status(t, err, gone, http.StatusNotFound)
 			})
 		}))

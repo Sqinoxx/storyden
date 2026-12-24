@@ -11,6 +11,7 @@ import type {
   ListingContactOKResponse,
   ListingCreateBody,
   ListingGetOKResponse,
+  ListingGetParams,
   ListingListOKResponse,
   ListingListParams,
   ListingOfferListOKResponse,
@@ -89,18 +90,35 @@ export type listingGetResponse = {
   status: number;
 };
 
-export const getListingGetUrl = (listingMark: string) => {
-  return `/listings/${listingMark}`;
+export const getListingGetUrl = (
+  listingMark: string,
+  params?: ListingGetParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  return normalizedParams.size
+    ? `/listings/${listingMark}?${normalizedParams.toString()}`
+    : `/listings/${listingMark}`;
 };
 
 export const listingGet = async (
   listingMark: string,
+  params?: ListingGetParams,
   options?: RequestInit,
 ): Promise<listingGetResponse> => {
-  return fetcher<Promise<listingGetResponse>>(getListingGetUrl(listingMark), {
-    ...options,
-    method: "GET",
-  });
+  return fetcher<Promise<listingGetResponse>>(
+    getListingGetUrl(listingMark, params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
 };
 
 /**

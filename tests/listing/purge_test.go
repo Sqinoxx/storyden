@@ -127,7 +127,7 @@ func TestListingsSoldPurge(t *testing.T) {
 
 				a.True(fileExists(own))
 				a.Equal(0, purger.Sweep(root, time.Now().Add(99*24*time.Hour)))
-				tests.AssertRequest(cl.ListingGetWithResponse(root, sold.Slug, sellerSession))(t, http.StatusOK)
+				tests.AssertRequest(cl.ListingGetWithResponse(root, sold.Slug, nil, sellerSession))(t, http.StatusOK)
 			})
 
 			t.Run("purged_after_retention", func(t *testing.T) {
@@ -135,7 +135,7 @@ func TestListingsSoldPurge(t *testing.T) {
 
 				a.Equal(1, purger.Sweep(root, time.Now().Add(101*24*time.Hour)))
 
-				gone, err := cl.ListingGetWithResponse(root, sold.Slug, sellerSession)
+				gone, err := cl.ListingGetWithResponse(root, sold.Slug, nil, sellerSession)
 				tests.Status(t, err, gone, http.StatusNotFound)
 
 				_, err = db.Listing.Get(root, openapi.ParseID(sold.Id))
@@ -151,7 +151,7 @@ func TestListingsSoldPurge(t *testing.T) {
 				tests.AssertRequest(cl.AssetGetWithResponse(root, shared.Filename, &openapi.AssetGetParams{}, sellerSession))(t, http.StatusOK)
 
 				for _, l := range []*openapi.Listing{stillListed, reverted, reserved} {
-					tests.AssertRequest(cl.ListingGetWithResponse(root, l.Slug, sellerSession))(t, http.StatusOK)
+					tests.AssertRequest(cl.ListingGetWithResponse(root, l.Slug, nil, sellerSession))(t, http.StatusOK)
 				}
 
 				a.Equal(0, purger.Sweep(root, time.Now().Add(101*24*time.Hour)))

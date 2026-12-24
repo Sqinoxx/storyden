@@ -61,7 +61,7 @@ func TestListingViewAndFavouriteCounts(t *testing.T) {
 			}, sellerSession))(t, http.StatusOK).JSON200
 
 			ownerView := func() *openapi.Listing {
-				return tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, sellerSession))(t, http.StatusOK).JSON200
+				return tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, sellerSession))(t, http.StatusOK).JSON200
 			}
 
 			t.Run("new_listing_has_zero_counts", func(t *testing.T) {
@@ -77,20 +77,26 @@ func TestListingViewAndFavouriteCounts(t *testing.T) {
 				assert.Equal(t, 0, *ownerView().ViewCount)
 			})
 
+			t.Run("prefetch_does_not_count", func(t *testing.T) {
+				params := &openapi.ListingGetParams{Prefetch: opt.New(true).Ptr()}
+				tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, params, buyerSession))(t, http.StatusOK)
+				assert.Equal(t, 0, *ownerView().ViewCount)
+			})
+
 			t.Run("counts_hidden_from_others", func(t *testing.T) {
-				l := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, buyerSession))(t, http.StatusOK).JSON200
+				l := tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, buyerSession))(t, http.StatusOK).JSON200
 				assert.Nil(t, l.ViewCount)
 				assert.Nil(t, l.FavouriteCount)
 			})
 
 			t.Run("repeat_views_within_window_count_once", func(t *testing.T) {
-				tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, buyerSession))(t, http.StatusOK)
-				tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, buyerSession))(t, http.StatusOK)
+				tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, buyerSession))(t, http.StatusOK)
+				tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, buyerSession))(t, http.StatusOK)
 				assert.Equal(t, 1, *ownerView().ViewCount)
 			})
 
 			t.Run("each_member_counts", func(t *testing.T) {
-				tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, otherSession))(t, http.StatusOK)
+				tests.AssertRequest(cl.ListingGetWithResponse(root, created.Slug, nil, otherSession))(t, http.StatusOK)
 				assert.Equal(t, 2, *ownerView().ViewCount)
 			})
 

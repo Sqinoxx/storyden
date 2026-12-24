@@ -14,6 +14,7 @@ import { MarketplaceIcon } from "@/components/ui/icons/Marketplace";
 import { ShowIcon } from "@/components/ui/icons/ShowIcon";
 import { type Translations, useTranslation } from "@/lib/i18n";
 import { formatRemaining, listingURL } from "@/lib/marketplace/marketplace";
+import { useListingPrefetch } from "@/lib/marketplace/prefetch";
 import { css } from "@/styled-system/css";
 import { Box, HStack, styled } from "@/styled-system/jsx";
 import { getAssetURL } from "@/utils/asset";
@@ -169,6 +170,7 @@ export function ListingCardView({
   const t = useTranslation();
   const faded = listing.is_expired || listing.status === ListingStatus.sold;
   const urls = imageURLs ?? (coverURL ? [coverURL] : []);
+  const prefetch = useListingPrefetch(href, urls[0]);
 
   const title = (
     <styled.span
@@ -210,6 +212,7 @@ export function ListingCardView({
       _focusWithin={{ outlineStyle: "solid", outlineColor: "border.accent" }}
       className={href ? styles["spotlight"] : undefined}
       data-spotlight={href ? "" : undefined}
+      {...prefetch}
       {...rest}
     >
       <Box

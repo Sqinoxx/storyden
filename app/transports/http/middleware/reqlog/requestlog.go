@@ -153,7 +153,11 @@ func (m *Middleware) WithLogger() func(http.Handler) http.Handler {
 				}
 
 				if recovery := recover(); recovery != nil {
-					err := func(v any) error {
+					if recovery == http.ErrAbortHandler {
+						panic(recovery)
+					}
+
+					err :=func(v any) error {
 						if e, ok := v.(error); ok {
 							return e
 						} else {

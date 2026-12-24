@@ -1,8 +1,10 @@
 package gdrive
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -113,23 +115,51 @@ func (c *googleClient) Open(ctx context.Context, f *File) (io.ReadCloser, string
 					"This Google Drive file type cannot be downloaded or previewed."))
 		}
 
-		res, err := c.svc.Files.Export(f.ID, exportAs).Context(ctx).Download()
+		data, err := readAllRetrying(ctx, func() (io.ReadCloser, error) {
+			res, err := c.svc.Files.Export(f.ID, exportAs).Context(ctx).Download()
+			if err != nil {
+				return nil, err
+			}
+
+			return res.Body, nil
+		})
 		if err != nil {
 			return nil, "", translateError(ctx, err)
 		}
 
-		return res.Body, exportAs, nil
+		return io.NopCloser(bytes.NewReader(data)), exportAs, nil
 	}
 
-	res, err := c.svc.Files.Get(f.ID).
-		SupportsAllDrives(true).
-		Context(ctx).
-		Download()
+	body, err := newResumingReader(ctx, func(offset int64) (io.ReadCloser, error) {
+		return c.download(ctx, f.ID, offset)
+	})
 	if err != nil {
 		return nil, "", translateError(ctx, err)
 	}
 
-	return res.Body, f.MimeType, nil
+	return body, f.MimeType, nil
+}
+
+func (c *googleClient) download(ctx context.Context, fileID string, offset int64) (io.ReadCloser, error) {
+	call := c.svc.Files.Get(fileID).
+		SupportsAllDrives(true).
+		Context(ctx)
+
+	if offset > 0 {
+		call.Header().Set("Range", fmt.Sprintf("bytes=%d-", offset))
+	}
+
+	res, err := call.Download()
+	if err != nil {
+		return nil, err
+	}
+
+	if offset > 0 && res.StatusCode != http.StatusPartialContent {
+		res.Body.Close()
+		return nil, fault.Newf("drive ignored range request: status %d", res.StatusCode)
+	}
+
+	return res.Body, nil
 }
 
 func listQuery(folderID string) string {

@@ -2,8 +2,12 @@ package drive_test
 
 import (
 	"context"
+	"errors"
+	"io"
 	"net/http"
+	"strings"
 	"testing"
+	"testing/iotest"
 
 	"github.com/stretchr/testify/require"
 	"go.uber.org/fx"
@@ -11,10 +15,53 @@ import (
 	"github.com/Southclaws/storyden/app/resources/account/account_writer"
 	"github.com/Southclaws/storyden/app/resources/seed"
 	"github.com/Southclaws/storyden/app/transports/http/openapi"
+	"github.com/Southclaws/storyden/internal/infrastructure/gdrive"
 	"github.com/Southclaws/storyden/internal/integration"
 	"github.com/Southclaws/storyden/internal/integration/e2e"
 	"github.com/Southclaws/storyden/tests"
 )
+
+type breakingDrive struct {
+	gdrive.Client
+}
+
+func (b breakingDrive) Open(ctx context.Context, f *gdrive.File) (io.ReadCloser, string, error) {
+	body := io.MultiReader(
+		strings.NewReader(strings.Repeat("x", 64*1024)),
+		iotest.ErrReader(errors.New("stream error: INTERNAL_ERROR; received from peer")),
+	)
+
+	return io.NopCloser(body), f.MimeType, nil
+}
+
+func TestDriveFileDownloadBrokenUpstream(t *testing.T) {
+	t.Parallel()
+
+	broken := fx.Decorate(func(gdrive.Client) gdrive.Client { return breakingDrive{fakeDrive()} })
+
+	integration.Test(t, nil, e2e.Setup(), broken, fx.Invoke(func(
+		lc fx.Lifecycle,
+		root context.Context,
+		cl *openapi.ClientWithResponses,
+		sh *e2e.SessionHelper,
+		aw *account_writer.Writer,
+	) {
+		lc.Append(fx.StartHook(func() {
+			adminCtx, _ := e2e.WithAccount(root, aw, seed.Account_001_Odin)
+			admin := sh.WithSession(adminCtx)
+
+			folderID := createFolder(t, cl, adminCtx, admin, "Course material", rootDriveID, "public")
+
+			resp, err := cl.DriveFileDownload(root, folderID, notesFileID, nil)
+			require.NoError(t, err)
+			defer resp.Body.Close()
+
+			body, err := io.ReadAll(resp.Body)
+			require.Error(t, err, "a broken download must not look complete")
+			require.NotContains(t, string(body), "trace_id")
+		}))
+	}))
+}
 
 func TestDriveFileDownload(t *testing.T) {
 	t.Parallel()

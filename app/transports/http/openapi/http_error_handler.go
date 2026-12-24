@@ -78,6 +78,10 @@ func HTTPErrorHandler(logger *slog.Logger, tracker *error_tracker.Tracker) func(
 			})
 		}
 
+		if c.Response().Committed {
+			panic(http.ErrAbortHandler)
+		}
+
 		//nolint:errcheck
 		c.Blob(status, ProblemJSONMediaType, mustMarshalProblem(problem))
 	}

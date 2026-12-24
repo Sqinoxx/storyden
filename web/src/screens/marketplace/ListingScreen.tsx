@@ -48,7 +48,7 @@ export function ListingScreen({ slug, initialListing }: Props) {
   const categories = useMarketCategories();
   const isWide = useMediaQuery("(min-width: 48em)");
   const settings = useSettings();
-  const { data, error, mutate } = useListingGet(slug, {
+  const { data, error, mutate } = useListingGet(slug, undefined, {
     swr: { fallbackData: initialListing },
   });
 

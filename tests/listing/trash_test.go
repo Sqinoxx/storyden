@@ -66,7 +66,7 @@ func TestListingsRestoreFromTrash(t *testing.T) {
 				l := create(t)
 				tests.AssertRequest(cl.ListingDeleteWithResponse(root, l.Slug, sellerSession))(t, http.StatusOK)
 
-				res, err := cl.ListingGetWithResponse(root, l.Slug, sellerSession)
+				res, err := cl.ListingGetWithResponse(root, l.Slug, nil, sellerSession)
 				tests.Status(t, err, res, http.StatusNotFound)
 
 				denied, err := cl.TrashRestoreWithResponse(root, l.Id, strangerSession)
@@ -75,7 +75,7 @@ func TestListingsRestoreFromTrash(t *testing.T) {
 				restored := tests.AssertRequest(cl.TrashRestoreWithResponse(root, l.Id, sellerSession))(t, http.StatusOK).JSON200
 				r.Equal(openapi.TrashItemKindListing, restored.Kind)
 
-				got := tests.AssertRequest(cl.ListingGetWithResponse(root, restored.Slug, sellerSession))(t, http.StatusOK).JSON200
+				got := tests.AssertRequest(cl.ListingGetWithResponse(root, restored.Slug, nil, sellerSession))(t, http.StatusOK).JSON200
 				r.Len(got.Assets, 1)
 				exists, err := objects.Exists(root, path.Join(asset.AssetsSubdirectory, image.Filename))
 				r.NoError(err)

@@ -3,18 +3,19 @@
 import { usePathname } from "next/navigation";
 import { PropsWithChildren } from "react";
 
+import { useSession } from "@/auth";
 import { FeatureSpotlight } from "@/components/site/FeatureSpotlight/FeatureSpotlight";
 import { MarketplaceIcon } from "@/components/ui/icons/Marketplace";
 import { LinkButtonStyleProps } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
-import { useSession } from "@/auth";
+import { useMarketplacePrefetch } from "@/lib/marketplace/prefetch";
 import {
   canSeeMarketplace,
   isMarketplaceBeta,
 } from "@/lib/marketplace/visibility";
 import { useSettings } from "@/lib/settings/settings-client";
 import { spotlightConfig, spotlightStorageId } from "@/lib/settings/spotlights";
-import { HStack } from "@/styled-system/jsx";
+import { Box, HStack } from "@/styled-system/jsx";
 
 import { NavigationHeader } from "../ContentNavigationList/NavigationHeader";
 
@@ -58,13 +59,16 @@ export function MarketplaceAnchor(props: AnchorProps & LinkButtonStyleProps) {
 
 export function MarketplaceHeader() {
   const label = useMarketplaceLabel();
+  const prefetch = useMarketplacePrefetch(MarketplaceRoute);
   return (
-    <NavigationHeader href={MarketplaceRoute} size="sm">
-      <HStack gap="2">
-        <MarketplaceIcon w="5" h="5" />
-        {label}
-      </HStack>
-    </NavigationHeader>
+    <Box w="full" {...prefetch}>
+      <NavigationHeader href={MarketplaceRoute} size="sm">
+        <HStack gap="2">
+          <MarketplaceIcon w="5" h="5" />
+          {label}
+        </HStack>
+      </NavigationHeader>
+    </Box>
   );
 }
 

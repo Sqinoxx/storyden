@@ -1,0 +1,47 @@
+.pill {
+  top: calc(env(safe-area-inset-top) + var(--spacing-2));
+}
+
+@media (min-width: 48em) {
+  .pill {
+    top: auto;
+    bottom: var(--spacing-6);
+  }
+}
+
+.retry {
+  text-underline-offset: 0.2em;
+}
+
+.ring {
+  width: var(--sizes-5);
+  height: var(--sizes-5);
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+
+.track,
+.remaining {
+  fill: none;
+  stroke-width: 2;
+}
+
+.track {
+  stroke: var(--colors-border-subtle);
+}
+
+.remaining {
+  stroke: var(--colors-fg-muted);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+
+.checking {
+  animation: connection-breathe 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes connection-breathe {
+  to {
+    opacity: 0.35;
+  }
+}

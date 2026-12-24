@@ -1,10 +1,61 @@
-self.addEventListener("install", () => {
+// Bump the version whenever offline.html changes, otherwise browsers keep the old copy.
+const OFFLINE_CACHE = "offline-v1";
+const OFFLINE_URL = "/offline.html";
+
+self.addEventListener("install", (event) => {
   self.skipWaiting();
+  event.waitUntil(
+    caches
+      .open(OFFLINE_CACHE)
+      .then((cache) => cache.add(new Request(OFFLINE_URL, { cache: "reload" })))
+      .catch(() => undefined),
+  );
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    Promise.all([
+      self.clients.claim(),
+      self.registration.navigationPreload
+        ? self.registration.navigationPreload.enable()
+        : undefined,
+      caches
+        .keys()
+        .then((keys) =>
+          Promise.all(
+            keys
+              .filter((key) => key.startsWith("offline-") && key !== OFFLINE_CACHE)
+              .map((key) => caches.delete(key)),
+          ),
+        ),
+    ]),
+  );
 });
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.mode !== "navigate" || event.request.method !== "GET") return;
+  event.respondWith(navigate(event));
+});
+
+async function navigate(event) {
+  try {
+    const response =
+      (await event.preloadResponse) || (await fetch(event.request));
+    const isPage = !new URL(event.request.url).pathname.startsWith("/api/");
+    if (isPage && [502, 503, 504].includes(response.status)) {
+      return (await offlinePage()) || response;
+    }
+    return response;
+  } catch (error) {
+    const page = await offlinePage();
+    if (page) return page;
+    throw error;
+  }
+}
+
+function offlinePage() {
+  return caches.match(OFFLINE_URL, { cacheName: OFFLINE_CACHE });
+}
 
 self.addEventListener("push", (event) => {
   let data = {};

@@ -80,7 +80,7 @@ export function getPermission(): NotificationPermission | "unsupported" {
 }
 
 export async function registerServiceWorker() {
-  if (getPushSupport() !== "supported") return undefined;
+  if (!("serviceWorker" in navigator)) return undefined;
   const script = `${SERVICE_WORKER_URL}?api=${encodeURIComponent(getAPIAddress())}`;
   return navigator.serviceWorker.register(script, { scope: "/" });
 }

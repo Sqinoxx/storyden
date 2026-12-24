@@ -296,6 +296,14 @@ export const de: Translations = {
     fileInserted: "Als Datei eingefügt",
     fileAttached: "Als Anhang hinzugefügt",
   },
+  connection: {
+    lost: "Das Forum ist nicht erreichbar.",
+    retryIn: "Neuer Versuch in {seconds} s",
+    retryNow: "Jetzt versuchen",
+    checking: "Verbindung wird aufgebaut...",
+    restored: "Wieder verbunden",
+    pageUnavailable: "Das Forum ist gerade nicht erreichbar. Die Seite lädt von selbst neu, sobald die Verbindung wieder steht.",
+  },
   common: {
     showErrorDetails: "Fehlerdetails anzeigen",
     showLess: "weniger anzeigen",

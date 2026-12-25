@@ -2,13 +2,12 @@
 
 import { Folder } from "lucide-react";
 
-import { DriveContentsTable } from "@/components/drive/DriveContentsTable";
-import { getDriveFolderHref } from "@/components/drive/url";
+import { DriveHeader } from "@/components/drive/DriveHeader";
+import { DriveListing } from "@/components/drive/DriveListing";
 import { EmptyState } from "@/components/site/EmptyState";
 import { Unready } from "@/components/site/Unready";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { useTranslation } from "@/lib/i18n";
-import { VStack } from "@/styled-system/jsx";
+import { HStack, LStack } from "@/styled-system/jsx";
 
 import { Props, useDriveFolderScreen } from "./useDriveFolderScreen";
 
@@ -18,24 +17,30 @@ export function DriveFolderScreen(props: Props) {
 
   if (!ready) return <Unready error={error} />;
 
-  // The first crumb is the registered folder itself, which the index link
-  // already covers.
-  const [, ...descendants] = data.breadcrumbs;
+  const folderCount = data.entries.filter((entry) => entry.is_folder).length;
+  const fileCount = data.entries.length - folderCount;
 
   return (
-    <VStack gap="4" alignItems="start" w="full">
-      <Breadcrumbs
-        index={{ label: t.nav.drive, href: "/drive" }}
-        crumbs={[
-          {
-            label: data.folder.name,
-            href: getDriveFolderHref(data.folder.id),
-          },
-          ...descendants.map((crumb) => ({
-            label: crumb.name,
-            href: getDriveFolderHref(data.folder.id, crumb.id),
-          })),
-        ]}
+    <LStack gap="5">
+      <DriveHeader
+        folder={data.folder}
+        breadcrumbs={data.breadcrumbs}
+        summary={
+          data.entries.length > 0 && (
+            <HStack gap="4">
+              {folderCount > 0 && (
+                <span>
+                  {count(t.drive.folderCountOne, t.drive.folderCount, folderCount)}
+                </span>
+              )}
+              {fileCount > 0 && (
+                <span>
+                  {count(t.drive.fileCountOne, t.drive.fileCount, fileCount)}
+                </span>
+              )}
+            </HStack>
+          )
+        }
       />
 
       {data.entries.length === 0 ? (
@@ -43,8 +48,16 @@ export function DriveFolderScreen(props: Props) {
           <p>{t.drive.emptyFolder}</p>
         </EmptyState>
       ) : (
-        <DriveContentsTable folderID={data.folder.id} entries={data.entries} />
+        <DriveListing
+          key={props.childID ?? props.folderID}
+          folderID={data.folder.id}
+          entries={data.entries}
+        />
       )}
-    </VStack>
+    </LStack>
   );
+}
+
+function count(one: string, many: string, value: number) {
+  return value === 1 ? one : many.replace("{count}", String(value));
 }

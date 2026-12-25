@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 
 import { createAdmin, login } from "../access_key_admin_assignment";
-import { dismissOnboarding, unique } from "../helpers";
+import { clearOverlays, dismissOnboarding, unique } from "../helpers";
 
 const PASSWORD = "TestPassword123!";
 
@@ -50,6 +50,7 @@ test.describe("google drive credentials", () => {
     await dismissOnboarding(page);
 
     await page.goto("/admin?tab=drive");
+    await clearOverlays(page);
     await expect(
       page.getByRole("heading", { name: "Google Drive access" }),
     ).toBeVisible();

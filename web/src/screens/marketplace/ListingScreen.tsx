@@ -2,6 +2,7 @@
 
 import { ReactNode, useEffect, useRef, useState } from "react";
 
+import { RequestError } from "@/api/common";
 import { useListingGet } from "@/api/openapi-client/listings";
 import { Listing, ListingPriceType, ListingStatus } from "@/api/openapi-schema";
 import { ListingFavouriteButton } from "@/components/marketplace/ListingFavouriteButton";
@@ -41,7 +42,7 @@ type Props = {
   initialListing?: Listing;
   panel?: {
     onChange: () => void;
-    onClose: () => void;
+    onClose: (slug?: string) => void;
   };
 };
 
@@ -60,7 +61,8 @@ export function ListingScreen({ slug, initialListing, panel }: Props) {
     if (data && !data.is_own) rememberListing(data);
   }, [data]);
 
-  if (!data) {
+  const gone = error instanceof RequestError && error.status === 404;
+  if (!data || gone) {
     return <UnreadyBanner error={error} />;
   }
 
@@ -70,7 +72,7 @@ export function ListingScreen({ slug, initialListing, panel }: Props) {
   }
 
   function handleDeleted() {
-    panel?.onClose();
+    panel?.onClose(slug);
     panel?.onChange();
   }
 

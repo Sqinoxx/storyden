@@ -49,10 +49,9 @@ export function ListingFavouriteButton({ listing, onChange, overlay }: Props) {
         } else {
           await listingFavouriteRemove(listing.slug);
         }
-        await mutate(
+        await mutate<Listing>(
           getListingGetKey(listing.slug),
-          { ...listing, is_favourite: next },
-          { revalidate: false },
+          (current) => current && { ...current, is_favourite: next },
         );
         onChange?.();
       },

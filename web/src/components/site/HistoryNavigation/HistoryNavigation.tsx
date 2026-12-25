@@ -3,6 +3,8 @@
 import { usePathname } from "next/navigation";
 import { useLayoutEffect } from "react";
 
+import "@/utils/poppedHref";
+
 const ATTRIBUTE = "data-history-navigation";
 
 let poppedPathname: string | null = null;

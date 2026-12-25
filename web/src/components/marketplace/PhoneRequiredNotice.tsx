@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 import { LinkButton } from "@/components/ui/link-button";
 import { useTranslation } from "@/lib/i18n";
@@ -14,7 +14,9 @@ export function phoneSettingsUrl(returnTo: string) {
 
 export function PhoneRequiredNotice() {
   const t = useTranslation();
-  const returnTo = usePathname();
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  const returnTo = search ? `${pathname}?${search}` : pathname;
 
   return (
     <CardBox w="full" data-testid="phone-required">

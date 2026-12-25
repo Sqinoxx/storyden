@@ -97,7 +97,7 @@ export function MarketplaceIndexScreen() {
   useDetailLayout(rootRef, panel.open, panel.slug);
   useFlipReflow(gridRef, showGrid ? listings.map((l) => l.id) : []);
   useBorderSpotlight(gridRef, showGrid);
-  useScrollRestoration("flohmarkt", data !== undefined);
+  useScrollRestoration("flohmarkt", data !== undefined, "listing");
 
   const headerRef = useRef<HTMLDivElement>(null);
   const stuck = useStuck(headerRef);

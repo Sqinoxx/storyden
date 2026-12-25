@@ -1694,6 +1694,8 @@ export const en = {
         "This listing has expired and is no longer visible on the flea market.",
       expiredDeletion:
         "Renew it by {date}, otherwise it will be deleted automatically.",
+      panel: "Listing",
+      openFullPage: "Open full page",
       share: "Share",
       linkCopied: "Link copied",
       favourite: "Watch – get notified about price drops",

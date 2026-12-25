@@ -36,9 +36,10 @@ const RENEW_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 type Props = {
   listing: Listing;
   onChange: () => Promise<unknown>;
+  onDeleted?: () => void;
 };
 
-export function ListingOwnerPanel({ listing, onChange }: Props) {
+export function ListingOwnerPanel({ listing, onChange, onDeleted }: Props) {
   const t = useTranslation();
   const router = useRouter();
   const { offerUndo } = useTrashRestore();
@@ -90,9 +91,15 @@ export function ListingOwnerPanel({ listing, onChange }: Props) {
     await handle(
       async () => {
         await listingDelete(listing.slug);
-        router.push(
-          listing.is_own ? "/flohmarkt?scope=mine" : "/flohmarkt?scope=manage",
-        );
+        if (onDeleted) {
+          onDeleted();
+        } else {
+          router.push(
+            listing.is_own
+              ? "/flohmarkt?scope=mine"
+              : "/flohmarkt?scope=manage",
+          );
+        }
         offerUndo(listing.id, t.marketplace.owner.deleted);
       },
       { describeError: (error) => describeError(error) },

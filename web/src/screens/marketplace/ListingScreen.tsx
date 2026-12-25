@@ -39,9 +39,13 @@ import { useMediaQuery } from "@/utils/useMediaQuery";
 type Props = {
   slug: string;
   initialListing?: Listing;
+  panel?: {
+    onChange: () => void;
+    onClose: () => void;
+  };
 };
 
-export function ListingScreen({ slug, initialListing }: Props) {
+export function ListingScreen({ slug, initialListing, panel }: Props) {
   const t = useTranslation();
   const report = useDisclosure();
   const offerSheet = useDisclosure();
@@ -58,6 +62,16 @@ export function ListingScreen({ slug, initialListing }: Props) {
 
   if (!data) {
     return <UnreadyBanner error={error} />;
+  }
+
+  async function handleChange() {
+    await mutate();
+    panel?.onChange();
+  }
+
+  function handleDeleted() {
+    panel?.onClose();
+    panel?.onChange();
   }
 
   const listing = data;
@@ -80,10 +94,14 @@ export function ListingScreen({ slug, initialListing }: Props) {
 
   return (
     <LStack gap={{ base: "4", md: "5" }}>
-      <Breadcrumbs
-        index={{ href: "/flohmarkt", label: t.nav.marketplace }}
-        crumbs={[{ label: listing.title, href: `/flohmarkt/${listing.slug}` }]}
-      />
+      {!panel && (
+        <Breadcrumbs
+          index={{ href: "/flohmarkt", label: t.nav.marketplace }}
+          crumbs={[
+            { label: listing.title, href: `/flohmarkt/${listing.slug}` },
+          ]}
+        />
+      )}
 
       {listing.is_expired && (
         <styled.p
@@ -112,10 +130,14 @@ export function ListingScreen({ slug, initialListing }: Props) {
         w="full"
         columnGap="10"
         rowGap="6"
-        gridTemplateColumns={{
-          base: "minmax(0, 1fr)",
-          lg: "minmax(0, 7fr) minmax(0, 5fr)",
-        }}
+        gridTemplateColumns={
+          panel
+            ? "minmax(0, 1fr)"
+            : {
+                base: "minmax(0, 1fr)",
+                lg: "minmax(0, 7fr) minmax(0, 5fr)",
+              }
+        }
         alignItems="start"
       >
         <LStack gap="6" w="full" minW="0">
@@ -123,16 +145,18 @@ export function ListingScreen({ slug, initialListing }: Props) {
             <ListingGallery assets={listing.assets} title={listing.title} />
           </Box>
 
-          <Box hideBelow="lg" w="full">
-            <ListingDetails listing={listing} onReport={report.onOpen} />
-          </Box>
+          {!panel && (
+            <Box hideBelow="lg" w="full">
+              <ListingDetails listing={listing} onReport={report.onOpen} />
+            </Box>
+          )}
         </LStack>
 
         <LStack
           gap="5"
           w="full"
           minW="0"
-          position={{ lg: "sticky" }}
+          position={panel ? undefined : { lg: "sticky" }}
           top={{
             lg: "[calc(var(--grid-row-padding-top) + var(--sizes-12) + var(--grid-row-padding-inner))]",
           }}
@@ -152,7 +176,7 @@ export function ListingScreen({ slug, initialListing }: Props) {
                 <ListingShareButton listing={listing} />
                 <ListingFavouriteButton
                   listing={listing}
-                  onChange={() => mutate()}
+                  onChange={handleChange}
                 />
               </HStack>
             </WStack>
@@ -207,17 +231,21 @@ export function ListingScreen({ slug, initialListing }: Props) {
               available={available}
               label={offerLabel}
               onOpen={offerSheet.onOpen}
-              onOffered={() => mutate()}
+              onOffered={handleChange}
             />
           )}
 
           {listing.can_manage && (
-            <ListingOwnerPanel listing={listing} onChange={() => mutate()} />
+            <ListingOwnerPanel
+              listing={listing}
+              onChange={handleChange}
+              onDeleted={panel && handleDeleted}
+            />
           )}
 
           {canOffer && isWide && (
             <Box id="offer" w="full" scrollMarginTop="4">
-              <ListingOfferPanel listing={listing} onOffered={() => mutate()} />
+              <ListingOfferPanel listing={listing} onOffered={handleChange} />
             </Box>
           )}
 
@@ -241,7 +269,7 @@ export function ListingScreen({ slug, initialListing }: Props) {
           </HStack>
         </LStack>
 
-        <Box hideFrom="lg" w="full">
+        <Box hideFrom={panel ? undefined : "lg"} w="full">
           <ListingDetails listing={listing} onReport={report.onOpen} />
         </Box>
       </Grid>
@@ -252,7 +280,7 @@ export function ListingScreen({ slug, initialListing }: Props) {
             listing={listing}
             mode="form"
             onOffered={async () => {
-              await mutate();
+              await handleChange();
               offerSheet.onClose();
             }}
           />

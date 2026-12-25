@@ -30,9 +30,10 @@ type Props = {
   listing: Listing;
   onChange?: () => void;
   priority?: boolean;
+  current?: boolean;
 };
 
-export function ListingCard({ listing, onChange, priority }: Props) {
+export function ListingCard({ listing, onChange, priority, current }: Props) {
   const t = useTranslation();
 
   const hasStats =
@@ -48,6 +49,8 @@ export function ListingCard({ listing, onChange, priority }: Props) {
       href={listingURL(listing)}
       imageURLs={listing.assets.map((a) => getAssetURL(a.path))}
       priority={priority}
+      current={current}
+      data-glide={listing.slug}
       action={
         <ListingFavouriteButton listing={listing} onChange={onChange} overlay />
       }
@@ -152,9 +155,11 @@ type ViewProps = {
   coverURL?: string;
   imageURLs?: string[];
   priority?: boolean;
+  current?: boolean;
   action?: ReactNode;
   footer?: ReactNode;
   "data-testid"?: string;
+  "data-glide"?: string;
 };
 
 export function ListingCardView({
@@ -163,6 +168,7 @@ export function ListingCardView({
   coverURL,
   imageURLs,
   priority,
+  current,
   action,
   footer,
   ...rest
@@ -209,6 +215,8 @@ export function ListingCardView({
       _hover={href ? { borderColor: "border.default" } : undefined}
       outlineWidth="medium"
       outlineOffset="1"
+      outlineStyle={current ? "solid" : undefined}
+      outlineColor={current ? "fg.default" : undefined}
       _focusWithin={{ outlineStyle: "solid", outlineColor: "border.accent" }}
       className={href ? styles["spotlight"] : undefined}
       data-spotlight={href ? "" : undefined}
@@ -268,7 +276,12 @@ export function ListingCardView({
         minW="0"
       >
         {href ? (
-          <Link href={href} className={linkReset} data-focus-ring="none">
+          <Link
+            href={href}
+            className={linkReset}
+            data-focus-ring="none"
+            aria-current={current || undefined}
+          >
             {title}
           </Link>
         ) : (

@@ -179,6 +179,10 @@ test.describe("Flea market", () => {
     const card = page.getByTestId("listing-card").filter({ hasText: title });
     await expect(card).toBeVisible({ timeout: 10000 });
     await card.getByRole("link", { name: title }).last().click();
+    await page
+      .getByTestId("listing-panel")
+      .getByRole("link", { name: "Open full page" })
+      .click();
     await expect(page).toHaveURL(listingURL);
 
     await expect(
@@ -447,6 +451,97 @@ test.describe("Flea market", () => {
       shown.filter((f) => f.opacity !== 1),
       JSON.stringify(frames.slice(0, 40)),
     ).toEqual([]);
+
+    await context.close();
+  });
+
+  test("wide screens open listings beside the list", async ({ browser }) => {
+    await setMarketplaceEnabled(true);
+
+    const context = await newContext(browser, {
+      viewport: { width: 1920, height: 1000 },
+    });
+    const page = await context.newPage();
+    const firstTitle = unique("Artikulator");
+    const secondTitle = unique("Phantomkopf");
+
+    await registerUser(page, unique("panelseller"));
+    await setPhone(page, "0664 5556677");
+    const firstURL = await createFixedPriceListing(page, firstTitle, 30);
+    const secondURL = await createFixedPriceListing(page, secondTitle, 60);
+
+    await page.goto("/flohmarkt");
+    await clearOverlays(page);
+
+    const cardFor = (title: string) =>
+      page.getByTestId("listing-card").filter({ hasText: title });
+    const open = (title: string) =>
+      cardFor(title).getByRole("link", { name: title }).last().click();
+    const panel = page.getByTestId("listing-panel");
+    const slugOf = (url: string) => url.replace("/flohmarkt/", "");
+    const settle = () => page.waitForTimeout(500);
+
+    await expect(cardFor(firstTitle)).toBeVisible({ timeout: 10000 });
+    await settle();
+    const before = (await cardFor(firstTitle).boundingBox())!;
+
+    await open(firstTitle);
+    await expect(page).toHaveURL(`/flohmarkt?listing=${slugOf(firstURL)}`);
+    await expect(panel.getByRole("heading", { name: firstTitle })).toBeVisible();
+    await settle();
+
+    const beside = (await cardFor(firstTitle).boundingBox())!;
+    const panelBox = (await panel.boundingBox())!;
+    expect(Math.abs(beside.y - before.y)).toBeLessThan(2);
+    expect(beside.x + beside.width).toBeLessThan(panelBox.x);
+    expect(panelBox.x + panelBox.width).toBeLessThan(1920);
+
+    await open(secondTitle);
+    await expect(page).toHaveURL(`/flohmarkt?listing=${slugOf(secondURL)}`);
+    await expect(
+      panel.getByRole("heading", { name: secondTitle }),
+    ).toBeVisible();
+    await expect(panel.getByRole("heading", { name: firstTitle })).toHaveCount(
+      0,
+    );
+
+    await page
+      .getByRole("button", { name: "Instrumente & Ausrüstung" })
+      .click();
+    await expect(page).toHaveURL(/category=instruments/);
+    await expect(
+      panel.getByRole("heading", { name: secondTitle }),
+    ).toBeVisible();
+
+    await page.goBack();
+    await expect(page).toHaveURL("/flohmarkt");
+    await expect(panel).toHaveCount(0);
+
+    await open(firstTitle);
+    await expect(panel).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
+    await expect(page).toHaveURL("/flohmarkt");
+
+    await open(firstTitle);
+    await panel.getByRole("button", { name: "Delete" }).click();
+    await panel.getByRole("button", { name: "Hold to delete" }).hover();
+    await page.mouse.down();
+    await expect(panel).toHaveCount(0, { timeout: 10000 });
+    await page.mouse.up();
+    await expect(cardFor(firstTitle)).toHaveCount(0);
+    await expect(cardFor(secondTitle)).toBeVisible();
+    await expect(page).toHaveURL("/flohmarkt");
+
+    await open(secondTitle);
+    await page.reload();
+    await expect(
+      panel.getByRole("heading", { name: secondTitle }),
+    ).toBeVisible();
+
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await expect(page).toHaveURL(secondURL);
+    await expect(panel).toHaveCount(0);
 
     await context.close();
   });

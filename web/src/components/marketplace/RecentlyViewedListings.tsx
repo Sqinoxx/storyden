@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { MouseEventHandler, useEffect, useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ChevronDownIcon } from "@/components/ui/icons/Chevron";
@@ -20,9 +20,14 @@ const OPEN_KEY = "storyden:marketplace:recently-viewed-open";
 const PEEK = 5;
 const EASE = "[cubic-bezier(0.65, 0, 0.35, 1)]";
 
-export function RecentlyViewedListings() {
+type Props = {
+  paused?: boolean;
+  onClickCapture?: MouseEventHandler<HTMLElement>;
+};
+
+export function RecentlyViewedListings({ paused, onClickCapture }: Props) {
   const t = useTranslation();
-  const { items, clear } = useRecentListings();
+  const { items, clear } = useRecentListings(paused);
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const fadeRef = useScrollFade<HTMLDivElement>();
@@ -55,6 +60,8 @@ export function RecentlyViewedListings() {
       borderStyle="solid"
       borderColor="border.subtle"
       borderRadius="2xl"
+      onClickCapture={onClickCapture}
+      data-glide=""
       data-testid="marketplace-recently-viewed"
       data-open={open}
     >

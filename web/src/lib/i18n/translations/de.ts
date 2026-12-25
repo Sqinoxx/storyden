@@ -1692,6 +1692,8 @@ export const de: Translations = {
         "Dieses Inserat ist abgelaufen und auf dem Flohmarkt nicht mehr sichtbar.",
       expiredDeletion:
         "Verlängere es bis {date}, sonst wird es automatisch gelöscht.",
+      panel: "Inserat",
+      openFullPage: "Ganze Seite öffnen",
       share: "Teilen",
       linkCopied: "Link kopiert",
       favourite: "Merken – bei Preissenkung benachrichtigen",

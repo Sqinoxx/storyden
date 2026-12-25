@@ -49,6 +49,7 @@ import { eurosToCents, formatCents } from "@/lib/marketplace/marketplace";
 import { Box, Flex, Grid, HStack, LStack, styled } from "@/styled-system/jsx";
 import { hasPermission } from "@/utils/permissions";
 import { useBorderSpotlight } from "@/utils/useBorderSpotlight";
+import { useDetailLayout } from "@/utils/useDetailLayout";
 import { useDisclosure } from "@/utils/useDisclosure";
 import { useFlipReflow } from "@/utils/useFlipReflow";
 import { useScrollRestoration } from "@/utils/useScrollRestoration";
@@ -56,7 +57,9 @@ import { useStuck } from "@/utils/useStuck";
 
 import styles from "./MarketplaceIndexScreen.module.css";
 
+import { ListingDetailPanel } from "./ListingDetailPanel";
 import { useInfiniteListings } from "./useInfiniteListings";
+import { useListingPanel } from "./useListingPanel";
 import { useMarketplaceFilters } from "./useMarketplaceFilters";
 
 const PRIORITY_CARDS = 4;
@@ -88,7 +91,10 @@ export function MarketplaceIndexScreen() {
   const session = useSession();
   const canManage = hasPermission(session, Permission.MANAGE_LISTINGS);
   const filterSheet = useDisclosure();
+  const rootRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const panel = useListingPanel();
+  useDetailLayout(rootRef, panel.open, panel.slug);
   useFlipReflow(gridRef, showGrid ? listings.map((l) => l.id) : []);
   useBorderSpotlight(gridRef, showGrid);
   useScrollRestoration("flohmarkt", data !== undefined);
@@ -274,6 +280,7 @@ export function MarketplaceIndexScreen() {
 
   return (
     <LStack
+      ref={rootRef}
       gap={{ base: "4", md: "5" }}
       css={{ "& > *:not([data-sticky])": { isolation: "isolate" } }}
     >
@@ -291,7 +298,7 @@ export function MarketplaceIndexScreen() {
       />
 
       <HStack w="full" gap="3" justify="space-between" alignItems="end">
-        <LStack gap="1" minW="0">
+        <LStack gap="1" minW="0" data-glide="">
           <Heading
             size="2xl"
             fontWeight="bold"
@@ -300,11 +307,22 @@ export function MarketplaceIndexScreen() {
           >
             {t.marketplace.title}
           </Heading>
-          <styled.p color="fg.muted" fontSize="sm" hideBelow="md">
+          <styled.p
+            color="fg.muted"
+            fontSize="sm"
+            hideBelow="md"
+            maxW="full"
+            truncate
+          >
             {t.marketplace.description}
           </styled.p>
         </LStack>
-        <LinkButton href="/flohmarkt/new" flexShrink="0" borderRadius="full">
+        <LinkButton
+          href="/flohmarkt/new"
+          flexShrink="0"
+          borderRadius="full"
+          data-glide=""
+        >
           <AddIcon />
           <styled.span hideFrom="md">{t.marketplace.newShort}</styled.span>
           <styled.span hideBelow="md">{t.marketplace.newListing}</styled.span>
@@ -356,6 +374,7 @@ export function MarketplaceIndexScreen() {
       >
         <HStack
           ref={scopesFadeRef}
+          data-glide=""
           className={scrollFadeClass}
           w="full"
           gap={{ base: "4", md: "6" }}
@@ -392,7 +411,7 @@ export function MarketplaceIndexScreen() {
             role="search"
             onSubmit={handleSearch}
           >
-            <Box position="relative" flex="1" minW="0">
+            <Box position="relative" flex="1" minW="0" data-glide="">
               <Flex
                 position="absolute"
                 insetY="0"
@@ -429,6 +448,7 @@ export function MarketplaceIndexScreen() {
               aria-label={t.marketplace.filters}
               title={t.marketplace.filtersAndSort}
               onClick={filterSheet.onOpen}
+              data-glide=""
             >
               <FilterIcon />
               <styled.span hideBelow="md">{t.marketplace.filters}</styled.span>
@@ -461,6 +481,7 @@ export function MarketplaceIndexScreen() {
               px="4"
               borderRadius="full"
               hideBelow="md"
+              data-glide=""
               aria-label={t.marketplace.sort}
               value={sort}
               onChange={(e) => updateSort(e.target.value)}
@@ -470,6 +491,7 @@ export function MarketplaceIndexScreen() {
 
           <HStack
             ref={categoriesFadeRef}
+            data-glide=""
             className={scrollFadeClass}
             w={{ base: "[calc(100% + var(--spacing-4))]", md: "full" }}
             mx={{ base: "-2", md: "0" }}
@@ -492,10 +514,16 @@ export function MarketplaceIndexScreen() {
         </LStack>
       </LStack>
 
-      {showRecent && <RecentlyViewedListings />}
+      {showRecent && (
+        <RecentlyViewedListings
+          paused={panel.open}
+          onClickCapture={panel.handleListingClick}
+        />
+      )}
 
       <HStack
         ref={filtersFadeRef}
+        data-glide=""
         className={scrollFadeClass}
         w="full"
         gap="2"
@@ -624,6 +652,7 @@ export function MarketplaceIndexScreen() {
             className={styles["grid"]}
             position="relative"
             w="full"
+            onClickCapture={panel.handleListingClick}
             aria-busy={outdated || (hasMore && !canLoadMore && !moreFailed)}
             columnGap={{ base: "3", md: "5" }}
             rowGap={{ base: "5", md: "7" }}
@@ -635,6 +664,7 @@ export function MarketplaceIndexScreen() {
                 listing={l}
                 onChange={refresh}
                 priority={i < PRIORITY_CARDS}
+                current={l.slug === panel.slug}
               />
             ))}
             {hasMore && !moreFailed && (
@@ -657,6 +687,15 @@ export function MarketplaceIndexScreen() {
             </Button>
           )}
         </>
+      )}
+
+      {panel.isWide && (
+        <ListingDetailPanel
+          slug={panel.slug}
+          initialListing={listings.find((l) => l.slug === panel.slug)}
+          onChange={refresh}
+          onClose={panel.close}
+        />
       )}
 
       <ModalDrawer title={t.marketplace.filtersAndSort} {...filterSheet}>

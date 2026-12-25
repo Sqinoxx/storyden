@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Listing } from "@/api/openapi-schema";
 
@@ -60,21 +60,27 @@ export function clearRecentListings() {
   write([]);
 }
 
-export function useRecentListings() {
+export function useRecentListings(paused = false) {
   const [items, setItems] = useState<RecentListing[]>([]);
+  const loaded = useRef(false);
 
   useEffect(() => {
     const sync = () => setItems(read());
-    sync();
+    if (!paused || !loaded.current) sync();
+    loaded.current = true;
+    if (paused) return;
     window.addEventListener(CHANGE_EVENT, sync);
     window.addEventListener("storage", sync);
     return () => {
       window.removeEventListener(CHANGE_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
-  }, []);
+  }, [paused]);
 
-  const clear = useCallback(() => clearRecentListings(), []);
+  const clear = useCallback(() => {
+    clearRecentListings();
+    setItems([]);
+  }, []);
 
   return { items, clear };
 }

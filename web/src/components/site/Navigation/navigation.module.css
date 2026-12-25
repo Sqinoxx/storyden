@@ -197,6 +197,8 @@
     visibility: hidden;
     display: block;
     grid-area: rightbar;
+    justify-self: end;
+    width: calc(18rem + 30px);
     overflow: hidden;
 
     /* NOTE: This maintains the shadow bleed despite the overflow hidden prop. */
@@ -284,13 +286,16 @@
 
 @media screen and (min-width: 1280px) {
   .navgrid {
+    --detail-panel-width: clamp(28rem, 36vw, 44rem);
+    --rightbar-width: 18rem;
+
     grid-template-columns:
       var(--grid-col-padding-left)
       18rem
       minmax(var(--grid-col-padding-inner), 1fr)
       minmax(0, var(--sizes-breakpoint-lg))
       minmax(var(--grid-col-padding-inner-right), 1fr)
-      18rem
+      var(--rightbar-width)
       var(--grid-col-padding-right);
 
     grid-template-areas:
@@ -299,6 +304,24 @@
       " padleft  padmid    padmid   padmid   padmid   padmid    padright "
       " padleft  leftbar   .        main     .        rightbar  padright "
       " padbl    padbot    padbot   padbot   padbot   padbot    padbr    ";
+  }
+}
+
+@media screen and (min-width: 1280px) {
+  .navigation__container[data-detail-open] .navgrid {
+    --rightbar-width: var(--detail-panel-width);
+  }
+
+  .navigation__container .rightbar {
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s;
+  }
+
+  .navigation__container[data-detail-open] .rightbar {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
 }
 

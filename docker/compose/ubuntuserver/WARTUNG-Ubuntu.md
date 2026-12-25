@@ -546,5 +546,6 @@ liegen (nur Platz, keine Fehler).
 | Code-Update übernehmen (Server) | `docker compose up -d` |
 | Auf alte Version zurück | `.env`: `STORYDEN_IMAGE=storyden-server:<datum>` → `docker compose up -d storyden` |
 | Externe Platte einrichten / prüfen | `sudo bash externe-platte.sh einrichten /dev/sdX` / `status` |
+| CPU-Leistung und Hitze begrenzen (15 Watt, höchstens 85 °C) / prüfen / aufheben | `sudo bash leistungsgrenze.sh setzen 15` / `status` / `entfernen` |
 | Automatik für externe Platte nachrüsten | `sudo bash externe-platte.sh auto-installieren`, Schalter im Admin unter „Speicher“ |
 | Postgres-Shell | `docker compose exec -T postgres psql -U storyden storyden` |

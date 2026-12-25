@@ -2,7 +2,13 @@ import { expect, test } from "@playwright/test";
 
 import { createAdmin, login } from "../access_key_admin_assignment";
 import { MOCK_SUB_FOLDER_ID, addFolder } from "../drive/drive_helpers";
-import { PASSWORD, dismissOnboarding, registerUser, unique } from "../helpers";
+import {
+  PASSWORD,
+  clearOverlays,
+  dismissOnboarding,
+  registerUser,
+  unique,
+} from "../helpers";
 
 test("drive folders behind a pass stay listed but locked until unlocked", async ({
   page,
@@ -36,7 +42,7 @@ test("drive folders behind a pass stay listed but locked until unlocked", async 
   await registerUser(member, memberHandle);
 
   await member.goto("/drive");
-  await dismissOnboarding(member);
+  await clearOverlays(member);
   const folderLink = member.getByRole("link", { name: folderName });
   await expect(folderLink.getByTestId("drive-folder-locked-icon")).toBeVisible({
     timeout: 10000,

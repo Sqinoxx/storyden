@@ -1,0 +1,116 @@
+.tile {
+  --folder-colour: var(--colors-accent-default);
+  --folder-back: color-mix(
+    in srgb,
+    var(--folder-colour) 38%,
+    var(--colors-bg-default)
+  );
+  --folder-flap: color-mix(
+    in srgb,
+    var(--folder-colour) 14%,
+    var(--colors-bg-default)
+  );
+  --colors-fg-muted: color-mix(
+    in srgb,
+    var(--colors-fg-default) 72%,
+    transparent
+  );
+  position: relative;
+  display: flex;
+  height: 100%;
+  padding-top: var(--spacing-3);
+  border-radius: var(--radii-md);
+  color: var(--colors-fg-default);
+}
+
+.locked {
+  --folder-colour: var(--colors-fg-subtle);
+}
+
+.back {
+  position: absolute;
+  inset: calc(var(--spacing-3) / 2) 0 0;
+  border-radius: 0 var(--radii-md) var(--radii-md) var(--radii-md);
+  background: var(--folder-back);
+}
+
+.back::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 38%;
+  height: calc(var(--spacing-3) / 2);
+  border-radius: var(--radii-md) var(--radii-md) 0 0;
+  background: inherit;
+}
+
+.sheet {
+  position: absolute;
+  top: var(--spacing-3);
+  left: var(--spacing-2);
+  right: var(--spacing-2);
+  height: var(--spacing-6);
+  border-radius: var(--radii-xs) var(--radii-xs) 0 0;
+  background: var(--colors-bg-default);
+  transition: transform var(--durations-normal) var(--easings-emphasized-in);
+}
+
+.flap {
+  position: absolute;
+  inset: var(--spacing-3) 0 0;
+  border-radius: var(--radii-md);
+  background: var(--folder-flap);
+  transform-origin: bottom;
+  transition: transform var(--durations-normal) var(--easings-emphasized-in);
+}
+
+.label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  width: 100%;
+  min-width: 0;
+  padding: var(--spacing-3);
+}
+
+@media (hover: hover) {
+  .tile:hover .sheet {
+    transform: translateY(calc(var(--spacing-1) * -1));
+  }
+
+  .tile:hover .flap {
+    transform: scaleY(0.94);
+  }
+}
+
+.tile:focus-visible .sheet,
+.tile:has(.opening) .sheet {
+  transform: translateY(calc(var(--spacing-1) * -1));
+}
+
+.tile:focus-visible .flap,
+.tile:has(.opening) .flap {
+  transform: scaleY(0.94);
+}
+
+.opening {
+  position: absolute;
+  right: var(--spacing-3);
+  bottom: var(--spacing-3);
+  animation: opening-in var(--durations-fast) var(--durations-fast) both;
+}
+
+@keyframes opening-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .flap {
+    transition: none;
+  }
+}

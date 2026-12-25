@@ -42,10 +42,11 @@ export const Head = withContext<
   Assign<HTMLStyledProps<"head">, PolymorphicProps>
 >(ark.thead, "head");
 
-export const Header = withContext<
-  HTMLTableCellElement,
-  Assign<HTMLStyledProps<"th">, PolymorphicProps>
->(ark.th, "header");
+export type HeaderProps = Assign<HTMLStyledProps<"th">, PolymorphicProps>;
+export const Header = withContext<HTMLTableCellElement, HeaderProps>(
+  ark.th,
+  "header",
+);
 
 export const Row = withContext<
   HTMLTableRowElement,

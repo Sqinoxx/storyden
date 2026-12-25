@@ -1,4 +1,4 @@
-import type { Translations } from "@/lib/i18n";
+import type { Language, Translations } from "@/lib/i18n";
 
 type KindKey = keyof Translations["drive"]["kinds"];
 
@@ -29,7 +29,7 @@ export function driveKindLabel(
 
 const UNITS = ["B", "KB", "MB", "GB", "TB"];
 
-export function driveFileSize(bytes: number | undefined) {
+export function driveFileSize(bytes: number | undefined, language: Language) {
   if (bytes === undefined) return "";
 
   let value = bytes;
@@ -40,20 +40,26 @@ export function driveFileSize(bytes: number | undefined) {
     unit++;
   }
 
-  const rounded = unit === 0 ? value : Math.round(value * 10) / 10;
+  const rounded = value.toLocaleString(language, {
+    maximumFractionDigits: value < 10 && unit > 0 ? 1 : 0,
+  });
 
   return `${rounded} ${UNITS[unit]}`;
 }
 
-export function driveModifiedAt(timestamp: string | undefined) {
+export function driveModifiedAt(
+  timestamp: string | undefined,
+  language: Language,
+) {
   if (!timestamp) return "";
 
   const date = new Date(timestamp);
   if (Number.isNaN(date.getTime())) return "";
 
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(language, {
     year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone: "Europe/Berlin",
   });
 }

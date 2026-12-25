@@ -1,7 +1,13 @@
 "use client";
 
 import { Portal } from "@ark-ui/react";
-import { Download, FileText, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  FileText,
+  X,
+} from "lucide-react";
 import React, { PropsWithChildren, useEffect, useState } from "react";
 
 import { recheckSession } from "@/api/client";
@@ -130,6 +136,8 @@ interface FilePreviewModalProps {
   find?: PdfFind;
   onClose: () => void;
   onDownload: () => void;
+  onPrevious?: () => void;
+  onNext?: () => void;
 }
 
 export function FilePreviewModal({
@@ -140,6 +148,8 @@ export function FilePreviewModal({
   find,
   onClose,
   onDownload,
+  onPrevious,
+  onNext,
 }: FilePreviewModalProps) {
   const t = useTranslation();
   const previewType = detectPreviewType(mimeType, displayName);
@@ -185,14 +195,18 @@ export function FilePreviewModal({
     trackUsage({ t: "file_preview", p: window.location.pathname, u: url });
   }, [url]);
 
-  // Close on Escape
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.target instanceof Element && e.target.closest("input, textarea"))
+        return;
+      if (e.key === "ArrowLeft") onPrevious?.();
+      if (e.key === "ArrowRight") onNext?.();
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [onClose]);
+  }, [onClose, onPrevious, onNext]);
 
   if (!mounted) return null;
 
@@ -274,6 +288,17 @@ export function FilePreviewModal({
           gap="3"
           flexShrink="0"
         >
+          {(onPrevious || onNext) && (
+            <styled.div display="flex" flexShrink="0" ml="-2">
+              <StepButton label={t.filePreview.previous} onClick={onPrevious}>
+                <ChevronLeft size={18} />
+              </StepButton>
+              <StepButton label={t.filePreview.next} onClick={onNext}>
+                <ChevronRight size={18} />
+              </StepButton>
+            </styled.div>
+          )}
+
           <styled.span
             fontSize="sm"
             fontWeight="medium"
@@ -422,6 +447,39 @@ export function FilePreviewModal({
         </styled.div>
       </styled.div>
     </Portal>
+  );
+}
+
+function StepButton({
+  label,
+  onClick,
+  children,
+}: PropsWithChildren<{ label: string; onClick?: () => void }>) {
+  return (
+    <styled.button
+      type="button"
+      onClick={onClick}
+      disabled={!onClick}
+      title={label}
+      aria-label={label}
+      display="inline-flex"
+      alignItems="center"
+      justifyContent="center"
+      w="8"
+      h="8"
+      borderRadius="md"
+      color="fg.muted"
+      cursor="pointer"
+      _hover={{ bgColor: "bg.muted", color: "fg.default" }}
+      _disabled={{
+        opacity: "4",
+        cursor: "default",
+        bgColor: "transparent",
+        color: "fg.muted",
+      }}
+    >
+      {children}
+    </styled.button>
   );
 }
 

@@ -1,5 +1,7 @@
 import { Page, expect } from "@playwright/test";
 
+import { clearOverlays } from "../helpers";
+
 // The e2e backend runs with GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON=mock, which
 // serves a fixed in-memory tree: "Mock Drive" holding notes.txt and a
 // "Handouts" subfolder containing handout.pdf.
@@ -30,6 +32,7 @@ export async function addFolder(
   driveFolderID: string,
 ) {
   await page.goto("/admin?tab=drive");
+  await clearOverlays(page);
   await expect(
     page.getByRole("heading", { name: "Add a folder" }),
   ).toBeVisible();
@@ -43,4 +46,32 @@ export async function addFolder(
   await page.getByRole("button", { name: "Add", exact: true }).click();
 
   await expect(page.getByRole("cell", { name, exact: true })).toBeVisible();
+}
+
+type StubEntry = {
+  name: string;
+  mime_type: string;
+  size?: number;
+  modified_at?: string;
+  is_folder?: boolean;
+  previewable?: boolean;
+};
+
+export async function stubFolderEntries(page: Page, entries: StubEntry[]) {
+  await page.route(/\/api\/drive\/folders\/[^/]+\/contents/, async (route) => {
+    const response = await route.fetch();
+    const contents = await response.json();
+    await route.fulfill({
+      response,
+      json: {
+        ...contents,
+        entries: entries.map((entry, i) => ({
+          id: `stub-${i}`,
+          is_folder: false,
+          previewable: !entry.is_folder,
+          ...entry,
+        })),
+      },
+    });
+  });
 }

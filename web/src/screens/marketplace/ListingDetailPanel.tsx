@@ -29,7 +29,7 @@ type Props = {
   slug: string | null;
   initialListing?: Listing;
   onChange: () => void;
-  onClose: () => void;
+  onClose: (slug?: string) => void;
 };
 
 export function ListingDetailPanel({
@@ -88,7 +88,7 @@ export function ListingDetailPanel({
                 variant="ghost"
                 aria-label={t.actions.close}
                 title={t.actions.close}
-                onClick={onClose}
+                onClick={() => onClose()}
               >
                 <CloseIcon />
               </IconButton>

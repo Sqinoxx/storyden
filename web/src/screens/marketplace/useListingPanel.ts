@@ -2,20 +2,43 @@ import { useRouter } from "next/navigation";
 import { parseAsString, useQueryState } from "nuqs";
 import { MouseEvent, useEffect, useRef } from "react";
 
+import { useUsageDetail } from "@/lib/usage/UsageTracker";
 import { useMediaQuery } from "@/utils/useMediaQuery";
 
 const LISTING_PATH = "/flohmarkt/";
 const TYPING = "input, textarea, select, [contenteditable]";
-const OPEN_DIALOG =
-  "[role=dialog]:not([hidden]), [role=alertdialog]:not([hidden])";
+const OPEN_OVERLAY = [
+  "[role=dialog]:not([hidden])",
+  "[role=alertdialog]:not([hidden])",
+  "[role=menu][data-state=open]",
+  "[role=listbox][data-state=open]",
+].join(", ");
+
+function searchWithoutListing() {
+  const params = new URLSearchParams(window.location.search);
+  params.delete("listing");
+  params.sort();
+  return params.toString();
+}
 
 export function useListingPanel() {
   const router = useRouter();
   const isWide = useMediaQuery("(min-width: 1280px)");
   const [slug, setSlug] = useQueryState("listing", parseAsString);
-  const ownsHistoryEntry = useRef(false);
+  const slugRef = useRef<string | null>(null);
+  const openedFrom = useRef<string | null>(null);
+  const goingBack = useRef(false);
 
   const open = isWide === undefined ? undefined : isWide && slug !== null;
+  useUsageDetail(open ? LISTING_PATH + slug : null);
+
+  useEffect(() => {
+    slugRef.current = slug;
+    if (!slug) openedFrom.current = null;
+    return () => {
+      slugRef.current = null;
+    };
+  }, [slug]);
 
   useEffect(() => {
     if (isWide === false && slug) router.replace(LISTING_PATH + slug);
@@ -23,7 +46,8 @@ export function useListingPanel() {
 
   useEffect(() => {
     const onPopState = () => {
-      ownsHistoryEntry.current = false;
+      openedFrom.current = null;
+      goingBack.current = false;
     };
     window.addEventListener("popstate", onPopState);
     return () => {
@@ -49,18 +73,32 @@ export function useListingPanel() {
     // Going back must close the panel where the reader is now, not scroll to
     // where they were when it opened.
     window.history.scrollRestoration = "manual";
-    setSlug(href.slice(LISTING_PATH.length), {
-      history: slug || ownsHistoryEntry.current ? "replace" : "push",
+    const from = searchWithoutListing();
+    const flushed = setSlug(href.slice(LISTING_PATH.length), {
+      history: slug ? "replace" : "push",
     });
-    ownsHistoryEntry.current = true;
+    if (!slug) {
+      flushed.then(() => {
+        if (slugRef.current) openedFrom.current = from;
+      });
+    }
   }
 
-  function close() {
-    if (!slug) return;
-    setSlug(null, { history: "replace" });
+  function close(only?: string) {
+    const current = slugRef.current;
+    if (!current || goingBack.current) return;
+    if (only !== undefined && only !== current) return;
+
+    if (openedFrom.current === searchWithoutListing()) {
+      goingBack.current = true;
+      window.history.back();
+    } else {
+      setSlug(null, { history: "replace" });
+    }
+
     document
       .querySelector<HTMLElement>(
-        `[data-glide="${CSS.escape(slug)}"] a[data-focus-ring]`,
+        `[data-glide="${CSS.escape(current)}"] a[data-focus-ring]`,
       )
       ?.focus({ preventScroll: true });
   }
@@ -73,7 +111,7 @@ export function useListingPanel() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       if ((event.target as Element).matches?.(TYPING)) return;
-      if (document.querySelector(OPEN_DIALOG)) return;
+      if (document.querySelector(OPEN_OVERLAY)) return;
       closeRef.current();
     };
     window.addEventListener("keydown", onKeyDown, { capture: true });

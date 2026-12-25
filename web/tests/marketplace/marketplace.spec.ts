@@ -89,6 +89,68 @@ async function createFixedPriceListing(
   return new URL(page.url()).pathname;
 }
 
+async function createListingViaAPI(page: Page, title: string) {
+  const response = await page.request.post(
+    `${process.env["PUBLIC_API_ADDRESS"]}/api/listings`,
+    {
+      data: {
+        title,
+        price: 6000,
+        price_type: "negotiable",
+        condition: "like_new",
+        category: "instruments",
+      },
+    },
+  );
+  expect(response.ok(), await response.text()).toBe(true);
+  return (await response.json()).slug as string;
+}
+
+const PANEL_VIEWPORT = { width: 1400, height: 1000 };
+
+const panelOf = (page: Page) => page.getByTestId("listing-panel");
+
+const cardOf = (page: Page, slug: string) =>
+  page.locator(`[data-testid="listing-card"][data-glide="${slug}"]`);
+
+async function openInPanel(page: Page, slug: string) {
+  await cardOf(page, slug).locator("a[data-focus-ring]").click();
+  await expect(page).toHaveURL(new RegExp(`listing=${slug}`));
+  await expect(panelOf(page)).toBeVisible();
+  await page.waitForTimeout(500);
+}
+
+async function openMarketplace(page: Page) {
+  await page.goto("/flohmarkt");
+  await clearOverlays(page);
+  await expect(page.getByTestId("listing-card").first()).toBeVisible();
+}
+
+async function followLink(page: Page, href: string) {
+  await page.evaluate(
+    (to) =>
+      (
+        window as unknown as {
+          next: { router: { push(href: string): void } };
+        }
+      ).next.router.push(to),
+    href,
+  );
+}
+
+async function slugsInView(page: Page) {
+  return page.getByTestId("listing-card").evaluateAll((cards) =>
+    cards
+      .filter((card) => {
+        const { top, bottom } = card
+          .querySelector("a[data-focus-ring]")!
+          .getBoundingClientRect();
+        return top > 200 && bottom < window.innerHeight - 20;
+      })
+      .map((card) => (card as HTMLElement).dataset["glide"]!),
+  );
+}
+
 test.describe("Flea market", () => {
   test.describe.configure({ mode: "serial" });
 
@@ -544,6 +606,209 @@ test.describe("Flea market", () => {
     await expect(panel).toHaveCount(0);
 
     await context.close();
+  });
+
+  test("panel keeps history and scroll position", async ({ browser }) => {
+    await setMarketplaceEnabled(true);
+
+    const context = await newContext(browser, { viewport: PANEL_VIEWPORT });
+    const page = await context.newPage();
+    const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
+
+    await registerUser(page, unique("panelhistory"));
+    await setPhone(page, "0664 5556677");
+    const slugs: string[] = [];
+    for (let i = 0; i < 16; i++) {
+      slugs.push(await createListingViaAPI(page, unique(`Artikel ${i}`)));
+    }
+    const newest = slugs.at(-1)!;
+    const other = slugs.at(-2)!;
+
+    await page.goto("/settings");
+    await openMarketplace(page);
+    await openInPanel(page, newest);
+    await page.keyboard.press("Escape");
+    await expect(panelOf(page)).toHaveCount(0);
+    await expect(page).toHaveURL("/flohmarkt");
+    await page.goBack();
+    await expect(page).toHaveURL(/\/settings/);
+
+    await openMarketplace(page);
+    await openInPanel(page, newest);
+    await page
+      .getByRole("button", { name: "Instrumente & Ausrüstung" })
+      .click();
+    await expect(page).toHaveURL(/category=instruments/);
+    await panelOf(page).getByRole("button", { name: "Close" }).click();
+    await expect(panelOf(page)).toHaveCount(0);
+    await expect(page).toHaveURL("/flohmarkt?category=instruments");
+
+    await openMarketplace(page);
+    await openInPanel(page, newest);
+    await followLink(page, "/flohmarkt");
+    await expect(panelOf(page)).toHaveCount(0);
+    await openInPanel(page, other);
+    await page.goBack();
+    await expect(page).toHaveURL("/flohmarkt");
+    await expect(panelOf(page)).toHaveCount(0);
+
+    await openInPanel(page, newest);
+    await page.getByRole("button", { name: "Account menu" }).click();
+    const menu = page.getByRole("menu").first();
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await page.waitForTimeout(500);
+    await expect(panelOf(page)).toBeVisible();
+
+    await openMarketplace(page);
+    await page.evaluate(() => window.scrollTo(0, 700));
+    await page.waitForTimeout(300);
+    const [first] = await slugsInView(page);
+    await openInPanel(page, first!);
+    const second = (await slugsInView(page)).find((s) => s !== first);
+    await openInPanel(page, second!);
+    const before = await scrollY();
+    expect(before).toBeGreaterThan(200);
+    await panelOf(page).getByRole("link", { name: "Open full page" }).click();
+    await expect(page).toHaveURL(`/flohmarkt/${second}`);
+    await expect(page.getByTestId("listing-price")).toBeVisible();
+    await page.waitForTimeout(250);
+    await page.goBack();
+    await expect(panelOf(page)).toBeVisible();
+    await expect.poll(scrollY).toBe(before);
+
+    await page.goBack();
+    await expect(panelOf(page)).toHaveCount(0);
+    await page.waitForTimeout(500);
+    expect(await scrollY()).toBeGreaterThan(200);
+    await followLink(page, "/settings");
+    await expect(page).toHaveURL(/\/settings/);
+    await expect(page.getByTestId("listing-card")).toHaveCount(0);
+    await followLink(page, "/flohmarkt");
+    await expect(page.getByTestId("listing-card").first()).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await scrollY()).toBe(0);
+
+    await context.close();
+  });
+
+  test("panel keeps offers and notices deleted listings", async ({
+    browser,
+  }) => {
+    await setMarketplaceEnabled(true);
+
+    const sellerContext = await newContext(browser, {
+      viewport: PANEL_VIEWPORT,
+    });
+    const buyerContext = await newContext(browser, {
+      viewport: PANEL_VIEWPORT,
+    });
+    await buyerContext.addInitScript(() => {
+      const reports: string[] = [];
+      (window as unknown as { reports: string[] }).reports = reports;
+      navigator.sendBeacon = (_, body) => {
+        reports.push(String(body));
+        return true;
+      };
+    });
+    const seller = await sellerContext.newPage();
+    const buyer = await buyerContext.newPage();
+
+    await registerUser(seller, unique("panelowner"));
+    await setPhone(seller, "0664 5556677");
+    const kept = await createListingViaAPI(seller, unique("Behalten"));
+    const removed = await createListingViaAPI(seller, unique("Entfernt"));
+    const slow = await createListingViaAPI(seller, unique("Langsam"));
+
+    await registerUser(buyer, unique("panelbuyer"));
+    await openMarketplace(buyer);
+    await openInPanel(buyer, kept);
+    await panelOf(buyer).getByTestId("phone-required").getByRole("link").click();
+    await expect(buyer).toHaveURL(/\/settings\?tab=phone&returnTo=/);
+    await buyer.locator('form#phone input[name="phone"]').fill("0664 4445566");
+    await buyer
+      .locator("form#phone")
+      .getByRole("button", { name: "Save" })
+      .click();
+    await expect(buyer).toHaveURL(`/flohmarkt?listing=${kept}`);
+
+    const amount = panelOf(buyer).locator('input[name="amount"]');
+    const message = panelOf(buyer).locator('input[name="message"]');
+    await amount.fill("40");
+    await message.fill("Freitag?");
+    await panelOf(buyer).getByRole("button", { name: "Send offer" }).click();
+    await expect(panelOf(buyer).getByTestId("listing-contact")).toBeVisible();
+
+    await openMarketplace(buyer);
+    await openInPanel(buyer, kept);
+    await expect(amount).toHaveValue("40");
+    const heart = cardOf(buyer, kept).getByRole("button", { name: /watch/i });
+    await heart.click();
+    await expect(heart).toHaveAttribute("aria-pressed", "true");
+    await buyer.waitForTimeout(1000);
+    await expect(panelOf(buyer).getByTestId("listing-contact")).toBeVisible();
+    await expect(amount).toHaveValue("40");
+    await expect(message).toHaveValue("Freitag?");
+
+    const views = () =>
+      buyer.evaluate(() =>
+        (window as unknown as { reports: string[] }).reports
+          .flatMap(
+            (r) => (JSON.parse(r) as { e: { t: string; p: string }[] }).e,
+          )
+          .filter((e) => e.t === "page_view")
+          .map((e) => e.p),
+      );
+    await expect.poll(views, { timeout: 10000 }).toEqual([
+      "/flohmarkt",
+      `/flohmarkt/${kept}`,
+    ]);
+    await openInPanel(buyer, slow);
+    await buyer.keyboard.press("Escape");
+    await expect(panelOf(buyer)).toHaveCount(0);
+    await expect.poll(views, { timeout: 10000 }).toEqual([
+      "/flohmarkt",
+      `/flohmarkt/${kept}`,
+      `/flohmarkt/${slow}`,
+      "/flohmarkt",
+    ]);
+
+    const response = await seller.request.delete(
+      `${process.env["PUBLIC_API_ADDRESS"]}/api/listings/${removed}`,
+    );
+    expect(response.ok()).toBe(true);
+    await openInPanel(buyer, removed);
+    await expect(amount).toHaveCount(0);
+    await expect(panelOf(buyer)).toBeVisible();
+
+    await openMarketplace(seller);
+    await seller.route(`**/api/listings/${slow}`, async (route) => {
+      if (route.request().method() === "DELETE") {
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+      }
+      await route.continue();
+    });
+    await openInPanel(seller, slow);
+    await panelOf(seller).getByRole("button", { name: "Delete" }).click();
+    await panelOf(seller)
+      .getByRole("button", { name: "Hold to delete" })
+      .hover();
+    const requested = seller.waitForRequest((r) => r.method() === "DELETE");
+    const deleted = seller.waitForResponse(
+      (r) => r.request().method() === "DELETE",
+    );
+    await seller.mouse.down();
+    await requested;
+    await seller.mouse.up();
+    await openInPanel(seller, kept);
+    await deleted;
+    await expect(cardOf(seller, slow)).toHaveCount(0);
+    await expect(panelOf(seller)).toBeVisible();
+    await expect(seller).toHaveURL(`/flohmarkt?listing=${kept}`);
+
+    await sellerContext.close();
+    await buyerContext.close();
   });
 
   test("price slider shows prices above the thumbs", async ({ browser }) => {

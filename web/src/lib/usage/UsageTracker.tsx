@@ -14,6 +14,7 @@ const VITALS = new Set(["LCP", "INP", "CLS", "TTFB", "FCP"]);
 
 const timer = new VisibleTimer();
 let current: string | undefined;
+let detail: string | undefined;
 
 function finishPage() {
   const spent = timer.take(performance.now());
@@ -95,12 +96,22 @@ function onPageHide() {
   flushUsage();
 }
 
+export function useUsageDetail(path: string | null) {
+  useEffect(() => {
+    detail = path ?? undefined;
+    openPage(path ?? window.location.pathname);
+    return () => {
+      detail = undefined;
+    };
+  }, [path]);
+}
+
 export function UsageTracker() {
   const pathname = usePathname();
   useReportWebVitals(reportVital);
 
   useEffect(() => {
-    if (pathname) openPage(pathname);
+    if (pathname) openPage(detail ?? pathname);
   }, [pathname]);
 
   useEffect(() => {

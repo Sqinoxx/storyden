@@ -1708,6 +1708,7 @@ export const en = {
       expiredDeletion:
         "Renew it by {date}, otherwise it will be deleted automatically.",
       panel: "Listing",
+      scrollMore: "More details",
       openFullPage: "Open full page",
       share: "Share",
       linkCopied: "Link copied",

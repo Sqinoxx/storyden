@@ -1706,6 +1706,7 @@ export const de: Translations = {
       expiredDeletion:
         "Verlängere es bis {date}, sonst wird es automatisch gelöscht.",
       panel: "Inserat",
+      scrollMore: "Mehr Details",
       openFullPage: "Ganze Seite öffnen",
       share: "Teilen",
       linkCopied: "Link kopiert",

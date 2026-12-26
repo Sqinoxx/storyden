@@ -6,11 +6,12 @@ import {
   motion,
   useReducedMotion,
 } from "framer-motion";
-import { Maximize2 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { ChevronDown, Maximize2 } from "lucide-react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { Listing } from "@/api/openapi-schema";
+import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { CloseIcon } from "@/components/ui/icons/Close";
 import { LinkButton } from "@/components/ui/link-button";
@@ -115,11 +116,13 @@ export function ListingDetailPanel({
                     transition: { duration: 0.12 },
                   }}
                 >
-                  <ListingScreen
-                    slug={slug}
-                    initialListing={initialListing}
-                    panel={{ onChange, onClose }}
-                  />
+                  <ScrollArea label={t.marketplace.detail.scrollMore}>
+                    <ListingScreen
+                      slug={slug}
+                      initialListing={initialListing}
+                      panel={{ onChange, onClose }}
+                    />
+                  </ScrollArea>
                 </motion.div>
               </AnimatePresence>
             </Box>
@@ -128,6 +131,80 @@ export function ListingDetailPanel({
       </AnimatePresence>
     </MotionConfig>,
     container,
+  );
+}
+
+function ScrollArea({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    const content = contentRef.current;
+    if (!el || !content) return;
+
+    const update = () =>
+      setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 24);
+
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const resize = new ResizeObserver(update);
+    resize.observe(el);
+    resize.observe(content);
+
+    return () => {
+      el.removeEventListener("scroll", update);
+      resize.disconnect();
+    };
+  }, []);
+
+  const scrollDown = () => {
+    const el = scrollRef.current;
+    el?.scrollBy({ top: el.clientHeight * 0.75, behavior: "smooth" });
+  };
+
+  return (
+    <>
+      <div ref={scrollRef} className={scrollClass}>
+        <div ref={contentRef}>{children}</div>
+      </div>
+
+      <AnimatePresence>
+        {more && (
+          <motion.div
+            className={hintClass}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div
+              animate={{ y: [0, 6, 0] }}
+              transition={{ duration: 0.8, delay: 0.5, repeat: 2 }}
+            >
+              <Button
+                type="button"
+                size="sm"
+                borderRadius="full"
+                boxShadow="lg"
+                pointerEvents="auto"
+                onClick={scrollDown}
+                data-testid="listing-panel-scroll-hint"
+              >
+                {label}
+                <ChevronDown />
+              </Button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 
@@ -152,7 +229,26 @@ const panelClass = css({
 const contentClass = css({
   position: "absolute",
   inset: "0",
+});
+
+const scrollClass = css({
+  h: "full",
   p: "5",
   overflowY: "auto",
   overscrollBehavior: "contain",
+  scrollbarColor: "[var(--colors-fg-subtle) transparent]",
+});
+
+const hintClass = css({
+  position: "absolute",
+  bottom: "0",
+  insetX: "0",
+  display: "flex",
+  justifyContent: "center",
+  pt: "16",
+  pb: "3",
+  pointerEvents: "none",
+  bgGradient: "to-t",
+  gradientFrom: "bg.default",
+  gradientTo: "transparent",
 });

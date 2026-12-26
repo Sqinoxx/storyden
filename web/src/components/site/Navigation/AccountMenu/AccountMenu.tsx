@@ -112,6 +112,7 @@ export function AccountMenu({
         positioning={{
           fitViewport: true,
           slide: true,
+          strategy: size === "sm" ? "fixed" : "absolute",
           placement: "bottom-end",
           shift: size === "md" ? 24 : 0,
         }}

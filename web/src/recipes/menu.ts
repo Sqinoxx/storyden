@@ -46,7 +46,8 @@ export const menu = defineSlotRecipe({
       textStyle: "sm",
     },
     content: {
-      maxHeight: "var(--available-height)",
+      maxHeight: "calc(var(--available-height) - env(safe-area-inset-top))",
+      overscrollBehavior: "contain",
       maxW: "20rem",
       overflowY: "auto",
       overflowX: "hidden",

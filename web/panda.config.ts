@@ -239,11 +239,11 @@ export default defineConfig({
         },
         originIn: {
           "0%": { opacity: "0", transform: "scale(0.96)" },
-          "60%": { opacity: "1" },
-          "100%": { opacity: "1", transform: "scale(1)" },
+          "60%": { opacity: "100%" },
+          "100%": { opacity: "100%", transform: "scale(1)" },
         },
         originOut: {
-          "0%": { opacity: "1", transform: "scale(1)" },
+          "0%": { opacity: "100%", transform: "scale(1)" },
           "100%": { opacity: "0", transform: "scale(0.97)" },
         },
         scaleFadeIn: {

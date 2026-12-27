@@ -58,6 +58,12 @@ html[data-history-navigation] .stagger-rows > * {
   animation-delay: 0s;
 }
 
+html.theme-reveal *,
+html.theme-reveal *::before,
+html.theme-reveal *::after {
+  transition: none !important;
+}
+
 html.theme-reveal::view-transition-old(root),
 html.theme-reveal::view-transition-new(root) {
   animation: none;

@@ -25,6 +25,7 @@ export type CategoryTreePanelProps = {
   isSelectable: (node: CategoryTree) => boolean;
   onSelect: (value: string) => void;
   emptyOption?: EmptyOption;
+  expandOnSelect?: boolean;
 };
 
 const touchTargetStyles = css({
@@ -60,6 +61,7 @@ export function CategoryTreePanel({
   isSelectable,
   onSelect,
   emptyOption,
+  expandOnSelect = false,
 }: CategoryTreePanelProps) {
   const t = useTranslation();
 
@@ -84,6 +86,13 @@ export function CategoryTreePanel({
     setExpandedValue((prev) =>
       prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id],
     );
+  }
+
+  function handleSelect(id: string) {
+    if (expandOnSelect) {
+      setExpandedValue((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    }
+    onSelect(id);
   }
 
   return (
@@ -121,7 +130,7 @@ export function CategoryTreePanel({
               indexPath={[index]}
               styles={styles}
               isSelectable={isSelectable}
-              onSelect={onSelect}
+              onSelect={handleSelect}
               onToggle={toggle}
               notSelectableHint={t.category.categoryNotSelectable}
             />

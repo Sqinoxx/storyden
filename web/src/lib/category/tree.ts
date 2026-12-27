@@ -66,6 +66,18 @@ export function categoryDepths(nodes: CategoryTree[]): Map<string, number> {
   return depths;
 }
 
+export function excludeSubtree(
+  nodes: CategoryTree[],
+  excludedID: string,
+): CategoryTree[] {
+  return nodes
+    .filter((node) => node.id !== excludedID)
+    .map((node) => ({
+      ...node,
+      children: excludeSubtree(node.children, excludedID),
+    }));
+}
+
 export function findCategoryPath(
   nodes: CategoryTree[],
   id: string | undefined,

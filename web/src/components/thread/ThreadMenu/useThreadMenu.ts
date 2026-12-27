@@ -21,13 +21,11 @@ import { getPermalinkForThread } from "../utils";
 export type Props = {
   thread: ThreadReference;
   editingEnabled?: boolean;
-  movingEnabled?: boolean;
 };
 
 export function useThreadMenu({
   thread,
   editingEnabled,
-  movingEnabled,
 }: Props) {
   const t = useTranslation();
   const router = useRouter();
@@ -51,7 +49,7 @@ export function useThreadMenu({
     canEditPost(thread, account) &&
     thread.deletedAt === undefined &&
     editingEnabled;
-  const isMovingEnabled = canEditPost(thread, account) && movingEnabled;
+  const isMovingEnabled = canEditPost(thread, account);
   const isDeletingEnabled =
     canDeletePost(thread, account) && thread.deletedAt === undefined;
   const canPinThread = hasPermission(account, Permission.PIN_POSTS);

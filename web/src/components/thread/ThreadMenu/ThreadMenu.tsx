@@ -4,7 +4,6 @@ import { Portal } from "@ark-ui/react";
 import { format } from "date-fns/format";
 
 import { DatagraphItemKind } from "@/api/openapi-schema";
-import { CategoryMoveMenu } from "@/components/category/CategoryMoveMenu/CategoryMoveMenu";
 import { MemberBadge } from "@/components/member/MemberBadge/MemberBadge";
 import {
   ReportPostMenuItem,
@@ -13,6 +12,7 @@ import {
 import { CancelAction } from "@/components/site/Action/Cancel";
 import { MoreAction } from "@/components/site/Action/More";
 import { SemesterChangeMenu } from "@/components/thread/SemesterChangeMenu/SemesterChangeMenu";
+import { ThreadMoveMenuItem } from "@/components/thread/ThreadMoveMenuItem/ThreadMoveMenuItem";
 import { DeleteIcon } from "@/components/ui/icons/Delete";
 import { EditIcon } from "@/components/ui/icons/Edit";
 import { LinkIcon } from "@/components/ui/icons/Link";
@@ -125,7 +125,7 @@ export function ThreadMenu(props: Props) {
                 </Menu.Item>
               )}
 
-              {isMovingEnabled && <CategoryMoveMenu thread={thread} />}
+              {isMovingEnabled && <ThreadMoveMenuItem thread={thread} />}
 
               {canChangeSemester && <SemesterChangeMenu thread={thread} />}
 

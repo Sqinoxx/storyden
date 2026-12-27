@@ -110,6 +110,19 @@ export async function selectCategory(page: Page, name: string) {
     .click();
 }
 
+export async function pickCategoryInDialog(page: Page, ...path: string[]) {
+  const dialog = page.getByRole("dialog");
+  for (const name of path) {
+    await dialog
+      .getByTestId("category-tree-panel")
+      .locator('[data-part="branch-text"]')
+      .filter({ hasText: new RegExp(`^${name}$`) })
+      .click();
+  }
+  await dialog.getByRole("button", { name: "Move", exact: true }).click();
+  await expect(dialog).toBeHidden();
+}
+
 // The composer loads categories when it mounts, so call ensureThreadCategory
 // before opening it.
 export async function selectThreadCategory(page: Page) {

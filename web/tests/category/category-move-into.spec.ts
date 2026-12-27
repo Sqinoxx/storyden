@@ -10,6 +10,7 @@ import {
   dismissOnboarding,
   menuSettled,
   openSidebar,
+  pickCategoryInDialog,
   unique,
 } from "../helpers";
 
@@ -64,12 +65,6 @@ test("admin moves a category into another category from the sidebar menu", async
   await openSidebar(page);
 
   await expect(
-    page.locator('[data-part="trigger-item"]', {
-      hasText: "Move into category",
-    }),
-  ).toHaveCount(0);
-
-  await expect(
     sidebarBranch(page, target).locator('[data-part="branch-text"]', {
       hasText: new RegExp(`^${moved}$`),
     }),
@@ -81,10 +76,7 @@ test("admin moves a category into another category from the sidebar menu", async
 
   await menuSettled(page);
   await page.getByRole("menuitem", { name: "Move into category" }).click();
-  await page
-    .getByRole("menuitem")
-    .filter({ hasText: new RegExp(`^${target}$`) })
-    .click();
+  await pickCategoryInDialog(page, target);
 
   await expect(
     sidebarBranch(page, target).locator('[data-part="branch-text"]', {

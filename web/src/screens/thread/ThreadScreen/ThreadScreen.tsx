@@ -111,7 +111,7 @@ export function ThreadScreen(props: Props) {
               </>
             )}
 
-            <ThreadMenu thread={thread} editingEnabled movingEnabled />
+            <ThreadMenu thread={thread} editingEnabled />
           </HStack>
         </HStack>
 

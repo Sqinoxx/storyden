@@ -2,6 +2,12 @@
 
 import type { Assign } from "@ark-ui/react";
 import { Menu } from "@ark-ui/react/menu";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  forwardRef,
+  useContext,
+} from "react";
 import { type MenuVariantProps, menu } from "styled-system/recipes";
 
 import type { ComponentProps, HTMLStyledProps } from "@/styled-system/types";
@@ -15,10 +21,22 @@ export const RootProvider = withRootProvider<
   Assign<Menu.RootProviderProps, MenuVariantProps>
 >(Menu.RootProvider);
 
-export type RootProps = ComponentProps<typeof Root>;
-export const Root = withRootProvider<Assign<Menu.RootProps, MenuVariantProps>>(
+const MenuDepthContext = createContext(0);
+
+const StyledRoot = withRootProvider<Assign<Menu.RootProps, MenuVariantProps>>(
   withOutsideTolerance(Menu.Root),
 );
+
+export type RootProps = ComponentProps<typeof Root>;
+export function Root(props: Assign<Menu.RootProps, MenuVariantProps>) {
+  const depth = useContext(MenuDepthContext) + 1;
+
+  return (
+    <MenuDepthContext.Provider value={depth}>
+      <StyledRoot {...props} />
+    </MenuDepthContext.Provider>
+  );
+}
 
 export const Arrow = withContext<
   HTMLDivElement,
@@ -75,10 +93,26 @@ export const ItemText = withContext<
   Assign<HTMLStyledProps<"div">, Menu.ItemTextBaseProps>
 >(Menu.ItemText, "itemText");
 
-export const Positioner = withContext<
+const StyledPositioner = withContext<
   HTMLDivElement,
   Assign<HTMLStyledProps<"div">, Menu.PositionerBaseProps>
 >(Menu.Positioner, "positioner");
+
+// React appends nested portals before their parent's, so a submenu needs an
+// explicit layer to stay above the menu that opened it.
+export const Positioner = forwardRef<
+  HTMLDivElement,
+  ComponentPropsWithoutRef<typeof StyledPositioner>
+>(({ style, ...props }, ref) => {
+  const depth = useContext(MenuDepthContext);
+  const layer =
+    depth > 1
+      ? { zIndex: `calc(var(--z-index-popover) + ${depth - 1})` }
+      : undefined;
+
+  return <StyledPositioner {...props} ref={ref} style={{ ...layer, ...style }} />;
+});
+Positioner.displayName = "MenuPositioner";
 
 export const RadioItemGroup = withContext<
   HTMLDivElement,

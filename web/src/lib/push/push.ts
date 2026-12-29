@@ -4,6 +4,7 @@ import {
   notificationPushUnsubscribe,
 } from "@/api/openapi-client/notifications";
 import { getAPIAddress } from "@/config";
+import { isIOS } from "@/utils/platform";
 
 export type PushSupport = "supported" | "needs_install" | "unsupported";
 
@@ -28,13 +29,6 @@ function writeOwner(accountID: string | null) {
   }
 }
 
-function isIOS() {
-  if (typeof navigator === "undefined") return false;
-  const ua = navigator.userAgent;
-  const iPadOS = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-  return /iPad|iPhone|iPod/.test(ua) || iPadOS;
-}
-
 function isStandalone() {
   if (typeof window === "undefined") return false;
   const nav = navigator as Navigator & { standalone?: boolean };
@@ -47,14 +41,20 @@ function isStandalone() {
 
 export type PushPlatform = "ios" | "android" | "mac" | "desktop";
 
-export const PUSH_PLATFORMS: PushPlatform[] = ["ios", "android", "mac", "desktop"];
+export const PUSH_PLATFORMS: PushPlatform[] = [
+  "ios",
+  "android",
+  "mac",
+  "desktop",
+];
 
 export function detectPushPlatform(): PushPlatform {
   if (typeof navigator === "undefined") return "desktop";
   if (isIOS()) return "ios";
   const ua = navigator.userAgent;
   if (/Android/i.test(ua)) return "android";
-  const safari = /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|Firefox|OPR/.test(ua);
+  const safari =
+    /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|Firefox|OPR/.test(ua);
   if (/Macintosh/.test(ua) && safari) return "mac";
   return "desktop";
 }

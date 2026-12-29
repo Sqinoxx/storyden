@@ -9,6 +9,7 @@ import { HeadingInput } from "@/components/ui/heading-input";
 import { trackUsage } from "@/lib/usage/usage";
 import { HStack, LStack, WStack, styled } from "@/styled-system/jsx";
 import { getAssetURL, getCleanFilename } from "@/utils/asset";
+import { clickDownloadLink, saveBlob } from "@/utils/downloads";
 import { FilePreviewModal, isPreviewableAsset } from "@/components/post/FilePreviewModal";
 
 import { useWatch } from "../../store";
@@ -47,21 +48,9 @@ export function LibraryPageTitleBlock() {
       const res = await fetch(downloadUrl);
       if (!res.ok) throw new Error();
       const blob = await res.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = blobUrl;
-      link.download = displayName;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(blobUrl);
+      saveBlob(blob, displayName);
     } catch {
-      const link = document.createElement("a");
-      link.href = downloadUrl;
-      link.download = displayName;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      clickDownloadLink(downloadUrl, displayName);
     }
   }
 

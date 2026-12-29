@@ -6,6 +6,7 @@ import {
   finishDownload,
   getDownloads,
   readDownload,
+  saveBlob,
   startDownload,
   subscribeDownloads,
 } from "./downloads";
@@ -111,5 +112,61 @@ describe("downloads", () => {
     );
     expect(percentages).toEqual([]);
     finishDownload(id, false);
+  });
+});
+
+function stubDevice(userAgent: string, platform: string, touchPoints = 0) {
+  vi.stubGlobal("navigator", {
+    userAgent,
+    platform,
+    maxTouchPoints: touchPoints,
+  });
+}
+
+describe("saveBlob", () => {
+  const created = vi.fn((_blob: Blob) => "blob:saved");
+  const revoked = vi.fn();
+  const clicked: string[] = [];
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    URL.createObjectURL = created;
+    URL.revokeObjectURL = revoked;
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      clicked.push(this.download);
+    });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    created.mockClear();
+    revoked.mockClear();
+    clicked.length = 0;
+  });
+
+  const pdf = () => new Blob(["x"], { type: "application/pdf" });
+
+  it.each([
+    ["iPhone", "Mozilla/5.0 (iPhone)", "iPhone", 5],
+    ["iPadOS", "Mozilla/5.0 (Macintosh)", "MacIntel", 5],
+  ])("hides the type from %s so it is saved", (_, ua, platform, touch) => {
+    stubDevice(ua, platform, touch);
+    saveBlob(pdf(), "a.pdf");
+    expect(created.mock.calls[0]![0].type).toBe("application/octet-stream");
+    expect(clicked).toEqual(["a.pdf"]);
+  });
+
+  it("keeps the type elsewhere and revokes late", () => {
+    stubDevice("Mozilla/5.0 (Windows NT 10.0)", "Win32");
+    saveBlob(pdf(), "a.pdf");
+    expect(created.mock.calls[0]![0].type).toBe("application/pdf");
+    vi.advanceTimersByTime(1000);
+    expect(revoked).not.toHaveBeenCalled();
+    vi.runAllTimers();
+    expect(revoked).toHaveBeenCalledWith("blob:saved");
   });
 });

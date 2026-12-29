@@ -1,3 +1,25 @@
+import { isIOS } from "@/utils/platform";
+
+const REVOKE_AFTER_MS = 60_000;
+
+export function clickDownloadLink(href: string, filename: string) {
+  const link = document.createElement("a");
+  link.href = href;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+export function saveBlob(blob: Blob, filename: string) {
+  const saved = isIOS()
+    ? new Blob([blob], { type: "application/octet-stream" })
+    : blob;
+  const url = URL.createObjectURL(saved);
+  clickDownloadLink(url, filename);
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_AFTER_MS);
+}
+
 export type ActiveDownload = {
   id: string;
   url: string;

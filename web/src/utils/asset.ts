@@ -1,6 +1,12 @@
 import { API_ADDRESS } from "@/config";
 import { trackUsage } from "@/lib/usage/usage";
-import { finishDownload, readDownload, startDownload } from "@/utils/downloads";
+import {
+  clickDownloadLink,
+  finishDownload,
+  readDownload,
+  saveBlob,
+  startDownload,
+} from "@/utils/downloads";
 
 /**
  * With a downloadName, the API names the file that way in Content-Disposition,
@@ -270,9 +276,7 @@ export function buildAttachmentMarkup(assetPath: string, file: File): string {
  *
  * Credentials are included because getAssetURL points at API_ADDRESS, which is a
  * different origin in any non-fullstack deployment — without them the session
- * cookie is dropped and private assets 401. Revoking the object URL is deferred
- * by a tick because Firefox and Safari abort a download whose blob URL is
- * revoked in the same task as the click.
+ * cookie is dropped and private assets 401.
  */
 export async function downloadAsset(
   url: string,
@@ -285,15 +289,6 @@ export async function downloadAsset(
 
   trackUsage({ t: "file_download", p: window.location.pathname, u: url });
 
-  const click = (href: string) => {
-    const link = document.createElement("a");
-    link.href = href;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  };
-
   let succeeded = false;
   try {
     const res = await fetch(url, { credentials: "include", signal });
@@ -302,12 +297,10 @@ export async function downloadAsset(
     const blob = await readDownload(res, id, expectedSize);
     if (signal.aborted) return;
 
-    const blobUrl = URL.createObjectURL(blob);
-    click(blobUrl);
+    saveBlob(blob, filename);
     succeeded = true;
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 0);
   } catch {
-    if (!signal.aborted) click(url);
+    if (!signal.aborted) clickDownloadLink(url, filename);
   } finally {
     finishDownload(id, succeeded);
   }

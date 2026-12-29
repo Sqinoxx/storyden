@@ -7,7 +7,7 @@ export type Options = {
   url: string;
   method?: "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
   headers?: Record<string, string>;
-  params?: Record<string, string | string[] | boolean>;
+  params?: Record<string, string | string[] | boolean | number>;
   data?: unknown;
   responseType?: string;
   cookie?: string;
@@ -159,7 +159,7 @@ export const buildPayload = (data: unknown) => {
   return JSON.stringify(data);
 };
 
-type ParameterValue = string | string[] | boolean;
+type ParameterValue = string | string[] | boolean | number;
 
 type QueryParameters = Record<string, ParameterValue>;
 
@@ -176,7 +176,7 @@ const objectToParams = (init: URLSearchParams) =>
     } else if (typeof v === "boolean") {
       acc.append(k, v ? "true" : "false");
     } else {
-      acc.append(k, v);
+      acc.append(k, String(v));
     }
 
     return acc;

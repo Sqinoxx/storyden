@@ -6,6 +6,7 @@ import { profileList, profileStats } from "@/api/openapi-server/profiles";
 import { getServerSession } from "@/auth/server-session";
 import { UnreadyBanner } from "@/components/site/Unready";
 import { AdminMemberIndexScreen } from "@/screens/library/members/AdminMemberIndexScreen/AdminMemberIndexScreen";
+import { SEMESTER_FILTER_OPTIONS } from "@/lib/profile/academic";
 import { MemberIndexScreen } from "@/screens/library/members/MemberIndexScreen/MemberIndexScreen";
 import { hasPermission } from "@/utils/permissions";
 
@@ -24,6 +25,11 @@ const QuerySchema = z.object({
     .union([z.string(), z.array(z.string())])
     .transform((v) => (Array.isArray(v) ? v : v.split(",")))
     .optional(),
+  semester: z.coerce
+    .number()
+    .refine((v) => SEMESTER_FILTER_OPTIONS.includes(v))
+    .optional()
+    .catch(undefined),
   joined: z.string().optional(),
   sort: z.string().optional(),
   admin: z
@@ -55,6 +61,7 @@ export default async function Page(props: Props) {
         page: params.page?.toString(),
         roles: params.roles,
         invited_by: params.invited_by,
+        semester: params.semester,
         joined: params.joined,
         sort: params.sort,
         admin: params.admin,
@@ -66,7 +73,6 @@ export default async function Page(props: Props) {
         <AdminMemberIndexScreen
           initialResult={data}
           query={params.q}
-          page={params.page}
           initialSort={params.sort}
         />
       );
@@ -78,6 +84,7 @@ export default async function Page(props: Props) {
         page: params.page?.toString(),
         roles: params.roles,
         invited_by: params.invited_by,
+        semester: params.semester,
         joined: params.joined,
         sort: params.sort,
       }),
@@ -89,7 +96,6 @@ export default async function Page(props: Props) {
         initialResult={data}
         initialStats={stats?.data}
         query={params.q}
-        page={params.page}
         adminModeAvailable={canUseAdminMode}
       />
     );

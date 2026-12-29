@@ -105,6 +105,12 @@ func WithJoinedInRange(tr timerange.TimeRange) Filter {
 	}
 }
 
+func WithIDs(ids []xid.ID) Filter {
+	return func(aq *ent.AccountQuery) {
+		aq.Where(account_ent.IDIn(ids...))
+	}
+}
+
 func WithInvitedByHandles(handles []string) Filter {
 	return func(aq *ent.AccountQuery) {
 		if len(handles) == 0 {

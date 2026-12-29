@@ -8,22 +8,22 @@ import {
 
 import { useAccountList } from "@/api/openapi-client/accounts";
 import { AccountKind, AccountListResult } from "@/api/openapi-schema";
+import { parseAsSemester } from "@/components/library/members/MemberFilters/useSemesterFilter";
 
 export type Props = {
   initialResult: AccountListResult;
   query?: string;
-  page?: number;
   initialSort?: string;
 };
 
 export function useAdminMemberIndexScreen({
   initialResult,
   query,
-  page,
   initialSort,
 }: Props) {
   const [filters, setFilters] = useQueryStates({
-    page: parseAsInteger.withDefault(page ?? 1),
+    page: parseAsInteger.withDefault(1),
+    semester: parseAsSemester,
     q: parseAsString.withDefault(query ?? ""),
     sort: parseAsString.withDefault(initialSort ?? "-created_at"),
     roles: parseAsArrayOf(parseAsString),
@@ -39,7 +39,8 @@ export function useAdminMemberIndexScreen({
   const { data, error } = useAccountList(
     {
       q: filters.q || undefined,
-      page: filters.page?.toString(),
+      page: filters.page.toString(),
+      semester: filters.semester ?? undefined,
       sort: filters.sort || undefined,
       roles: filters.roles?.length ? filters.roles : undefined,
       invited_by: filters.invited_by?.length ? filters.invited_by : undefined,
@@ -48,7 +49,7 @@ export function useAdminMemberIndexScreen({
       suspended: filters.suspended ?? undefined,
       kind,
     },
-    { swr: { fallbackData: initialResult } },
+    { swr: { fallbackData: initialResult, keepPreviousData: true } },
   );
 
   return {

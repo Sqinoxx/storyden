@@ -3,8 +3,10 @@
 import { useProfileStats } from "@/api/openapi-client/profiles";
 import { ProfileStatsResult } from "@/api/openapi-schema";
 import { useTranslation } from "@/lib/i18n";
-import { FINISHED_SEMESTER } from "@/lib/profile/academic";
+import { FINISHED_SEMESTER, UNKNOWN_SEMESTER } from "@/lib/profile/academic";
 import { Box, CardBox, HStack, VStack, styled } from "@/styled-system/jsx";
+
+import { useSemesterFilter } from "./MemberFilters/useSemesterFilter";
 
 type Props = {
   initialStats?: ProfileStatsResult;
@@ -12,6 +14,7 @@ type Props = {
 
 export function MemberStats({ initialStats }: Props) {
   const t = useTranslation();
+  const { semester: selected, select, label } = useSemesterFilter();
   const { data } = useProfileStats({
     swr: { fallbackData: initialStats },
   });
@@ -23,8 +26,8 @@ export function MemberStats({ initialStats }: Props) {
   const fmt = new Intl.NumberFormat();
   const max = Math.max(1, ...data.by_semester.map((p) => p.count));
 
-  function semesterLabel(semester: number) {
-    if (semester === 0) return t.members.stats.unknownSemester;
+  function shortLabel(semester: number) {
+    if (semester === UNKNOWN_SEMESTER) return t.members.stats.unknownSemester;
     if (semester === FINISHED_SEMESTER) return t.members.stats.finishedSemester;
     return `${semester}.`;
   }
@@ -66,42 +69,69 @@ export function MemberStats({ initialStats }: Props) {
           </styled.span>
 
           <HStack gap="1" alignItems="end" w="full">
-            {data.by_semester.map((p) => (
-              <VStack
-                key={p.semester}
-                flex="1"
-                minW="0"
-                gap="1"
-                title={`${semesterLabel(p.semester)}: ${p.count}`}
-              >
-                <styled.span
-                  fontSize="xs"
-                  color={p.count === 0 ? "fg.subtle" : "fg.muted"}
-                  fontVariantNumeric="tabular-nums"
+            {data.by_semester.map((p) => {
+              const active = selected === p.semester;
+              const dimmed = selected !== null && !active;
+
+              return (
+                <styled.button
+                  key={p.semester}
+                  type="button"
+                  display="flex"
+                  flexDirection="column"
+                  alignItems="center"
+                  flex="1"
+                  minW="0"
+                  gap="1"
+                  py="1"
+                  borderRadius="sm"
+                  cursor="pointer"
+                  opacity={dimmed ? "4" : "full"}
+                  transitionProperty="[opacity, background-color]"
+                  transitionDuration="slow"
+                  _hover={{ bg: "bg.muted", opacity: dimmed ? "8" : "full" }}
+                  _focusVisible={{
+                    outlineWidth: "medium",
+                    outlineStyle: "solid",
+                    outlineColor: "border.accent",
+                  }}
+                  _disabled={{ cursor: "default", bg: "transparent" }}
+                  title={`${label(p.semester)}: ${p.count}`}
+                  aria-label={`${label(p.semester)}: ${p.count}`}
+                  aria-pressed={active}
+                  disabled={p.count === 0 && !active}
+                  onClick={() => select(active ? null : p.semester)}
                 >
-                  {p.count}
-                </styled.span>
-                <Box w="full" h="16" display="flex" alignItems="end">
-                  <Box
-                    w="full"
-                    minH="0.5"
-                    borderTopRadius="sm"
-                    bg={p.count === 0 ? "bg.muted" : "accent.default"}
-                    style={{ height: `${(p.count / max) * 100}%` }}
-                  />
-                </Box>
-                <styled.span
-                  fontSize="xs"
-                  color="fg.subtle"
-                  whiteSpace="nowrap"
-                  overflow="hidden"
-                  textOverflow="ellipsis"
-                  maxW="full"
-                >
-                  {semesterLabel(p.semester)}
-                </styled.span>
-              </VStack>
-            ))}
+                  <styled.span
+                    fontSize="xs"
+                    color={p.count === 0 ? "fg.subtle" : "fg.muted"}
+                    fontVariantNumeric="tabular-nums"
+                  >
+                    {p.count}
+                  </styled.span>
+                  <Box w="full" h="16" display="flex" alignItems="end">
+                    <Box
+                      w="full"
+                      minH="0.5"
+                      borderTopRadius="sm"
+                      bg={p.count === 0 ? "bg.muted" : "accent.default"}
+                      style={{ height: `${(p.count / max) * 100}%` }}
+                    />
+                  </Box>
+                  <styled.span
+                    fontSize="xs"
+                    color={active ? "fg.default" : "fg.subtle"}
+                    fontWeight={active ? "semibold" : "normal"}
+                    whiteSpace="nowrap"
+                    overflow="hidden"
+                    textOverflow="ellipsis"
+                    maxW="full"
+                  >
+                    {shortLabel(p.semester)}
+                  </styled.span>
+                </styled.button>
+              );
+            })}
           </HStack>
         </VStack>
       </VStack>

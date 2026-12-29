@@ -1,12 +1,12 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { parseAsInteger, useQueryState } from "nuqs";
 
 import { HideDeletedFilter } from "@/components/library/members/MemberFilters/HideDeletedFilter";
 import { InvitedByFilter } from "@/components/library/members/MemberFilters/InvitedByFilter";
 import { JoinedDateFilter } from "@/components/library/members/MemberFilters/JoinedDateFilter";
 import { RoleFilter } from "@/components/library/members/MemberFilters/RoleFilter";
+import { SemesterFilter } from "@/components/library/members/MemberFilters/SemesterFilter";
 import { SortMenu } from "@/components/library/members/MemberFilters/SortMenu";
 import { MemberList } from "@/components/library/members/MemberList";
 import { MemberStats } from "@/components/library/members/MemberStats";
@@ -23,13 +23,10 @@ import { SearchInput } from "../SearchInput";
 import { Props, useMemberIndexScreen } from "./useMemberIndexScreen";
 
 export function MemberIndexScreen(props: Props) {
-  const { ready, data, error, hideDeleted } = useMemberIndexScreen(props);
+  const { ready, data, error, hideDeleted, page, goToPage } =
+    useMemberIndexScreen(props);
   useScrollRestoration("members", ready);
   const searchParams = useSearchParams();
-  const [page] = useQueryState(
-    "page",
-    parseAsInteger.withDefault(props.page ?? 1),
-  );
   const currentParams = Object.fromEntries(searchParams.entries());
 
   if (!ready) {
@@ -63,6 +60,7 @@ export function MemberIndexScreen(props: Props) {
           md: "row",
         }}
       >
+        <SemesterFilter />
         <RoleFilter />
         <InvitedByFilter />
         <JoinedDateFilter />
@@ -77,6 +75,7 @@ export function MemberIndexScreen(props: Props) {
         currentPage={page}
         totalPages={data.total_pages}
         pageSize={data.page_size}
+        onClick={goToPage}
       />
     </VStack>
   );

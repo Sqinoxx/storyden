@@ -994,6 +994,7 @@ export * from "./profileStatsResult";
 export * from "./profilesInvitedByQueryParameter";
 export * from "./profilesJoinRangeQueryParameter";
 export * from "./profilesRoleFilterQueryParameter";
+export * from "./profilesSemesterQueryParameter";
 export * from "./profilesSortByQueryParameter";
 export * from "./property";
 export * from "./propertyList";

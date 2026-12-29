@@ -27,6 +27,9 @@ const (
 	// projecting further, so a finished member can never decay back into a
 	// real semester number as terms keep passing.
 	Finished = -1
+
+	// Unknown is the bucket for members without a recorded semester.
+	Unknown = 0
 )
 
 // Term identifies one academic term. Year is the year the term begins in, so

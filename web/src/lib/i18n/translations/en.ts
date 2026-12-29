@@ -404,6 +404,9 @@ export const en = {
     hideDeleted: "Hide deleted",
     showDeleted: "Show deleted",
     deletedAccounts: "Deleted accounts",
+    semester: "Semester",
+    allSemesters: "All semesters",
+    filterSemester: "Filter by semester",
     stats: {
       total: "Members",
       joined30d: "joined in 30 days",

@@ -40,6 +40,7 @@ import (
 	oauthresource "github.com/Southclaws/storyden/app/resources/oauth"
 	"github.com/Southclaws/storyden/app/resources/pagination"
 	"github.com/Southclaws/storyden/app/resources/profile/profile_querier"
+	"github.com/Southclaws/storyden/app/resources/profile/profile_stats"
 	"github.com/Southclaws/storyden/app/resources/rbac"
 	"github.com/Southclaws/storyden/app/resources/robot/model_ref"
 	"github.com/Southclaws/storyden/app/resources/settings"
@@ -71,6 +72,7 @@ type Admin struct {
 	accountQuery      *account_querier.Querier
 	accountSearch     *account_search.Querier
 	profileQuery      *profile_querier.Querier
+	profileStats      *profile_stats.Querier
 	auditQuerier      *audit_querier.Querier
 	emailQueueQuerier *email_queue_querier.Querier
 	emailQueueService *mailqueue.Queuer
@@ -103,6 +105,7 @@ func NewAdmin(
 	accountQuery *account_querier.Querier,
 	accountSearch *account_search.Querier,
 	profileQuery *profile_querier.Querier,
+	profileStats *profile_stats.Querier,
 	auditQuerier *audit_querier.Querier,
 	emailQueueQuerier *email_queue_querier.Querier,
 	emailQueueService *mailqueue.Queuer,
@@ -135,6 +138,7 @@ func NewAdmin(
 		accountQuery:      accountQuery,
 		accountSearch:     accountSearch,
 		profileQuery:      profileQuery,
+		profileStats:      profileStats,
 		auditQuerier:      auditQuerier,
 		emailQueueQuerier: emailQueueQuerier,
 		emailQueueService: emailQueueService,
@@ -1212,6 +1216,14 @@ func (a *Admin) AccountList(ctx context.Context, request openapi.AccountListRequ
 		filters = append(filters, account_search.WithAuthServices(dt.Map(*request.Params.AuthService, func(v openapi.AuthProviderIdentifier) string {
 			return string(v)
 		})))
+	}
+
+	if request.Params.Semester != nil {
+		ids, err := a.profileStats.AccountIDsInSemester(ctx, *request.Params.Semester)
+		if err != nil {
+			return nil, fault.Wrap(err, fctx.With(ctx))
+		}
+		filters = append(filters, account_search.WithIDs(ids))
 	}
 
 	result, err := a.accountSearch.Search(ctx, params, filters...)

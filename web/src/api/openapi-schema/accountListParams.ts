@@ -15,6 +15,7 @@ import type { PaginationQueryParameter } from "./paginationQueryParameter";
 import type { ProfilesInvitedByQueryParameter } from "./profilesInvitedByQueryParameter";
 import type { ProfilesJoinRangeQueryParameter } from "./profilesJoinRangeQueryParameter";
 import type { ProfilesRoleFilterQueryParameter } from "./profilesRoleFilterQueryParameter";
+import type { ProfilesSemesterQueryParameter } from "./profilesSemesterQueryParameter";
 import type { ProfilesSortByQueryParameter } from "./profilesSortByQueryParameter";
 import type { SearchQueryParameter } from "./searchQueryParameter";
 
@@ -43,6 +44,13 @@ export type AccountListParams = {
    * Profiles invited by query (account handles)
    */
   invited_by?: ProfilesInvitedByQueryParameter;
+  /**
+ * Filter by current study semester (Fachsemester). Uses the same buckets
+as the profile stats: 0 for members without a semester and -1 for
+members who have finished their degree.
+
+ */
+  semester?: ProfilesSemesterQueryParameter;
   /**
    * Filter accounts by suspension state.
    */

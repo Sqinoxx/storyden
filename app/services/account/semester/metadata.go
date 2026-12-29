@@ -48,6 +48,17 @@ func FromMetadata(meta map[string]any) (Academic, bool) {
 	return Academic{Semester: value, Term: term}, true
 }
 
+// Bucket reports the semester a member currently counts towards: Unknown when
+// none is recorded, Finished once they are past Max.
+func Bucket(meta map[string]any, now time.Time) int {
+	academic, ok := FromMetadata(meta)
+	if !ok {
+		return Unknown
+	}
+
+	return Current(academic.Semester, academic.Term, now)
+}
+
 // NormaliseWrite rewrites an incoming metadata patch so the semester is stamped
 // with the term it was chosen in. Clients only send the number; anchoring it
 // server-side is what makes the value self-advancing.

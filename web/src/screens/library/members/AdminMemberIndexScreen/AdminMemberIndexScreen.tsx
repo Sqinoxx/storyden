@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { parseAsBoolean, parseAsInteger, useQueryState } from "nuqs";
+import { parseAsBoolean, useQueryState } from "nuqs";
+import { useRef } from "react";
 
 import type { Account, ProfileReference } from "@/api/openapi-schema";
 import { HideDeletedFilter } from "@/components/library/members/MemberFilters/HideDeletedFilter";
 import { InvitedByFilter } from "@/components/library/members/MemberFilters/InvitedByFilter";
 import { JoinedDateFilter } from "@/components/library/members/MemberFilters/JoinedDateFilter";
 import { RoleFilter } from "@/components/library/members/MemberFilters/RoleFilter";
+import { SemesterFilter } from "@/components/library/members/MemberFilters/SemesterFilter";
 import { SortMenu } from "@/components/library/members/MemberFilters/SortMenu";
 import { isDeletedAccount } from "@/components/member/MemberBadge/isDeleted";
 import { MemberBadge } from "@/components/member/MemberBadge/MemberBadge";
@@ -17,6 +19,7 @@ import { EmptyState } from "@/components/site/EmptyState";
 import { PaginationControls } from "@/components/site/PaginationControls/PaginationControls";
 import { Timestamp } from "@/components/site/Timestamp";
 import { Unready } from "@/components/site/Unready";
+import { useFlipReflow } from "@/utils/useFlipReflow";
 import { useScrollRestoration } from "@/utils/useScrollRestoration";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,29 +48,32 @@ export function AdminMemberIndexScreen(props: Props) {
   const { data, error, filters, setFilters } = useAdminMemberIndexScreen(props);
   useScrollRestoration("members", data !== undefined);
   const searchParams = useSearchParams();
-  const [page] = useQueryState(
-    "page",
-    parseAsInteger.withDefault(props.page ?? 1),
-  );
   const [hideDeleted] = useQueryState(
     "hide_deleted",
     parseAsBoolean.withDefault(true),
   );
   const currentParams = Object.fromEntries(searchParams.entries());
 
-  if (!data) {
-    return <Unready error={error} />;
-  }
-
+  const accounts = data?.accounts ?? [];
   const visibleAccounts = hideDeleted
-    ? data.accounts.filter(
+    ? accounts.filter(
         (acc) =>
           !isDeletedAccount({
             handle: acc.handle,
             name: acc.name,
           }),
       )
-    : data.accounts;
+    : accounts;
+
+  const listRef = useRef<HTMLDivElement>(null);
+  useFlipReflow(
+    listRef,
+    visibleAccounts.map((acc) => acc.id),
+  );
+
+  if (!data) {
+    return <Unready error={error} />;
+  }
 
   async function updateSingle(name: "admin" | "suspended", value: string) {
     if (value === "any") {
@@ -114,6 +120,7 @@ export function AdminMemberIndexScreen(props: Props) {
         </Flex>
 
         <Flex w="full" gap="2" flexDir="row" flexWrap="wrap" alignItems="start">
+          <SemesterFilter />
           <JoinedDateFilter />
           <SortMenu />
           <BooleanFilterMenu
@@ -171,7 +178,12 @@ export function AdminMemberIndexScreen(props: Props) {
       {visibleAccounts.length === 0 ? (
         <EmptyState>No accounts matched the current admin filters.</EmptyState>
       ) : (
-        <VStack gap="4" alignItems="stretch">
+        <VStack
+          ref={listRef}
+          gap="4"
+          alignItems="stretch"
+          position="relative"
+        >
           {visibleAccounts.map((account) => {
             const authServices = dedupe(account.auth_services);
 
@@ -340,9 +352,12 @@ export function AdminMemberIndexScreen(props: Props) {
       <PaginationControls
         path="/m"
         params={currentParams}
-        currentPage={page}
+        currentPage={filters.page}
         totalPages={data.total_pages}
         pageSize={data.page_size}
+        onClick={(page) =>
+          setFilters({ page }, { history: "push", scroll: true })
+        }
       />
     </VStack>
   );

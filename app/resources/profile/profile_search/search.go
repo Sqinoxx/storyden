@@ -115,6 +115,12 @@ func WithInvitedBy(accountIDs []xid.ID) Filter {
 	}
 }
 
+func WithIDs(ids []xid.ID) Filter {
+	return func(pq *ent.AccountQuery) {
+		pq.Where(account.IDIn(ids...))
+	}
+}
+
 func WithInvitedByHandles(handles []string) Filter {
 	return func(pq *ent.AccountQuery) {
 		if len(handles) == 0 {

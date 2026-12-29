@@ -1,3 +1,5 @@
+import { useRef } from "react";
+
 import { PublicProfileList } from "@/api/openapi-schema";
 import { MemberBadge } from "@/components/member/MemberBadge/MemberBadge";
 import { isDeletedAccount } from "@/components/member/MemberBadge/isDeleted";
@@ -6,6 +8,7 @@ import { Timestamp } from "@/components/site/Timestamp";
 import * as Table from "@/components/ui/table";
 import { useTranslation } from "@/lib/i18n";
 import { Box, HStack, LStack, VStack, styled } from "@/styled-system/jsx";
+import { useFlipReflow } from "@/utils/useFlipReflow";
 
 type Props = {
   profiles: PublicProfileList;
@@ -18,6 +21,12 @@ export function MemberList({ profiles, hideDeleted }: Props) {
   const visibleProfiles = hideDeleted
     ? profiles.filter((p) => !isDeletedAccount(p))
     : profiles;
+
+  const rowsRef = useRef<HTMLTableSectionElement>(null);
+  const cardsRef = useRef<HTMLDivElement>(null);
+  const keys = visibleProfiles.map((p) => p.id);
+  useFlipReflow(rowsRef, keys);
+  useFlipReflow(cardsRef, keys);
 
   if (visibleProfiles.length === 0) {
     return <EmptyState>{t.members.noMembers}</EmptyState>;
@@ -37,7 +46,7 @@ export function MemberList({ profiles, hideDeleted }: Props) {
             </Table.Row>
           </Table.Head>
 
-          <Table.Body className="stagger-rows">
+          <Table.Body ref={rowsRef} className="stagger-rows">
             {visibleProfiles.map((profile) => {
               const isBanned = Boolean(profile.deletedAt);
 
@@ -79,7 +88,9 @@ export function MemberList({ profiles, hideDeleted }: Props) {
 
       {/* Mobile Card View */}
       <VStack
+        ref={cardsRef}
         className="stagger-rows"
+        position="relative"
         w="full"
         gap="3"
         display={{ base: "flex", lg: "none" }}

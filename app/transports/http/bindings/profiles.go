@@ -124,6 +124,16 @@ func (p *Profiles) ProfileList(ctx context.Context, request openapi.ProfileListR
 		)
 	}
 
+	if request.Params.Semester != nil {
+		ids, err := p.stats.MemberIDsInSemester(ctx, *request.Params.Semester)
+		if err != nil {
+			return nil, fault.Wrap(err, fctx.With(ctx))
+		}
+		opts = append(opts,
+			profile_search.WithIDs(ids),
+		)
+	}
+
 	result, err := p.ps.Search(ctx, params, opts...)
 	if err != nil {
 		return nil, fault.Wrap(err, fctx.With(ctx))

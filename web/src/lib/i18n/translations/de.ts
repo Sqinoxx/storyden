@@ -402,6 +402,9 @@ export const de: Translations = {
     hideDeleted: "Gelöschte ausblenden",
     showDeleted: "Gelöschte anzeigen",
     deletedAccounts: "Gelöschte Konten",
+    semester: "Semester",
+    allSemesters: "Alle Semester",
+    filterSemester: "Nach Semester filtern",
     stats: {
       total: "Mitglieder",
       joined30d: "neu in 30 Tagen",

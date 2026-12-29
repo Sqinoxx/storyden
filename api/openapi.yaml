@@ -1900,6 +1900,7 @@ paths:
         - $ref: "#/components/parameters/ProfilesRoleFilterQuery"
         - $ref: "#/components/parameters/ProfilesJoinRangeQuery"
         - $ref: "#/components/parameters/ProfilesInvitedByQuery"
+        - $ref: "#/components/parameters/ProfilesSemesterQuery"
         - $ref: "#/components/parameters/AdminAccountsSuspendedQuery"
         - $ref: "#/components/parameters/AdminAccountsAdminQuery"
         - $ref: "#/components/parameters/AdminAccountsKindQuery"
@@ -4342,6 +4343,7 @@ paths:
         - $ref: "#/components/parameters/ProfilesRoleFilterQuery"
         - $ref: "#/components/parameters/ProfilesJoinRangeQuery"
         - $ref: "#/components/parameters/ProfilesInvitedByQuery"
+        - $ref: "#/components/parameters/ProfilesSemesterQuery"
       responses:
         default: { $ref: "#/components/responses/InternalServerError" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -7102,6 +7104,19 @@ components:
       schema:
         type: array
         items: { $ref: "#/components/schemas/AccountHandle" }
+
+    ProfilesSemesterQuery:
+      description: |
+        Filter by current study semester (Fachsemester). Uses the same buckets
+        as the profile stats: 0 for members without a semester and -1 for
+        members who have finished their degree.
+      name: semester
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: -1
+        maximum: 11
 
     AdminAccountsSuspendedQuery:
       description: Filter accounts by suspension state.

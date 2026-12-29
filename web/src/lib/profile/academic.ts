@@ -7,6 +7,9 @@ export const MAX_SEMESTER = 11;
 // progressed beyond MAX_SEMESTER without setting it manually again.
 export const FINISHED_SEMESTER = -1;
 
+// The bucket for members who have not recorded a semester.
+export const UNKNOWN_SEMESTER = 0;
+
 export const ACADEMIC_META_KEY = "academic";
 
 export const AcademicMetaSchema = z.object({
@@ -32,6 +35,8 @@ export const SEMESTER_OPTIONS = [
   ),
   FINISHED_SEMESTER,
 ];
+
+export const SEMESTER_FILTER_OPTIONS = [...SEMESTER_OPTIONS, UNKNOWN_SEMESTER];
 
 // Accepts a real semester number or FINISHED_SEMESTER ("Fertig"), matching
 // the options offered by SEMESTER_OPTIONS.

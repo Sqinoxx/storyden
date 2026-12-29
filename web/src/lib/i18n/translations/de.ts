@@ -2372,6 +2372,7 @@ export const de: Translations = {
     convertFailed: "Für diese Datei konnte keine Vorschau erstellt werden. Du kannst sie trotzdem herunterladen.",
     downloadOriginal: "Original herunterladen",
     downloadPdf: "Als PDF herunterladen",
+    downloading: "Wird heruntergeladen…",
   },
   featureSpotlight: {
     badge: "Neu",

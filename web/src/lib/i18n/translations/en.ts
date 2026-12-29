@@ -2373,6 +2373,7 @@ export const en = {
     convertFailed: "No preview could be created for this file. You can still download it.",
     downloadOriginal: "Download original",
     downloadPdf: "Download as PDF",
+    downloading: "Downloading…",
   },
   featureSpotlight: {
     badge: "New",

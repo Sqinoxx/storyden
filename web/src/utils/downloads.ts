@@ -1,0 +1,98 @@
+export type ActiveDownload = {
+  id: string;
+  url: string;
+  filename: string;
+  percent?: number;
+  done?: boolean;
+  cancelled?: boolean;
+};
+
+const DONE_VISIBLE_MS = 2400;
+const CANCEL_VISIBLE_MS = 250;
+
+const NONE: readonly ActiveDownload[] = [];
+
+let downloads = NONE;
+let sequence = 0;
+const listeners = new Set<() => void>();
+const controllers = new Map<string, AbortController>();
+
+function publish(next: readonly ActiveDownload[]) {
+  downloads = next;
+  listeners.forEach((listener) => listener());
+}
+
+function update(id: string, patch: Partial<ActiveDownload>) {
+  publish(downloads.map((d) => (d.id === id ? { ...d, ...patch } : d)));
+}
+
+function remove(id: string) {
+  publish(downloads.filter((d) => d.id !== id));
+}
+
+export function subscribeDownloads(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export const getDownloads = () => downloads;
+
+export const getServerDownloads = () => NONE;
+
+export function startDownload(url: string, filename: string) {
+  if (downloads.some((d) => d.url === url && !d.done && !d.cancelled)) return;
+
+  const id = `download-${++sequence}`;
+  const controller = new AbortController();
+  controllers.set(id, controller);
+  publish([...downloads, { id, url, filename }]);
+  return { id, signal: controller.signal };
+}
+
+export function cancelDownload(id: string) {
+  const controller = controllers.get(id);
+  if (!controller) return;
+
+  controllers.delete(id);
+  controller.abort();
+  update(id, { cancelled: true });
+  setTimeout(() => remove(id), CANCEL_VISIBLE_MS);
+}
+
+export function finishDownload(id: string, succeeded: boolean) {
+  if (!controllers.delete(id)) return;
+  if (!succeeded) return remove(id);
+
+  update(id, { done: true });
+  setTimeout(() => remove(id), DONE_VISIBLE_MS);
+}
+
+export async function readDownload(
+  res: Response,
+  id: string,
+  expectedSize?: number,
+): Promise<Blob> {
+  const total = Number(res.headers.get("Content-Length")) || expectedSize;
+  if (!res.body || !total) return res.blob();
+
+  let loaded = 0;
+  let reported: number | undefined;
+
+  const counter = new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      loaded += chunk.byteLength;
+      const percent = Math.min(99, Math.floor((loaded / total) * 100));
+      if (percent !== reported && controllers.has(id)) {
+        reported = percent;
+        update(id, { percent });
+      }
+      controller.enqueue(chunk);
+    },
+  });
+
+  return new Response(res.body.pipeThrough(counter), {
+    headers: res.headers,
+  }).blob();
+}

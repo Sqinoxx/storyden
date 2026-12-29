@@ -1,5 +1,6 @@
 import { API_ADDRESS } from "@/config";
 import { trackUsage } from "@/lib/usage/usage";
+import { finishDownload, readDownload, startDownload } from "@/utils/downloads";
 
 /**
  * With a downloadName, the API names the file that way in Content-Disposition,
@@ -75,10 +76,7 @@ export function getCleanFilename(filename?: string): string {
 
   // If the filename ends with a hyphenated extension like "-pdf", "-docx", etc., convert the last hyphen to a dot
   // (e.g. "belegungen-drucken-5-1-pdf" -> "belegungen-drucken-5-1.pdf")
-  clean = clean.replace(
-    /-([a-zA-Z0-9]{1,6})$/,
-    ".$1"
-  );
+  clean = clean.replace(/-([a-zA-Z0-9]{1,6})$/, ".$1");
 
   // Repeatedly remove random ID / xid / hex prefixes (e.g. 20-32 alphanumeric chars or UUIDs followed by -, _, or .)
   let prev = "";
@@ -86,7 +84,7 @@ export function getCleanFilename(filename?: string): string {
     prev = clean;
     clean = clean.replace(
       /^([a-z0-9]{20,32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})[-_.]/i,
-      ""
+      "",
     );
   }
 
@@ -276,7 +274,15 @@ export function buildAttachmentMarkup(assetPath: string, file: File): string {
  * by a tick because Firefox and Safari abort a download whose blob URL is
  * revoked in the same task as the click.
  */
-export async function downloadAsset(url: string, filename: string) {
+export async function downloadAsset(
+  url: string,
+  filename: string,
+  expectedSize?: number,
+) {
+  const download = startDownload(url, filename);
+  if (!download) return;
+  const { id, signal } = download;
+
   trackUsage({ t: "file_download", p: window.location.pathname, u: url });
 
   const click = (href: string) => {
@@ -288,16 +294,21 @@ export async function downloadAsset(url: string, filename: string) {
     link.remove();
   };
 
+  let succeeded = false;
   try {
-    const res = await fetch(url, { credentials: "include" });
+    const res = await fetch(url, { credentials: "include", signal });
     if (!res.ok) throw new Error(`Download failed with status ${res.status}`);
 
-    const blobUrl = URL.createObjectURL(await res.blob());
+    const blob = await readDownload(res, id, expectedSize);
+    if (signal.aborted) return;
+
+    const blobUrl = URL.createObjectURL(blob);
     click(blobUrl);
+    succeeded = true;
     setTimeout(() => URL.revokeObjectURL(blobUrl), 0);
   } catch {
-    click(url);
+    if (!signal.aborted) click(url);
+  } finally {
+    finishDownload(id, succeeded);
   }
 }
-
-

@@ -1,0 +1,246 @@
+.stack {
+  --download-blue: #0066cc;
+  --download-glass: rgba(245, 245, 247, 0.8);
+  --download-hairline: rgba(0, 0, 0, 0.08);
+  --download-track: rgba(0, 0, 0, 0.1);
+  --download-on-blue: #ffffff;
+  --download-ink: #1d1d1f;
+  --download-chip: rgba(210, 210, 215, 0.64);
+  --download-focus: #0071e3;
+  --download-ease: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: fixed;
+  z-index: 100000;
+  right: var(--spacing-4);
+  bottom: calc(
+    var(--spacing-24) + var(--spacing-12) + env(safe-area-inset-bottom)
+  );
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: var(--spacing-3);
+  pointer-events: none;
+}
+
+:global(.dark) .stack {
+  --download-blue: #2997ff;
+  --download-glass: rgba(42, 42, 44, 0.8);
+  --download-hairline: rgba(255, 255, 255, 0.12);
+  --download-track: rgba(255, 255, 255, 0.16);
+  --download-ink: #ffffff;
+  --download-chip: rgba(255, 255, 255, 0.14);
+}
+
+@media (min-width: 48em) {
+  .stack {
+    right: var(--spacing-8);
+    bottom: var(--spacing-8);
+  }
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  border: var(--borders-thin) solid var(--download-hairline);
+  border-radius: var(--radii-full);
+  background: var(--download-glass);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  pointer-events: auto;
+  animation: arrive 350ms var(--download-ease) backwards;
+}
+
+.pill[data-done] {
+  animation: leave 300ms var(--download-ease) 2100ms forwards;
+}
+
+.pill[data-cancelled] {
+  pointer-events: none;
+  animation: leave 250ms var(--download-ease) forwards;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-columns 450ms var(--download-ease),
+    opacity 250ms var(--download-ease),
+    visibility 0s 450ms;
+}
+
+.pill[data-open] .details {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-columns 450ms var(--download-ease),
+    opacity 300ms var(--download-ease) 100ms;
+  animation: unfold 500ms var(--download-ease) 150ms backwards;
+}
+
+.clip {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.name {
+  max-width: min(var(--sizes-64), calc(100vw - var(--sizes-40)));
+  overflow: hidden;
+  padding-inline: var(--spacing-4) var(--spacing-2);
+  color: var(--download-ink);
+  font-size: var(--font-sizes-sm);
+  letter-spacing: -0.014em;
+  text-overflow: ellipsis;
+}
+
+.clip .name:last-child {
+  padding-right: var(--spacing-1);
+}
+
+.cancel {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--sizes-7);
+  height: var(--sizes-7);
+  margin-right: var(--spacing-0\.5);
+  border-radius: 50%;
+  background: var(--download-chip);
+  color: var(--download-ink);
+  cursor: pointer;
+  transition: transform 150ms var(--download-ease);
+}
+
+.cancel::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--spacing-2) * -1) calc(var(--spacing-1) * -1);
+}
+
+.cancel:active {
+  transform: scale(0.95);
+}
+
+.cancel svg {
+  width: var(--sizes-3);
+  height: var(--sizes-3);
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.disc {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--sizes-11);
+  height: var(--sizes-11);
+}
+
+.toggle {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.cancel:focus-visible,
+.toggle:focus-visible {
+  outline: var(--border-widths-thick) solid var(--download-focus);
+}
+
+.disc svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.track,
+.ring,
+.arrow,
+.check {
+  stroke-width: 2.5;
+}
+
+.track {
+  stroke: var(--download-track);
+}
+
+.ring {
+  stroke: var(--download-blue);
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dashoffset 350ms var(--download-ease);
+}
+
+.pill[data-indeterminate] .ring {
+  stroke-dashoffset: 75;
+  animation: turn 900ms linear infinite;
+}
+
+.arrow {
+  stroke: var(--download-blue);
+}
+
+.fill {
+  fill: var(--download-blue);
+  transform: scale(0);
+  transform-origin: center;
+  transition: transform 350ms var(--download-ease) 150ms;
+}
+
+.pill[data-done] .fill {
+  transform: scale(1);
+}
+
+.check {
+  stroke: var(--download-on-blue);
+  stroke-dasharray: 100;
+  animation: draw 300ms var(--download-ease) 250ms backwards;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes unfold {
+  from {
+    grid-template-columns: 0fr;
+    opacity: 0;
+  }
+}
+
+@keyframes turn {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(270deg);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}

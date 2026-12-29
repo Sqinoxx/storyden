@@ -45,6 +45,7 @@ export function DriveFileTable({ folderID, files, sort, onSort }: Props) {
     await downloadAsset(
       getDriveFileURL(folderID, file.id, "attachment"),
       file.name,
+      file.size,
     );
   }
 

@@ -2,9 +2,9 @@ import { API_ADDRESS } from "@/config";
 import { trackUsage } from "@/lib/usage/usage";
 import {
   clickDownloadLink,
+  deliverDownload,
   finishDownload,
   readDownload,
-  saveBlob,
   startDownload,
 } from "@/utils/downloads";
 
@@ -289,7 +289,6 @@ export async function downloadAsset(
 
   trackUsage({ t: "file_download", p: window.location.pathname, u: url });
 
-  let succeeded = false;
   try {
     const res = await fetch(url, { credentials: "include", signal });
     if (!res.ok) throw new Error(`Download failed with status ${res.status}`);
@@ -297,11 +296,9 @@ export async function downloadAsset(
     const blob = await readDownload(res, id, expectedSize);
     if (signal.aborted) return;
 
-    saveBlob(blob, filename);
-    succeeded = true;
+    await deliverDownload(id, blob, filename);
   } catch {
     if (!signal.aborted) clickDownloadLink(url, filename);
-  } finally {
-    finishDownload(id, succeeded);
+    finishDownload(id, false);
   }
 }

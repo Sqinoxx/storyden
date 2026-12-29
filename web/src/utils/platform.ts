@@ -5,3 +5,13 @@ export function isIOS() {
     navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
   return /iPad|iPhone|iPod/.test(ua) || iPadOS;
 }
+
+export function isStandalone() {
+  if (typeof window === "undefined") return false;
+  const nav = navigator as Navigator & { standalone?: boolean };
+  return (
+    window.matchMedia?.("(display-mode: standalone)").matches ||
+    window.matchMedia?.("(display-mode: fullscreen)").matches ||
+    nav.standalone === true
+  );
+}

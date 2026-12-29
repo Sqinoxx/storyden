@@ -8,6 +8,7 @@ import {
   cancelDownload,
   getDownloads,
   getServerDownloads,
+  shareDownload,
   subscribeDownloads,
 } from "@/utils/downloads";
 
@@ -38,7 +39,7 @@ function DownloadPill({ download }: { download: ActiveDownload }) {
   const t = useTranslation();
   const [visible, setVisible] = useState(false);
   const [state, setState] = useState<"peek" | "open" | "closed">("peek");
-  const { id, filename, percent, done, cancelled } = download;
+  const { id, filename, percent, done, cancelled, file } = download;
 
   useEffect(() => {
     if (done || cancelled) return;
@@ -54,8 +55,9 @@ function DownloadPill({ download }: { download: ActiveDownload }) {
 
   if (!visible) return null;
 
-  const value = done ? 100 : percent;
-  const open = state !== "closed";
+  const waiting = file !== undefined && !done && !cancelled;
+  const value = done || waiting ? 100 : percent;
+  const open = waiting || state !== "closed";
 
   return (
     <div
@@ -68,6 +70,15 @@ function DownloadPill({ download }: { download: ActiveDownload }) {
       <div className={styles["details"]}>
         <div className={styles["clip"]}>
           <span className={styles["name"]}>{filename}</span>
+          {waiting && (
+            <button
+              type="button"
+              className={styles["save"]}
+              onClick={() => void shareDownload(id, file)}
+            >
+              {t.common.save}
+            </button>
+          )}
           {!done && (
             <button
               type="button"

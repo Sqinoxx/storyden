@@ -1,4 +1,4 @@
-import { isIOS } from "@/utils/platform";
+import { isIOS, isStandalone } from "@/utils/platform";
 
 const REVOKE_AFTER_MS = 60_000;
 
@@ -27,6 +27,7 @@ export type ActiveDownload = {
   percent?: number;
   done?: boolean;
   cancelled?: boolean;
+  file?: File;
 };
 
 const DONE_VISIBLE_MS = 2400;
@@ -64,7 +65,11 @@ export const getDownloads = () => downloads;
 export const getServerDownloads = () => NONE;
 
 export function startDownload(url: string, filename: string) {
-  if (downloads.some((d) => d.url === url && !d.done && !d.cancelled)) return;
+  const running = downloads.find(
+    (d) => d.url === url && !d.done && !d.cancelled,
+  );
+  if (running && !running.file) return;
+  if (running) finishDownload(running.id, false);
 
   const id = `download-${++sequence}`;
   const controller = new AbortController();
@@ -89,6 +94,39 @@ export function finishDownload(id: string, succeeded: boolean) {
 
   update(id, { done: true });
   setTimeout(() => remove(id), DONE_VISIBLE_MS);
+}
+
+export async function deliverDownload(
+  id: string,
+  blob: Blob,
+  filename: string,
+) {
+  const file = new File([blob], filename, { type: blob.type });
+
+  if (isIOS() && isStandalone() && navigator.canShare?.({ files: [file] })) {
+    return shareDownload(id, file);
+  }
+
+  saveBlob(blob, filename);
+  finishDownload(id, true);
+}
+
+export async function shareDownload(id: string, file: File) {
+  try {
+    await navigator.share({ files: [file] });
+    finishDownload(id, true);
+  } catch (error) {
+    const reason = (error as Error).name;
+
+    if (reason === "NotAllowedError" || reason === "InvalidStateError") {
+      update(id, { file });
+    } else if (reason === "AbortError") {
+      finishDownload(id, false);
+    } else {
+      saveBlob(file, file.name);
+      finishDownload(id, true);
+    }
+  }
 }
 
 export async function readDownload(

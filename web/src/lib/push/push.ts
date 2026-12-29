@@ -4,7 +4,7 @@ import {
   notificationPushUnsubscribe,
 } from "@/api/openapi-client/notifications";
 import { getAPIAddress } from "@/config";
-import { isIOS } from "@/utils/platform";
+import { isIOS, isStandalone } from "@/utils/platform";
 
 export type PushSupport = "supported" | "needs_install" | "unsupported";
 
@@ -27,16 +27,6 @@ function writeOwner(accountID: string | null) {
   } catch {
     return;
   }
-}
-
-function isStandalone() {
-  if (typeof window === "undefined") return false;
-  const nav = navigator as Navigator & { standalone?: boolean };
-  return (
-    window.matchMedia?.("(display-mode: standalone)").matches ||
-    window.matchMedia?.("(display-mode: fullscreen)").matches ||
-    nav.standalone === true
-  );
 }
 
 export type PushPlatform = "ios" | "android" | "mac" | "desktop";

@@ -3,10 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { downloadAsset } from "./asset";
 import {
   cancelDownload,
+  deliverDownload,
   finishDownload,
   getDownloads,
   readDownload,
   saveBlob,
+  shareDownload,
   startDownload,
   subscribeDownloads,
 } from "./downloads";
@@ -168,5 +170,77 @@ describe("saveBlob", () => {
     expect(revoked).not.toHaveBeenCalled();
     vi.runAllTimers();
     expect(revoked).toHaveBeenCalledWith("blob:saved");
+  });
+});
+
+describe("home screen web app", () => {
+  const share = vi.fn((_data: ShareData) => Promise.resolve());
+  const clicked = vi.fn();
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    vi.stubGlobal("navigator", {
+      userAgent: "Mozilla/5.0 (iPhone)",
+      platform: "iPhone",
+      maxTouchPoints: 5,
+      standalone: true,
+      canShare: () => true,
+      share,
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(clicked);
+  });
+
+  afterEach(() => {
+    vi.runAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    share.mockClear();
+    clicked.mockClear();
+    expect(getDownloads()).toEqual([]);
+  });
+
+  const pdf = () => new Blob(["x"], { type: "application/pdf" });
+  const failure = (name: string) => Object.assign(new Error(), { name });
+
+  it("opens the share sheet with the real file", async () => {
+    const { id } = startDownload("/s", "a.pdf")!;
+    await deliverDownload(id, pdf(), "a.pdf");
+
+    const [file] = share.mock.calls[0]![0].files!;
+    expect([file!.name, file!.type]).toEqual(["a.pdf", "application/pdf"]);
+    expect(clicked).not.toHaveBeenCalled();
+    expect(getDownloads()).toMatchObject([{ done: true }]);
+  });
+
+  it("waits for another tap when the first one has expired", async () => {
+    share.mockRejectedValueOnce(failure("NotAllowedError"));
+    const { id } = startDownload("/t", "a.pdf")!;
+    await deliverDownload(id, pdf(), "a.pdf");
+
+    const [waiting] = getDownloads();
+    expect(waiting!.file?.name).toBe("a.pdf");
+
+    await shareDownload(id, waiting!.file!);
+    expect(getDownloads()).toMatchObject([{ done: true }]);
+  });
+
+  it("drops the download when the share sheet is closed", async () => {
+    share.mockRejectedValueOnce(failure("AbortError"));
+    const { id } = startDownload("/u", "a.pdf")!;
+    await deliverDownload(id, pdf(), "a.pdf");
+
+    expect(getDownloads()).toEqual([]);
+    expect(clicked).not.toHaveBeenCalled();
+  });
+
+  it("starts over when a waiting file is requested again", async () => {
+    share.mockRejectedValueOnce(failure("NotAllowedError"));
+    const { id } = startDownload("/v", "a.pdf")!;
+    await deliverDownload(id, pdf(), "a.pdf");
+
+    const second = startDownload("/v", "a.pdf")!;
+    expect(getDownloads()).toMatchObject([{ id: second.id }]);
+    finishDownload(second.id, false);
   });
 });

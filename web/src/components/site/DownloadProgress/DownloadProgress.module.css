@@ -117,6 +117,18 @@
   transition: transform 150ms var(--download-ease);
 }
 
+.save {
+  flex-shrink: 0;
+  height: var(--sizes-7);
+  margin-right: var(--spacing-2);
+  padding-inline: var(--spacing-3);
+  border-radius: var(--radii-full);
+  background: var(--download-blue);
+  color: var(--download-on-blue);
+  font-size: var(--font-sizes-sm);
+  cursor: pointer;
+}
+
 .cancel::before {
   content: "";
   position: absolute;
@@ -149,6 +161,7 @@
   cursor: pointer;
 }
 
+.save:focus-visible,
 .cancel:focus-visible,
 .toggle:focus-visible {
   outline: var(--border-widths-thick) solid var(--download-focus);

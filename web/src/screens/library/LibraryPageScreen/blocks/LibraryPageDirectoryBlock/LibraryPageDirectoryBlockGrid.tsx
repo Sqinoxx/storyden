@@ -40,8 +40,7 @@ import { Download, Eye } from "lucide-react";
 
 import { lstack } from "@/styled-system/patterns";
 import { linkDisabledProps } from "@/utils/anchor";
-import { getAssetURL, getCleanFilename } from "@/utils/asset";
-import { clickDownloadLink, saveBlob } from "@/utils/downloads";
+import { downloadAsset, getAssetURL, getCleanFilename } from "@/utils/asset";
 import { FilePreviewModal, isPreviewableAsset } from "@/components/post/FilePreviewModal";
 
 import { useLibraryPageContext } from "../../Context";
@@ -606,14 +605,7 @@ function GridFileNameCell({
   async function handleDownload(e: React.MouseEvent) {
     e.preventDefault();
     if (!downloadUrl) return;
-    try {
-      const res = await fetch(downloadUrl);
-      if (!res.ok) throw new Error();
-      const blob = await res.blob();
-      saveBlob(blob, displayName);
-    } catch {
-      clickDownloadLink(downloadUrl, displayName);
-    }
+    await downloadAsset(downloadUrl, displayName);
   }
 
   const handleCellClick = (e: React.MouseEvent) => {
